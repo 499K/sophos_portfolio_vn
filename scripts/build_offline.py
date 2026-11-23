@@ -3,12 +3,17 @@
 
 from __future__ import annotations
 
+import argparse
+import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 INDEX_PATH = ROOT_DIR / "index.html"
+CHANGELOG_PATH = ROOT_DIR / "CHANGELOG.md"
+APP_JS_PATH = ROOT_DIR / "src" / "app.js"
 OUTPUT_PATH = ROOT_DIR / "dist" / "Sophos-Portfolio-VN-Offline.html"
 
 PRELOAD_RE = re.compile(
@@ -50,7 +55,76 @@ def escape_inline_script(js_text: str) -> str:
     return re.sub(r'(?<!\\)</script', r'<\\/script', js_text, flags=re.IGNORECASE)
 
 
-def build_offline_bundle() -> tuple[Path, int, int]:
+def run_git(*args: str) -> tuple[int, str]:
+    try:
+        proc = subprocess.run(
+            ["git", *args],
+            cwd=str(ROOT_DIR),
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        return proc.returncode, (proc.stdout or "").strip()
+    except (OSError, subprocess.SubprocessError):
+        return 1, ""
+
+
+def detect_build_meta(release: bool = False) -> dict[str, object]:
+    """Detect release version, short commit SHA, and dirty/unreleased state."""
+    version = ""
+    exact_tag = False
+
+    rc_st, st_out = run_git("status", "--porcelain")
+    is_dirty = rc_st == 0 and bool(st_out)
+
+    if not release and not is_dirty:
+        rc_tag, tag_out = run_git("describe", "--tags", "--exact-match")
+        if rc_tag == 0 and re.match(r"^v\d+\.\d+\.\d+", tag_out):
+            version = tag_out
+            exact_tag = True
+
+    if not version and CHANGELOG_PATH.is_file():
+        changelog_txt = CHANGELOG_PATH.read_text(encoding="utf-8")
+        m_cl = re.search(r"^##\s+\[(\d+\.\d+\.\d+(?:-[^\]]+)?)\]", changelog_txt, flags=re.MULTILINE)
+        if m_cl:
+            version = f"v{m_cl.group(1)}"
+
+    if not version and APP_JS_PATH.is_file():
+        app_txt = APP_JS_PATH.read_text(encoding="utf-8")
+        m_app = re.search(r"DEFAULT_APP_VERSION\s*=\s*['\"]([^'\"]+)['\"]", app_txt)
+        if m_app:
+            version = m_app.group(1).strip()
+
+    if not version:
+        version = "v0.0.0"
+
+    if release:
+        return {
+            "version": version,
+            "env": "offline",
+            "commit": "",
+            "dirty": False,
+        }
+
+    rc_sha, sha_out = run_git("rev-parse", "--short", "HEAD")
+    commit = sha_out if rc_sha == 0 else ""
+
+    is_ahead = False
+    if not exact_tag and version != "v0.0.0":
+        rc_cnt, cnt_out = run_git("rev-list", f"{version}..HEAD", "--count")
+        if rc_cnt == 0 and cnt_out.isdigit() and int(cnt_out) > 0:
+            is_ahead = True
+
+    return {
+        "version": version,
+        "env": "offline",
+        "commit": commit,
+        "dirty": bool(is_dirty or is_ahead),
+    }
+
+
+def build_offline_bundle(release: bool = False) -> tuple[Path, int, int, dict[str, object]]:
     if not INDEX_PATH.is_file():
         raise FileNotFoundError(f"Cannot find {INDEX_PATH}")
 
@@ -78,8 +152,14 @@ def build_offline_bundle() -> tuple[Path, int, int]:
     if not SEED_OVERRIDE_RE.search(bundled):
         raise RuntimeError('Missing <script id="sp-seed-override"></script> in index.html')
 
+    build_meta = detect_build_meta(release=release)
+    seed_js = escape_inline_script(
+        "window.SP_IS_STANDALONE = true; "
+        f"window.SP_APP_VERSION = {json.dumps(build_meta['version'], ensure_ascii=False)}; "
+        f"window.SP_APP_META = {json.dumps(build_meta, ensure_ascii=False)};"
+    )
     bundled = SEED_OVERRIDE_RE.sub(
-        lambda _m: '<script id="sp-seed-override">window.SP_IS_STANDALONE = true;</script>',
+        lambda _m: f'<script id="sp-seed-override">{seed_js}</script>',
         bundled,
         count=1,
     )
@@ -103,20 +183,31 @@ def build_offline_bundle() -> tuple[Path, int, int]:
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(bundled, encoding="utf-8")
-    return OUTPUT_PATH, inlined_css_count, inlined_js_count
+    return OUTPUT_PATH, inlined_css_count, inlined_js_count, build_meta
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Build standalone offline HTML bundle for Sophos Portfolio VN.")
+    parser.add_argument(
+        "--release",
+        action="store_true",
+        help="Build clean release metadata (dirty=false, omit stale commit SHA).",
+    )
+    args = parser.parse_args()
+
     try:
-        out_path, css_count, js_count = build_offline_bundle()
+        out_path, css_count, js_count, build_meta = build_offline_bundle(release=args.release)
     except Exception as exc:
         print(f"[build_offline] ERROR: {exc}", file=sys.stderr)
         return 1
 
     size_kb = out_path.stat().st_size / 1024.0
+    dirty_suffix = "-dirty" if build_meta.get("dirty") else ""
+    commit_info = f" @{build_meta['commit']}" if build_meta.get("commit") else ""
     print(
         f"[build_offline] OK: {out_path.relative_to(ROOT_DIR)} "
-        f"({size_kb:.1f} KB, {css_count} CSS + {js_count} JS inlined, 0 external CDNs)"
+        f"({size_kb:.1f} KB, {css_count} CSS + {js_count} JS inlined, 0 external CDNs, "
+        f"ver={build_meta['version']}{dirty_suffix}{commit_info})"
     )
     return 0
 

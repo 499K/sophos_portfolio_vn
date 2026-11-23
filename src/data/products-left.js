@@ -60,25 +60,12 @@ window.SP.PRODUCTS_LEFT = [
     licensing: {
       model: "Gói bổ sung (Add-on)",
       packages: [
-        "Sophos AI Defense — nhận diện Shadow AI (công cụ GenAI, tiện ích mở rộng trình duyệt, AI agent) và áp dụng chính sách kiểm soát"
+        "Sophos AI Defense (phát hiện & kiểm soát Shadow AI, browser extensions, AI agent)"
       ],
       prerequisites:
-        "Bắt buộc có gói nền tảng Sophos EDR, Sophos XDR hoặc Sophos MDR / MDR Plus trước; không bán độc lập. Số lượng license AI Defense phải khớp toàn bộ số User và Server của gói nền tảng.",
+        "Bắt buộc có Sophos EDR, XDR hoặc MDR / MDR Plus trước (khớp 1:1 User & Server).",
       metric:
-        "Tính theo User và theo Server khớp 1:1 với gói EDR / XDR / MDR / MDR Plus hiện hữu."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Đề xuất bổ sung cho khách hàng đang sử dụng hoặc chuẩn bị triển khai Sophos EDR, Sophos XDR hoặc Sophos MDR / MDR Plus.",
-        "Kết hợp cùng Sophos Workspace Protection (Protected Browser) và Sophos CISO Advantage khi khách hàng cần kiểm soát DLP trên trình duyệt và báo cáo tuân thủ AI."
-      ],
-      discoveryQuestions: [
-        "Đội ngũ IT hiện có thống kê được nhân viên đang dùng những công cụ ChatGPT, tiện ích mở rộng AI trên trình duyệt hay AI agent nào trên máy công ty không?",
-        "Nếu nhân viên đưa mã nguồn hoặc dữ liệu nội bộ vào một dịch vụ AI miễn phí trên web, tổ chức hiện có cơ chế ghi nhận hoặc cảnh báo chưa?",
-        "Chính sách hiện tại của doanh nghiệp đối với AI là cấm truy cập, cho phép có kiểm soát hay cần báo cáo tuân thủ định kỳ theo ISO 27001?"
-      ],
-      licensingNote:
-        "Add-on bắt buộc đi kèm Sophos EDR, XDR hoặc MDR / MDR Plus; tính theo User & Server khớp 1:1 với gói nền tảng."
+        "Theo User và Server khớp 1:1 với gói nền tảng."
     }
   },
   {
@@ -137,28 +124,15 @@ window.SP.PRODUCTS_LEFT = [
     syncStory:
       "Khi kết hợp Sophos Switch với Sophos Endpoint và Sophos Firewall, trạng thái Security Heartbeat được chia sẻ xuyên suốt từ thiết bị đầu cuối xuống cổng chuyển mạch; nếu một máy trạm chuyển trạng thái cảnh báo đỏ, cổng switch tương ứng có thể tự động chuyển sang VLAN cách ly theo chính sách.",
     licensing: {
-      model: "Phần cứng + Gói dịch vụ quản trị Cloud",
+      model: "Phần cứng + Dịch vụ quản trị Cloud",
       packages: [
-        "Phần cứng Sophos Switch (8, 24, 48 cổng; tùy chọn PoE/PoE+)",
-        "Sophos Switch Support and Services (thuê bao quản trị cấu hình tập trung trên Sophos Fusion và hỗ trợ phần cứng)"
+        "Phần cứng Sophos Switch (8 / 24 / 48 cổng; tùy chọn PoE / PoE+)",
+        "Sophos Switch Support and Services (quản trị Sophos Fusion & hỗ trợ phần cứng)"
       ],
       prerequisites:
-        "Không bắt buộc có Firewall hay Endpoint để vận hành cục bộ qua Web UI/CLI. Cần gói Switch Support and Services để cấu hình và quản trị qua Sophos Fusion.",
+        "Chạy độc lập qua Web UI/CLI; cần Switch Support and Services để quản trị trên Sophos Fusion.",
       metric:
-        "Mua phần cứng một lần + thuê bao Switch Support and Services theo từng thiết bị (1–3 năm) hoặc MSP Flex hàng tháng."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Triển khai đồng bộ cùng Sophos Firewall và Sophos AP6 Wireless trong các dự án mở mới hoặc nâng cấp mạng văn phòng chi nhánh.",
-        "Kết hợp với Sophos Endpoint để bật khả năng tự động cách ly cổng LAN qua Security Heartbeat."
-      ],
-      discoveryQuestions: [
-        "Khi một máy tính trong mạng nội bộ có dấu hiệu nhiễm mã độc, thiết bị switch hiện tại có hỗ trợ tự động cô lập cổng kết nối theo tín hiệu bảo mật không?",
-        "Đội ngũ IT hiện đang quản lý cấu hình switch tại các chi nhánh từ xa bằng một màn hình tập trung hay phải truy cập riêng từng thiết bị?",
-        "Hạ tầng chi nhánh có nhu cầu cấp nguồn PoE cho hệ thống Wi-Fi AP6, camera hoặc điện thoại IP không?"
-      ],
-      licensingNote:
-        "Phần cứng mua một lần + thuê bao Switch Support and Services theo thiết bị (1–3 năm) hoặc MSP Flex hàng tháng để quản trị trên Sophos Fusion."
+        "Mua phần cứng một lần + thuê bao theo thiết bị (1–3 năm hoặc MSP Flex)."
     }
   },
   {
@@ -220,27 +194,14 @@ window.SP.PRODUCTS_LEFT = [
     licensing: {
       model: "Độc lập (Standalone)",
       packages: [
-        "Sophos Mobile Threat Defense (chỉ lớp bảo vệ mối đe dọa di động MTD cho iOS, Android và ChromeOS — phù hợp tổ chức đã dùng MDM như Microsoft Intune)",
-        "Sophos Mobile Device Management (chỉ lớp quản trị thiết bị MDM/UEM cho iOS, Android, macOS, Windows)",
-        "Sophos Mobile (gói đầy đủ kết hợp cả MDM/UEM và Mobile Threat Defense trên cùng bảng điều khiển)"
+        "Sophos Mobile Threat Defense (chỉ lớp MTD cho iOS, Android, ChromeOS)",
+        "Sophos Mobile Device Management (chỉ lớp MDM/UEM cho iOS, Android, macOS, Windows)",
+        "Sophos Mobile (gói đầy đủ kết hợp MDM/UEM + MTD)"
       ],
       prerequisites:
-        "Không yêu cầu sản phẩm Sophos khác; hỗ trợ tích hợp với Microsoft Intune hoặc đồng bộ trạng thái thiết bị sang Sophos ZTNA / Workspace Protection.",
+        "Không yêu cầu sản phẩm Sophos khác; hỗ trợ tích hợp Microsoft Intune & Sophos ZTNA.",
       metric:
-        "Tính theo User hoặc theo Thiết bị (Device); thuê bao 1–3 năm hoặc MSP Flex hàng tháng."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Đề xuất Mobile Threat Defense cho khách hàng đã dùng Microsoft Intune, hoặc gói Sophos Mobile đầy đủ cho khách hàng dùng Sophos Endpoint và Sophos Email.",
-        "Kết hợp cùng Sophos Workspace Protection khi khách hàng cần kiểm tra sức khỏe thiết bị di động trong kịch bản ZTNA."
-      ],
-      discoveryQuestions: [
-        "Nhân viên và cấp quản lý hiện có sử dụng điện thoại cá nhân để đọc email công việc hoặc phê duyệt giao dịch nội bộ không?",
-        "Nếu điện thoại của nhân viên bị mất hoặc nhiễm ứng dụng độc hại, đội IT có khả năng xóa riêng vùng dữ liệu công ty từ xa mà không đụng chạm dữ liệu cá nhân không?",
-        "Doanh nghiệp hiện đã có sẵn công cụ MDM (như Microsoft Intune) chỉ cần bổ sung lớp chống mối đe dọa di động (MTD) hay cần cả bộ quản trị lẫn bảo mật?"
-      ],
-      licensingNote:
-        "Độc lập (Mobile Threat Defense / Mobile Device Management / Sophos Mobile) tính theo User hoặc Thiết bị; thuê bao 1–3 năm hoặc MSP Flex hàng tháng."
+        "Theo User hoặc Thiết bị (1–3 năm hoặc MSP Flex hàng tháng)."
     }
   },
   {
@@ -299,28 +260,15 @@ window.SP.PRODUCTS_LEFT = [
     syncStory:
       "Khi triển khai Sophos AP6 cùng Sophos Switch và Sophos Firewall trên cùng nền tảng Sophos Fusion, đội ngũ IT theo dõi được toàn bộ đường đi từ kết nối Wi-Fi đến cổng Switch và biên Firewall, giúp xử lý sự cố và áp dụng phân tách VLAN mạng khách – nội bộ nhất quán.",
     licensing: {
-      model: "Phần cứng + Gói dịch vụ quản trị Cloud",
+      model: "Phần cứng + Dịch vụ quản trị Cloud",
       packages: [
-        "Phần cứng Access Point Sophos AP6 Series (Wi-Fi 6 / 6E trong nhà và ngoài trời)",
-        "Sophos AP6 Support and Services (thuê bao quản trị SSID/VLAN tập trung trên Sophos Fusion và hỗ trợ kỹ thuật)"
+        "Phần cứng Access Point Sophos AP6 Series (Wi-Fi 6 / 6E trong nhà & ngoài trời)",
+        "Sophos AP6 Support and Services (quản trị SSID/VLAN trên Sophos Fusion & hỗ trợ)"
       ],
       prerequisites:
-        "Không bắt buộc có Sophos Firewall. Cần gói AP6 Support and Services tương ứng với từng Access Point để quản trị cấu hình qua Sophos Fusion.",
+        "Không bắt buộc Firewall; cần AP6 Support and Services để quản trị trên Sophos Fusion.",
       metric:
-        "Mua phần cứng một lần + thuê bao AP6 Support and Services theo từng Access Point (1–3 năm) hoặc MSP Flex hàng tháng."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Đưa vào cấu hình trọn bộ mạng chi nhánh gồm Sophos Firewall + Sophos Switch + Sophos AP6 Series.",
-        "Phù hợp để đối tác MSP cung cấp dịch vụ quản trị mạng Wi-Fi định kỳ cho chuỗi khách hàng đa điểm."
-      ],
-      discoveryQuestions: [
-        "Doanh nghiệp có nhiều văn phòng hoặc chi nhánh cần quản lý hệ thống Wi-Fi tập trung mà không muốn đầu tư controller vật lý tại từng điểm không?",
-        "Mạng Wi-Fi cho nhân viên, thiết bị IoT và khách vãng lai hiện đang được tách VLAN và xác thực như thế nào?",
-        "Phòng ban IT có gặp khó khăn khi phải dùng nhiều công cụ riêng rẽ để quản trị Firewall, Switch và Wi-Fi không?"
-      ],
-      licensingNote:
-        "Phần cứng AP6 mua một lần + thuê bao AP6 Support and Services theo từng Access Point (1–3 năm) hoặc MSP Flex hàng tháng."
+        "Mua phần cứng một lần + thuê bao theo Access Point (1–3 năm hoặc MSP Flex)."
     }
   },
   {
@@ -385,28 +333,15 @@ window.SP.PRODUCTS_LEFT = [
     syncStory:
       "Sophos Workspace Protection có thể triển khai độc lập cho người dùng Hybrid/BYOD; khi dùng cùng Sophos Endpoint hoặc Sophos Mobile, ZTNA kiểm tra thêm trạng thái sức khỏe thiết bị trước khi cho phép truy cập ứng dụng nội bộ, đồng thời kết nối với ITDR và AI Defense để tăng cường kiểm soát danh tính và dữ liệu trên trình duyệt.",
     licensing: {
-      model: "Độc lập (Standalone Bundle) hoặc Gói kết hợp Endpoint",
+      model: "Độc lập (Standalone) hoặc Bundle Endpoint",
       packages: [
-        "Sophos Workspace Protection (gói gộp: Sophos Protected Browser, Sophos ZTNA, Sophos DNS Protection for Endpoints và Email Monitoring System)",
-        "Bundle kết hợp: Sophos Endpoint Plus Workspace Protection"
+        "Sophos Workspace Protection (Protected Browser, ZTNA, DNS Protection & EMS)",
+        "Bundle: Sophos Endpoint Plus Workspace Protection"
       ],
       prerequisites:
-        "Triển khai độc lập, không bắt buộc mua Sophos Firewall trước. Khi dùng cùng Sophos Endpoint sẽ kết hợp thêm tín hiệu trạng thái thiết bị cho chính sách truy cập ZTNA.",
+        "Triển khai độc lập, không cần Sophos Firewall (thêm Endpoint để kiểm tra sức khỏe ZTNA).",
       metric:
-        "Tính theo User (dựa trên số người dùng xác thực trình duyệt, ZTNA hoặc thiết bị cài DNS agent); thuê bao năm hoặc MSP Flex."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Đề xuất gói kết hợp Sophos Endpoint Plus Workspace Protection cho khách hàng muốn bảo vệ đồng bộ từ thiết bị đầu cuối đến trình duyệt và ZTNA cho nhân sự làm việc từ xa.",
-        "Thay thế VPN truy cập từ xa cũ hoặc đề xuất như phương án gọn nhẹ khi khách hàng cân nhắc chi phí và độ phức tạp của SASE truyền thống."
-      ],
-      discoveryQuestions: [
-        "Khi nhà thầu ngoài hoặc nhân viên dùng máy cá nhân truy cập ứng dụng web/SaaS nội bộ, công ty kiểm soát việc tải tệp hoặc sao chép dữ liệu như thế nào?",
-        "Người dùng có đang gặp tình trạng VPN chậm, khó kết nối hoặc rủi ro lộ cổng VPN trên Internet không?",
-        "Doanh nghiệp đã đánh giá các giải pháp SASE/SSE nhưng thấy chi phí hoặc quy trình triển khai quá phức tạp so với quy mô đội IT chưa?"
-      ],
-      licensingNote:
-        "Gói độc lập hoặc bundle Sophos Endpoint Plus Workspace Protection; tính theo User (thuê bao năm hoặc MSP Flex)."
+        "Tính theo User (thuê bao năm hoặc MSP Flex hàng tháng)."
     }
   },
   {
@@ -473,25 +408,12 @@ window.SP.PRODUCTS_LEFT = [
     licensing: {
       model: "Độc lập (Standalone) hoặc Bổ sung cho XDR/MDR",
       packages: [
-        "Sophos ITDR (Identity Threat Detection and Response) — giám sát bất thường danh tính, 160+ bài kiểm tra cấu hình mỗi 2 giờ và đánh giá rủi ro tài khoản hằng ngày"
+        "Sophos ITDR (giám sát Entra ID / AD, 160+ kiểm tra mỗi 2 giờ, AI risk scoring)"
       ],
       prerequisites:
-        "Có thể mua độc lập (không bắt buộc phải có XDR/MDR trước). Yêu cầu kỹ thuật: môi trường sử dụng Microsoft Entra ID (P1/P2) hoặc Active Directory tại chỗ.",
+        "Mua độc lập (không cần XDR/MDR); yêu cầu Entra ID (P1/P2) hoặc On-prem AD.",
       metric:
-        "Tính theo số lượng User trong hệ thống định danh được bảo vệ; thuê bao năm hoặc MSP Flex."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Bán độc lập cho khách hàng Microsoft 365 đang lo ngại rủi ro tài khoản, hoặc bán kèm vào gói Sophos XDR / MDR / MDR Plus hiện hữu.",
-        "Kết hợp cùng Sophos Managed Risk để bao phủ đồng bộ từ lỗ hổng hạ tầng đến lỗ hổng cấu hình định danh."
-      ],
-      discoveryQuestions: [
-        "Nếu kẻ tấn công thu được mật khẩu và cookie phiên đăng nhập của nhân viên, hệ thống hiện tại mất bao lâu để phát hiện hành vi sử dụng trái phép?",
-        "Đội ngũ IT có công cụ tự động rà soát sai lệch cấu hình và tài khoản dư thừa đặc quyền trên Active Directory hoặc Microsoft Entra ID định kỳ mỗi vài giờ không?",
-        "Khách hàng hiện đang sử dụng gói Microsoft Entra ID P1/P2 hay Active Directory nội bộ?"
-      ],
-      licensingNote:
-        "Mua độc lập hoặc bổ sung cho XDR/MDR; tính theo User định danh (yêu cầu Entra ID P1/P2 hoặc On-prem AD)."
+        "Theo User định danh được bảo vệ (thuê bao năm hoặc MSP Flex)."
     }
   },
   {
@@ -553,26 +475,13 @@ window.SP.PRODUCTS_LEFT = [
     licensing: {
       model: "Gói bổ sung (Add-on)",
       packages: [
-        "Sophos Next-Gen SIEM — mở rộng thu thập log đa nguồn (500+ tích hợp), tùy chỉnh phân tích, báo cáo kiểm toán và lưu trữ 13 tháng tiêu chuẩn trên Unified Context Lake",
-        "Tùy chọn: Gói mở rộng thời gian lưu trữ dữ liệu 3, 5, 7 hoặc 10 năm (Data Retention Add-on)"
+        "Sophos Next-Gen SIEM (500+ nguồn tích hợp, lưu trữ 13 tháng tiêu chuẩn)",
+        "Data Retention Add-on (tùy chọn): mở rộng 3, 5, 7 hoặc 10 năm"
       ],
       prerequisites:
-        "Bắt buộc có gói nền tảng Sophos XDR hoặc Sophos MDR / MDR Plus trước; không bán độc lập. Tổng số license Next-Gen SIEM phải khớp toàn bộ User và Server của gói XDR/MDR nền tảng.",
+        "Bắt buộc có Sophos XDR hoặc MDR / MDR Plus trước (khớp tổng User & Server).",
       metric:
-        "Tính theo số lượng User và Server khớp gói XDR hoặc MDR / MDR Plus thay vì tính phí đơn thuần theo dung lượng GB log/ngày."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Đề xuất nâng cấp cho khách hàng đang dùng Sophos XDR hoặc Sophos MDR / MDR Plus khi phát sinh yêu cầu lưu trữ log từ 13 tháng đến 3–10 năm và hợp nhất log bên thứ ba.",
-        "Giới thiệu cho khách hàng muốn đơn giản hóa chi phí SIEM theo User/Server thay cho các hợp đồng SIEM tính theo GB/ngày khó dự báo."
-      ],
-      discoveryQuestions: [
-        "Theo tiêu chuẩn kiểm toán như ISO 27001 hoặc PCI-DSS, doanh nghiệp hiện cần lưu giữ nhật ký an toàn thông tin trong 13 tháng hay mở rộng lên 3, 5, 7 hoặc 10 năm?",
-        "Hệ thống SIEM hoặc thu thập log hiện tại đang tính phí theo dung lượng GB/ngày hay theo thiết bị, và có từng bị giới hạn nguồn log để tiết kiệm ngân sách không?",
-        "Khách hàng có đang tìm cách hợp nhất log kiểm toán với dữ liệu điều tra XDR/MDR trên một nền tảng chung để giảm tải vận hành không?"
-      ],
-      licensingNote:
-        "Add-on bắt buộc có Sophos XDR hoặc Sophos MDR / MDR Plus; tính theo User & Server khớp gói nền tảng (lưu trữ 13 tháng chuẩn, tùy chọn 3–10 năm)."
+        "Theo User và Server khớp gói XDR/MDR (không tính theo GB log/ngày)."
     }
   },
   {
@@ -631,27 +540,14 @@ window.SP.PRODUCTS_LEFT = [
     syncStory:
       "Sophos CISO Advantage vận hành độc lập trên Sophos Fusion và có thể khai thác thêm tín hiệu từ Sophos Managed Risk, ITDR, AI Defense, XDR / MDR và Next-Gen SIEM, qua đó cập nhật mức độ tuân thủ NIST CSF, ISO 27001, CIS v8 dựa trên dữ liệu thực tế thay vì tổng hợp bảng tính thủ công.",
     licensing: {
-      model: "Độc lập (Standalone — Thuê bao theo User)",
+      model: "Độc lập (Standalone)",
       packages: [
-        "Sophos CISO Advantage — hỗ trợ đánh giá hiện trạng bảo mật, đối chiếu khung chuẩn (NIST CSF, ISO 27001, CIS v8) và xây dựng lộ trình giảm thiểu rủi ro"
+        "Sophos CISO Advantage (NIST CSF, ISO 27001, CIS v8 & lộ trình rủi ro vCISO)"
       ],
       prerequisites:
-        "Không yêu cầu bắt buộc sản phẩm Sophos nền tảng trước (Prerequisite: N/A). Vận hành trên nền tảng Sophos Fusion và khai thác thêm tín hiệu khi doanh nghiệp có sẵn giải pháp Sophos.",
+        "Độc lập (không yêu cầu gói nền tảng); tự khai thác thêm tín hiệu Sophos sẵn có.",
       metric:
-        "Tính theo User (thuê bao năm cho tổ chức hoặc MSP Flex hàng tháng cho đối tác cung cấp dịch vụ tư vấn vCISO)."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Có thể khởi điểm độc lập như công cụ đánh giá khoảng trống tuân thủ (NIST/ISO/CIS v8) trước khi đề xuất các giải pháp kỹ thuật như Managed Risk, MDR / MDR Plus, ITDR hoặc Next-Gen SIEM.",
-        "Kết hợp cùng Sophos Managed Risk và Sophos MDR / MDR Plus để xây dựng gói dịch vụ tư vấn vCISO định kỳ cho khách hàng Mid-Market."
-      ],
-      discoveryQuestions: [
-        "Khi Ban Giám Đốc hỏi về mức độ đáp ứng ISO 27001 hoặc NIST CSF hiện tại của doanh nghiệp, bộ phận IT đang tổng hợp báo cáo bằng cách nào?",
-        "Tổ chức có gặp khó khăn về nguồn lực CISO chuyên trách để định hướng lộ trình đầu tư an toàn thông tin dài hạn không?",
-        "Đối với MSP/Partner: Anh/chị có đang tìm nền tảng giúp chuẩn hóa dữ liệu đánh giá rủi ro cho các buổi họp QBR và dịch vụ vCISO hàng tháng không?"
-      ],
-      licensingNote:
-        "Độc lập — tính theo User (thuê bao năm hoặc MSP Flex hàng tháng); không bắt buộc gói Sophos nền tảng trước."
+        "Theo User (thuê bao năm hoặc MSP Flex hàng tháng cho vCISO)."
     }
   }
 ];

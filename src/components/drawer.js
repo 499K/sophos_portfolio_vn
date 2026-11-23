@@ -157,7 +157,6 @@ window.SP = window.SP || {};
     var syncIds = (Array.isArray(product.synchronizedWith) ? product.synchronizedWith : []).filter(function (id) {
       return prereqIds.indexOf(id) === -1;
     });
-    var partnerKit = product.partnerKit || {};
     var lic = product.licensing && typeof product.licensing === 'object' ? product.licensing : null;
 
     var sec1Html =
@@ -274,19 +273,18 @@ window.SP = window.SP || {};
         ucCardsHtml +
       '</section>';
 
-    // Section 05: Mô hình Cấp phép (Licensing & Điều kiện triển khai) — always visible
+    // Section 05: Cấp phép (Licensing) — compact layout
+    var licHeadBadgeHtml = '';
     var licBodyHtml = '';
     if (lic) {
       var licMeta = classifyLicensingModel(lic);
       var packages = Array.isArray(lic.packages) ? lic.packages : [];
       var prereqText = lic.prerequisites || 'Không yêu cầu gói Sophos khác.';
       var isStrictPrereq = prereqIds.length > 0 || licMeta.cls === 'is-addon' || (/bắt buộc/i.test(prereqText) && !/không\s+(?:yêu cầu\s+)?bắt buộc/i.test(prereqText));
-      var metricText = lic.metric || partnerKit.licensingNote || 'Liên hệ đối tác phân phối để nhận thông tin tính phí chi tiết.';
+      var metricText = lic.metric || 'Theo User/Server hoặc thiết bị (1–3 năm / MSP Flex).';
 
+      licHeadBadgeHtml = '<span class="sp-lic-model-badge ' + licMeta.cls + '">' + esc(licMeta.fullLabel) + '</span>';
       licBodyHtml =
-        '<div class="sp-lic-model-row">' +
-          '<span class="sp-lic-model-badge ' + licMeta.cls + '">' + esc(licMeta.fullLabel) + '</span>' +
-        '</div>' +
         (packages.length
           ? '<div class="sp-lic-block">' +
               '<div class="sp-lic-sub-label">Các gói cấp phép</div>' +
@@ -295,57 +293,36 @@ window.SP = window.SP || {};
               '</ul>' +
             '</div>'
           : '') +
-        '<div class="sp-lic-prereq-box' + (isStrictPrereq ? ' is-strict' : '') + '">' +
-          '<div class="sp-lic-sub-label">Điều kiện / Yêu cầu gói nền tảng</div>' +
-          '<p>' + esc(prereqText) + '</p>' +
-        '</div>' +
-        '<div class="sp-lic-metric-box">' +
-          '<div class="sp-lic-sub-label">Đơn vị tính phí</div>' +
-          '<p>' + esc(metricText) + '</p>' +
+        '<div class="sp-lic-meta-grid">' +
+          '<div class="sp-lic-prereq-box' + (isStrictPrereq ? ' is-strict' : '') + '">' +
+            '<div class="sp-lic-sub-label">Điều kiện</div>' +
+            '<p>' + esc(prereqText) + '</p>' +
+          '</div>' +
+          '<div class="sp-lic-metric-box">' +
+            '<div class="sp-lic-sub-label">Tính phí</div>' +
+            '<p>' + esc(metricText) + '</p>' +
+          '</div>' +
         '</div>';
     } else {
       licBodyHtml =
-        '<div class="sp-lic-metric-box">' +
-          '<div class="sp-lic-sub-label">Đơn vị tính phí &amp; Cấp phép</div>' +
-          '<p>' + esc(partnerKit.licensingNote || 'Liên hệ đối tác phân phối Sophos để nhận chi tiết cấu trúc cấp phép.') + '</p>' +
+        '<div class="sp-lic-meta-grid">' +
+          '<div class="sp-lic-metric-box">' +
+            '<div class="sp-lic-sub-label">Tính phí</div>' +
+            '<p>Liên hệ đối tác phân phối Sophos để nhận chi tiết cấu trúc cấp phép.</p>' +
+          '</div>' +
         '</div>';
     }
 
     var sec5Html =
       '<section class="sp-drawer-section sp-licensing-section">' +
-        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">05</span> Mô hình Cấp phép (Licensing &amp; Điều kiện triển khai)</h3>' +
+        '<div class="sp-lic-header-row">' +
+          '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">05</span> Cấp phép (Licensing)</h3>' +
+          licHeadBadgeHtml +
+        '</div>' +
         licBodyHtml +
       '</section>';
 
-    // Section 06: Tư vấn Mở rộng & Câu hỏi Khai thác — collapsible <details open>
-    var crossSell = Array.isArray(partnerKit.crossSellUpsell) ? partnerKit.crossSellUpsell : [];
-    var questions = Array.isArray(partnerKit.discoveryQuestions) ? partnerKit.discoveryQuestions : [];
-    var sec6Html =
-      '<details class="sp-drawer-section sp-advisory-section" open>' +
-        '<summary class="sp-advisory-summary">' +
-          '<span class="sp-advisory-summary-left">' +
-            '<span class="sp-sec-index">06</span>' +
-            '<span>Tư vấn Mở rộng &amp; Câu hỏi Khai thác</span>' +
-          '</span>' +
-          '<span class="sp-advisory-chevron" aria-hidden="true">▾</span>' +
-        '</summary>' +
-        '<div class="sp-advisory-body">' +
-          '<div class="sp-partner-block">' +
-            '<h4>Gợi ý kết hợp &amp; mở rộng</h4>' +
-            (crossSell.length
-              ? '<ul class="sp-partner-list">' + crossSell.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>'
-              : '<p class="sp-drawer-muted">Chưa có gợi ý kết hợp.</p>') +
-          '</div>' +
-          '<div class="sp-partner-block">' +
-            '<h4>Câu hỏi khảo sát nhu cầu</h4>' +
-            (questions.length
-              ? '<ol class="sp-partner-questions">' + questions.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>'
-              : '<p class="sp-drawer-muted">Chưa có câu hỏi khảo sát.</p>') +
-          '</div>' +
-        '</div>' +
-      '</details>';
-
-    return sec1Html + sec2Html + sec3Html + sec4Html + sec5Html + sec6Html;
+    return sec1Html + sec2Html + sec3Html + sec4Html + sec5Html;
   }
 
   function splitMetricDisplay(metricStr) {
@@ -416,18 +393,8 @@ window.SP = window.SP || {};
       '</section>';
 
     html +=
-      '<section class="sp-drawer-section sp-partner-kit-card">' +
-        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">04</span> Lưu ý khi giới thiệu kiến trúc</h3>' +
-        '<div class="sp-partner-kit-header">' +
-          '<span class="sp-partner-kit-pill">ĐỊNH HƯỚNG TƯ VẤN</span>' +
-          '<span class="sp-partner-kit-sub">Cách trình bày giá trị trong kiến trúc Sophos Fusion</span>' +
-        '</div>' +
-        '<p class="sp-partner-pitch-text">' + esc(layer.partnerPitch || 'Nhấn mạnh khả năng chia sẻ ngữ cảnh và phối hợp giữa các lớp kiểm soát thay vì vận hành rời rạc.') + '</p>' +
-      '</section>';
-
-    html +=
       '<section class="sp-drawer-section">' +
-        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">05</span> Sản phẩm tiêu biểu trong lớp lõi</h3>' +
+        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">04</span> Sản phẩm tiêu biểu trong lớp lõi</h3>' +
         renderProductChips(relatedIds, products, categories) +
       '</section>';
 

@@ -69,28 +69,14 @@ window.SP.PRODUCTS_RIGHT = [
     licensing: {
       model: "Độc lập (Standalone)",
       packages: [
-        "Sophos Endpoint (User — bảo vệ máy trạm Windows, macOS, Linux với Deep Learning AI, CryptoGuard, Exploit Prevention, Adaptive Attack Protection)",
-        "Sophos Endpoint – Server (phiên bản chuyên biệt cho máy chủ Windows/Linux)",
-        "Sophos Endpoint 100 (gói giá cố định tối giản cho doanh nghiệp nhỏ đến 100 người dùng và tối đa 10 máy chủ)",
-        "Gói kết hợp tùy chọn: Sophos Endpoint Plus Workspace Protection"
+        "Sophos Endpoint – User / Server (máy trạm Windows, macOS, Linux & máy chủ)",
+        "Sophos Endpoint 100 (tối đa 100 User và 10 Server)",
+        "Bundle: Sophos Endpoint Plus Workspace Protection"
       ],
       prerequisites:
-        "Không yêu cầu gói Sophos khác; là nền tảng cơ sở nếu muốn nâng cấp lên EDR, XDR hoặc MDR.",
+        "Không yêu cầu gói Sophos khác; là nền tảng nâng cấp lên EDR, XDR hoặc MDR.",
       metric:
-        "Tính theo User (máy trạm) và theo Server riêng biệt; thuê bao 1–3 năm hoặc MSP Flex hàng tháng."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Nâng cấp từ Sophos Endpoint lên Sophos EDR, Sophos XDR hoặc Sophos MDR / MDR Plus khi khách hàng cần điều tra sâu hoặc giám sát 24/7.",
-        "Kết hợp Sophos Firewall để kích hoạt Synchronized Security Heartbeat™, hoặc bổ sung Sophos Workspace Protection cho nhân sự hybrid."
-      ],
-      discoveryQuestions: [
-        "Hiện tại doanh nghiệp đang dùng giải pháp AV/EPP nào và mất bao lâu để phát hiện nếu một máy trạm bị nhiễm ransomware vào ban đêm?",
-        "Nếu một nhân viên bấm nhầm tệp đính kèm độc hại, hệ thống hiện tại có tự động khôi phục dữ liệu bị mã hóa và cô lập máy đó khỏi mạng nội bộ không?",
-        "Đội ngũ IT có gặp khó khăn khi kiểm soát tình trạng bật/tắt tính năng bảo mật trên nhiều máy tính làm việc từ xa không?"
-      ],
-      licensingNote:
-        "Độc lập — tính theo User (Sophos Endpoint / Endpoint 100) và Server riêng biệt (1–3 năm hoặc MSP Flex); nền tảng nâng cấp lên EDR/XDR/MDR."
+        "Theo User và Server riêng biệt (1–3 năm hoặc MSP Flex hàng tháng)."
     }
   },
   {
@@ -157,29 +143,14 @@ window.SP.PRODUCTS_RIGHT = [
     licensing: {
       model: "Phần cứng / Máy ảo + Gói thuê bao",
       packages: [
-        "Thiết bị XGS Series (hoặc Virtual / Cloud instance) + Base License (Firewall, Routing, VPN, HA)",
-        "Standard Protection (Network Protection, Web Protection, Enhanced Support)",
-        "Xstream Protection (bao gồm Standard + Zero-Day Protection, Central Orchestration, DNS Protection)",
-        "Xstream Protection Plus / Xstream Plus (bổ sung lưu trữ log báo cáo 1 năm và Workspace Protection tùy theo dòng thiết bị)",
+        "Phần cứng XGS Series (Gen 2) / Virtual / Cloud + Base License (Firewall, VPN, HA)",
+        "Standard Protection · Xstream Protection · Xstream Protection Plus",
         "Module tùy chọn: Email Protection, Webserver Protection (WAF)"
       ],
       prerequisites:
-        "Triển khai độc lập, không bắt buộc sản phẩm khác. Để bật Synchronized Security Heartbeat™ cần có thêm Sophos Endpoint.",
+        "Triển khai độc lập; kết hợp thêm Sophos Endpoint để bật Security Heartbeat™.",
       metric:
-        "Tính theo từng thiết bị phần cứng (XGS) hoặc cấu hình vCPU/RAM (Virtual/Cloud); thuê bao 1–3 năm."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Kết hợp Sophos Switch & Sophos Wireless tạo thành bộ hạ tầng mạng chi nhánh đồng bộ quản lý chung trên Sophos Fusion.",
-        "Bổ sung Sophos Endpoint để kích hoạt Security Heartbeat™ hoặc kết hợp Sophos NDR nhằm giám sát sâu lưu lượng Đông-Tây nội bộ."
-      ],
-      discoveryQuestions: [
-        "Hệ thống tường lửa hiện tại có bị sụt giảm thông lượng khi bật giải mã HTTPS/TLS 1.3 và IPS cùng lúc không?",
-        "Khi một máy tính trong mạng LAN có dấu hiệu nhiễm mã độc, tường lửa hiện tại có tự biết để cắt luồng kết nối của máy đó sang vùng máy chủ không?",
-        "Việc cấu hình VPN và giám sát đường truyền giữa trụ sở với các chi nhánh có đang tốn nhiều nhân lực vận hành tại chỗ không?"
-      ],
-      licensingNote:
-        "Phần cứng XGS (Gen 2) hoặc Virtual/Cloud + gói thuê bao Standard Protection, Xstream Protection hoặc Xstream Protection Plus (1–3 năm)."
+        "Theo thiết bị XGS hoặc cấu hình vCPU/RAM (thuê bao 1–3 năm)."
     }
   },
   {
@@ -239,30 +210,16 @@ window.SP.PRODUCTS_RIGHT = [
     syncStory:
       "Khi kẻ tấn công sử dụng mật khẩu bị lộ đăng nhập bất thường qua Microsoft Entra ID ngoài giờ làm việc, ITDR và Endpoint cùng gửi tín hiệu vào Unified Context Lake. Agentic AI hỗ trợ tương quan chuỗi tấn công nhanh chóng, sau đó chuyên gia Sophos MDR chủ động vô hiệu hóa phiên đăng nhập, cô lập thiết bị và khóa tài khoản trước khi mã độc kịp kích hoạt.",
     licensing: {
-      model: "Độc lập (Dịch vụ quản lý 24/7 — đã bao gồm lớp Endpoint/XDR)",
+      model: "Độc lập (Dịch vụ 24/7 — đã gồm Endpoint/XDR)",
       packages: [
-        "Sophos MDR (giám sát 24/7, săn tìm mối đe dọa, cô lập chủ động và hướng dẫn đội ngũ IT xử lý)",
-        "Sophos MDR Plus (bổ sung xử lý sự cố đầu–cuối không giới hạn giờ bởi chuyên gia Sophos, Incident Response Lead chuyên trách, cam kết SLT và Breach Protection Warranty lên đến $1 triệu theo điều kiện áp dụng)",
-        "Sophos MDR / MDR Plus – Server (phiên bản tương ứng cho máy chủ)",
-        "Tích hợp sẵn 500+ nguồn telemetry bên thứ ba và lưu trữ mặc định 90 ngày (tùy chọn mở rộng lưu trữ 1 năm hoặc bổ sung Sophos Next-Gen SIEM)"
+        "Sophos MDR (giám sát & ứng cứu 24/7, 500+ tích hợp, lưu trữ 90 ngày)",
+        "Sophos MDR Plus (thêm xử lý sự cố không giới hạn giờ, IR Lead, SLT & Warranty tới $1 triệu)",
+        "Sophos MDR / MDR Plus – Server (phiên bản cho máy chủ)"
       ],
       prerequisites:
-        "Không bắt buộc mua riêng Endpoint hay XDR trước (công nghệ nền đã đi kèm dịch vụ). Hỗ trợ dùng với Sophos Endpoint hoặc giải pháp endpoint bên thứ ba tương thích.",
+        "Không cần mua riêng Endpoint/XDR (hỗ trợ cả endpoint hãng thứ ba tương thích).",
       metric:
-        "Tính theo User và theo Server riêng biệt; thuê bao 1–3 năm hoặc MSP Flex hàng tháng."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Nâng cấp từ Sophos Endpoint/XDR lên Sophos MDR hoặc Sophos MDR Plus để giải quyết bài toán thiếu nhân sự trực đêm và cuối tuần.",
-        "Bổ sung add-on Sophos Managed Risk (yêu cầu có MDR trước) để rà soát lỗ hổng chủ động và Sophos Next-Gen SIEM để lưu trữ log dài hạn phục vụ kiểm toán."
-      ],
-      discoveryQuestions: [
-        "Ai là người chịu trách nhiệm kiểm tra và xử lý cảnh báo bảo mật nếu cuộc tấn công xảy ra lúc 2 giờ sáng hoặc dịp nghỉ lễ?",
-        "Doanh nghiệp đang dùng nhiều công cụ từ các hãng khác nhau — đội IT có bị quá tải vì phải ghép nối cảnh báo thủ công không?",
-        "Nếu xảy ra sự cố xâm nhập thực tế, chi phí thuê đội ứng cứu sự cố (IR Retainer) bên ngoài và thời gian gián đoạn kinh doanh sẽ là bao nhiêu?"
-      ],
-      licensingNote:
-        "Độc lập (bao gồm sẵn Endpoint/XDR, 500+ tích hợp) — tính theo User và Server cho gói Sophos MDR hoặc Sophos MDR Plus (1–3 năm hoặc MSP Flex)."
+        "Theo User và Server riêng biệt (1–3 năm hoặc MSP Flex hàng tháng)."
     }
   },
   {
@@ -329,27 +286,14 @@ window.SP.PRODUCTS_RIGHT = [
     licensing: {
       model: "Độc lập (Standalone)",
       packages: [
-        "Sophos Email (gói tiêu chuẩn: lọc spam/mã độc, quét mã QR, AI phát hiện phishing/BEC bằng NLP, Cloud Sandbox, kiểm tra URL Time-of-Click, DLP và tích hợp XDR/MDR)",
-        "Sophos Email Plus (gói nâng cao: bổ sung tích hợp sẵn DMARC Manager bảo vệ tên miền, lưu trữ lịch sử thư & vùng cách ly 90 ngày, Message Replay, Outbound DKIM và BATV)",
-        "Add-on tùy chọn: Portal Encryption (mã hóa cổng web tùy biến thương hiệu), DMARC Manager (cho gói Sophos Email tiêu chuẩn), Sophos Phish Threat"
+        "Sophos Email (tiêu chuẩn: Phishing/BEC, quét QR, Sandbox, Time-of-Click URL, DLP)",
+        "Sophos Email Plus (thêm DMARC Manager, lưu & cách ly 90 ngày, Message Replay, Outbound DKIM, BATV)",
+        "Add-on: Portal Encryption, DMARC Manager, Sophos Phish Threat"
       ],
       prerequisites:
-        "Không yêu cầu sản phẩm Sophos khác; tích hợp với Microsoft 365, Google Workspace hoặc hệ thống email tại chỗ.",
+        "Không yêu cầu sản phẩm Sophos khác (hỗ trợ M365, Google Workspace & On-prem).",
       metric:
-        "Tính theo số lượng Mailbox / User (không tính phí alias hoặc distribution list); thuê bao 1–3 năm hoặc MSP Flex hàng tháng."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Gói nền tảng phổ biến cho doanh nghiệp SMB: kết hợp Endpoint + Firewall + Email.",
-        "Bổ sung Sophos ITDR (giám sát tài khoản Entra ID/M365 sau bước phishing) hoặc Sophos Phish Threat (diễn tập và đào tạo nhận thức người dùng)."
-      ],
-      discoveryQuestions: [
-        "Nhân viên công ty có hay nhận được email giả mạo lãnh đạo, đối tác yêu cầu chuyển khoản hoặc đổi thông tin thanh toán không?",
-        "Bộ lọc mặc định của Microsoft 365/Google Workspace hiện có đang để lọt email chứa mã QR lừa đảo hoặc link chuyển hướng tinh vi không?",
-        "Nếu phát hiện một email lừa đảo đã nằm trong hộp thư của nhiều nhân viên, bộ phận IT mất bao lâu để rà soát và thu hồi thủ công?"
-      ],
-      licensingNote:
-        "Độc lập — tính theo số lượng Mailbox / User (không tính alias/distribution list) cho gói Sophos Email hoặc Sophos Email Plus (1–3 năm hoặc MSP Flex)."
+        "Theo Mailbox / User (không tính phí alias/DL); 1–3 năm hoặc MSP Flex."
     }
   },
   {
@@ -411,25 +355,12 @@ window.SP.PRODUCTS_RIGHT = [
     licensing: {
       model: "Gói bổ sung (Add-on)",
       packages: [
-        "Sophos Managed Risk (Powered by Tenable) — đánh giá bề mặt tấn công (ASM) và ưu tiên lỗ hổng do đội ngũ Sophos hỗ trợ vận hành"
+        "Sophos Managed Risk (Powered by Tenable — EASM & ưu tiên lỗ hổng VPR)"
       ],
       prerequisites:
-        "Bắt buộc có thuê bao Sophos MDR hoặc Sophos MDR Plus trước; không bán độc lập. Số lượng license Managed Risk phải khớp tổng số User và Server của gói MDR hiện hữu.",
+        "Bắt buộc có Sophos MDR hoặc MDR Plus trước (khớp tổng User + Server).",
       metric:
-        "Tính theo tổng số User + Server khớp với gói MDR nền tảng (phạm vi quét tài sản mở rộng theo hạn mức quy định)."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Đề xuất bổ sung ngay cho khách hàng đang dùng Sophos MDR hoặc Sophos MDR Plus để vừa rà soát thu hẹp lỗ hổng, vừa giám sát phản ứng sự cố 24/7.",
-        "Kết hợp cùng Sophos CISO Advantage để chuyển danh sách lỗ hổng kỹ thuật thành lộ trình quản trị và báo cáo cho Ban Giám đốc."
-      ],
-      discoveryQuestions: [
-        "Lần gần nhất doanh nghiệp kiểm tra xem có cổng dịch vụ, máy chủ thử nghiệm hay tên miền cũ nào vô tình mở công khai ra internet là khi nào?",
-        "Khi một công cụ quét lỗ hổng trả về hàng nghìn CVE, đội ngũ IT dựa vào tiêu chí nào để biết lỗi nào cần vá trước?",
-        "Doanh nghiệp có cần báo cáo đánh giá lỗ hổng định kỳ để đáp ứng yêu cầu kiểm toán ISO 27001, PCI-DSS hoặc đối tác khách hàng lớn không?"
-      ],
-      licensingNote:
-        "Gói bổ sung (Add-on) — bắt buộc có thuê bao Sophos MDR hoặc Sophos MDR Plus trước và khớp tổng số User + Server của gói MDR hiện hữu."
+        "Theo tổng số User + Server khớp gói MDR nền tảng."
     }
   },
   {
@@ -488,28 +419,14 @@ window.SP.PRODUCTS_RIGHT = [
     syncStory:
       "Khi Sophos Endpoint chặn một tệp script PowerShell đáng ngờ, Sophos EDR ghi lại đầy đủ chuỗi hành vi trước đó để IT biết nhân viên đã tải tệp từ đâu, script đã gọi tới IP nào qua Sophos Firewall, và sử dụng Live Discover kiểm tra xem còn máy nào khác trong công ty từng chạy lệnh tương tự hay chưa.",
     licensing: {
-      model: "Độc lập (Gói nâng cấp tích hợp sẵn lớp Endpoint)",
+      model: "Độc lập (Nâng cấp gồm sẵn Endpoint)",
       packages: [
-        "Sophos EDR (User — đã tích hợp đầy đủ lớp bảo vệ Sophos Endpoint + công cụ điều tra, truy vết, săn tìm mối đe dọa và trợ lý AI)",
-        "Sophos EDR – Server (phiên bản dành cho máy chủ Windows/Linux)"
+        "Sophos EDR – User / Server (gồm sẵn Sophos Endpoint + điều tra RCA, Live Discover/Response, AI Assistant)"
       ],
       prerequisites:
-        "Không cần mua riêng Sophos Endpoint vì đã tích hợp sẵn trong gói. Khách hàng đang dùng Sophos Endpoint có thể nâng cấp trực tiếp qua license trên Sophos Fusion mà không cần cài lại agent.",
+        "Không cần mua riêng Endpoint; nâng cấp từ Endpoint qua license trên Sophos Fusion.",
       metric:
-        "Tính theo User và theo Server riêng biệt; thuê bao 1–3 năm hoặc MSP Flex hàng tháng."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Nâng cấp từ gói Sophos Endpoint cơ bản lên Sophos EDR cho các khách hàng có bộ phận IT chuyên trách.",
-        "Lộ trình mở rộng tiếp theo: sang Sophos XDR (với 500+ tích hợp đa nguồn) hoặc Sophos MDR / MDR Plus (khi cần đội ngũ Sophos trực 24/7)."
-      ],
-      discoveryQuestions: [
-        "Khi phần mềm diệt virus báo vừa chặn một mã độc, đội IT hiện có biết mã độc đó đi vào từ đâu và đã chạm tới những thư mục hay máy khác nào không?",
-        "Nếu một nhân viên ở chi nhánh xa gặp sự cố bảo mật, bộ phận IT mất bao lâu để kết nối kiểm tra và cô lập máy đó?",
-        "Đội ngũ IT có công cụ để rà soát nhanh toàn công ty xem có máy nào đang mở dịch vụ lạ hoặc chạy phiên bản phần mềm chứa lỗ hổng vừa công bố không?"
-      ],
-      licensingNote:
-        "Độc lập (tích hợp sẵn Sophos Endpoint) — tính theo User và Server riêng biệt; nâng cấp từ Sophos Endpoint qua license."
+        "Theo User và Server riêng biệt (1–3 năm hoặc MSP Flex hàng tháng)."
     }
   },
   {
@@ -571,25 +488,12 @@ window.SP.PRODUCTS_RIGHT = [
     licensing: {
       model: "Độc lập (Standalone) hoặc Bổ sung cho XDR/MDR",
       packages: [
-        "Sophos NDR (Network Detection and Response) — cảm biến mạng thụ động (máy ảo VMware/Hyper-V/KVM/AWS hoặc thiết bị chuyên dụng) giám sát lưu lượng nội bộ độc lập hoặc kết hợp XDR/MDR"
+        "Sophos NDR (Sensor máy ảo VMware/Hyper-V/KVM/AWS hoặc thiết bị phần cứng)"
       ],
       prerequisites:
-        "Không bắt buộc có Sophos XDR hay Sophos MDR trước (đã hỗ trợ triển khai độc lập trên Sophos Fusion). Yêu cầu hạ tầng máy ảo (hoặc thiết bị cảm biến) và cổng SPAN/TAP tại switch lõi.",
+        "Độc lập, không bắt buộc XDR/MDR trước; cần hạ tầng sensor & cổng SPAN/TAP.",
       metric:
-        "Tính theo User và Server (thuê bao 1–3 năm hoặc MSP Flex hàng tháng), triển khai độc lập hoặc khớp quy mô khi kết hợp Sophos XDR / MDR."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Đề xuất triển khai độc lập cho nhà máy sản xuất, y tế, tài chính hoặc văn phòng có nhiều thiết bị IoT/OT không cài được agent; hoặc kết hợp cùng Sophos XDR / MDR / MDR Plus để mở rộng điều tra đa miền.",
-        "Kết hợp cùng Sophos Switch và Firewall để tự động hóa bước cách ly khi phát hiện luồng mạng độc hại."
-      ],
-      discoveryQuestions: [
-        "Trong hạ tầng mạng của anh/chị có bao nhiêu thiết bị như camera, máy chấm công, thiết bị y tế hay máy sản xuất OT không thể cài phần mềm bảo mật?",
-        "Nếu kẻ tấn công đã vượt qua tường lửa biên và đang dò quét ngang giữa các VLAN nội bộ, hiện tại hệ thống nào đang giám sát lưu lượng East-West này?",
-        "Làm thế nào để đội ngũ an ninh phát hiện mã độc ẩn trong lưu lượng HTTPS mã hóa mà không làm nghẽn băng thông cốt lõi?"
-      ],
-      licensingNote:
-        "Độc lập (không cần XDR/MDR trước) hoặc kết hợp XDR/MDR — tính theo User & Server (yêu cầu cổng SPAN/TAP và hạ tầng triển khai cảm biến)."
+        "Theo User và Server (1–3 năm hoặc MSP Flex), độc lập hoặc khớp quy mô XDR/MDR."
     }
   },
   {
@@ -649,29 +553,15 @@ window.SP.PRODUCTS_RIGHT = [
     syncStory:
       "Một cuộc tấn công phối hợp bắt đầu từ email lừa đảo (Sophos Email), dẫn tới lộ mật khẩu trên Entra ID (ITDR), kết nối từ IP lạ qua Firewall và tạo luồng bất thường sang máy chủ (NDR). Sophos XDR gom 4 tín hiệu rời rạc thành một Case ưu tiên cao trên Unified Context Lake, cho phép chuyên viên SOC khóa tài khoản và cô lập máy trạm đồng thời.",
     licensing: {
-      model: "Độc lập (Nền tảng XDR hợp nhất — tích hợp công nghệ Secureworks)",
+      model: "Độc lập (Hợp nhất Secureworks Taegis™)",
       packages: [
-        "Sophos XDR (User — bao gồm Sophos Endpoint + Sophos EDR + tương quan đa miền trên Unified Context Lake với 500+ tích hợp)",
-        "Sophos XDR – Server (phiên bản dành cho máy chủ Windows/Linux)",
-        "Tùy chọn mở rộng: Sophos Next-Gen SIEM, Sophos AI Defense (và kết hợp đồng bộ với Sophos NDR)"
+        "Sophos XDR – User / Server (gồm Endpoint + EDR, 500+ tích hợp trên Unified Context Lake)",
+        "Mở rộng: Next-Gen SIEM, AI Defense và kết hợp đồng bộ Sophos NDR"
       ],
       prerequisites:
-        "Không yêu cầu mua riêng Endpoint/EDR trước (đã bao gồm trong gói). Là gói nền tảng cần có trước nếu muốn bổ sung Next-Gen SIEM hoặc AI Defense.",
+        "Không cần mua riêng Endpoint/EDR trước; là gói nền tảng cho Next-Gen SIEM hoặc AI Defense.",
       metric:
-        "Tính theo User và theo Server riêng biệt; thuê bao 1–3 năm hoặc MSP Flex hàng tháng."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Bổ sung add-on Sophos Next-Gen SIEM để mở rộng lưu trữ log dài hạn nhiều năm phục vụ kiểm toán, hoặc thêm AI Defense / kết hợp đồng bộ với Sophos NDR.",
-        "Chuyển đổi hoặc kết hợp cùng Sophos MDR / MDR Plus (Co-managed SOC) khi đội ngũ SOC nội bộ của khách hàng cần hỗ trợ trực đêm và cuối tuần."
-      ],
-      discoveryQuestions: [
-        "Mỗi ngày đội ngũ SOC/IT phải chuyển qua lại giữa bao nhiêu màn hình quản trị khác nhau để ghép nối một sự cố từ Email, Firewall, AD và Endpoint?",
-        "Tỷ lệ cảnh báo giả (false positives) hiện tại có đang khiến các chuyên viên mất nhiều thời gian sàng lọc hoặc bỏ sót dấu hiệu tấn công thực sự không?",
-        "Nếu chuyển sang dịch vụ giám sát bên ngoài hoặc nâng cấp lên SIEM dài hạn, hệ thống hiện tại có dùng chung được trên một nền tảng dữ liệu không?"
-      ],
-      licensingNote:
-        "Độc lập (gồm sẵn Sophos Endpoint/EDR + Secureworks, 500+ tích hợp) — tính theo User và Server; nền tảng cho Next-Gen SIEM hoặc AI Defense."
+        "Theo User và Server riêng biệt (1–3 năm hoặc MSP Flex hàng tháng)."
     }
   }
 ];

@@ -6,9 +6,37 @@ Tệp phân phối độc lập chạy Offline: `dist/Sophos-Portfolio-VN-Offlin
 
 ---
 
+## [2.5.1] - 2026-11-23
+
+*(Bản hiện tại — gắn tag `v2.5.1`, phát triển tiếp sau tag `v2.5.0`)*
+
+### Tính năng mới (Added)
+- **Thẻ phiên bản gọn trên Header & Tự động đồng bộ theo môi trường (`src/app.js`, `src/styles/base.css`, `scripts/build_offline.py`, `.github/workflows/deploy-pages.yml`)**:
+  - Gắn pill phiên bản nhỏ (`.sp-version-tag` / `#sp-version-tag`, tự ẩn khi bật `Thuyết trình (Fullscreen)`) cạnh badge `SOPHOS FUSION 2026` ở dòng phụ Header; hiển thị phiên bản gọn (vd `v2.5.1`) và rê chuột hiện tooltip chi tiết môi trường (*Online GitHub Pages* / *Bản Offline HTML* / *Bản Local*, short commit SHA và trạng thái chưa phát hành nếu có).
+  - Tự động đọc và nhúng `window.SP_APP_VERSION` & `window.SP_APP_META` khi build Offline (`build_offline.py`, hỗ trợ cờ `--release`), khi deploy GitHub Pages (`deploy-pages.yml`), cùng fallback về tham số `?v=` hoặc `DEFAULT_APP_VERSION` khi mở cục bộ (`index.html`), kèm API `SP.App.getBuildInfo()`.
+- **Thanh điều khiển Auto-Reveal ở chế độ Thuyết trình Toàn màn hình (`src/app.js`, `src/styles/base.css`)**:
+  - Thanh `#sp-presentation-bar` tự động trượt gọn lên mép trên (`sp-pres-peek-pill` mảnh ở giữa trên cùng), tự trượt xuống khi rê chuột sát mép trên (`clientY <= 18`) hoặc nhấn nút `#sp-pres-peek-btn`, giúp tối đa không gian trình chiếu.
+
+### Thay đổi & Cải tiến (Changed)
+- **Tràn viền `100vh` & Phóng to sơ đồ vòng tròn ~24% (`src/components/wheel.js`, `src/styles/wheel.css`, `src/styles/network3d.css`)**:
+  - Cắt gọn SVG `viewBox="120 26 1000 748"` (bỏ phần viền trống hai bên và trên/dưới trong SVG, chuẩn hóa lại tính tọa độ Hover Popover theo `VB_X/VB_Y/VB_W/VB_H`).
+  - Khóa chiều cao `.sp-wheel-pane` / `.sp-inspector-pane` và `.sp-wheel-stage` co giãn `flex: 1 1 0%` vừa khít `100vh`; bỏ `padding-top: 58px` ở `body.sp-presentation-mode` để Tab 1 & Tab 4 hiển thị tràn viền, cân đối hai cột không còn khoảng trống trên/dưới.
+- **Giữ chi tiết nội dung 4 mục đầu & thu gọn Mục `05 Cấp phép (Licensing)` (`src/data/products-*.js`, `taxonomy.js`, `comparisons.js`, `src/components/drawer.js`, `wheel.js`, `src/styles/catalog.css`)**:
+  - Giữ đầy đủ nội dung chi tiết cho `01 Định vị & Tổng quan`, `02 Điểm mạnh cốt lõi`, `03 Synchronized Security™` và `04 Use Cases thực tế` (cùng `4` vòng lõi và `4` bảng so sánh).
+  - Rút gọn câu chữ và gom Mục `05 Cấp phép (Licensing)` thành bố cục tinh gọn với `.sp-lic-header-row` và lưới 2 cột `.sp-lic-meta-grid` (*Điều kiện* | *Tính phí*, responsive `< 560px`).
+- **Đóng gói & Kiểm thử**: Cập nhật `README.md` và `scripts/validate.py` để kiểm tra cấu trúc 5 mục, `.sp-lic-meta-grid`, `viewBox="120 26 1000 748"`, tràn viền `100vh`, Auto-Reveal bar, thẻ phiên bản `.sp-version-tag` / đồng bộ 3 nguồn phiên bản / `SP.App.getBuildInfo()`, và assert âm toàn bộ khối nhắc bài đã gỡ.
+
+### Loại bỏ (Removed)
+- **Gỡ bỏ đồng bộ toàn bộ các khối nội dung kiểu "gợi ý / nhắc bài" trên toàn ứng dụng**:
+  - Xóa Mục `06 Tư vấn Mở rộng & Câu hỏi Khai thác` (`.sp-advisory-section`) và dữ liệu `partnerKit` (`crossSellUpsell`, `discoveryQuestions`, `licensingNote`) khỏi 16 giải pháp.
+  - Xóa Mục `04 Lưu ý khi giới thiệu kiến trúc` (`.sp-partner-kit-card`) và `partnerPitch` khỏi 4 vòng lõi Sophos Fusion.
+  - Xóa khung `Lưu ý tư vấn` (`partnerTakeaway`), hàng `Gợi ý kết hợp & mở rộng` (`is-partner-row`) và khung `Gợi ý triển khai` (`partnerTip`) trong Tab 3 (`So sánh Giải pháp`), kèm toàn bộ quy tắc CSS liên quan trong `src/styles/catalog.css`.
+
+---
+
 ## [2.5.0] - 2026-11-23
 
-*(Bản hiện tại — gắn tag `v2.5.0`, phát triển tiếp sau tag `v2.4.0`)*
+*(Gắn tag `v2.5.0`, phát triển tiếp sau tag `v2.4.0`)*
 
 ### Tính năng mới (Added)
 - **Mô hình 3 (`ztna-identity` — Triển khai Sophos ZTNA với Microsoft Entra ID & Active Directory)** trong `src/data/models/03-ztna-identity.js` (`1580 × 980`):

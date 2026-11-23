@@ -160,6 +160,20 @@ FORBIDDEN_MODE_TOKENS = [
     'data-drawer-action="edit-product"',
     'data-inspector-action="edit-product"',
     "SP.Studio",
+    "sp-advisory-section",
+    "sp-advisory-summary",
+    "sp-advisory-body",
+    "sp-partner-kit-card",
+    "sp-partner-kit-pill",
+    "sp-partner-callout",
+    "is-partner-row",
+    "Tư vấn Mở rộng",
+    "Câu hỏi khảo sát nhu cầu",
+    "Gợi ý kết hợp & mở rộng",
+    "Lưu ý khi giới thiệu kiến trúc",
+    "ĐỊNH HƯỚNG TƯ VẤN",
+    "Lưu ý tư vấn",
+    "Gợi ý triển khai",
 ]
 
 FORBIDDEN_DARK_HEXES = [
@@ -336,15 +350,36 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
         failures.append("src/styles/network3d.css: missing .sp-net3d-workspace.is-inspector-collapsed styling")
     if "border-bottom: none;" in wheel_css:
         failures.append("src/styles/wheel.css: found border-bottom: none; (must not clip Inspector Section 05 border)")
+    for base_tok in (".sp-pres-bar-inner", ".sp-pres-peek-pill", ".sp-presentation-bar.is-revealed", ".sp-version-tag"):
+        if base_tok not in base_css:
+            failures.append(f"src/styles/base.css: missing {base_tok} styling")
+
+    # Check 3-way version sync across src/app.js, CHANGELOG.md (latest released tag), and README.md
+    changelog_text = (ROOT_DIR / "CHANGELOG.md").read_text(encoding="utf-8")
+    readme_text = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
+    m_app_ver = re.search(r"DEFAULT_APP_VERSION\s*=\s*['\"]([^'\"]+)['\"]", app_js)
+    m_cl_ver = re.search(r"^##\s+\[(\d+\.\d+\.\d+(?:-[^\]]+)?)\]", changelog_text, flags=re.MULTILINE)
+    m_rm_ver = re.search(r"\*\*Phiên bản:\*\*\s*`([^`]+)`", readme_text)
+    if not m_app_ver or not m_cl_ver or not m_rm_ver:
+        failures.append(
+            f"Missing version declaration(s): app.js={bool(m_app_ver)}, CHANGELOG.md={bool(m_cl_ver)}, README.md={bool(m_rm_ver)}"
+        )
+    else:
+        app_ver = m_app_ver.group(1).strip()
+        cl_ver = f"v{m_cl_ver.group(1).strip()}"
+        rm_ver = m_rm_ver.group(1).strip()
+        if not (app_ver == cl_ver == rm_ver):
+            failures.append(
+                f"Version mismatch across repo: src/app.js={app_ver}, CHANGELOG.md={cl_ver}, README.md={rm_ver}"
+            )
     if not re.search(r'@media\s*\(\s*max-width:\s*1240px\s*\)\s*\{\s*\.sp-inspector-pane\s*\{', wheel_css):
         failures.append("src/styles/wheel.css: missing @media (max-width: 1240px) .sp-inspector-pane sticky top offset")
-    if not re.search(r'\.sp-partner-kit-pill\s*\{[^}]*background:\s*#B45309', catalog_css, flags=re.IGNORECASE | re.DOTALL):
-        failures.append("src/styles/catalog.css: .sp-partner-kit-pill must use #B45309 for WCAG AA contrast")
     for cls_tok in (
         ".sp-licensing-section",
+        ".sp-lic-header-row",
         ".sp-lic-model-badge",
         ".sp-lic-prereq-box",
-        ".sp-advisory-section",
+        ".sp-lic-meta-grid",
         ".sp-prereq-chip",
         ".sp-mini-chip-prereq",
         ".sp-filter-reset-wrap",
@@ -393,16 +428,19 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
     ):
         failures.append("src/styles/wheel.css: .sp-inspector-metrics must use repeat(2, minmax(0, 1fr)) for 2x2 grid")
 
-    m_pres_pad = re.search(
-        r'body\.sp-presentation-mode\s+\.sp-wheel-workspace\s*\{[^}]*padding-top:\s*(\d+)px',
+    m_pres_edge = re.search(
+        r'body\.sp-presentation-mode\s+\.sp-wheel-workspace\s*\{[^}]*padding-top:\s*0;',
         wheel_css,
         flags=re.DOTALL,
     )
-    if not m_pres_pad or int(m_pres_pad.group(1)) < 50:
-        got_pad = m_pres_pad.group(1) if m_pres_pad else "missing"
+    m_pres_height = re.search(
+        r'body\.sp-presentation-mode\s+\.sp-wheel-pane\s*\{[^}]*height:\s*calc\(\s*100vh\s*-\s*16px\s*\);',
+        wheel_css,
+        flags=re.DOTALL,
+    )
+    if not m_pres_edge or not m_pres_height:
         failures.append(
-            f"src/styles/wheel.css: body.sp-presentation-mode .sp-wheel-workspace padding-top={got_pad}px "
-            f"(must be >= 50px to clear #sp-presentation-bar)"
+            "src/styles/wheel.css: body.sp-presentation-mode must enforce edge-to-edge padding-top: 0 and height: calc(100vh - 16px) on .sp-wheel-pane"
         )
 
     return [
@@ -437,6 +475,8 @@ def check_offline_purity(failures: list[str]) -> list[str]:
         failures.append("dist/Sophos-Portfolio-VN-Offline.html still contains <script src=...>")
     if "window.SP_IS_STANDALONE = true;" not in offline_html:
         failures.append("dist/Sophos-Portfolio-VN-Offline.html missing window.SP_IS_STANDALONE = true;")
+    if "window.SP_APP_VERSION =" not in offline_html or "window.SP_APP_META =" not in offline_html:
+        failures.append("dist/Sophos-Portfolio-VN-Offline.html missing window.SP_APP_VERSION or window.SP_APP_META injection")
 
     size_kb = OFFLINE_PATH.stat().st_size / 1024.0
     return [f"Offline Purity: 0 external CDNs/URLs across source + bundle ({size_kb:.1f} KB standalone)"]
@@ -839,13 +879,7 @@ sortedProducts.forEach(function (p) {
     p.id + ': strengths must have >= 3 non-empty Vietnamese strings');
   assert(typeof p.syncStory === 'string' && p.syncStory.trim().length > 20 && hasVietnamese(p.syncStory),
     p.id + ': syncStory missing or not Vietnamese');
-  var pk = p.partnerKit || {};
-  assert(Array.isArray(pk.crossSellUpsell) && pk.crossSellUpsell.length >= 1 && pk.crossSellUpsell.every(function (c) { return typeof c === 'string' && c.trim().length > 10; }),
-    p.id + ': partnerKit.crossSellUpsell invalid');
-  assert(Array.isArray(pk.discoveryQuestions) && pk.discoveryQuestions.length >= 3 && pk.discoveryQuestions.every(function (q) { return typeof q === 'string' && q.trim().length > 10; }),
-    p.id + ': partnerKit.discoveryQuestions must have >= 3 strings');
-  assert(typeof pk.licensingNote === 'string' && pk.licensingNote.trim().length > 10,
-    p.id + ': partnerKit.licensingNote missing');
+  assert(!p.partnerKit, p.id + ': partnerKit must be removed');
 
   // Structured licensing schema checks
   var lic = p.licensing;
@@ -916,7 +950,8 @@ layers.forEach(function (l, idx) {
   (l.relatedProductIds || []).forEach(function (pid) {
     assert(!!prodIdSet[pid], l.id + ': invalid relatedProductId ' + pid);
   });
-  assert(l.viTitle && l.shortSummary && l.description && l.partnerPitch, l.id + ': incomplete layer fields');
+  assert(l.viTitle && l.shortSummary && l.description, l.id + ': incomplete layer fields');
+  assert(!l.partnerPitch, l.id + ': partnerPitch must be removed');
   assert(Array.isArray(l.keyMetrics) && l.keyMetrics.length >= 2, l.id + ': keyMetrics < 2');
   assert(Array.isArray(l.customerBenefits) && l.customerBenefits.length >= 2, l.id + ': customerBenefits < 2');
 });
@@ -950,7 +985,7 @@ assert((comparisons.matrices || []).length === 4, 'COMPARISONS.matrices expected
 (comparisons.matrices || []).forEach(function (m) {
   assert(Array.isArray(m.columns) && m.columns.length >= 2, m.id + ': columns invalid');
   assert(Array.isArray(m.rows) && m.rows.length >= 3, m.id + ': rows invalid');
-  assert(typeof m.partnerTakeaway === 'string' && m.partnerTakeaway.trim().length > 15, m.id + ': missing partnerTakeaway');
+  assert(!m.partnerTakeaway, m.id + ': partnerTakeaway must be removed');
   (m.rows || []).forEach(function (r) {
     m.columns.forEach(function (c) {
       assert(r.values && typeof r.values[c.key] === 'string' && r.values[c.key].trim().length > 0,
@@ -965,7 +1000,8 @@ assert((comparisons.bundles || []).length === 4, 'COMPARISONS.bundles expected 4
   (b.productIds || []).forEach(function (pid) {
     assert(!!prodIdSet[pid], b.id + ': invalid bundle productId ' + pid);
   });
-  assert(b.synergyHighlight && b.partnerTip, b.id + ': missing synergyHighlight or partnerTip');
+  assert(!!b.synergyHighlight, b.id + ': missing synergyHighlight');
+  assert(!b.partnerTip, b.id + ': partnerTip must be removed');
 });
 
 // Logo geometry assertions (2025/2026 Sophos Shield + Extended Wordmark)
@@ -988,7 +1024,7 @@ var nodes16 = (html16.match(/class="sp-node-group[\s"]/g) || []).length;
 var rings16 = (html16.match(/class="sp-core-ring[\s"]/g) || []).length;
 var halos16 = (html16.match(/class="sp-node-active-halo"/g) || []).length;
 var idleCircles16 = html16.match(/<circle class="sp-node-circle"[^>]*>/g) || [];
-assert(html16.indexOf('viewBox="0 0 1240 800"') !== -1, 'Wheel SVG must use viewBox="0 0 1240 800"');
+assert(html16.indexOf('viewBox="120 26 1000 748"') !== -1, 'Wheel SVG must use tightened viewBox="120 26 1000 748"');
 assert(html16.indexOf('sp-wheel-workspace') !== -1 && html16.indexOf('sp-wheel-pane') !== -1 && html16.indexOf('sp-inspector-pane') !== -1,
   'Wheel missing Split-Screen workspace/pane/inspector structure');
 assert(html16.indexOf('sp-wheel-statusbar') !== -1, 'Wheel missing .sp-wheel-statusbar');
@@ -1083,6 +1119,9 @@ function assertWheelLabelsWithinBounds(svgHtml, labelTag, enforceRadialSymmetry)
     var minRequiredClear = enforceRadialSymmetry ? 32 : 16;
     assert(clearR4 >= minRequiredClear,
       labelTag + ' ' + pid + ' label box clears R4=282 by only ' + clearR4.toFixed(2) + 'px (expected >= ' + minRequiredClear + 'px)');
+    assert(minX >= 120 && maxX <= 1120 && minY >= 26 && maxY <= 774,
+      labelTag + ' ' + pid + ' label box overflows viewBox="120 26 1000 748": [' +
+      minX.toFixed(1) + ',' + minY.toFixed(1) + '..' + maxX.toFixed(1) + ',' + maxY.toFixed(1) + ']');
     boxesById[pid] = { id: pid, minX: minX, maxX: maxX, minY: minY, maxY: maxY, clearR4: clearR4 };
     boxList.push(boxesById[pid]);
   });
@@ -1125,19 +1164,28 @@ assert(wheelPinnedProd.innerHTML.indexOf('Đã ghim') !== -1 && wheelPinnedProd.
   'Wheel pinned product state missing pin/unpin controls');
 assert(wheelPinnedProd.innerHTML.indexOf('sp-inspector-lic-pill') !== -1,
   'Wheel pinned product inspector missing .sp-inspector-lic-pill badge');
-assert(wheelPinnedProd.innerHTML.indexOf('sp-licensing-section') !== -1 &&
-       wheelPinnedProd.innerHTML.indexOf('Mô hình Cấp phép') !== -1 &&
-       wheelPinnedProd.innerHTML.indexOf('<details class="sp-drawer-section sp-advisory-section" open>') !== -1 &&
-       wheelPinnedProd.innerHTML.indexOf('Tư vấn Mở rộng &amp; Câu hỏi Khai thác') !== -1,
-  'Wheel pinned product inspector missing separated Licensing (05) / Advisory (06) sections');
+assert(wheelPinnedProd.innerHTML.indexOf('Định vị &amp; Tổng quan') !== -1 &&
+       wheelPinnedProd.innerHTML.indexOf('sp-drawer-headline-box') !== -1 &&
+       wheelPinnedProd.innerHTML.indexOf('Điểm mạnh cốt lõi') !== -1 &&
+       wheelPinnedProd.innerHTML.indexOf('Synchronized Security™') !== -1 &&
+       wheelPinnedProd.innerHTML.indexOf('Use Cases thực tế') !== -1 &&
+       wheelPinnedProd.innerHTML.indexOf('sp-licensing-section') !== -1 &&
+       wheelPinnedProd.innerHTML.indexOf('Cấp phép (Licensing)') !== -1 &&
+       wheelPinnedProd.innerHTML.indexOf('sp-lic-meta-grid') !== -1 &&
+       wheelPinnedProd.innerHTML.indexOf('sp-advisory-section') === -1 &&
+       wheelPinnedProd.innerHTML.indexOf('<span class="sp-sec-index">06</span>') === -1,
+  'Wheel pinned product inspector must render detailed Sections 01-04, compact Licensing 05, and omit Section 06 advisory');
 
 var wheelPinnedLayer = makeEl('div');
 window.SP.Wheel.render(wheelPinnedLayer, {
   products: sortedProducts, coreLayers: layers, categories: cats, useCases: ucs,
   selectedLayerId: 'agentic-autonomy'
 }, {});
-assert(wheelPinnedLayer.innerHTML.indexOf('Đã ghim') !== -1 && wheelPinnedLayer.innerHTML.indexOf('Lưu ý khi giới thiệu kiến trúc') !== -1,
-  'Wheel pinned core layer state missing shared core layer sections');
+assert(wheelPinnedLayer.innerHTML.indexOf('Đã ghim') !== -1 &&
+       wheelPinnedLayer.innerHTML.indexOf('Giá trị cho Khách hàng') !== -1 &&
+       wheelPinnedLayer.innerHTML.indexOf('<span class="sp-sec-index">04</span> Sản phẩm tiêu biểu') !== -1 &&
+       wheelPinnedLayer.innerHTML.indexOf('Lưu ý khi giới thiệu kiến trúc') === -1,
+  'Wheel pinned core layer state must render core sections 01-04 without advisory pitch card');
 
 // Runtime DOM highlight verification: Core Rings 1-4 hover, Pinned Ring 4/Ring 2 persistence, and Add-on .is-prereq / .is-partner
 function getWheelElements(container) {
@@ -1367,24 +1415,28 @@ window.SP.Drawer.openProduct(sortedProducts[0], {
 }, {});
 var drawerProdHtml = __domById['sp-drawer-root'].innerHTML;
 var sec05Idx = drawerProdHtml.indexOf('sp-licensing-section');
-var sec06Idx = drawerProdHtml.indexOf('<details class="sp-drawer-section sp-advisory-section" open>');
-assert(sec05Idx !== -1 && sec06Idx !== -1 && sec05Idx < sec06Idx,
-  'Drawer product must separate Section 05 (.sp-licensing-section) before collapsible Section 06 (<details class="sp-drawer-section sp-advisory-section" open>)');
-var sec05Slice = drawerProdHtml.slice(sec05Idx, sec06Idx);
-var sec06Slice = drawerProdHtml.slice(sec06Idx);
-assert(sec05Slice.indexOf('Mô hình Cấp phép') !== -1 &&
+assert(sec05Idx !== -1, 'Drawer product must render Section 05 (.sp-licensing-section)');
+var sec05Slice = drawerProdHtml.slice(sec05Idx);
+assert(drawerProdHtml.indexOf('<span class="sp-sec-index">01</span> Định vị &amp; Tổng quan') !== -1 &&
+       drawerProdHtml.indexOf('sp-drawer-headline-box') !== -1 &&
+       drawerProdHtml.indexOf('<span class="sp-sec-index">02</span> Điểm mạnh cốt lõi') !== -1 &&
+       drawerProdHtml.indexOf('<span class="sp-sec-index">03</span> Synchronized Security™') !== -1 &&
+       drawerProdHtml.indexOf('<span class="sp-sec-index">04</span> Use Cases thực tế') !== -1,
+  'Drawer product missing detailed Sections 01-04');
+assert(sec05Slice.indexOf('Cấp phép (Licensing)') !== -1 &&
+       sec05Slice.indexOf('sp-lic-header-row') !== -1 &&
+       sec05Slice.indexOf('sp-lic-meta-grid') !== -1 &&
        sec05Slice.indexOf('sp-lic-model-badge') !== -1 &&
        sec05Slice.indexOf('sp-lic-pkg-list') !== -1 &&
        sec05Slice.indexOf('sp-lic-prereq-box') !== -1 &&
        sec05Slice.indexOf('sp-lic-metric-box') !== -1,
-  'Drawer Section 05 missing structured licensing UI elements');
-assert(sec05Slice.indexOf('Gợi ý kết hợp &amp; mở rộng') === -1 && sec05Slice.indexOf('sp-discovery-list') === -1,
-  'Drawer Section 05 Licensing must remain strictly separated from Section 06 Advisory');
-assert(sec06Slice.indexOf('sp-advisory-summary') !== -1 &&
-       sec06Slice.indexOf('sp-advisory-chevron') !== -1 &&
-       sec06Slice.indexOf('Tư vấn Mở rộng &amp; Câu hỏi Khai thác') !== -1 &&
-       sec06Slice.indexOf('Gợi ý kết hợp &amp; mở rộng') !== -1,
-  'Drawer Section 06 Advisory missing expected collapsible summary or Cross-sell/Discovery blocks');
+  'Drawer Section 05 missing compact structured licensing UI elements');
+assert(drawerProdHtml.indexOf('sp-advisory-section') === -1 &&
+       drawerProdHtml.indexOf('<span class="sp-sec-index">06</span>') === -1 &&
+       drawerProdHtml.indexOf('Tư vấn Mở rộng') === -1 &&
+       drawerProdHtml.indexOf('Gợi ý kết hợp &amp; mở rộng') === -1 &&
+       drawerProdHtml.indexOf('Câu hỏi khảo sát nhu cầu') === -1,
+  'Drawer product must NOT render removed Section 06 advisory/coaching block');
 assertNoForbidden(drawerProdHtml, 'Drawer product');
 window.SP.Drawer.close();
 
@@ -1455,8 +1507,11 @@ window.SP.Drawer.openCoreLayer(layers[2], {
 }, {});
 var drawerLayerHtml = __domById['sp-drawer-root'].innerHTML;
 assert(drawerLayerHtml.indexOf('625.000+') !== -1 && drawerLayerHtml.indexOf('89') !== -1, 'Drawer core layer #3 missing key metrics');
-assert(drawerLayerHtml.indexOf('Lưu ý khi giới thiệu kiến trúc') !== -1 && drawerLayerHtml.indexOf(escHtmlForCheck(layers[2].partnerPitch)) !== -1,
-  'Drawer core layer must render partnerPitch unconditionally');
+assert(drawerLayerHtml.indexOf('Giá trị cho Khách hàng') !== -1 &&
+       drawerLayerHtml.indexOf('<span class="sp-sec-index">04</span> Sản phẩm tiêu biểu trong lớp lõi') !== -1 &&
+       drawerLayerHtml.indexOf('Lưu ý khi giới thiệu kiến trúc') === -1 &&
+       drawerLayerHtml.indexOf('sp-partner-kit-card') === -1,
+  'Drawer core layer must render core sections 01-04 without advisory pitch card');
 assertNoForbidden(drawerLayerHtml, 'Drawer core layer');
 window.SP.Drawer.close();
 
@@ -1485,13 +1540,16 @@ var cmpContainer = makeEl('div');
 window.SP.Catalog.renderComparisons(cmpContainer, {
   products: sortedProducts, categories: cats, useCases: ucs, comparisons: comparisons
 }, {});
-assert(cmpContainer.innerHTML.indexOf('Lưu ý tư vấn') !== -1, 'Comparisons missing matrix Lưu ý tư vấn callout');
+assert(cmpContainer.innerHTML.indexOf('Điểm mạnh cốt lõi') !== -1, 'Comparisons custom table missing Điểm mạnh cốt lõi row');
 assert(cmpContainer.innerHTML.indexOf('Use Cases thực tế') !== -1 &&
        cmpContainer.innerHTML.indexOf(escHtmlForCheck(sortedProducts[0].productUseCases[0].title)) !== -1,
   'Comparisons custom table missing per-product productUseCases rendering');
 assert(cmpContainer.innerHTML.indexOf('Cấp phép &amp; Điều kiện (Licensing)') !== -1, 'Comparisons missing Licensing & Prerequisites comparator row');
-assert(cmpContainer.innerHTML.indexOf('Gợi ý kết hợp &amp; mở rộng') !== -1, 'Comparisons missing Cross-sell & Expansion comparator row');
-assert(cmpContainer.innerHTML.indexOf('Gợi ý triển khai') !== -1, 'Comparisons missing bundle Lưu ý/Gợi ý triển khai callout');
+assert(cmpContainer.innerHTML.indexOf('Lưu ý tư vấn') === -1 &&
+       cmpContainer.innerHTML.indexOf('Gợi ý kết hợp &amp; mở rộng') === -1 &&
+       cmpContainer.innerHTML.indexOf('Gợi ý triển khai') === -1 &&
+       cmpContainer.innerHTML.indexOf('is-partner-row') === -1,
+  'Comparisons must NOT render removed advisory callouts or Cross-sell row');
 assertNoForbidden(cmpContainer.innerHTML, 'Comparisons');
 
 // R1 Negative Assertions: Product Management / Studio completely removed while core views remain intact
@@ -1522,14 +1580,16 @@ assert(headerHtml.indexOf('data-tab="network3d"') !== -1 &&
   'Header must render "Mô hình Triển khai" tab (data-tab="network3d") without "3D"');
 assertNoForbidden(headerHtml, 'Header');
 var presBarHtml = (__domById['sp-presentation-bar'] && __domById['sp-presentation-bar'].innerHTML) || '';
-assert(presBarHtml.indexOf('data-pres-tab="wheel"') !== -1 &&
+assert(presBarHtml.indexOf('sp-pres-bar-inner') !== -1 &&
+       presBarHtml.indexOf('sp-pres-peek-btn') !== -1 &&
+       presBarHtml.indexOf('data-pres-tab="wheel"') !== -1 &&
        presBarHtml.indexOf('data-pres-tab="catalog"') !== -1 &&
        presBarHtml.indexOf('data-pres-tab="comparisons"') !== -1 &&
        presBarHtml.indexOf('data-pres-tab="network3d"') !== -1 &&
        presBarHtml.indexOf('Mô hình Triển khai') !== -1 &&
        presBarHtml.indexOf('Mô hình Triển khai 3D') === -1 &&
        presBarHtml.indexOf('Mô hình 3D') === -1,
-  'Presentation bar missing compact view tabs, missing "Mô hình Triển khai", or contains "3D"');
+  'Presentation bar missing auto-reveal wrapper/peek button, compact view tabs, "Mô hình Triển khai", or contains "3D"');
 assertNoForbidden(presBarHtml, 'Presentation bar');
 
 // Split-Screen Wiring: Default Detail view + Wheel opens inline Inspector (no Drawer); Catalog opens Drawer
@@ -3703,6 +3763,23 @@ document.getElementById('sp-toggle-fullscreen-btn').dispatchEvent({ type: 'click
 assert(!document.body.classList.contains('sp-presentation-mode') &&
        window.SP.App.getState().wheelViewMode === 'detail',
   'Turning OFF Header Fullscreen must preserve wheelViewMode=detail');
+
+// Version tag pill & build metadata verification (Header pill + Online/Offline/Local resolution)
+assert(typeof window.SP.App.getBuildInfo === 'function', 'window.SP.App.getBuildInfo must be a function');
+var buildInfo = window.SP.App.getBuildInfo();
+assert(buildInfo && typeof buildInfo.version === 'string' && buildInfo.version.length >= 2 &&
+       typeof buildInfo.tooltip === 'string' && buildInfo.tooltip.length > 5,
+  'getBuildInfo() returned incomplete version/tooltip metadata');
+var headerHtml = (__domById['sp-header'] && __domById['sp-header'].innerHTML) || '';
+assert(headerHtml.indexOf('id="sp-version-tag"') !== -1 &&
+       headerHtml.indexOf('class="sp-version-tag"') !== -1 &&
+       headerHtml.indexOf(buildInfo.version) !== -1 &&
+       headerHtml.indexOf('title="') !== -1,
+  'Header missing subtle #sp-version-tag pill with version and tooltip');
+if (window.SP_IS_STANDALONE) {
+  assert(buildInfo.env === 'offline' && buildInfo.tooltip.indexOf('Offline') !== -1,
+    'Offline bundle getBuildInfo() must report env=offline and Offline tooltip');
+}
 
 report.wheel17StepDeg = Number(expectedStep17.toFixed(4));
 report.isStandalone = !!window.SP_IS_STANDALONE;

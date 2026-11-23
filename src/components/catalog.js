@@ -176,11 +176,6 @@ window.SP = window.SP || {};
       parts.push(product.licensing.prerequisites || '');
       parts.push(product.licensing.metric || '');
     }
-    if (product.partnerKit) {
-      parts.push((product.partnerKit.crossSellUpsell || []).join(' '));
-      parts.push((product.partnerKit.discoveryQuestions || []).join(' '));
-      parts.push(product.partnerKit.licensingNote || '');
-    }
     return normalizeVi(parts.join(' ')).indexOf(queryNorm) !== -1;
   }
 
@@ -262,8 +257,6 @@ window.SP = window.SP || {};
         } else {
           licSummary = lic.prerequisites || lic.metric || '';
         }
-      } else if (p.partnerKit && p.partnerKit.licensingNote) {
-        licSummary = p.partnerKit.licensingNote;
       }
 
       cardsHtml +=
@@ -623,20 +616,11 @@ window.SP = window.SP || {};
       );
     }).join('');
 
-    var takeawayHtml = '';
-    if (active.partnerTakeaway) {
-      takeawayHtml =
-        '<div class="sp-partner-callout">' +
-          '<span class="sp-partner-kit-pill">Lưu ý tư vấn</span>' +
-          '<p>' + esc(active.partnerTakeaway) + '</p>' +
-        '</div>';
-    }
-
     return (
       '<section class="sp-compare-section">' +
         '<div class="sp-section-heading">' +
           '<div>' +
-            '<span class="sp-section-eyebrow">PHẦN A • TÌNH HUỐNG TƯ VẤN PHỔ BIẾN</span>' +
+            '<span class="sp-section-eyebrow">PHẦN A • ĐỐI CHIẾU GIẢI PHÁP TIÊU BIỂU</span>' +
             '<h2>Bảng So sánh Nhanh</h2>' +
           '</div>' +
         '</div>' +
@@ -652,7 +636,6 @@ window.SP = window.SP || {};
               '<tbody>' + bodyRowsHtml + '</tbody>' +
             '</table>' +
           '</div>' +
-          takeawayHtml +
         '</div>' +
       '</section>'
     );
@@ -814,7 +797,6 @@ window.SP = window.SP || {};
 
       rowsHtml += rowOf('Cấp phép & Điều kiện (Licensing)', function (sp) {
         var lic = sp.licensing && typeof sp.licensing === 'object' ? sp.licensing : null;
-        var pk = sp.partnerKit || {};
         if (lic) {
           var meta = classifyLicensingModel(lic);
           var pkgs = Array.isArray(lic.packages) ? lic.packages : [];
@@ -825,16 +807,8 @@ window.SP = window.SP || {};
             (lic.metric ? '<div class="sp-comp-kv"><strong>Tính phí:</strong> ' + esc(lic.metric) + '</div>' : '')
           );
         }
-        return pk.licensingNote ? '<div class="sp-comp-kv">' + esc(pk.licensingNote) + '</div>' : '—';
+        return '—';
       }, 'is-licensing-row');
-
-      rowsHtml += rowOf('Gợi ý kết hợp & mở rộng', function (sp) {
-        var pk = sp.partnerKit || {};
-        var cs = Array.isArray(pk.crossSellUpsell) ? pk.crossSellUpsell : [];
-        return cs.length
-          ? '<ul class="sp-comp-list">' + cs.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>'
-          : '—';
-      }, 'is-partner-row');
 
       tableHtml =
         '<div class="sp-table-scroll">' +
@@ -897,13 +871,6 @@ window.SP = window.SP || {};
           (b.synergyHighlight
             ? '<div class="sp-bundle-synergy">' +
                 '<strong>Synchronized Security™:</strong> ' + esc(b.synergyHighlight) +
-              '</div>'
-            : '') +
-
-          (b.partnerTip
-            ? '<div class="sp-partner-callout is-compact">' +
-                '<span class="sp-partner-kit-pill">Gợi ý triển khai</span>' +
-                '<p>' + esc(b.partnerTip) + '</p>' +
               '</div>'
             : '') +
 

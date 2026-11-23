@@ -4,6 +4,108 @@ window.SP = window.SP || {};
   'use strict';
 
   var STORAGE_WHEEL_VIEW_KEY = 'sp_portfolio_wheel_view_v1';
+  var DEFAULT_APP_VERSION = 'v2.5.1';
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function detectScriptQueryVersion() {
+    try {
+      if (typeof document === 'undefined' || typeof document.querySelector !== 'function') {
+        return '';
+      }
+      var el = document.querySelector('script[src*="src/app.js"]');
+      if (!el || typeof el.getAttribute !== 'function') return '';
+      var src = el.getAttribute('src') || '';
+      var match = src.match(/[?&]v=([^&#]+)/);
+      return match && match[1] ? decodeURIComponent(match[1]).trim() : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function detectRuntimeEnv(metaEnv) {
+    if (metaEnv === 'online' || metaEnv === 'offline' || metaEnv === 'local') {
+      return metaEnv;
+    }
+    if (typeof window !== 'undefined' && window.SP_IS_STANDALONE) {
+      return 'offline';
+    }
+    try {
+      if (typeof window !== 'undefined' && window.location) {
+        var proto = String(window.location.protocol || '').toLowerCase();
+        var host = String(window.location.hostname || '').toLowerCase();
+        if (proto === 'file:') return 'local';
+        if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(host)) return 'local';
+        if (/github\.io$/.test(host) || /^https?:$/.test(proto)) return 'online';
+      }
+    } catch (e) {
+      return 'local';
+    }
+    return 'local';
+  }
+
+  /**
+   * Resolve active app version and runtime environment (Online / Offline / Local)
+   * with detailed tooltip metadata for the subtle header version pill.
+   */
+  function getBuildInfo() {
+    var meta = (typeof window !== 'undefined' && window.SP_APP_META && typeof window.SP_APP_META === 'object')
+      ? window.SP_APP_META
+      : {};
+    var winVer = (typeof window !== 'undefined' && typeof window.SP_APP_VERSION === 'string')
+      ? window.SP_APP_VERSION.trim()
+      : '';
+    var metaVer = typeof meta.version === 'string' ? meta.version.trim() : '';
+    var version = winVer || metaVer || detectScriptQueryVersion() || DEFAULT_APP_VERSION;
+    var env = detectRuntimeEnv(meta.env);
+    var commit = typeof meta.commit === 'string' ? meta.commit.trim() : '';
+    var dirty = Boolean(meta.dirty);
+    var ref = typeof meta.ref === 'string' ? meta.ref.trim() : '';
+
+    var isGithubPages = false;
+    try {
+      isGithubPages = Boolean(
+        typeof window !== 'undefined' &&
+        window.location &&
+        /github\.io$/i.test(window.location.hostname || '')
+      );
+    } catch (e) {
+      isGithubPages = false;
+    }
+
+    var envLabel = 'Bản Local';
+    if (env === 'online') {
+      envLabel = (isGithubPages || meta.env === 'online') ? 'Online (GitHub Pages)' : 'Online';
+    } else if (env === 'offline') {
+      envLabel = 'Bản Offline HTML';
+    }
+
+    var tooltipParts = [
+      'Phiên bản ' + version + (dirty ? ' (có cập nhật chưa phát hành)' : ''),
+      envLabel
+    ];
+    if (commit && commit !== version) {
+      tooltipParts.push('commit ' + commit);
+    } else if (ref && ref !== version) {
+      tooltipParts.push('nhánh ' + ref);
+    }
+
+    return {
+      version: version,
+      env: env,
+      commit: commit,
+      dirty: dirty,
+      ref: ref,
+      tooltip: tooltipParts.join(' · ')
+    };
+  }
 
   var appState = {
     products: [],
@@ -23,6 +125,10 @@ window.SP = window.SP || {};
     compareIds: [],
     isPresentation: false
   };
+
+  var _presRevealTimer = null;
+  var _presAutoRevealBound = false;
+  var _presBarHovering = false;
 
   function cloneData(val) {
     return JSON.parse(JSON.stringify(val));
@@ -364,6 +470,63 @@ window.SP = window.SP || {};
     syncUrlHash();
   }
 
+  function clearPresRevealTimer() {
+    if (_presRevealTimer !== null && typeof window !== 'undefined' && typeof window.clearTimeout === 'function') {
+      window.clearTimeout(_presRevealTimer);
+      _presRevealTimer = null;
+    }
+  }
+
+  function setPresBarRevealed(show) {
+    var presBar = document.getElementById('sp-presentation-bar');
+    if (!presBar) return;
+    if (show) {
+      presBar.classList.add('is-revealed');
+    } else {
+      presBar.classList.remove('is-revealed');
+    }
+  }
+
+  function schedulePresBarHide(delayMs) {
+    clearPresRevealTimer();
+    if (typeof window === 'undefined' || typeof window.setTimeout !== 'function') return;
+    _presRevealTimer = window.setTimeout(function () {
+      _presRevealTimer = null;
+      if (!appState.isPresentation || _presBarHovering) return;
+      setPresBarRevealed(false);
+    }, delayMs || 260);
+  }
+
+  function bindPresentationAutoReveal() {
+    if (_presAutoRevealBound || typeof document === 'undefined') return;
+    _presAutoRevealBound = true;
+
+    document.addEventListener('mousemove', function (ev) {
+      if (!appState.isPresentation) return;
+      if (ev.clientY <= 18) {
+        clearPresRevealTimer();
+        setPresBarRevealed(true);
+      } else if (ev.clientY > 80 && !_presBarHovering) {
+        schedulePresBarHide(260);
+      }
+    });
+
+    var presBar = document.getElementById('sp-presentation-bar');
+    if (presBar) {
+      presBar.addEventListener('mouseenter', function () {
+        if (!appState.isPresentation) return;
+        _presBarHovering = true;
+        clearPresRevealTimer();
+        setPresBarRevealed(true);
+      });
+      presBar.addEventListener('mouseleave', function () {
+        if (!appState.isPresentation) return;
+        _presBarHovering = false;
+        schedulePresBarHide(260);
+      });
+    }
+  }
+
   function togglePresentationMode(forceState) {
     var next = typeof forceState === 'boolean' ? forceState : !appState.isPresentation;
     appState.isPresentation = next;
@@ -381,8 +544,17 @@ window.SP = window.SP || {};
           // CSS presentation mode remains active even if native fullscreen is blocked
         }
       }
-      showToast('Chế độ Thuyết trình đã bật — nhấn Esc để thoát.', 'info');
+      renderHeader();
+      bindPresentationAutoReveal();
+      clearPresRevealTimer();
+      setPresBarRevealed(true);
+      schedulePresBarHide(1800);
+      showToast('Chế độ Thuyết trình toàn màn hình — rê chuột lên mép trên để mở thanh điều khiển, hoặc nhấn Esc để thoát.', 'info');
+      return;
     } else {
+      _presBarHovering = false;
+      clearPresRevealTimer();
+      setPresBarRevealed(false);
       document.body.classList.remove('sp-presentation-mode');
       if (document.fullscreenElement && document.exitFullscreen) {
         try {
@@ -427,6 +599,8 @@ window.SP = window.SP || {};
     var presBar = document.getElementById('sp-presentation-bar');
     if (!header) return;
 
+    var buildInfo = getBuildInfo();
+
     header.innerHTML = [
       '<div class="sp-brand" id="sp-brand-home" title="Về Sơ đồ Hệ sinh thái">',
       '  <span class="sp-brand-logo">' + getLogoMarkup() + '</span>',
@@ -435,6 +609,7 @@ window.SP = window.SP || {};
       '    <h1 class="sp-brand-title">Hệ sinh thái Giải pháp Sophos</h1>',
       '    <div class="sp-brand-sub">',
       '      <span class="sp-brand-badge">Sophos Fusion 2026</span>',
+      '      <span class="sp-version-tag" id="sp-version-tag" title="' + escapeHtml(buildInfo.tooltip) + '">' + escapeHtml(buildInfo.version) + '</span>',
       '      <span>' + appState.products.length + ' giải pháp trong hệ sinh thái</span>',
       '    </div>',
       '  </div>',
@@ -467,14 +642,20 @@ window.SP = window.SP || {};
 
     if (presBar) {
       presBar.innerHTML = [
-        '<span class="sp-pres-label">THUYẾT TRÌNH</span>',
-        '<div class="sp-pres-tabs" role="tablist" aria-label="Chuyển góc nhìn thuyết trình">',
-        '  <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'wheel' ? ' is-active' : '') + '" data-pres-tab="wheel">Sơ đồ</button>',
-        '  <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'catalog' ? ' is-active' : '') + '" data-pres-tab="catalog">Danh mục</button>',
-        '  <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'comparisons' ? ' is-active' : '') + '" data-pres-tab="comparisons">So sánh</button>',
-        '  <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'network3d' ? ' is-active' : '') + '" data-pres-tab="network3d">Mô hình Triển khai</button>',
+        '<div class="sp-pres-bar-inner">',
+        '  <span class="sp-pres-label">THUYẾT TRÌNH</span>',
+        '  <div class="sp-pres-tabs" role="tablist" aria-label="Chuyển góc nhìn thuyết trình">',
+        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'wheel' ? ' is-active' : '') + '" data-pres-tab="wheel">Sơ đồ</button>',
+        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'catalog' ? ' is-active' : '') + '" data-pres-tab="catalog">Danh mục</button>',
+        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'comparisons' ? ' is-active' : '') + '" data-pres-tab="comparisons">So sánh</button>',
+        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'network3d' ? ' is-active' : '') + '" data-pres-tab="network3d">Mô hình Triển khai</button>',
+        '  </div>',
+        '  <button type="button" class="sp-btn sp-btn-pres-exit" id="sp-exit-pres-btn">Thoát (Esc)</button>',
         '</div>',
-        '<button type="button" class="sp-btn sp-btn-pres-exit" id="sp-exit-pres-btn">Thoát (Esc)</button>'
+        '<button type="button" class="sp-pres-peek-pill" id="sp-pres-peek-btn" aria-label="Hiện thanh điều khiển thuyết trình" title="Rê chuột lên mép trên hoặc nhấn để mở thanh Thuyết trình">',
+        '  <span class="sp-pres-peek-bar" aria-hidden="true"></span>',
+        '  <span class="sp-pres-peek-text">Thuyết trình · Esc</span>',
+        '</button>'
       ].join('');
 
       var presTabBtns = presBar.querySelectorAll('[data-pres-tab]');
@@ -489,11 +670,21 @@ window.SP = window.SP || {};
           togglePresentationMode(false);
         });
       }
+      var peekBtn = document.getElementById('sp-pres-peek-btn');
+      if (peekBtn) {
+        peekBtn.addEventListener('click', function () {
+          clearPresRevealTimer();
+          setPresBarRevealed(true);
+        });
+      }
     }
 
     var brandHome = document.getElementById('sp-brand-home');
     if (brandHome) {
-      brandHome.addEventListener('click', function () {
+      brandHome.addEventListener('click', function (ev) {
+        if (ev && ev.target && (ev.target.id === 'sp-version-tag' || (typeof ev.target.closest === 'function' && ev.target.closest('#sp-version-tag')))) {
+          return;
+        }
         setActiveTab('wheel');
       });
     }
@@ -751,6 +942,9 @@ window.SP = window.SP || {};
     document.addEventListener('fullscreenchange', function () {
       if (!document.fullscreenElement && appState.isPresentation) {
         appState.isPresentation = false;
+        _presBarHovering = false;
+        clearPresRevealTimer();
+        setPresBarRevealed(false);
         document.body.classList.remove('sp-presentation-mode');
         renderHeader();
       }
@@ -803,6 +997,7 @@ window.SP = window.SP || {};
     getState: function () {
       return getComponentStateSnapshot();
     },
+    getBuildInfo: getBuildInfo,
     setActiveTab: setActiveTab,
     setWheelViewMode: setWheelViewMode,
     openProduct: openProductDrawer,

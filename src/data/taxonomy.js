@@ -129,8 +129,6 @@ window.SP.CORE_LAYERS = [
       "Tận dụng hạ tầng sẵn có: kết nối dễ dàng với tường lửa, nền tảng cloud hoặc IAM mà doanh nghiệp đang vận hành.",
       "Hỗ trợ truy vấn lịch sử sự cố và xuất báo cáo phục vụ kiểm toán ISO 27001, PCI-DSS, NIST CSF, CIS v8."
     ],
-    partnerPitch:
-      "Khi khách hàng gặp khó khăn vì nhiều công cụ bảo mật rời rạc hoặc chi phí SIEM tính theo GB/ngày tăng cao, hãy giới thiệu Unified Context Lake như nền tảng hợp nhất giúp tận dụng hạ tầng hiện hữu và tối ưu chi phí vận hành.",
     relatedProductIds: [
       "sophos-xdr",
       "sophos-next-gen-siem",
@@ -158,8 +156,6 @@ window.SP.CORE_LAYERS = [
       "Giảm tải thao tác thủ công cho đội ngũ IT quy mô nhỏ nhờ khả năng tự cô lập theo chính sách.",
       "Gia tăng hiệu quả phòng thủ khi kết hợp nhiều lớp sản phẩm Sophos trong cùng một hệ thống quản trị."
     ],
-    partnerPitch:
-      "Đây là điểm khác biệt kiến trúc nổi bật của Sophos so với các giải pháp đơn lẻ: minh họa kịch bản máy trạm nhiễm mã độc tự động bị Firewall và Switch cô lập cổng mạng giúp khách hàng thấy rõ giá trị khi triển khai đồng bộ.",
     relatedProductIds: [
       "sophos-endpoint",
       "sophos-firewall",
@@ -188,8 +184,6 @@ window.SP.CORE_LAYERS = [
       "Giảm áp lực cho đội ngũ IT/SOC nội bộ trước khối lượng lớn cảnh báo nhiễu hằng ngày.",
       "Duy trì sự kiểm soát và giải trình rõ ràng từ chuyên gia an ninh mạng đối với các tình huống nhạy cảm."
     ],
-    partnerPitch:
-      "Khi khách hàng băn khoăn về việc AI tự động có thể chặn nhầm hệ thống sản xuất hoặc dịch vụ con người phản ứng chậm, hãy dẫn chứng số liệu 625.000+ tổ chức, ~52% case xử lý trong ~89 giây và cơ chế Human-on-the-loop.",
     relatedProductIds: [
       "sophos-mdr",
       "sophos-xdr",
@@ -218,8 +212,6 @@ window.SP.CORE_LAYERS = [
       "Đơn giản hóa công tác quản trị và tích hợp khi hợp nhất nhiều giải pháp về cùng một nền tảng.",
       "Dễ dàng mở rộng quy mô bảo mật theo ngân sách và mức độ trưởng thành từng năm."
     ],
-    partnerPitch:
-      "Sử dụng bản đồ 16 Control Points để rà soát hiện trạng cùng khách hàng (Whitespace Mapping): xác định các lớp bảo vệ đã có và chỉ ra những khoảng trống rủi ro (như ITDR, AI Defense, Workspace Protection, Managed Risk) cần bổ sung theo lộ trình.",
     relatedProductIds: [
       "sophos-endpoint",
       "sophos-firewall",

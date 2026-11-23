@@ -182,6 +182,30 @@ a {
   text-transform: uppercase;
 }
 
+.sp-version-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  border: 1px solid var(--sp-border);
+  color: var(--sp-ink-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  cursor: default;
+  user-select: text;
+  transition: color var(--sp-transition), border-color var(--sp-transition), background var(--sp-transition);
+}
+
+.sp-version-tag:hover {
+  color: var(--sp-ink-primary);
+  background: var(--sp-border);
+  border-color: var(--sp-border-strong);
+}
+
 /* ---------- Navigation Tabs ---------- */
 
 .sp-tabs {
@@ -355,28 +379,104 @@ body.sp-presentation-mode .sp-header {
 body.sp-presentation-mode .sp-view-container.is-wheel-view,
 body.sp-presentation-mode .sp-view-container.is-network3d-view {
   max-width: 100%;
-  padding: 10px 14px 12px;
+  padding: 8px 12px 8px;
 }
 
 body.sp-presentation-mode .sp-view-container.is-padded-view {
-  padding-top: 68px;
+  padding-top: 28px;
 }
 
 body.sp-presentation-mode .sp-presentation-bar {
   position: fixed;
-  top: 14px;
-  right: 18px;
-  z-index: 60;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 20px 14px;
+  pointer-events: none;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body.sp-presentation-mode .sp-pres-bar-inner {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 5px 7px 5px 12px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--sp-border-strong);
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  transform: translateY(calc(-100% - 14px));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+body.sp-presentation-mode .sp-presentation-bar.is-revealed .sp-pres-bar-inner,
+body.sp-presentation-mode .sp-presentation-bar:hover .sp-pres-bar-inner,
+body.sp-presentation-mode .sp-presentation-bar:focus-within .sp-pres-bar-inner {
+  transform: translateY(8px);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body.sp-presentation-mode .sp-pres-peek-pill {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 12px 3px;
+  border-radius: 0 0 10px 10px;
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  border-top: none;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #475569;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0.62;
+  pointer-events: auto;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  transition: opacity 0.18s ease, transform 0.2s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+body.sp-presentation-mode .sp-pres-peek-pill:hover {
+  opacity: 1;
+  color: var(--sp-blue);
+  background: rgba(255, 255, 255, 0.96);
+}
+
+body.sp-presentation-mode .sp-pres-peek-bar {
+  display: inline-block;
+  width: 22px;
+  height: 3px;
+  border-radius: 999px;
+  background: #005BC8;
+  flex-shrink: 0;
+}
+
+body.sp-presentation-mode .sp-presentation-bar.is-revealed .sp-pres-peek-pill,
+body.sp-presentation-mode .sp-presentation-bar:hover .sp-pres-peek-pill,
+body.sp-presentation-mode .sp-presentation-bar:focus-within .sp-pres-peek-pill {
+  opacity: 0;
+  transform: translate(-50%, -6px);
+  pointer-events: none;
 }
 
 body.sp-presentation-mode .sp-pres-label {
@@ -629,9 +729,12 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   }
 
   body.sp-presentation-mode .sp-presentation-bar {
-    right: 10px;
-    top: 10px;
-    max-width: calc(100vw - 20px);
+    padding: 0 8px 12px;
+    max-width: 100vw;
+  }
+
+  body.sp-presentation-mode .sp-pres-bar-inner {
+    max-width: calc(100vw - 16px);
     padding: 4px 6px 4px 10px;
   }
 
@@ -670,8 +773,8 @@ body.sp-presentation-mode .sp-btn-pres-exit {
 }
 
 .sp-wheel-workspace.is-presentation-view .sp-wheel-svg {
-  max-width: 1180px;
-  max-height: calc(100vh - 185px);
+  max-width: 100%;
+  max-height: 100%;
 }
 
 /* Left Wheel Pane */
@@ -680,6 +783,8 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   flex-direction: column;
   width: 100%;
   min-width: 0;
+  height: calc(100vh - 96px);
+  min-height: 540px;
   background: #ffffff;
   border: 1px solid rgba(203, 213, 225, 0.85);
   border-radius: 20px;
@@ -693,6 +798,7 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
   gap: 10px 14px;
   padding: 12px 18px;
   background: linear-gradient(180deg, rgba(248, 250, 252, 0.94) 0%, rgba(255, 255, 255, 0.88) 100%);
@@ -838,10 +944,12 @@ body.sp-presentation-mode .sp-btn-pres-exit {
 .sp-wheel-stage {
   position: relative;
   width: 100%;
+  flex: 1 1 0%;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 10px 6px;
+  padding: 4px 8px;
   background-color: #ffffff;
   background-image:
     radial-gradient(circle at 50% 50%, rgba(219, 234, 254, 0.44) 0%, rgba(239, 246, 255, 0.18) 38%, rgba(255, 255, 255, 0) 68%),
@@ -854,9 +962,9 @@ body.sp-presentation-mode .sp-btn-pres-exit {
 .sp-wheel-svg {
   display: block;
   width: 100%;
-  max-width: 1240px;
-  height: auto;
-  max-height: calc(100vh - 220px);
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   user-select: none;
   -webkit-user-select: none;
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1071,6 +1179,7 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
   gap: 10px;
   padding: 10px 18px;
   background: rgba(248, 250, 252, 0.92);
@@ -1132,7 +1241,8 @@ body.sp-presentation-mode .sp-btn-pres-exit {
 .sp-inspector-pane {
   position: sticky;
   top: 84px;
-  max-height: calc(100vh - 102px);
+  height: calc(100vh - 96px);
+  max-height: calc(100vh - 96px);
   overflow-y: auto;
   background: rgba(255, 255, 255, 0.96);
   border: 1px solid rgba(203, 213, 225, 0.85);
@@ -1476,22 +1586,32 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   color: #005bc8;
 }
 
-/* Presentation Fullscreen enhancements */
+/* Presentation Fullscreen enhancements — edge-to-edge 100vh with auto-reveal floating bar */
 body.sp-presentation-mode .sp-wheel-workspace {
-  padding-top: 58px;
+  padding-top: 0;
+}
+
+body.sp-presentation-mode .sp-wheel-pane {
+  height: calc(100vh - 16px);
+  min-height: 500px;
+}
+
+body.sp-presentation-mode .sp-wheel-topbar {
+  padding: 8px 16px;
 }
 
 body.sp-presentation-mode .sp-wheel-svg {
-  max-height: calc(100vh - 180px);
+  max-height: 100%;
 }
 
 body.sp-presentation-mode .sp-wheel-workspace.is-presentation-view .sp-wheel-svg {
-  max-height: calc(100vh - 145px);
+  max-height: 100%;
 }
 
 body.sp-presentation-mode .sp-inspector-pane {
-  top: 72px;
-  max-height: calc(100vh - 90px);
+  top: 8px;
+  height: calc(100vh - 16px);
+  max-height: calc(100vh - 16px);
 }
 
 /* ==========================================================================
@@ -1767,7 +1887,7 @@ body.sp-presentation-mode .sp-inspector-pane {
 }
 
 body.sp-presentation-mode .sp-spotlight-backdrop {
-  padding: 64px 28px 24px;
+  padding: 20px 28px 20px;
 }
 
 .sp-spotlight-modal {
@@ -2085,7 +2205,11 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
 @media (max-width: 1240px) {
   .sp-inspector-pane {
     top: 122px;
-    max-height: calc(100vh - 138px);
+    height: calc(100vh - 134px);
+    max-height: calc(100vh - 134px);
+  }
+  body:not(.sp-presentation-mode) .sp-wheel-pane {
+    height: calc(100vh - 134px);
   }
 }
 
@@ -2105,12 +2229,23 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
-  .sp-inspector-pane {
+  .sp-wheel-pane,
+  body.sp-presentation-mode .sp-wheel-pane {
+    height: auto;
+    min-height: 0;
+  }
+  .sp-wheel-stage {
+    flex: none;
+  }
+  .sp-inspector-pane,
+  body.sp-presentation-mode .sp-inspector-pane {
     position: static;
+    height: auto;
     max-height: none;
     overflow: visible;
   }
   .sp-wheel-svg {
+    height: auto;
     max-height: none;
   }
 }
@@ -2742,15 +2877,28 @@ body.sp-drawer-open {
   color: var(--sp-ink-body, #334155);
 }
 
-/* Section 05: Mô hình Cấp phép (Licensing & Điều kiện triển khai) */
+/* Section 05: Cấp phép (Licensing) — compact layout */
 .sp-licensing-section {
   background: var(--sp-surface-soft, #F8FAFC);
   border: 1px solid var(--sp-border, #E2E8F0);
   border-left: 4px solid var(--sp-blue, #005BC8);
 }
 
+.sp-lic-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.sp-lic-header-row .sp-drawer-sec-title {
+  margin-bottom: 0;
+}
+
 .sp-lic-model-row {
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .sp-lic-model-badge {
@@ -2783,16 +2931,16 @@ body.sp-drawer-open {
 }
 
 .sp-lic-block {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .sp-lic-sub-label {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--sp-blue, #005BC8);
-  margin-bottom: 5px;
+  margin-bottom: 4px;
 }
 
 .sp-lic-pkg-list {
@@ -2800,19 +2948,25 @@ body.sp-drawer-open {
   padding-left: 18px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  font-size: 13px;
-  line-height: 1.52;
+  gap: 3px;
+  font-size: 12.5px;
+  line-height: 1.45;
   color: var(--sp-ink-body, #334155);
 }
 
+.sp-lic-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
 .sp-lic-prereq-box {
-  padding: 10px 12px;
+  padding: 8px 10px;
   border-radius: 9px;
   background: var(--sp-surface, #FFFFFF);
   border: 1px solid var(--sp-border-strong, #CBD5E1);
   border-left: 3px solid var(--sp-blue, #005BC8);
-  margin-bottom: 10px;
+  margin-bottom: 0;
 }
 
 .sp-lic-prereq-box.is-strict {
@@ -2828,8 +2982,8 @@ body.sp-drawer-open {
 .sp-lic-prereq-box p,
 .sp-lic-metric-box p {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: 12.5px;
+  line-height: 1.48;
   color: var(--sp-ink-body, #334155);
 }
 
@@ -2838,130 +2992,10 @@ body.sp-drawer-open {
 }
 
 .sp-lic-metric-box {
-  padding: 10px 12px;
+  padding: 8px 10px;
   border-radius: 9px;
   background: var(--sp-surface, #FFFFFF);
   border: 1px solid var(--sp-border, #E2E8F0);
-}
-
-/* Section 06: Collapsible Advisory & Discovery Section (<details>) */
-.sp-advisory-section {
-  background: #FFFBEB;
-  border: 1px solid #FCD34D;
-  border-left: 4px solid #D97706;
-}
-
-.sp-advisory-summary {
-  list-style: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--sp-ink-primary, #0A1633);
-  user-select: none;
-}
-
-.sp-advisory-summary::-webkit-details-marker {
-  display: none;
-}
-
-.sp-advisory-summary-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.sp-advisory-chevron {
-  font-size: 14px;
-  color: #92400E;
-  transition: transform 0.2s ease;
-  flex-shrink: 0;
-}
-
-.sp-advisory-section:not([open]) .sp-advisory-chevron {
-  transform: rotate(-90deg);
-}
-
-.sp-advisory-body {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid #FDE68A;
-}
-
-/* Shared Enablement Callout Card (Core Layer Section 04) */
-.sp-partner-kit-card {
-  background: #FFFBEB;
-  border: 1px solid #FCD34D;
-  border-left: 4px solid #D97706;
-}
-
-.sp-partner-kit-header {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.sp-partner-kit-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  background: #B45309;
-  color: #FFFFFF;
-}
-
-.sp-partner-kit-sub {
-  font-size: 12px;
-  color: #92400E;
-  font-weight: 600;
-}
-
-.sp-partner-block + .sp-partner-block {
-  margin-top: 13px;
-}
-
-.sp-partner-block h4 {
-  margin: 0 0 6px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #92400E;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.sp-partner-list,
-.sp-partner-questions {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
-  line-height: 1.55;
-  color: #78350F;
-}
-
-.sp-licensing-box {
-  padding: 10px 12px;
-  border-radius: 9px;
-  background: var(--sp-surface, #FFFFFF);
-  border: 1px solid #FDE68A;
-}
-
-.sp-licensing-box p,
-.sp-partner-pitch-text {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.58;
-  color: #78350F;
 }
 
 /* Core Layer Metrics */
@@ -3640,31 +3674,6 @@ body.sp-drawer-open {
   color: var(--sp-ink-primary, #0A1633) !important;
 }
 
-.sp-partner-callout {
-  margin-top: 16px;
-  padding: 13px 16px;
-  border-radius: 12px;
-  background: #FFFBEB;
-  border: 1px solid #FDE68A;
-  border-left: 4px solid #D97706;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.sp-partner-callout p {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.56;
-  color: #78350F;
-}
-
-.sp-partner-callout.is-compact {
-  margin-top: 10px;
-  padding: 10px 12px;
-}
-
 /* Custom 2-4 Comparator */
 .sp-preset-bar {
   display: flex;
@@ -3873,11 +3882,6 @@ body.sp-drawer-open {
   background: var(--sp-surface-soft, #F8FAFC);
 }
 
-.sp-custom-compare-table tr.is-partner-row td {
-  background: #FFFBEB;
-  color: #78350F;
-}
-
 /* Solution Bundles */
 .sp-bundles-grid {
   display: grid;
@@ -4012,6 +4016,12 @@ body.sp-drawer-open {
   }
 }
 
+@media (max-width: 560px) {
+  .sp-lic-meta-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>
   <style data-src="src/styles/network3d.css">
 /* === src/styles/network3d.css === */
@@ -4034,7 +4044,7 @@ body.sp-drawer-open {
 }
 
 body.sp-presentation-mode .sp-net3d-workspace {
-  padding-top: 52px;
+  padding-top: 0;
 }
 
 /* ---------- Left 2.5D Isometric Vector Stage Card ---------- */
@@ -4054,7 +4064,7 @@ body.sp-presentation-mode .sp-net3d-workspace {
 }
 
 body.sp-presentation-mode .sp-net3d-stage-card {
-  height: calc(100vh - 78px);
+  height: calc(100vh - 16px);
   min-height: 480px;
 }
 
@@ -4914,8 +4924,8 @@ body.sp-presentation-mode .sp-net3d-stage-card {
 }
 
 body.sp-presentation-mode .sp-net3d-inspector {
-  top: 64px;
-  max-height: calc(100vh - 78px);
+  top: 8px;
+  max-height: calc(100vh - 16px);
 }
 
 .sp-net3d-inspector-header {
@@ -6788,7 +6798,7 @@ body.sp-presentation-mode .sp-net3d-hb-sim {
   <div id="sp-drawer-root"></div>
   <div id="sp-toast-root" aria-live="polite" aria-atomic="true"></div>
 
-  <script id="sp-seed-override">window.SP_IS_STANDALONE = true;</script>
+  <script id="sp-seed-override">window.SP_IS_STANDALONE = true; window.SP_APP_VERSION = "v2.5.1"; window.SP_APP_META = {"version": "v2.5.1", "env": "offline", "commit": "", "dirty": false};</script>
 
   <script data-src="src/data/taxonomy.js">
 /* === src/data/taxonomy.js === */
@@ -6923,8 +6933,6 @@ window.SP.CORE_LAYERS = [
       "Tận dụng hạ tầng sẵn có: kết nối dễ dàng với tường lửa, nền tảng cloud hoặc IAM mà doanh nghiệp đang vận hành.",
       "Hỗ trợ truy vấn lịch sử sự cố và xuất báo cáo phục vụ kiểm toán ISO 27001, PCI-DSS, NIST CSF, CIS v8."
     ],
-    partnerPitch:
-      "Khi khách hàng gặp khó khăn vì nhiều công cụ bảo mật rời rạc hoặc chi phí SIEM tính theo GB/ngày tăng cao, hãy giới thiệu Unified Context Lake như nền tảng hợp nhất giúp tận dụng hạ tầng hiện hữu và tối ưu chi phí vận hành.",
     relatedProductIds: [
       "sophos-xdr",
       "sophos-next-gen-siem",
@@ -6952,8 +6960,6 @@ window.SP.CORE_LAYERS = [
       "Giảm tải thao tác thủ công cho đội ngũ IT quy mô nhỏ nhờ khả năng tự cô lập theo chính sách.",
       "Gia tăng hiệu quả phòng thủ khi kết hợp nhiều lớp sản phẩm Sophos trong cùng một hệ thống quản trị."
     ],
-    partnerPitch:
-      "Đây là điểm khác biệt kiến trúc nổi bật của Sophos so với các giải pháp đơn lẻ: minh họa kịch bản máy trạm nhiễm mã độc tự động bị Firewall và Switch cô lập cổng mạng giúp khách hàng thấy rõ giá trị khi triển khai đồng bộ.",
     relatedProductIds: [
       "sophos-endpoint",
       "sophos-firewall",
@@ -6982,8 +6988,6 @@ window.SP.CORE_LAYERS = [
       "Giảm áp lực cho đội ngũ IT/SOC nội bộ trước khối lượng lớn cảnh báo nhiễu hằng ngày.",
       "Duy trì sự kiểm soát và giải trình rõ ràng từ chuyên gia an ninh mạng đối với các tình huống nhạy cảm."
     ],
-    partnerPitch:
-      "Khi khách hàng băn khoăn về việc AI tự động có thể chặn nhầm hệ thống sản xuất hoặc dịch vụ con người phản ứng chậm, hãy dẫn chứng số liệu 625.000+ tổ chức, ~52% case xử lý trong ~89 giây và cơ chế Human-on-the-loop.",
     relatedProductIds: [
       "sophos-mdr",
       "sophos-xdr",
@@ -7012,8 +7016,6 @@ window.SP.CORE_LAYERS = [
       "Đơn giản hóa công tác quản trị và tích hợp khi hợp nhất nhiều giải pháp về cùng một nền tảng.",
       "Dễ dàng mở rộng quy mô bảo mật theo ngân sách và mức độ trưởng thành từng năm."
     ],
-    partnerPitch:
-      "Sử dụng bản đồ 16 Control Points để rà soát hiện trạng cùng khách hàng (Whitespace Mapping): xác định các lớp bảo vệ đã có và chỉ ra những khoảng trống rủi ro (như ITDR, AI Defense, Workspace Protection, Managed Risk) cần bổ sung theo lộ trình.",
     relatedProductIds: [
       "sophos-endpoint",
       "sophos-firewall",
@@ -7100,28 +7102,14 @@ window.SP.PRODUCTS_RIGHT = [
     licensing: {
       model: "Độc lập (Standalone)",
       packages: [
-        "Sophos Endpoint (User — bảo vệ máy trạm Windows, macOS, Linux với Deep Learning AI, CryptoGuard, Exploit Prevention, Adaptive Attack Protection)",
-        "Sophos Endpoint – Server (phiên bản chuyên biệt cho máy chủ Windows/Linux)",
-        "Sophos Endpoint 100 (gói giá cố định tối giản cho doanh nghiệp nhỏ đến 100 người dùng và tối đa 10 máy chủ)",
-        "Gói kết hợp tùy chọn: Sophos Endpoint Plus Workspace Protection"
+        "Sophos Endpoint – User / Server (máy trạm Windows, macOS, Linux & máy chủ)",
+        "Sophos Endpoint 100 (tối đa 100 User và 10 Server)",
+        "Bundle: Sophos Endpoint Plus Workspace Protection"
       ],
       prerequisites:
-        "Không yêu cầu gói Sophos khác; là nền tảng cơ sở nếu muốn nâng cấp lên EDR, XDR hoặc MDR.",
+        "Không yêu cầu gói Sophos khác; là nền tảng nâng cấp lên EDR, XDR hoặc MDR.",
       metric:
-        "Tính theo User (máy trạm) và theo Server riêng biệt; thuê bao 1–3 năm hoặc MSP Flex hàng tháng."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Nâng cấp từ Sophos Endpoint lên Sophos EDR, Sophos XDR hoặc Sophos MDR / MDR Plus khi khách hàng cần điều tra sâu hoặc giám sát 24/7.",
-        "Kết hợp Sophos Firewall để kích hoạt Synchronized Security Heartbeat™, hoặc bổ sung Sophos Workspace Protection cho nhân sự hybrid."
-      ],
-      discoveryQuestions: [
-        "Hiện tại doanh nghiệp đang dùng giải pháp AV/EPP nào và mất bao lâu để phát hiện nếu một máy trạm bị nhiễm ransomware vào ban đêm?",
-        "Nếu một nhân viên bấm nhầm tệp đính kèm độc hại, hệ thống hiện tại có tự động khôi phục dữ liệu bị mã hóa và cô lập máy đó khỏi mạng nội bộ không?",
-        "Đội ngũ IT có gặp khó khăn khi kiểm soát tình trạng bật/tắt tính năng bảo mật trên nhiều máy tính làm việc từ xa không?"
-      ],
-      licensingNote:
-        "Độc lập — tính theo User (Sophos Endpoint / Endpoint 100) và Server riêng biệt (1–3 năm hoặc MSP Flex); nền tảng nâng cấp lên EDR/XDR/MDR."
+        "Theo User và Server riêng biệt (1–3 năm hoặc MSP Flex hàng tháng)."
     }
   },
   {
@@ -7188,29 +7176,14 @@ window.SP.PRODUCTS_RIGHT = [
     licensing: {
       model: "Phần cứng / Máy ảo + Gói thuê bao",
       packages: [
-        "Thiết bị XGS Series (hoặc Virtual / Cloud instance) + Base License (Firewall, Routing, VPN, HA)",
-        "Standard Protection (Network Protection, Web Protection, Enhanced Support)",
-        "Xstream Protection (bao gồm Standard + Zero-Day Protection, Central Orchestration, DNS Protection)",
-        "Xstream Protection Plus / Xstream Plus (bổ sung lưu trữ log báo cáo 1 năm và Workspace Protection tùy theo dòng thiết bị)",
+        "Phần cứng XGS Series (Gen 2) / Virtual / Cloud + Base License (Firewall, VPN, HA)",
+        "Standard Protection · Xstream Protection · Xstream Protection Plus",
         "Module tùy chọn: Email Protection, Webserver Protection (WAF)"
       ],
       prerequisites:
-        "Triển khai độc lập, không bắt buộc sản phẩm khác. Để bật Synchronized Security Heartbeat™ cần có thêm Sophos Endpoint.",
+        "Triển khai độc lập; kết hợp thêm Sophos Endpoint để bật Security Heartbeat™.",
       metric:
-        "Tính theo từng thiết bị phần cứng (XGS) hoặc cấu hình vCPU/RAM (Virtual/Cloud); thuê bao 1–3 năm."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Kết hợp Sophos Switch & Sophos Wireless tạo thành bộ hạ tầng mạng chi nhánh đồng bộ quản lý chung trên Sophos Fusion.",
-        "Bổ sung Sophos Endpoint để kích hoạt Security Heartbeat™ hoặc kết hợp Sophos NDR nhằm giám sát sâu lưu lượng Đông-Tây nội bộ."
-      ],
-      discoveryQuestions: [
-        "Hệ thống tường lửa hiện tại có bị sụt giảm thông lượng khi bật giải mã HTTPS/TLS 1.3 và IPS cùng lúc không?",
-        "Khi một máy tính trong mạng LAN có dấu hiệu nhiễm mã độc, tường lửa hiện tại có tự biết để cắt luồng kết nối của máy đó sang vùng máy chủ không?",
-        "Việc cấu hình VPN và giám sát đường truyền giữa trụ sở với các chi nhánh có đang tốn nhiều nhân lực vận hành tại chỗ không?"
-      ],
-      licensingNote:
-        "Phần cứng XGS (Gen 2) hoặc Virtual/Cloud + gói thuê bao Standard Protection, Xstream Protection hoặc Xstream Protection Plus (1–3 năm)."
+        "Theo thiết bị XGS hoặc cấu hình vCPU/RAM (thuê bao 1–3 năm)."
     }
   },
   {
@@ -7270,30 +7243,16 @@ window.SP.PRODUCTS_RIGHT = [
     syncStory:
       "Khi kẻ tấn công sử dụng mật khẩu bị lộ đăng nhập bất thường qua Microsoft Entra ID ngoài giờ làm việc, ITDR và Endpoint cùng gửi tín hiệu vào Unified Context Lake. Agentic AI hỗ trợ tương quan chuỗi tấn công nhanh chóng, sau đó chuyên gia Sophos MDR chủ động vô hiệu hóa phiên đăng nhập, cô lập thiết bị và khóa tài khoản trước khi mã độc kịp kích hoạt.",
     licensing: {
-      model: "Độc lập (Dịch vụ quản lý 24/7 — đã bao gồm lớp Endpoint/XDR)",
+      model: "Độc lập (Dịch vụ 24/7 — đã gồm Endpoint/XDR)",
       packages: [
-        "Sophos MDR (giám sát 24/7, săn tìm mối đe dọa, cô lập chủ động và hướng dẫn đội ngũ IT xử lý)",
-        "Sophos MDR Plus (bổ sung xử lý sự cố đầu–cuối không giới hạn giờ bởi chuyên gia Sophos, Incident Response Lead chuyên trách, cam kết SLT và Breach Protection Warranty lên đến $1 triệu theo điều kiện áp dụng)",
-        "Sophos MDR / MDR Plus – Server (phiên bản tương ứng cho máy chủ)",
-        "Tích hợp sẵn 500+ nguồn telemetry bên thứ ba và lưu trữ mặc định 90 ngày (tùy chọn mở rộng lưu trữ 1 năm hoặc bổ sung Sophos Next-Gen SIEM)"
+        "Sophos MDR (giám sát & ứng cứu 24/7, 500+ tích hợp, lưu trữ 90 ngày)",
+        "Sophos MDR Plus (thêm xử lý sự cố không giới hạn giờ, IR Lead, SLT & Warranty tới $1 triệu)",
+        "Sophos MDR / MDR Plus – Server (phiên bản cho máy chủ)"
       ],
       prerequisites:
-        "Không bắt buộc mua riêng Endpoint hay XDR trước (công nghệ nền đã đi kèm dịch vụ). Hỗ trợ dùng với Sophos Endpoint hoặc giải pháp endpoint bên thứ ba tương thích.",
+        "Không cần mua riêng Endpoint/XDR (hỗ trợ cả endpoint hãng thứ ba tương thích).",
       metric:
-        "Tính theo User và theo Server riêng biệt; thuê bao 1–3 năm hoặc MSP Flex hàng tháng."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Nâng cấp từ Sophos Endpoint/XDR lên Sophos MDR hoặc Sophos MDR Plus để giải quyết bài toán thiếu nhân sự trực đêm và cuối tuần.",
-        "Bổ sung add-on Sophos Managed Risk (yêu cầu có MDR trước) để rà soát lỗ hổng chủ động và Sophos Next-Gen SIEM để lưu trữ log dài hạn phục vụ kiểm toán."
-      ],
-      discoveryQuestions: [
-        "Ai là người chịu trách nhiệm kiểm tra và xử lý cảnh báo bảo mật nếu cuộc tấn công xảy ra lúc 2 giờ sáng hoặc dịp nghỉ lễ?",
-        "Doanh nghiệp đang dùng nhiều công cụ từ các hãng khác nhau — đội IT có bị quá tải vì phải ghép nối cảnh báo thủ công không?",
-        "Nếu xảy ra sự cố xâm nhập thực tế, chi phí thuê đội ứng cứu sự cố (IR Retainer) bên ngoài và thời gian gián đoạn kinh doanh sẽ là bao nhiêu?"
-      ],
-      licensingNote:
-        "Độc lập (bao gồm sẵn Endpoint/XDR, 500+ tích hợp) — tính theo User và Server cho gói Sophos MDR hoặc Sophos MDR Plus (1–3 năm hoặc MSP Flex)."
+        "Theo User và Server riêng biệt (1–3 năm hoặc MSP Flex hàng tháng)."
     }
   },
   {
@@ -7360,27 +7319,14 @@ window.SP.PRODUCTS_RIGHT = [
     licensing: {
       model: "Độc lập (Standalone)",
       packages: [
-        "Sophos Email (gói tiêu chuẩn: lọc spam/mã độc, quét mã QR, AI phát hiện phishing/BEC bằng NLP, Cloud Sandbox, kiểm tra URL Time-of-Click, DLP và tích hợp XDR/MDR)",
-        "Sophos Email Plus (gói nâng cao: bổ sung tích hợp sẵn DMARC Manager bảo vệ tên miền, lưu trữ lịch sử thư & vùng cách ly 90 ngày, Message Replay, Outbound DKIM và BATV)",
-        "Add-on tùy chọn: Portal Encryption (mã hóa cổng web tùy biến thương hiệu), DMARC Manager (cho gói Sophos Email tiêu chuẩn), Sophos Phish Threat"
+        "Sophos Email (tiêu chuẩn: Phishing/BEC, quét QR, Sandbox, Time-of-Click URL, DLP)",
+        "Sophos Email Plus (thêm DMARC Manager, lưu & cách ly 90 ngày, Message Replay, Outbound DKIM, BATV)",
+        "Add-on: Portal Encryption, DMARC Manager, Sophos Phish Threat"
       ],
       prerequisites:
-        "Không yêu cầu sản phẩm Sophos khác; tích hợp với Microsoft 365, Google Workspace hoặc hệ thống email tại chỗ.",
+        "Không yêu cầu sản phẩm Sophos khác (hỗ trợ M365, Google Workspace & On-prem).",
       metric:
-        "Tính theo số lượng Mailbox / User (không tính phí alias hoặc distribution list); thuê bao 1–3 năm hoặc MSP Flex hàng tháng."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Gói nền tảng phổ biến cho doanh nghiệp SMB: kết hợp Endpoint + Firewall + Email.",
-        "Bổ sung Sophos ITDR (giám sát tài khoản Entra ID/M365 sau bước phishing) hoặc Sophos Phish Threat (diễn tập và đào tạo nhận thức người dùng)."
-      ],
-      discoveryQuestions: [
-        "Nhân viên công ty có hay nhận được email giả mạo lãnh đạo, đối tác yêu cầu chuyển khoản hoặc đổi thông tin thanh toán không?",
-        "Bộ lọc mặc định của Microsoft 365/Google Workspace hiện có đang để lọt email chứa mã QR lừa đảo hoặc link chuyển hướng tinh vi không?",
-        "Nếu phát hiện một email lừa đảo đã nằm trong hộp thư của nhiều nhân viên, bộ phận IT mất bao lâu để rà soát và thu hồi thủ công?"
-      ],
-      licensingNote:
-        "Độc lập — tính theo số lượng Mailbox / User (không tính alias/distribution list) cho gói Sophos Email hoặc Sophos Email Plus (1–3 năm hoặc MSP Flex)."
+        "Theo Mailbox / User (không tính phí alias/DL); 1–3 năm hoặc MSP Flex."
     }
   },
   {
@@ -7442,25 +7388,12 @@ window.SP.PRODUCTS_RIGHT = [
     licensing: {
       model: "Gói bổ sung (Add-on)",
       packages: [
-        "Sophos Managed Risk (Powered by Tenable) — đánh giá bề mặt tấn công (ASM) và ưu tiên lỗ hổng do đội ngũ Sophos hỗ trợ vận hành"
+        "Sophos Managed Risk (Powered by Tenable — EASM & ưu tiên lỗ hổng VPR)"
       ],
       prerequisites:
-        "Bắt buộc có thuê bao Sophos MDR hoặc Sophos MDR Plus trước; không bán độc lập. Số lượng license Managed Risk phải khớp tổng số User và Server của gói MDR hiện hữu.",
+        "Bắt buộc có Sophos MDR hoặc MDR Plus trước (khớp tổng User + Server).",
       metric:
-        "Tính theo tổng số User + Server khớp với gói MDR nền tảng (phạm vi quét tài sản mở rộng theo hạn mức quy định)."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Đề xuất bổ sung ngay cho khách hàng đang dùng Sophos MDR hoặc Sophos MDR Plus để vừa rà soát thu hẹp lỗ hổng, vừa giám sát phản ứng sự cố 24/7.",
-        "Kết hợp cùng Sophos CISO Advantage để chuyển danh sách lỗ hổng kỹ thuật thành lộ trình quản trị và báo cáo cho Ban Giám đốc."
-      ],
-      discoveryQuestions: [
-        "Lần gần nhất doanh nghiệp kiểm tra xem có cổng dịch vụ, máy chủ thử nghiệm hay tên miền cũ nào vô tình mở công khai ra internet là khi nào?",
-        "Khi một công cụ quét lỗ hổng trả về hàng nghìn CVE, đội ngũ IT dựa vào tiêu chí nào để biết lỗi nào cần vá trước?",
-        "Doanh nghiệp có cần báo cáo đánh giá lỗ hổng định kỳ để đáp ứng yêu cầu kiểm toán ISO 27001, PCI-DSS hoặc đối tác khách hàng lớn không?"
-      ],
-      licensingNote:
-        "Gói bổ sung (Add-on) — bắt buộc có thuê bao Sophos MDR hoặc Sophos MDR Plus trước và khớp tổng số User + Server của gói MDR hiện hữu."
+        "Theo tổng số User + Server khớp gói MDR nền tảng."
     }
   },
   {
@@ -7519,28 +7452,14 @@ window.SP.PRODUCTS_RIGHT = [
     syncStory:
       "Khi Sophos Endpoint chặn một tệp script PowerShell đáng ngờ, Sophos EDR ghi lại đầy đủ chuỗi hành vi trước đó để IT biết nhân viên đã tải tệp từ đâu, script đã gọi tới IP nào qua Sophos Firewall, và sử dụng Live Discover kiểm tra xem còn máy nào khác trong công ty từng chạy lệnh tương tự hay chưa.",
     licensing: {
-      model: "Độc lập (Gói nâng cấp tích hợp sẵn lớp Endpoint)",
+      model: "Độc lập (Nâng cấp gồm sẵn Endpoint)",
       packages: [
-        "Sophos EDR (User — đã tích hợp đầy đủ lớp bảo vệ Sophos Endpoint + công cụ điều tra, truy vết, săn tìm mối đe dọa và trợ lý AI)",
-        "Sophos EDR – Server (phiên bản dành cho máy chủ Windows/Linux)"
+        "Sophos EDR – User / Server (gồm sẵn Sophos Endpoint + điều tra RCA, Live Discover/Response, AI Assistant)"
       ],
       prerequisites:
-        "Không cần mua riêng Sophos Endpoint vì đã tích hợp sẵn trong gói. Khách hàng đang dùng Sophos Endpoint có thể nâng cấp trực tiếp qua license trên Sophos Fusion mà không cần cài lại agent.",
+        "Không cần mua riêng Endpoint; nâng cấp từ Endpoint qua license trên Sophos Fusion.",
       metric:
-        "Tính theo User và theo Server riêng biệt; thuê bao 1–3 năm hoặc MSP Flex hàng tháng."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Nâng cấp từ gói Sophos Endpoint cơ bản lên Sophos EDR cho các khách hàng có bộ phận IT chuyên trách.",
-        "Lộ trình mở rộng tiếp theo: sang Sophos XDR (với 500+ tích hợp đa nguồn) hoặc Sophos MDR / MDR Plus (khi cần đội ngũ Sophos trực 24/7)."
-      ],
-      discoveryQuestions: [
-        "Khi phần mềm diệt virus báo vừa chặn một mã độc, đội IT hiện có biết mã độc đó đi vào từ đâu và đã chạm tới những thư mục hay máy khác nào không?",
-        "Nếu một nhân viên ở chi nhánh xa gặp sự cố bảo mật, bộ phận IT mất bao lâu để kết nối kiểm tra và cô lập máy đó?",
-        "Đội ngũ IT có công cụ để rà soát nhanh toàn công ty xem có máy nào đang mở dịch vụ lạ hoặc chạy phiên bản phần mềm chứa lỗ hổng vừa công bố không?"
-      ],
-      licensingNote:
-        "Độc lập (tích hợp sẵn Sophos Endpoint) — tính theo User và Server riêng biệt; nâng cấp từ Sophos Endpoint qua license."
+        "Theo User và Server riêng biệt (1–3 năm hoặc MSP Flex hàng tháng)."
     }
   },
   {
@@ -7602,25 +7521,12 @@ window.SP.PRODUCTS_RIGHT = [
     licensing: {
       model: "Độc lập (Standalone) hoặc Bổ sung cho XDR/MDR",
       packages: [
-        "Sophos NDR (Network Detection and Response) — cảm biến mạng thụ động (máy ảo VMware/Hyper-V/KVM/AWS hoặc thiết bị chuyên dụng) giám sát lưu lượng nội bộ độc lập hoặc kết hợp XDR/MDR"
+        "Sophos NDR (Sensor máy ảo VMware/Hyper-V/KVM/AWS hoặc thiết bị phần cứng)"
       ],
       prerequisites:
-        "Không bắt buộc có Sophos XDR hay Sophos MDR trước (đã hỗ trợ triển khai độc lập trên Sophos Fusion). Yêu cầu hạ tầng máy ảo (hoặc thiết bị cảm biến) và cổng SPAN/TAP tại switch lõi.",
+        "Độc lập, không bắt buộc XDR/MDR trước; cần hạ tầng sensor & cổng SPAN/TAP.",
       metric:
-        "Tính theo User và Server (thuê bao 1–3 năm hoặc MSP Flex hàng tháng), triển khai độc lập hoặc khớp quy mô khi kết hợp Sophos XDR / MDR."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Đề xuất triển khai độc lập cho nhà máy sản xuất, y tế, tài chính hoặc văn phòng có nhiều thiết bị IoT/OT không cài được agent; hoặc kết hợp cùng Sophos XDR / MDR / MDR Plus để mở rộng điều tra đa miền.",
-        "Kết hợp cùng Sophos Switch và Firewall để tự động hóa bước cách ly khi phát hiện luồng mạng độc hại."
-      ],
-      discoveryQuestions: [
-        "Trong hạ tầng mạng của anh/chị có bao nhiêu thiết bị như camera, máy chấm công, thiết bị y tế hay máy sản xuất OT không thể cài phần mềm bảo mật?",
-        "Nếu kẻ tấn công đã vượt qua tường lửa biên và đang dò quét ngang giữa các VLAN nội bộ, hiện tại hệ thống nào đang giám sát lưu lượng East-West này?",
-        "Làm thế nào để đội ngũ an ninh phát hiện mã độc ẩn trong lưu lượng HTTPS mã hóa mà không làm nghẽn băng thông cốt lõi?"
-      ],
-      licensingNote:
-        "Độc lập (không cần XDR/MDR trước) hoặc kết hợp XDR/MDR — tính theo User & Server (yêu cầu cổng SPAN/TAP và hạ tầng triển khai cảm biến)."
+        "Theo User và Server (1–3 năm hoặc MSP Flex), độc lập hoặc khớp quy mô XDR/MDR."
     }
   },
   {
@@ -7680,29 +7586,15 @@ window.SP.PRODUCTS_RIGHT = [
     syncStory:
       "Một cuộc tấn công phối hợp bắt đầu từ email lừa đảo (Sophos Email), dẫn tới lộ mật khẩu trên Entra ID (ITDR), kết nối từ IP lạ qua Firewall và tạo luồng bất thường sang máy chủ (NDR). Sophos XDR gom 4 tín hiệu rời rạc thành một Case ưu tiên cao trên Unified Context Lake, cho phép chuyên viên SOC khóa tài khoản và cô lập máy trạm đồng thời.",
     licensing: {
-      model: "Độc lập (Nền tảng XDR hợp nhất — tích hợp công nghệ Secureworks)",
+      model: "Độc lập (Hợp nhất Secureworks Taegis™)",
       packages: [
-        "Sophos XDR (User — bao gồm Sophos Endpoint + Sophos EDR + tương quan đa miền trên Unified Context Lake với 500+ tích hợp)",
-        "Sophos XDR – Server (phiên bản dành cho máy chủ Windows/Linux)",
-        "Tùy chọn mở rộng: Sophos Next-Gen SIEM, Sophos AI Defense (và kết hợp đồng bộ với Sophos NDR)"
+        "Sophos XDR – User / Server (gồm Endpoint + EDR, 500+ tích hợp trên Unified Context Lake)",
+        "Mở rộng: Next-Gen SIEM, AI Defense và kết hợp đồng bộ Sophos NDR"
       ],
       prerequisites:
-        "Không yêu cầu mua riêng Endpoint/EDR trước (đã bao gồm trong gói). Là gói nền tảng cần có trước nếu muốn bổ sung Next-Gen SIEM hoặc AI Defense.",
+        "Không cần mua riêng Endpoint/EDR trước; là gói nền tảng cho Next-Gen SIEM hoặc AI Defense.",
       metric:
-        "Tính theo User và theo Server riêng biệt; thuê bao 1–3 năm hoặc MSP Flex hàng tháng."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Bổ sung add-on Sophos Next-Gen SIEM để mở rộng lưu trữ log dài hạn nhiều năm phục vụ kiểm toán, hoặc thêm AI Defense / kết hợp đồng bộ với Sophos NDR.",
-        "Chuyển đổi hoặc kết hợp cùng Sophos MDR / MDR Plus (Co-managed SOC) khi đội ngũ SOC nội bộ của khách hàng cần hỗ trợ trực đêm và cuối tuần."
-      ],
-      discoveryQuestions: [
-        "Mỗi ngày đội ngũ SOC/IT phải chuyển qua lại giữa bao nhiêu màn hình quản trị khác nhau để ghép nối một sự cố từ Email, Firewall, AD và Endpoint?",
-        "Tỷ lệ cảnh báo giả (false positives) hiện tại có đang khiến các chuyên viên mất nhiều thời gian sàng lọc hoặc bỏ sót dấu hiệu tấn công thực sự không?",
-        "Nếu chuyển sang dịch vụ giám sát bên ngoài hoặc nâng cấp lên SIEM dài hạn, hệ thống hiện tại có dùng chung được trên một nền tảng dữ liệu không?"
-      ],
-      licensingNote:
-        "Độc lập (gồm sẵn Sophos Endpoint/EDR + Secureworks, 500+ tích hợp) — tính theo User và Server; nền tảng cho Next-Gen SIEM hoặc AI Defense."
+        "Theo User và Server riêng biệt (1–3 năm hoặc MSP Flex hàng tháng)."
     }
   }
 ];
@@ -7771,25 +7663,12 @@ window.SP.PRODUCTS_LEFT = [
     licensing: {
       model: "Gói bổ sung (Add-on)",
       packages: [
-        "Sophos AI Defense — nhận diện Shadow AI (công cụ GenAI, tiện ích mở rộng trình duyệt, AI agent) và áp dụng chính sách kiểm soát"
+        "Sophos AI Defense (phát hiện & kiểm soát Shadow AI, browser extensions, AI agent)"
       ],
       prerequisites:
-        "Bắt buộc có gói nền tảng Sophos EDR, Sophos XDR hoặc Sophos MDR / MDR Plus trước; không bán độc lập. Số lượng license AI Defense phải khớp toàn bộ số User và Server của gói nền tảng.",
+        "Bắt buộc có Sophos EDR, XDR hoặc MDR / MDR Plus trước (khớp 1:1 User & Server).",
       metric:
-        "Tính theo User và theo Server khớp 1:1 với gói EDR / XDR / MDR / MDR Plus hiện hữu."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Đề xuất bổ sung cho khách hàng đang sử dụng hoặc chuẩn bị triển khai Sophos EDR, Sophos XDR hoặc Sophos MDR / MDR Plus.",
-        "Kết hợp cùng Sophos Workspace Protection (Protected Browser) và Sophos CISO Advantage khi khách hàng cần kiểm soát DLP trên trình duyệt và báo cáo tuân thủ AI."
-      ],
-      discoveryQuestions: [
-        "Đội ngũ IT hiện có thống kê được nhân viên đang dùng những công cụ ChatGPT, tiện ích mở rộng AI trên trình duyệt hay AI agent nào trên máy công ty không?",
-        "Nếu nhân viên đưa mã nguồn hoặc dữ liệu nội bộ vào một dịch vụ AI miễn phí trên web, tổ chức hiện có cơ chế ghi nhận hoặc cảnh báo chưa?",
-        "Chính sách hiện tại của doanh nghiệp đối với AI là cấm truy cập, cho phép có kiểm soát hay cần báo cáo tuân thủ định kỳ theo ISO 27001?"
-      ],
-      licensingNote:
-        "Add-on bắt buộc đi kèm Sophos EDR, XDR hoặc MDR / MDR Plus; tính theo User & Server khớp 1:1 với gói nền tảng."
+        "Theo User và Server khớp 1:1 với gói nền tảng."
     }
   },
   {
@@ -7848,28 +7727,15 @@ window.SP.PRODUCTS_LEFT = [
     syncStory:
       "Khi kết hợp Sophos Switch với Sophos Endpoint và Sophos Firewall, trạng thái Security Heartbeat được chia sẻ xuyên suốt từ thiết bị đầu cuối xuống cổng chuyển mạch; nếu một máy trạm chuyển trạng thái cảnh báo đỏ, cổng switch tương ứng có thể tự động chuyển sang VLAN cách ly theo chính sách.",
     licensing: {
-      model: "Phần cứng + Gói dịch vụ quản trị Cloud",
+      model: "Phần cứng + Dịch vụ quản trị Cloud",
       packages: [
-        "Phần cứng Sophos Switch (8, 24, 48 cổng; tùy chọn PoE/PoE+)",
-        "Sophos Switch Support and Services (thuê bao quản trị cấu hình tập trung trên Sophos Fusion và hỗ trợ phần cứng)"
+        "Phần cứng Sophos Switch (8 / 24 / 48 cổng; tùy chọn PoE / PoE+)",
+        "Sophos Switch Support and Services (quản trị Sophos Fusion & hỗ trợ phần cứng)"
       ],
       prerequisites:
-        "Không bắt buộc có Firewall hay Endpoint để vận hành cục bộ qua Web UI/CLI. Cần gói Switch Support and Services để cấu hình và quản trị qua Sophos Fusion.",
+        "Chạy độc lập qua Web UI/CLI; cần Switch Support and Services để quản trị trên Sophos Fusion.",
       metric:
-        "Mua phần cứng một lần + thuê bao Switch Support and Services theo từng thiết bị (1–3 năm) hoặc MSP Flex hàng tháng."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Triển khai đồng bộ cùng Sophos Firewall và Sophos AP6 Wireless trong các dự án mở mới hoặc nâng cấp mạng văn phòng chi nhánh.",
-        "Kết hợp với Sophos Endpoint để bật khả năng tự động cách ly cổng LAN qua Security Heartbeat."
-      ],
-      discoveryQuestions: [
-        "Khi một máy tính trong mạng nội bộ có dấu hiệu nhiễm mã độc, thiết bị switch hiện tại có hỗ trợ tự động cô lập cổng kết nối theo tín hiệu bảo mật không?",
-        "Đội ngũ IT hiện đang quản lý cấu hình switch tại các chi nhánh từ xa bằng một màn hình tập trung hay phải truy cập riêng từng thiết bị?",
-        "Hạ tầng chi nhánh có nhu cầu cấp nguồn PoE cho hệ thống Wi-Fi AP6, camera hoặc điện thoại IP không?"
-      ],
-      licensingNote:
-        "Phần cứng mua một lần + thuê bao Switch Support and Services theo thiết bị (1–3 năm) hoặc MSP Flex hàng tháng để quản trị trên Sophos Fusion."
+        "Mua phần cứng một lần + thuê bao theo thiết bị (1–3 năm hoặc MSP Flex)."
     }
   },
   {
@@ -7931,27 +7797,14 @@ window.SP.PRODUCTS_LEFT = [
     licensing: {
       model: "Độc lập (Standalone)",
       packages: [
-        "Sophos Mobile Threat Defense (chỉ lớp bảo vệ mối đe dọa di động MTD cho iOS, Android và ChromeOS — phù hợp tổ chức đã dùng MDM như Microsoft Intune)",
-        "Sophos Mobile Device Management (chỉ lớp quản trị thiết bị MDM/UEM cho iOS, Android, macOS, Windows)",
-        "Sophos Mobile (gói đầy đủ kết hợp cả MDM/UEM và Mobile Threat Defense trên cùng bảng điều khiển)"
+        "Sophos Mobile Threat Defense (chỉ lớp MTD cho iOS, Android, ChromeOS)",
+        "Sophos Mobile Device Management (chỉ lớp MDM/UEM cho iOS, Android, macOS, Windows)",
+        "Sophos Mobile (gói đầy đủ kết hợp MDM/UEM + MTD)"
       ],
       prerequisites:
-        "Không yêu cầu sản phẩm Sophos khác; hỗ trợ tích hợp với Microsoft Intune hoặc đồng bộ trạng thái thiết bị sang Sophos ZTNA / Workspace Protection.",
+        "Không yêu cầu sản phẩm Sophos khác; hỗ trợ tích hợp Microsoft Intune & Sophos ZTNA.",
       metric:
-        "Tính theo User hoặc theo Thiết bị (Device); thuê bao 1–3 năm hoặc MSP Flex hàng tháng."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Đề xuất Mobile Threat Defense cho khách hàng đã dùng Microsoft Intune, hoặc gói Sophos Mobile đầy đủ cho khách hàng dùng Sophos Endpoint và Sophos Email.",
-        "Kết hợp cùng Sophos Workspace Protection khi khách hàng cần kiểm tra sức khỏe thiết bị di động trong kịch bản ZTNA."
-      ],
-      discoveryQuestions: [
-        "Nhân viên và cấp quản lý hiện có sử dụng điện thoại cá nhân để đọc email công việc hoặc phê duyệt giao dịch nội bộ không?",
-        "Nếu điện thoại của nhân viên bị mất hoặc nhiễm ứng dụng độc hại, đội IT có khả năng xóa riêng vùng dữ liệu công ty từ xa mà không đụng chạm dữ liệu cá nhân không?",
-        "Doanh nghiệp hiện đã có sẵn công cụ MDM (như Microsoft Intune) chỉ cần bổ sung lớp chống mối đe dọa di động (MTD) hay cần cả bộ quản trị lẫn bảo mật?"
-      ],
-      licensingNote:
-        "Độc lập (Mobile Threat Defense / Mobile Device Management / Sophos Mobile) tính theo User hoặc Thiết bị; thuê bao 1–3 năm hoặc MSP Flex hàng tháng."
+        "Theo User hoặc Thiết bị (1–3 năm hoặc MSP Flex hàng tháng)."
     }
   },
   {
@@ -8010,28 +7863,15 @@ window.SP.PRODUCTS_LEFT = [
     syncStory:
       "Khi triển khai Sophos AP6 cùng Sophos Switch và Sophos Firewall trên cùng nền tảng Sophos Fusion, đội ngũ IT theo dõi được toàn bộ đường đi từ kết nối Wi-Fi đến cổng Switch và biên Firewall, giúp xử lý sự cố và áp dụng phân tách VLAN mạng khách – nội bộ nhất quán.",
     licensing: {
-      model: "Phần cứng + Gói dịch vụ quản trị Cloud",
+      model: "Phần cứng + Dịch vụ quản trị Cloud",
       packages: [
-        "Phần cứng Access Point Sophos AP6 Series (Wi-Fi 6 / 6E trong nhà và ngoài trời)",
-        "Sophos AP6 Support and Services (thuê bao quản trị SSID/VLAN tập trung trên Sophos Fusion và hỗ trợ kỹ thuật)"
+        "Phần cứng Access Point Sophos AP6 Series (Wi-Fi 6 / 6E trong nhà & ngoài trời)",
+        "Sophos AP6 Support and Services (quản trị SSID/VLAN trên Sophos Fusion & hỗ trợ)"
       ],
       prerequisites:
-        "Không bắt buộc có Sophos Firewall. Cần gói AP6 Support and Services tương ứng với từng Access Point để quản trị cấu hình qua Sophos Fusion.",
+        "Không bắt buộc Firewall; cần AP6 Support and Services để quản trị trên Sophos Fusion.",
       metric:
-        "Mua phần cứng một lần + thuê bao AP6 Support and Services theo từng Access Point (1–3 năm) hoặc MSP Flex hàng tháng."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Đưa vào cấu hình trọn bộ mạng chi nhánh gồm Sophos Firewall + Sophos Switch + Sophos AP6 Series.",
-        "Phù hợp để đối tác MSP cung cấp dịch vụ quản trị mạng Wi-Fi định kỳ cho chuỗi khách hàng đa điểm."
-      ],
-      discoveryQuestions: [
-        "Doanh nghiệp có nhiều văn phòng hoặc chi nhánh cần quản lý hệ thống Wi-Fi tập trung mà không muốn đầu tư controller vật lý tại từng điểm không?",
-        "Mạng Wi-Fi cho nhân viên, thiết bị IoT và khách vãng lai hiện đang được tách VLAN và xác thực như thế nào?",
-        "Phòng ban IT có gặp khó khăn khi phải dùng nhiều công cụ riêng rẽ để quản trị Firewall, Switch và Wi-Fi không?"
-      ],
-      licensingNote:
-        "Phần cứng AP6 mua một lần + thuê bao AP6 Support and Services theo từng Access Point (1–3 năm) hoặc MSP Flex hàng tháng."
+        "Mua phần cứng một lần + thuê bao theo Access Point (1–3 năm hoặc MSP Flex)."
     }
   },
   {
@@ -8096,28 +7936,15 @@ window.SP.PRODUCTS_LEFT = [
     syncStory:
       "Sophos Workspace Protection có thể triển khai độc lập cho người dùng Hybrid/BYOD; khi dùng cùng Sophos Endpoint hoặc Sophos Mobile, ZTNA kiểm tra thêm trạng thái sức khỏe thiết bị trước khi cho phép truy cập ứng dụng nội bộ, đồng thời kết nối với ITDR và AI Defense để tăng cường kiểm soát danh tính và dữ liệu trên trình duyệt.",
     licensing: {
-      model: "Độc lập (Standalone Bundle) hoặc Gói kết hợp Endpoint",
+      model: "Độc lập (Standalone) hoặc Bundle Endpoint",
       packages: [
-        "Sophos Workspace Protection (gói gộp: Sophos Protected Browser, Sophos ZTNA, Sophos DNS Protection for Endpoints và Email Monitoring System)",
-        "Bundle kết hợp: Sophos Endpoint Plus Workspace Protection"
+        "Sophos Workspace Protection (Protected Browser, ZTNA, DNS Protection & EMS)",
+        "Bundle: Sophos Endpoint Plus Workspace Protection"
       ],
       prerequisites:
-        "Triển khai độc lập, không bắt buộc mua Sophos Firewall trước. Khi dùng cùng Sophos Endpoint sẽ kết hợp thêm tín hiệu trạng thái thiết bị cho chính sách truy cập ZTNA.",
+        "Triển khai độc lập, không cần Sophos Firewall (thêm Endpoint để kiểm tra sức khỏe ZTNA).",
       metric:
-        "Tính theo User (dựa trên số người dùng xác thực trình duyệt, ZTNA hoặc thiết bị cài DNS agent); thuê bao năm hoặc MSP Flex."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Đề xuất gói kết hợp Sophos Endpoint Plus Workspace Protection cho khách hàng muốn bảo vệ đồng bộ từ thiết bị đầu cuối đến trình duyệt và ZTNA cho nhân sự làm việc từ xa.",
-        "Thay thế VPN truy cập từ xa cũ hoặc đề xuất như phương án gọn nhẹ khi khách hàng cân nhắc chi phí và độ phức tạp của SASE truyền thống."
-      ],
-      discoveryQuestions: [
-        "Khi nhà thầu ngoài hoặc nhân viên dùng máy cá nhân truy cập ứng dụng web/SaaS nội bộ, công ty kiểm soát việc tải tệp hoặc sao chép dữ liệu như thế nào?",
-        "Người dùng có đang gặp tình trạng VPN chậm, khó kết nối hoặc rủi ro lộ cổng VPN trên Internet không?",
-        "Doanh nghiệp đã đánh giá các giải pháp SASE/SSE nhưng thấy chi phí hoặc quy trình triển khai quá phức tạp so với quy mô đội IT chưa?"
-      ],
-      licensingNote:
-        "Gói độc lập hoặc bundle Sophos Endpoint Plus Workspace Protection; tính theo User (thuê bao năm hoặc MSP Flex)."
+        "Tính theo User (thuê bao năm hoặc MSP Flex hàng tháng)."
     }
   },
   {
@@ -8184,25 +8011,12 @@ window.SP.PRODUCTS_LEFT = [
     licensing: {
       model: "Độc lập (Standalone) hoặc Bổ sung cho XDR/MDR",
       packages: [
-        "Sophos ITDR (Identity Threat Detection and Response) — giám sát bất thường danh tính, 160+ bài kiểm tra cấu hình mỗi 2 giờ và đánh giá rủi ro tài khoản hằng ngày"
+        "Sophos ITDR (giám sát Entra ID / AD, 160+ kiểm tra mỗi 2 giờ, AI risk scoring)"
       ],
       prerequisites:
-        "Có thể mua độc lập (không bắt buộc phải có XDR/MDR trước). Yêu cầu kỹ thuật: môi trường sử dụng Microsoft Entra ID (P1/P2) hoặc Active Directory tại chỗ.",
+        "Mua độc lập (không cần XDR/MDR); yêu cầu Entra ID (P1/P2) hoặc On-prem AD.",
       metric:
-        "Tính theo số lượng User trong hệ thống định danh được bảo vệ; thuê bao năm hoặc MSP Flex."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Bán độc lập cho khách hàng Microsoft 365 đang lo ngại rủi ro tài khoản, hoặc bán kèm vào gói Sophos XDR / MDR / MDR Plus hiện hữu.",
-        "Kết hợp cùng Sophos Managed Risk để bao phủ đồng bộ từ lỗ hổng hạ tầng đến lỗ hổng cấu hình định danh."
-      ],
-      discoveryQuestions: [
-        "Nếu kẻ tấn công thu được mật khẩu và cookie phiên đăng nhập của nhân viên, hệ thống hiện tại mất bao lâu để phát hiện hành vi sử dụng trái phép?",
-        "Đội ngũ IT có công cụ tự động rà soát sai lệch cấu hình và tài khoản dư thừa đặc quyền trên Active Directory hoặc Microsoft Entra ID định kỳ mỗi vài giờ không?",
-        "Khách hàng hiện đang sử dụng gói Microsoft Entra ID P1/P2 hay Active Directory nội bộ?"
-      ],
-      licensingNote:
-        "Mua độc lập hoặc bổ sung cho XDR/MDR; tính theo User định danh (yêu cầu Entra ID P1/P2 hoặc On-prem AD)."
+        "Theo User định danh được bảo vệ (thuê bao năm hoặc MSP Flex)."
     }
   },
   {
@@ -8264,26 +8078,13 @@ window.SP.PRODUCTS_LEFT = [
     licensing: {
       model: "Gói bổ sung (Add-on)",
       packages: [
-        "Sophos Next-Gen SIEM — mở rộng thu thập log đa nguồn (500+ tích hợp), tùy chỉnh phân tích, báo cáo kiểm toán và lưu trữ 13 tháng tiêu chuẩn trên Unified Context Lake",
-        "Tùy chọn: Gói mở rộng thời gian lưu trữ dữ liệu 3, 5, 7 hoặc 10 năm (Data Retention Add-on)"
+        "Sophos Next-Gen SIEM (500+ nguồn tích hợp, lưu trữ 13 tháng tiêu chuẩn)",
+        "Data Retention Add-on (tùy chọn): mở rộng 3, 5, 7 hoặc 10 năm"
       ],
       prerequisites:
-        "Bắt buộc có gói nền tảng Sophos XDR hoặc Sophos MDR / MDR Plus trước; không bán độc lập. Tổng số license Next-Gen SIEM phải khớp toàn bộ User và Server của gói XDR/MDR nền tảng.",
+        "Bắt buộc có Sophos XDR hoặc MDR / MDR Plus trước (khớp tổng User & Server).",
       metric:
-        "Tính theo số lượng User và Server khớp gói XDR hoặc MDR / MDR Plus thay vì tính phí đơn thuần theo dung lượng GB log/ngày."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Đề xuất nâng cấp cho khách hàng đang dùng Sophos XDR hoặc Sophos MDR / MDR Plus khi phát sinh yêu cầu lưu trữ log từ 13 tháng đến 3–10 năm và hợp nhất log bên thứ ba.",
-        "Giới thiệu cho khách hàng muốn đơn giản hóa chi phí SIEM theo User/Server thay cho các hợp đồng SIEM tính theo GB/ngày khó dự báo."
-      ],
-      discoveryQuestions: [
-        "Theo tiêu chuẩn kiểm toán như ISO 27001 hoặc PCI-DSS, doanh nghiệp hiện cần lưu giữ nhật ký an toàn thông tin trong 13 tháng hay mở rộng lên 3, 5, 7 hoặc 10 năm?",
-        "Hệ thống SIEM hoặc thu thập log hiện tại đang tính phí theo dung lượng GB/ngày hay theo thiết bị, và có từng bị giới hạn nguồn log để tiết kiệm ngân sách không?",
-        "Khách hàng có đang tìm cách hợp nhất log kiểm toán với dữ liệu điều tra XDR/MDR trên một nền tảng chung để giảm tải vận hành không?"
-      ],
-      licensingNote:
-        "Add-on bắt buộc có Sophos XDR hoặc Sophos MDR / MDR Plus; tính theo User & Server khớp gói nền tảng (lưu trữ 13 tháng chuẩn, tùy chọn 3–10 năm)."
+        "Theo User và Server khớp gói XDR/MDR (không tính theo GB log/ngày)."
     }
   },
   {
@@ -8342,27 +8143,14 @@ window.SP.PRODUCTS_LEFT = [
     syncStory:
       "Sophos CISO Advantage vận hành độc lập trên Sophos Fusion và có thể khai thác thêm tín hiệu từ Sophos Managed Risk, ITDR, AI Defense, XDR / MDR và Next-Gen SIEM, qua đó cập nhật mức độ tuân thủ NIST CSF, ISO 27001, CIS v8 dựa trên dữ liệu thực tế thay vì tổng hợp bảng tính thủ công.",
     licensing: {
-      model: "Độc lập (Standalone — Thuê bao theo User)",
+      model: "Độc lập (Standalone)",
       packages: [
-        "Sophos CISO Advantage — hỗ trợ đánh giá hiện trạng bảo mật, đối chiếu khung chuẩn (NIST CSF, ISO 27001, CIS v8) và xây dựng lộ trình giảm thiểu rủi ro"
+        "Sophos CISO Advantage (NIST CSF, ISO 27001, CIS v8 & lộ trình rủi ro vCISO)"
       ],
       prerequisites:
-        "Không yêu cầu bắt buộc sản phẩm Sophos nền tảng trước (Prerequisite: N/A). Vận hành trên nền tảng Sophos Fusion và khai thác thêm tín hiệu khi doanh nghiệp có sẵn giải pháp Sophos.",
+        "Độc lập (không yêu cầu gói nền tảng); tự khai thác thêm tín hiệu Sophos sẵn có.",
       metric:
-        "Tính theo User (thuê bao năm cho tổ chức hoặc MSP Flex hàng tháng cho đối tác cung cấp dịch vụ tư vấn vCISO)."
-    },
-    partnerKit: {
-      crossSellUpsell: [
-        "Có thể khởi điểm độc lập như công cụ đánh giá khoảng trống tuân thủ (NIST/ISO/CIS v8) trước khi đề xuất các giải pháp kỹ thuật như Managed Risk, MDR / MDR Plus, ITDR hoặc Next-Gen SIEM.",
-        "Kết hợp cùng Sophos Managed Risk và Sophos MDR / MDR Plus để xây dựng gói dịch vụ tư vấn vCISO định kỳ cho khách hàng Mid-Market."
-      ],
-      discoveryQuestions: [
-        "Khi Ban Giám Đốc hỏi về mức độ đáp ứng ISO 27001 hoặc NIST CSF hiện tại của doanh nghiệp, bộ phận IT đang tổng hợp báo cáo bằng cách nào?",
-        "Tổ chức có gặp khó khăn về nguồn lực CISO chuyên trách để định hướng lộ trình đầu tư an toàn thông tin dài hạn không?",
-        "Đối với MSP/Partner: Anh/chị có đang tìm nền tảng giúp chuẩn hóa dữ liệu đánh giá rủi ro cho các buổi họp QBR và dịch vụ vCISO hàng tháng không?"
-      ],
-      licensingNote:
-        "Độc lập — tính theo User (thuê bao năm hoặc MSP Flex hàng tháng); không bắt buộc gói Sophos nền tảng trước."
+        "Theo User (thuê bao năm hoặc MSP Flex hàng tháng cho vCISO)."
     }
   }
 ];
@@ -8443,9 +8231,7 @@ window.SP.COMPARISONS = {
             mdr: "Tổ chức thiếu nhân sự trực SOC 24/7 hoặc muốn bổ sung Breach Protection Warranty (đi kèm gói Sophos MDR Plus theo điều kiện áp dụng)."
           }
         }
-      ],
-      partnerTakeaway:
-        "Lưu ý tư vấn thực tế: Cả bốn cấp độ đều có thể mua khởi điểm độc lập mà không cần mua chồng chéo license Endpoint trước. Nếu khách hàng không có nhân sự trực cảnh báo ngoài giờ hành chính, nên ưu tiên giới thiệu Sophos MDR / MDR Plus thay vì tự vận hành EDR/XDR; nếu khách hàng đã có đội SecOps và muốn giữ quyền tự chủ hoặc mở rộng lên Next-Gen SIEM, Sophos XDR là điểm xuất phát phù hợp."
+      ]
     },
     {
       id: "managed-risk-vs-ciso-advantage",
@@ -8523,9 +8309,7 @@ window.SP.COMPARISONS = {
               "Tạo sự liên thông giữa dịch vụ giám sát vận hành (MDR + Managed Risk) và tư vấn quản trị."
           }
         }
-      ],
-      partnerTakeaway:
-        "Lưu ý quan trọng về điều kiện cấp phép: Sophos Managed Risk là gói bổ sung bắt buộc phải có Sophos MDR hoặc Sophos MDR Plus làm nền tảng và khớp tổng số User + Server, không bán tách rời. Trong khi đó, Managed Risk giải quyết bài toán kỹ thuật 'cần vá lỗ hổng nào trước', còn CISO Advantage hỗ trợ trả lời câu hỏi quản trị 'mức độ sẵn sàng theo ISO 27001 / NIST CSF / CIS v8 đang ở đâu'."
+      ]
     },
     {
       id: "firewall-vs-workspace-protection",
@@ -8591,9 +8375,7 @@ window.SP.COMPARISONS = {
               "Triển khai độc lập (Standalone Bundle) hoặc gói kết hợp Sophos Endpoint Plus Workspace Protection; tính theo User, không bắt buộc mua Sophos Firewall."
           }
         }
-      ],
-      partnerTakeaway:
-        "Hai giải pháp bổ trợ cho nhau theo ngữ cảnh làm việc: Sophos Firewall bảo vệ hạ tầng vật lý, chi nhánh, server và thiết bị IoT tại văn phòng; Sophos Workspace Protection (triển khai độc lập không cần Firewall, hoặc mua gói Sophos Endpoint Plus Workspace Protection) tập trung vào người dùng làm việc từ xa, nhà thầu BYOD và ứng dụng SaaS như một phương án gọn nhẹ thay cho SASE truyền thống."
+      ]
     },
     {
       id: "nextgen-siem-vs-traditional-siem",
@@ -8659,9 +8441,7 @@ window.SP.COMPARISONS = {
               "Gói Add-on bắt buộc có nền tảng Sophos XDR hoặc Sophos MDR / MDR Plus trước (không bán độc lập); khớp toàn bộ User & Server."
           }
         }
-      ],
-      partnerTakeaway:
-        "Điểm cần làm rõ khi tư vấn: Sophos Next-Gen SIEM là gói Add-on bắt buộc đi kèm Sophos XDR hoặc Sophos MDR / MDR Plus (không bán độc lập). Lợi thế thực tế cho khách hàng đã dùng XDR/MDR là có thể mở rộng lưu trữ log đa nguồn (13 tháng tiêu chuẩn, tùy chọn mở rộng 3, 5, 7 hoặc 10 năm) cho ISO 27001 / PCI-DSS với chi phí dự đoán theo User & Server thay vì lo ngại biến động chi phí theo GB/ngày."
+      ]
     }
   ],
   bundles: [
@@ -8673,9 +8453,7 @@ window.SP.COMPARISONS = {
         "Giảm thiểu rủi ro từ ba bề mặt tấn công phổ biến: email lừa đảo (Phishing/BEC), mã hóa ransomware trên máy trạm/máy chủ và xâm nhập qua biên mạng.",
       productIds: ["sophos-endpoint", "sophos-firewall", "sophos-email"],
       synergyHighlight:
-        "Ba giải pháp triển khai độc lập nhưng chia sẻ cảnh báo trên Sophos Fusion (trước đây là Sophos Central): Sophos Email lọc tệp và liên kết độc hại trước khi vào hộp thư; nếu mã độc xuất hiện trên thiết bị, Sophos Endpoint (CryptoGuard) khóa tiến trình mã hóa và gửi Security Heartbeat để Sophos Firewall hạn chế lưu lượng ra ngoài.",
-      partnerTip:
-        "Cấu hình khởi điểm phù hợp để thay thế AV và tường lửa rời rạc; có thể nâng cấp phần Endpoint lên Sophos MDR / MDR Plus khi khách hàng cần thêm đội giám sát 24/7."
+        "Ba giải pháp triển khai độc lập nhưng chia sẻ cảnh báo trên Sophos Fusion (trước đây là Sophos Central): Sophos Email lọc tệp và liên kết độc hại trước khi vào hộp thư; nếu mã độc xuất hiện trên thiết bị, Sophos Endpoint (CryptoGuard) khóa tiến trình mã hóa và gửi Security Heartbeat để Sophos Firewall hạn chế lưu lượng ra ngoài."
     },
     {
       id: "bundle-hybrid-shadow-ai",
@@ -8691,9 +8469,7 @@ window.SP.COMPARISONS = {
         "sophos-mobile"
       ],
       synergyHighlight:
-        "Sophos Protected Browser (công nghệ Island) trong Workspace Protection thực thi kiểm soát dữ liệu trên trình duyệt, đồng thời kết hợp kiểm tra trạng thái tuân thủ từ Sophos Mobile và điểm rủi ro tài khoản từ Sophos ITDR trước khi cấp quyền truy cập ZTNA.",
-      partnerTip:
-        "Lưu ý điều kiện cấp phép: Workspace Protection, Mobile và ITDR có thể triển khai độc lập; riêng Sophos AI Defense là gói Add-on yêu cầu phải có nền tảng Sophos EDR, XDR hoặc MDR / MDR Plus kèm theo."
+        "Sophos Protected Browser (công nghệ Island) trong Workspace Protection thực thi kiểm soát dữ liệu trên trình duyệt, đồng thời kết hợp kiểm tra trạng thái tuân thủ từ Sophos Mobile và điểm rủi ro tài khoản từ Sophos ITDR trước khi cấp quyền truy cập ZTNA."
     },
     {
       id: "bundle-branch-sync",
@@ -8709,9 +8485,7 @@ window.SP.COMPARISONS = {
         "sophos-ndr"
       ],
       synergyHighlight:
-        "Firewall, Switch và AP6 Wireless quản trị tập trung qua Sophos Fusion; kết hợp Sophos NDR giám sát thụ động lưu lượng Đông–Tây trong mạng nội bộ (bao gồm hệ thống OT/IoT/camera) để phát hiện sớm hành vi di chuyển ngang.",
-      partnerTip:
-        "Lưu ý triển khai: Cả 4 giải pháp đều triển khai độc lập — Firewall, Switch và Wireless quản trị qua gói Support and Services; Sophos NDR vận hành độc lập (không bắt buộc có XDR/MDR trước) và chỉ cần hạ tầng cảm biến (máy ảo/phần cứng) cùng cổng SPAN/TAP tại switch lõi."
+        "Firewall, Switch và AP6 Wireless quản trị tập trung qua Sophos Fusion; kết hợp Sophos NDR giám sát thụ động lưu lượng Đông–Tây trong mạng nội bộ (bao gồm hệ thống OT/IoT/camera) để phát hiện sớm hành vi di chuyển ngang."
     },
     {
       id: "bundle-enterprise-secops",
@@ -8728,9 +8502,7 @@ window.SP.COMPARISONS = {
         "sophos-ciso-advantage"
       ],
       synergyHighlight:
-        "Xây dựng trên Unified Context Lake (500+ tích hợp): Sophos Managed Risk rà soát bề mặt tấn công, XDR và Next-Gen SIEM hợp nhất telemetry cùng lưu trữ log 13 tháng – 10 năm, đội ngũ Sophos MDR / MDR Plus hỗ trợ giám sát và ứng cứu 24/7, còn CISO Advantage tổng hợp điểm tuân thủ NIST/ISO/CIS v8 cho Ban Điều Hành.",
-      partnerTip:
-        "Lưu ý kiến trúc cấp phép: Dùng Sophos MDR / MDR Plus làm gói nền tảng để kích hoạt Add-on Managed Risk và Next-Gen SIEM (khớp số User & Server), hoặc dùng Sophos XDR làm nền tảng cho Next-Gen SIEM nếu khách hàng tự vận hành đội SOC nội bộ."
+        "Xây dựng trên Unified Context Lake (500+ tích hợp): Sophos Managed Risk rà soát bề mặt tấn công, XDR và Next-Gen SIEM hợp nhất telemetry cùng lưu trữ log 13 tháng – 10 năm, đội ngũ Sophos MDR / MDR Plus hỗ trợ giám sát và ứng cứu 24/7, còn CISO Advantage tổng hợp điểm tuân thủ NIST/ISO/CIS v8 cho Ban Điều Hành."
     }
   ]
 };
@@ -14553,6 +14325,10 @@ window.SP = window.SP || {};
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var VIEW_W = 1240;
   var VIEW_H = 800;
+  var VB_X = 120;
+  var VB_Y = 26;
+  var VB_W = 1000;
+  var VB_H = 748;
   var CX = 620;
   var CY = 402;
   var R1 = 80;
@@ -14808,12 +14584,9 @@ window.SP = window.SP || {};
     });
     var prodUseCases = Array.isArray(product.productUseCases) ? product.productUseCases : [];
     var pos = product.positioning || {};
-    var partnerKit = product.partnerKit || {};
     var lic = product.licensing || {};
     var licMeta = getLicensingPillMeta(product);
     var packages = Array.isArray(lic.packages) ? lic.packages : [];
-    var crossSell = Array.isArray(partnerKit.crossSellUpsell) ? partnerKit.crossSellUpsell : [];
-    var questions = Array.isArray(partnerKit.discoveryQuestions) ? partnerKit.discoveryQuestions : [];
 
     var prereqHtml = '';
     if (prereqIds.length) {
@@ -14862,40 +14635,26 @@ window.SP = window.SP || {};
         '</div></section>'
       : '';
 
-    var sec5Html = (lic.model || packages.length || lic.prerequisites || lic.metric || partnerKit.licensingNote)
+    var sec5Html = (lic.model || packages.length || lic.prerequisites || lic.metric)
       ? '<section class="sp-drawer-section sp-licensing-section">' +
-        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">05</span> Mô hình Cấp phép (Licensing)</h3>' +
-        (licMeta ? '<p><span class="sp-lic-model-badge ' + licMeta.variant + '">' + escapeHtml(lic.model) + '</span></p>' : '') +
+        '<div class="sp-lic-header-row">' +
+          '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">05</span> Cấp phép (Licensing)</h3>' +
+          (licMeta ? '<span class="sp-lic-model-badge ' + licMeta.variant + '">' + escapeHtml(lic.model) + '</span>' : '') +
+        '</div>' +
         (packages.length
           ? '<ul class="sp-lic-pkg-list">' +
             packages.map(function (pkg) { return '<li>' + escapeHtml(pkg) + '</li>'; }).join('') +
             '</ul>'
           : '') +
-        (lic.prerequisites
-          ? '<div class="sp-lic-prereq-box"><strong>Điều kiện / Gói nền tảng:</strong> ' + escapeHtml(lic.prerequisites) + '</div>'
-          : '') +
-        ((lic.metric || partnerKit.licensingNote)
-          ? '<div class="sp-licensing-box"><p>' + escapeHtml(lic.metric || partnerKit.licensingNote) + '</p></div>'
-          : '') +
+        '<div class="sp-lic-meta-grid">' +
+          (lic.prerequisites
+            ? '<div class="sp-lic-prereq-box"><div class="sp-lic-sub-label">Điều kiện</div><p>' + escapeHtml(lic.prerequisites) + '</p></div>'
+            : '') +
+          (lic.metric
+            ? '<div class="sp-lic-metric-box"><div class="sp-lic-sub-label">Tính phí</div><p>' + escapeHtml(lic.metric) + '</p></div>'
+            : '') +
+        '</div>' +
         '</section>'
-      : '';
-
-    var sec6Html = (crossSell.length || questions.length)
-      ? '<details class="sp-drawer-section sp-advisory-section" open>' +
-        '<summary class="sp-advisory-summary">' +
-        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">06</span> Tư vấn Mở rộng &amp; Câu hỏi Khai thác</h3>' +
-        '</summary>' +
-        (crossSell.length
-          ? '<ul class="sp-partner-list">' +
-            crossSell.map(function (c) { return '<li>' + escapeHtml(c) + '</li>'; }).join('') +
-            '</ul>'
-          : '') +
-        (questions.length
-          ? '<ol class="sp-partner-list">' +
-            questions.map(function (q) { return '<li>' + escapeHtml(q) + '</li>'; }).join('') +
-            '</ol>'
-          : '') +
-        '</details>'
       : '';
 
     return (
@@ -14922,8 +14681,7 @@ window.SP = window.SP || {};
           '</section>'
         : '') +
       sec4Html +
-      sec5Html +
-      sec6Html
+      sec5Html
     );
   }
 
@@ -14948,7 +14706,7 @@ window.SP = window.SP || {};
         : '') +
       (relIds.length
         ? '<section class="sp-drawer-section">' +
-          '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">05</span> Sản phẩm tiêu biểu</h3>' +
+          '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">03</span> Sản phẩm tiêu biểu</h3>' +
           '<div class="sp-chip-list">' +
           relIds.map(function (pid) {
             var tp = productById[pid];
@@ -15229,6 +14987,7 @@ window.SP = window.SP || {};
       }
     }
     var totalSlides = wheelProducts.length || 1;
+    var progressPct = Math.round(((slideIdx + 1) / totalSlides) * 100);
     var points = extractProductHighlightPoints(product, 3);
     var prereqs = resolvePrereqProducts(product, productById);
 
@@ -15257,8 +15016,9 @@ window.SP = window.SP || {};
 
     return (
       '<div class="sp-spotlight-backdrop" data-spotlight-backdrop="1">' +
-      '<div class="sp-spotlight-modal" role="dialog" aria-modal="true" aria-labelledby="sp-spotlight-title">' +
+      '<div class="sp-spotlight-modal" role="dialog" aria-modal="true" aria-labelledby="sp-spotlight-title" style="--spot-cat-color:' + escapeHtml(catColor) + '">' +
       '<div class="sp-spotlight-accent" style="background:' + escapeHtml(catColor) + '"></div>' +
+      '<div class="sp-spotlight-progress" aria-hidden="true"><div class="sp-spotlight-progress-fill" style="width:' + progressPct + '%;background:' + escapeHtml(catColor) + '"></div></div>' +
       '<div class="sp-spotlight-header">' +
       '<div class="sp-spotlight-identity">' +
       '<div class="sp-spotlight-medallion">' + iconMarkup + '</div>' +
@@ -15306,11 +15066,13 @@ window.SP = window.SP || {};
   function buildPresentationLayerPopupHtml(layer, layerByRing, totalWheelCount) {
     var metrics = Array.isArray(layer.keyMetrics) ? layer.keyMetrics.slice(0, 4) : [];
     var benefits = Array.isArray(layer.customerBenefits) ? layer.customerBenefits.slice(0, 2) : [];
+    var layerPct = Math.round(((Number(layer.ringIndex) || 1) / 4) * 100);
 
     return (
       '<div class="sp-spotlight-backdrop" data-spotlight-backdrop="1">' +
-      '<div class="sp-spotlight-modal" role="dialog" aria-modal="true" aria-labelledby="sp-spotlight-title">' +
+      '<div class="sp-spotlight-modal" role="dialog" aria-modal="true" aria-labelledby="sp-spotlight-title" style="--spot-cat-color:#005BC8">' +
       '<div class="sp-spotlight-accent" style="background:#005BC8"></div>' +
+      '<div class="sp-spotlight-progress" aria-hidden="true"><div class="sp-spotlight-progress-fill" style="width:' + layerPct + '%;background:#005BC8"></div></div>' +
       '<div class="sp-spotlight-header">' +
       '<div class="sp-spotlight-identity">' +
       '<div class="sp-spotlight-medallion is-core">#' + escapeHtml(layer.ringIndex) + '</div>' +
@@ -15506,6 +15268,7 @@ window.SP = window.SP || {};
           ? renderPoweredByMarkup(p.poweredBy, textStartX, nameYStart + lines.length * lineStep - 2)
           : '';
 
+        var isStrictAddon = Array.isArray(p.requiresBefore) && p.requiresBefore.length > 0;
         var discMarkup =
           '<circle class="sp-node-active-halo" cx="' + nx.toFixed(2) + '" cy="' + ny.toFixed(2) + '" r="' + (rNode + 4.5) + '" ' +
           'fill="none" stroke="rgba(0, 91, 200, 0.18)" stroke-width="6"/>' +
@@ -15516,14 +15279,19 @@ window.SP = window.SP || {};
           ? '<circle class="sp-node-filter-ring" cx="' + nx.toFixed(2) + '" cy="' + ny.toFixed(2) + '" r="' + (rNode + 5.5) + '" stroke="' + escapeHtml(filterRingColor) + '"/>'
           : '';
 
+        var addonDotMarkup = isStrictAddon
+          ? '<circle class="sp-node-addon-dot" cx="' + (nx + rNode * 0.72).toFixed(2) + '" cy="' + (ny - rNode * 0.72).toFixed(2) + '" r="4.2" fill="#D97706" stroke="#FFFFFF" stroke-width="1.6"/>'
+          : '';
+
         nodesMarkup +=
           '<g class="' + classes.join(' ') + '" data-product-id="' + escapeHtml(p.id) + '" ' +
-          'tabindex="0" role="button" aria-label="' + escapeHtml(p.fullName || p.name) + '">' +
+          'tabindex="0" role="button" aria-label="' + escapeHtml(p.fullName || p.name) + '" style="--node-cat-color:' + escapeHtml(filterRingColor) + '">' +
           '<circle cx="' + nx.toFixed(2) + '" cy="' + ny.toFixed(2) + '" r="' + (rNode + 10) + '" fill="transparent"/>' +
           '<g class="sp-node-disc-wrap">' +
           filterHighlightMarkup +
           discMarkup +
           renderSvgIconMarkup(p.iconKey, iconSize, nx, ny) +
+          addonDotMarkup +
           '</g>' +
           '<g class="sp-node-label-group">' +
           brandSvg +
@@ -15563,24 +15331,26 @@ window.SP = window.SP || {};
 
       var coreRingsMarkup =
         '<g class="sp-core-ring' + (pinnedLayer && pinnedLayer.id === layerByRing[4].id ? ' is-selected' : '') + '" data-ring-index="4" tabindex="0" role="button" aria-label="Control Points">' +
-        '<circle class="sp-core-ring-fill" cx="' + CX + '" cy="' + CY + '" r="' + R4 + '" fill="#F0F6FF" stroke="#C7DDFC" stroke-width="1.4"/>' +
+        '<circle class="sp-core-ring-fill" cx="' + CX + '" cy="' + CY + '" r="' + R4 + '" fill="url(#sp-ring-grad-4)" stroke="#C7DDFC" stroke-width="1.4"/>' +
         '<text class="sp-core-ring-text" fill="#1D4ED8" font-size="13.5" letter-spacing="0.18em">' +
         '<textPath href="#sp-arc-r4" startOffset="50%" text-anchor="middle">' + escapeHtml(layerByRing[4].enLabel || 'CONTROL POINTS') + '</textPath>' +
         '</text>' +
         '</g>' +
         '<g class="sp-core-ring' + (pinnedLayer && pinnedLayer.id === layerByRing[3].id ? ' is-selected' : '') + '" data-ring-index="3" tabindex="0" role="button" aria-label="Agentic Autonomy + Human Judgment">' +
-        '<circle class="sp-core-ring-fill" cx="' + CX + '" cy="' + CY + '" r="' + R3 + '" fill="#DCEBFF" stroke="#9CC2FA" stroke-width="1.4"/>' +
+        '<circle class="sp-core-ring-fill" cx="' + CX + '" cy="' + CY + '" r="' + R3 + '" fill="url(#sp-ring-grad-3)" stroke="#9CC2FA" stroke-width="1.4"/>' +
         '<text class="sp-core-ring-text" fill="#1E3A8A" font-size="13.2" letter-spacing="0.13em">' +
         '<textPath href="#sp-arc-r3" startOffset="50%" text-anchor="middle">' + escapeHtml(layerByRing[3].enLabel || 'AGENTIC AUTONOMY + HUMAN JUDGMENT') + '</textPath>' +
         '</text>' +
         '</g>' +
         '<g class="sp-core-ring' + (pinnedLayer && pinnedLayer.id === layerByRing[2].id ? ' is-selected' : '') + '" data-ring-index="2" tabindex="0" role="button" aria-label="Synchronized Security">' +
         '<circle class="sp-core-ring-fill" cx="' + CX + '" cy="' + CY + '" r="' + R2 + '" fill="url(#sp-ring-grad-2)" stroke="#60A5FA" stroke-width="1.4"/>' +
+        '<circle class="sp-core-specular-rim" cx="' + CX + '" cy="' + CY + '" r="' + (R2 - 1.5) + '" fill="none" stroke="rgba(255, 255, 255, 0.28)" stroke-width="1" pointer-events="none"/>' +
         '<text class="sp-core-ring-text" fill="#FFFFFF" font-size="13.2" letter-spacing="0.14em">' +
         '<textPath href="#sp-arc-r2" startOffset="50%" text-anchor="middle">' + escapeHtml(layerByRing[2].enLabel || 'SYNCHRONIZED SECURITY™') + '</textPath>' +
         '</text>' +
         '</g>' +
         '<g class="sp-core-ring' + (pinnedLayer && pinnedLayer.id === layerByRing[1].id ? ' is-selected' : '') + '" data-ring-index="1" tabindex="0" role="button" aria-label="Unified Context Lake">' +
+        '<circle class="sp-core-center-aura" cx="' + CX + '" cy="' + CY + '" r="' + (R1 + 6) + '" fill="none" stroke="rgba(255, 255, 255, 0.45)" stroke-width="2.5" pointer-events="none"/>' +
         '<circle class="sp-core-ring-fill" cx="' + CX + '" cy="' + CY + '" r="' + R1 + '" fill="url(#sp-ring-grad-1)" stroke="#3B82F6" stroke-width="1.4"/>' +
         '<text class="sp-core-center-text" x="' + CX + '" y="' + (CY - 19) + '" text-anchor="middle">UNIFIED</text>' +
         '<text class="sp-core-center-text" x="' + CX + '" y="' + (CY + 4) + '" text-anchor="middle">CONTEXT</text>' +
@@ -15588,15 +15358,27 @@ window.SP = window.SP || {};
         '</g>';
 
       var svgHtml =
-        '<svg class="sp-wheel-svg" viewBox="0 0 ' + VIEW_W + ' ' + VIEW_H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Hệ sinh thái Sophos Fusion">' +
+        '<svg class="sp-wheel-svg" viewBox="' + VB_X + ' ' + VB_Y + ' ' + VB_W + ' ' + VB_H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Hệ sinh thái Sophos Fusion">' +
         '<defs>' +
+        '<radialGradient id="sp-wheel-ambient-grad" cx="50%" cy="50%" r="50%">' +
+        '<stop offset="68%" stop-color="#DBEAFE" stop-opacity="0.45"/>' +
+        '<stop offset="100%" stop-color="#DBEAFE" stop-opacity="0"/>' +
+        '</radialGradient>' +
+        '<radialGradient id="sp-ring-grad-4" cx="50%" cy="35%" r="65%">' +
+        '<stop offset="0%" stop-color="#F8FBFF"/>' +
+        '<stop offset="100%" stop-color="#EBF4FF"/>' +
+        '</radialGradient>' +
+        '<radialGradient id="sp-ring-grad-3" cx="50%" cy="35%" r="65%">' +
+        '<stop offset="0%" stop-color="#E6F0FF"/>' +
+        '<stop offset="100%" stop-color="#D2E5FF"/>' +
+        '</radialGradient>' +
         '<linearGradient id="sp-ring-grad-2" x1="0%" y1="0%" x2="100%" y2="100%">' +
-        '<stop offset="0%" stop-color="#1A64E8"/>' +
-        '<stop offset="100%" stop-color="#0B48C4"/>' +
+        '<stop offset="0%" stop-color="#1D6FF2"/>' +
+        '<stop offset="100%" stop-color="#0A46C2"/>' +
         '</linearGradient>' +
         '<linearGradient id="sp-ring-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">' +
-        '<stop offset="0%" stop-color="#0A2463"/>' +
-        '<stop offset="100%" stop-color="#0046C7"/>' +
+        '<stop offset="0%" stop-color="#0B4CE0"/>' +
+        '<stop offset="100%" stop-color="#09225C"/>' +
         '</linearGradient>' +
         '<filter id="sp-medallion-shadow" x="-25%" y="-25%" width="150%" height="150%">' +
         '<feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.12"/>' +
@@ -15608,6 +15390,7 @@ window.SP = window.SP || {};
         '<path id="sp-arc-r3" d="M ' + (CX - rText3) + ',' + CY + ' A ' + rText3 + ',' + rText3 + ' 0 0,1 ' + (CX + rText3) + ',' + CY + '"/>' +
         '<path id="sp-arc-r4" d="M ' + (CX - rText4) + ',' + CY + ' A ' + rText4 + ',' + rText4 + ' 0 0,1 ' + (CX + rText4) + ',' + CY + '"/>' +
         '</defs>' +
+        '<circle class="sp-wheel-ambient-ring" cx="' + CX + '" cy="' + CY + '" r="' + (R4 + 18) + '" fill="url(#sp-wheel-ambient-grad)" pointer-events="none"/>' +
         '<g class="sp-core-rings-layer">' + coreRingsMarkup + '</g>' +
         '<circle class="sp-orbit-track" cx="' + CX + '" cy="' + CY + '" r="' + R4 + '" fill="none" stroke="#CBD5E1" stroke-width="1.2" pointer-events="none"/>' +
         '<g class="sp-nodes-layer">' + nodesMarkup + '</g>' +
@@ -15974,20 +15757,20 @@ window.SP = window.SP || {};
           ? svgEl.getBoundingClientRect()
           : null;
 
-        var stageW = (stageRect && stageRect.width > 0) ? stageRect.width : VIEW_W;
-        var stageH = (stageRect && stageRect.height > 0) ? stageRect.height : VIEW_H;
+        var stageW = (stageRect && stageRect.width > 0) ? stageRect.width : VB_W;
+        var stageH = (stageRect && stageRect.height > 0) ? stageRect.height : VB_H;
         var scale = 1;
-        var originX = (stageW - VIEW_W) / 2;
-        var originY = (stageH - VIEW_H) / 2;
+        var originX = (stageW - VB_W) / 2 - VB_X;
+        var originY = (stageH - VB_H) / 2 - VB_Y;
 
         if (svgRect && svgRect.width > 0 && svgRect.height > 0) {
-          scale = Math.min(svgRect.width / VIEW_W, svgRect.height / VIEW_H);
-          var renderedW = VIEW_W * scale;
-          var renderedH = VIEW_H * scale;
+          scale = Math.min(svgRect.width / VB_W, svgRect.height / VB_H);
+          var renderedW = VB_W * scale;
+          var renderedH = VB_H * scale;
           var offsetLeft = stageRect ? (svgRect.left - stageRect.left) : 0;
           var offsetTop = stageRect ? (svgRect.top - stageRect.top) : 0;
-          originX = offsetLeft + (svgRect.width - renderedW) / 2;
-          originY = offsetTop + (svgRect.height - renderedH) / 2;
+          originX = offsetLeft + (svgRect.width - renderedW) / 2 - VB_X * scale;
+          originY = offsetTop + (svgRect.height - renderedH) / 2 - VB_Y * scale;
         }
 
         var pad = 16;
@@ -16542,7 +16325,6 @@ window.SP = window.SP || {};
     var syncIds = (Array.isArray(product.synchronizedWith) ? product.synchronizedWith : []).filter(function (id) {
       return prereqIds.indexOf(id) === -1;
     });
-    var partnerKit = product.partnerKit || {};
     var lic = product.licensing && typeof product.licensing === 'object' ? product.licensing : null;
 
     var sec1Html =
@@ -16659,19 +16441,18 @@ window.SP = window.SP || {};
         ucCardsHtml +
       '</section>';
 
-    // Section 05: Mô hình Cấp phép (Licensing & Điều kiện triển khai) — always visible
+    // Section 05: Cấp phép (Licensing) — compact layout
+    var licHeadBadgeHtml = '';
     var licBodyHtml = '';
     if (lic) {
       var licMeta = classifyLicensingModel(lic);
       var packages = Array.isArray(lic.packages) ? lic.packages : [];
       var prereqText = lic.prerequisites || 'Không yêu cầu gói Sophos khác.';
       var isStrictPrereq = prereqIds.length > 0 || licMeta.cls === 'is-addon' || (/bắt buộc/i.test(prereqText) && !/không\s+(?:yêu cầu\s+)?bắt buộc/i.test(prereqText));
-      var metricText = lic.metric || partnerKit.licensingNote || 'Liên hệ đối tác phân phối để nhận thông tin tính phí chi tiết.';
+      var metricText = lic.metric || 'Theo User/Server hoặc thiết bị (1–3 năm / MSP Flex).';
 
+      licHeadBadgeHtml = '<span class="sp-lic-model-badge ' + licMeta.cls + '">' + esc(licMeta.fullLabel) + '</span>';
       licBodyHtml =
-        '<div class="sp-lic-model-row">' +
-          '<span class="sp-lic-model-badge ' + licMeta.cls + '">' + esc(licMeta.fullLabel) + '</span>' +
-        '</div>' +
         (packages.length
           ? '<div class="sp-lic-block">' +
               '<div class="sp-lic-sub-label">Các gói cấp phép</div>' +
@@ -16680,57 +16461,36 @@ window.SP = window.SP || {};
               '</ul>' +
             '</div>'
           : '') +
-        '<div class="sp-lic-prereq-box' + (isStrictPrereq ? ' is-strict' : '') + '">' +
-          '<div class="sp-lic-sub-label">Điều kiện / Yêu cầu gói nền tảng</div>' +
-          '<p>' + esc(prereqText) + '</p>' +
-        '</div>' +
-        '<div class="sp-lic-metric-box">' +
-          '<div class="sp-lic-sub-label">Đơn vị tính phí</div>' +
-          '<p>' + esc(metricText) + '</p>' +
+        '<div class="sp-lic-meta-grid">' +
+          '<div class="sp-lic-prereq-box' + (isStrictPrereq ? ' is-strict' : '') + '">' +
+            '<div class="sp-lic-sub-label">Điều kiện</div>' +
+            '<p>' + esc(prereqText) + '</p>' +
+          '</div>' +
+          '<div class="sp-lic-metric-box">' +
+            '<div class="sp-lic-sub-label">Tính phí</div>' +
+            '<p>' + esc(metricText) + '</p>' +
+          '</div>' +
         '</div>';
     } else {
       licBodyHtml =
-        '<div class="sp-lic-metric-box">' +
-          '<div class="sp-lic-sub-label">Đơn vị tính phí &amp; Cấp phép</div>' +
-          '<p>' + esc(partnerKit.licensingNote || 'Liên hệ đối tác phân phối Sophos để nhận chi tiết cấu trúc cấp phép.') + '</p>' +
+        '<div class="sp-lic-meta-grid">' +
+          '<div class="sp-lic-metric-box">' +
+            '<div class="sp-lic-sub-label">Tính phí</div>' +
+            '<p>Liên hệ đối tác phân phối Sophos để nhận chi tiết cấu trúc cấp phép.</p>' +
+          '</div>' +
         '</div>';
     }
 
     var sec5Html =
       '<section class="sp-drawer-section sp-licensing-section">' +
-        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">05</span> Mô hình Cấp phép (Licensing &amp; Điều kiện triển khai)</h3>' +
+        '<div class="sp-lic-header-row">' +
+          '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">05</span> Cấp phép (Licensing)</h3>' +
+          licHeadBadgeHtml +
+        '</div>' +
         licBodyHtml +
       '</section>';
 
-    // Section 06: Tư vấn Mở rộng & Câu hỏi Khai thác — collapsible <details open>
-    var crossSell = Array.isArray(partnerKit.crossSellUpsell) ? partnerKit.crossSellUpsell : [];
-    var questions = Array.isArray(partnerKit.discoveryQuestions) ? partnerKit.discoveryQuestions : [];
-    var sec6Html =
-      '<details class="sp-drawer-section sp-advisory-section" open>' +
-        '<summary class="sp-advisory-summary">' +
-          '<span class="sp-advisory-summary-left">' +
-            '<span class="sp-sec-index">06</span>' +
-            '<span>Tư vấn Mở rộng &amp; Câu hỏi Khai thác</span>' +
-          '</span>' +
-          '<span class="sp-advisory-chevron" aria-hidden="true">▾</span>' +
-        '</summary>' +
-        '<div class="sp-advisory-body">' +
-          '<div class="sp-partner-block">' +
-            '<h4>Gợi ý kết hợp &amp; mở rộng</h4>' +
-            (crossSell.length
-              ? '<ul class="sp-partner-list">' + crossSell.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>'
-              : '<p class="sp-drawer-muted">Chưa có gợi ý kết hợp.</p>') +
-          '</div>' +
-          '<div class="sp-partner-block">' +
-            '<h4>Câu hỏi khảo sát nhu cầu</h4>' +
-            (questions.length
-              ? '<ol class="sp-partner-questions">' + questions.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>'
-              : '<p class="sp-drawer-muted">Chưa có câu hỏi khảo sát.</p>') +
-          '</div>' +
-        '</div>' +
-      '</details>';
-
-    return sec1Html + sec2Html + sec3Html + sec4Html + sec5Html + sec6Html;
+    return sec1Html + sec2Html + sec3Html + sec4Html + sec5Html;
   }
 
   function splitMetricDisplay(metricStr) {
@@ -16801,18 +16561,8 @@ window.SP = window.SP || {};
       '</section>';
 
     html +=
-      '<section class="sp-drawer-section sp-partner-kit-card">' +
-        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">04</span> Lưu ý khi giới thiệu kiến trúc</h3>' +
-        '<div class="sp-partner-kit-header">' +
-          '<span class="sp-partner-kit-pill">ĐỊNH HƯỚNG TƯ VẤN</span>' +
-          '<span class="sp-partner-kit-sub">Cách trình bày giá trị trong kiến trúc Sophos Fusion</span>' +
-        '</div>' +
-        '<p class="sp-partner-pitch-text">' + esc(layer.partnerPitch || 'Nhấn mạnh khả năng chia sẻ ngữ cảnh và phối hợp giữa các lớp kiểm soát thay vì vận hành rời rạc.') + '</p>' +
-      '</section>';
-
-    html +=
       '<section class="sp-drawer-section">' +
-        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">05</span> Sản phẩm tiêu biểu trong lớp lõi</h3>' +
+        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">04</span> Sản phẩm tiêu biểu trong lớp lõi</h3>' +
         renderProductChips(relatedIds, products, categories) +
       '</section>';
 
@@ -17197,11 +16947,6 @@ window.SP = window.SP || {};
       parts.push(product.licensing.prerequisites || '');
       parts.push(product.licensing.metric || '');
     }
-    if (product.partnerKit) {
-      parts.push((product.partnerKit.crossSellUpsell || []).join(' '));
-      parts.push((product.partnerKit.discoveryQuestions || []).join(' '));
-      parts.push(product.partnerKit.licensingNote || '');
-    }
     return normalizeVi(parts.join(' ')).indexOf(queryNorm) !== -1;
   }
 
@@ -17283,8 +17028,6 @@ window.SP = window.SP || {};
         } else {
           licSummary = lic.prerequisites || lic.metric || '';
         }
-      } else if (p.partnerKit && p.partnerKit.licensingNote) {
-        licSummary = p.partnerKit.licensingNote;
       }
 
       cardsHtml +=
@@ -17644,20 +17387,11 @@ window.SP = window.SP || {};
       );
     }).join('');
 
-    var takeawayHtml = '';
-    if (active.partnerTakeaway) {
-      takeawayHtml =
-        '<div class="sp-partner-callout">' +
-          '<span class="sp-partner-kit-pill">Lưu ý tư vấn</span>' +
-          '<p>' + esc(active.partnerTakeaway) + '</p>' +
-        '</div>';
-    }
-
     return (
       '<section class="sp-compare-section">' +
         '<div class="sp-section-heading">' +
           '<div>' +
-            '<span class="sp-section-eyebrow">PHẦN A • TÌNH HUỐNG TƯ VẤN PHỔ BIẾN</span>' +
+            '<span class="sp-section-eyebrow">PHẦN A • ĐỐI CHIẾU GIẢI PHÁP TIÊU BIỂU</span>' +
             '<h2>Bảng So sánh Nhanh</h2>' +
           '</div>' +
         '</div>' +
@@ -17673,7 +17407,6 @@ window.SP = window.SP || {};
               '<tbody>' + bodyRowsHtml + '</tbody>' +
             '</table>' +
           '</div>' +
-          takeawayHtml +
         '</div>' +
       '</section>'
     );
@@ -17835,7 +17568,6 @@ window.SP = window.SP || {};
 
       rowsHtml += rowOf('Cấp phép & Điều kiện (Licensing)', function (sp) {
         var lic = sp.licensing && typeof sp.licensing === 'object' ? sp.licensing : null;
-        var pk = sp.partnerKit || {};
         if (lic) {
           var meta = classifyLicensingModel(lic);
           var pkgs = Array.isArray(lic.packages) ? lic.packages : [];
@@ -17846,16 +17578,8 @@ window.SP = window.SP || {};
             (lic.metric ? '<div class="sp-comp-kv"><strong>Tính phí:</strong> ' + esc(lic.metric) + '</div>' : '')
           );
         }
-        return pk.licensingNote ? '<div class="sp-comp-kv">' + esc(pk.licensingNote) + '</div>' : '—';
+        return '—';
       }, 'is-licensing-row');
-
-      rowsHtml += rowOf('Gợi ý kết hợp & mở rộng', function (sp) {
-        var pk = sp.partnerKit || {};
-        var cs = Array.isArray(pk.crossSellUpsell) ? pk.crossSellUpsell : [];
-        return cs.length
-          ? '<ul class="sp-comp-list">' + cs.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>'
-          : '—';
-      }, 'is-partner-row');
 
       tableHtml =
         '<div class="sp-table-scroll">' +
@@ -17918,13 +17642,6 @@ window.SP = window.SP || {};
           (b.synergyHighlight
             ? '<div class="sp-bundle-synergy">' +
                 '<strong>Synchronized Security™:</strong> ' + esc(b.synergyHighlight) +
-              '</div>'
-            : '') +
-
-          (b.partnerTip
-            ? '<div class="sp-partner-callout is-compact">' +
-                '<span class="sp-partner-kit-pill">Gợi ý triển khai</span>' +
-                '<p>' + esc(b.partnerTip) + '</p>' +
               '</div>'
             : '') +
 
@@ -26414,6 +26131,108 @@ window.SP = window.SP || {};
   'use strict';
 
   var STORAGE_WHEEL_VIEW_KEY = 'sp_portfolio_wheel_view_v1';
+  var DEFAULT_APP_VERSION = 'v2.5.1';
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function detectScriptQueryVersion() {
+    try {
+      if (typeof document === 'undefined' || typeof document.querySelector !== 'function') {
+        return '';
+      }
+      var el = document.querySelector('script[src*="src/app.js"]');
+      if (!el || typeof el.getAttribute !== 'function') return '';
+      var src = el.getAttribute('src') || '';
+      var match = src.match(/[?&]v=([^&#]+)/);
+      return match && match[1] ? decodeURIComponent(match[1]).trim() : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function detectRuntimeEnv(metaEnv) {
+    if (metaEnv === 'online' || metaEnv === 'offline' || metaEnv === 'local') {
+      return metaEnv;
+    }
+    if (typeof window !== 'undefined' && window.SP_IS_STANDALONE) {
+      return 'offline';
+    }
+    try {
+      if (typeof window !== 'undefined' && window.location) {
+        var proto = String(window.location.protocol || '').toLowerCase();
+        var host = String(window.location.hostname || '').toLowerCase();
+        if (proto === 'file:') return 'local';
+        if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(host)) return 'local';
+        if (/github\.io$/.test(host) || /^https?:$/.test(proto)) return 'online';
+      }
+    } catch (e) {
+      return 'local';
+    }
+    return 'local';
+  }
+
+  /**
+   * Resolve active app version and runtime environment (Online / Offline / Local)
+   * with detailed tooltip metadata for the subtle header version pill.
+   */
+  function getBuildInfo() {
+    var meta = (typeof window !== 'undefined' && window.SP_APP_META && typeof window.SP_APP_META === 'object')
+      ? window.SP_APP_META
+      : {};
+    var winVer = (typeof window !== 'undefined' && typeof window.SP_APP_VERSION === 'string')
+      ? window.SP_APP_VERSION.trim()
+      : '';
+    var metaVer = typeof meta.version === 'string' ? meta.version.trim() : '';
+    var version = winVer || metaVer || detectScriptQueryVersion() || DEFAULT_APP_VERSION;
+    var env = detectRuntimeEnv(meta.env);
+    var commit = typeof meta.commit === 'string' ? meta.commit.trim() : '';
+    var dirty = Boolean(meta.dirty);
+    var ref = typeof meta.ref === 'string' ? meta.ref.trim() : '';
+
+    var isGithubPages = false;
+    try {
+      isGithubPages = Boolean(
+        typeof window !== 'undefined' &&
+        window.location &&
+        /github\.io$/i.test(window.location.hostname || '')
+      );
+    } catch (e) {
+      isGithubPages = false;
+    }
+
+    var envLabel = 'Bản Local';
+    if (env === 'online') {
+      envLabel = (isGithubPages || meta.env === 'online') ? 'Online (GitHub Pages)' : 'Online';
+    } else if (env === 'offline') {
+      envLabel = 'Bản Offline HTML';
+    }
+
+    var tooltipParts = [
+      'Phiên bản ' + version + (dirty ? ' (có cập nhật chưa phát hành)' : ''),
+      envLabel
+    ];
+    if (commit && commit !== version) {
+      tooltipParts.push('commit ' + commit);
+    } else if (ref && ref !== version) {
+      tooltipParts.push('nhánh ' + ref);
+    }
+
+    return {
+      version: version,
+      env: env,
+      commit: commit,
+      dirty: dirty,
+      ref: ref,
+      tooltip: tooltipParts.join(' · ')
+    };
+  }
 
   var appState = {
     products: [],
@@ -26433,6 +26252,10 @@ window.SP = window.SP || {};
     compareIds: [],
     isPresentation: false
   };
+
+  var _presRevealTimer = null;
+  var _presAutoRevealBound = false;
+  var _presBarHovering = false;
 
   function cloneData(val) {
     return JSON.parse(JSON.stringify(val));
@@ -26774,6 +26597,63 @@ window.SP = window.SP || {};
     syncUrlHash();
   }
 
+  function clearPresRevealTimer() {
+    if (_presRevealTimer !== null && typeof window !== 'undefined' && typeof window.clearTimeout === 'function') {
+      window.clearTimeout(_presRevealTimer);
+      _presRevealTimer = null;
+    }
+  }
+
+  function setPresBarRevealed(show) {
+    var presBar = document.getElementById('sp-presentation-bar');
+    if (!presBar) return;
+    if (show) {
+      presBar.classList.add('is-revealed');
+    } else {
+      presBar.classList.remove('is-revealed');
+    }
+  }
+
+  function schedulePresBarHide(delayMs) {
+    clearPresRevealTimer();
+    if (typeof window === 'undefined' || typeof window.setTimeout !== 'function') return;
+    _presRevealTimer = window.setTimeout(function () {
+      _presRevealTimer = null;
+      if (!appState.isPresentation || _presBarHovering) return;
+      setPresBarRevealed(false);
+    }, delayMs || 260);
+  }
+
+  function bindPresentationAutoReveal() {
+    if (_presAutoRevealBound || typeof document === 'undefined') return;
+    _presAutoRevealBound = true;
+
+    document.addEventListener('mousemove', function (ev) {
+      if (!appState.isPresentation) return;
+      if (ev.clientY <= 18) {
+        clearPresRevealTimer();
+        setPresBarRevealed(true);
+      } else if (ev.clientY > 80 && !_presBarHovering) {
+        schedulePresBarHide(260);
+      }
+    });
+
+    var presBar = document.getElementById('sp-presentation-bar');
+    if (presBar) {
+      presBar.addEventListener('mouseenter', function () {
+        if (!appState.isPresentation) return;
+        _presBarHovering = true;
+        clearPresRevealTimer();
+        setPresBarRevealed(true);
+      });
+      presBar.addEventListener('mouseleave', function () {
+        if (!appState.isPresentation) return;
+        _presBarHovering = false;
+        schedulePresBarHide(260);
+      });
+    }
+  }
+
   function togglePresentationMode(forceState) {
     var next = typeof forceState === 'boolean' ? forceState : !appState.isPresentation;
     appState.isPresentation = next;
@@ -26791,8 +26671,17 @@ window.SP = window.SP || {};
           // CSS presentation mode remains active even if native fullscreen is blocked
         }
       }
-      showToast('Chế độ Thuyết trình đã bật — nhấn Esc để thoát.', 'info');
+      renderHeader();
+      bindPresentationAutoReveal();
+      clearPresRevealTimer();
+      setPresBarRevealed(true);
+      schedulePresBarHide(1800);
+      showToast('Chế độ Thuyết trình toàn màn hình — rê chuột lên mép trên để mở thanh điều khiển, hoặc nhấn Esc để thoát.', 'info');
+      return;
     } else {
+      _presBarHovering = false;
+      clearPresRevealTimer();
+      setPresBarRevealed(false);
       document.body.classList.remove('sp-presentation-mode');
       if (document.fullscreenElement && document.exitFullscreen) {
         try {
@@ -26837,6 +26726,8 @@ window.SP = window.SP || {};
     var presBar = document.getElementById('sp-presentation-bar');
     if (!header) return;
 
+    var buildInfo = getBuildInfo();
+
     header.innerHTML = [
       '<div class="sp-brand" id="sp-brand-home" title="Về Sơ đồ Hệ sinh thái">',
       '  <span class="sp-brand-logo">' + getLogoMarkup() + '</span>',
@@ -26845,6 +26736,7 @@ window.SP = window.SP || {};
       '    <h1 class="sp-brand-title">Hệ sinh thái Giải pháp Sophos</h1>',
       '    <div class="sp-brand-sub">',
       '      <span class="sp-brand-badge">Sophos Fusion 2026</span>',
+      '      <span class="sp-version-tag" id="sp-version-tag" title="' + escapeHtml(buildInfo.tooltip) + '">' + escapeHtml(buildInfo.version) + '</span>',
       '      <span>' + appState.products.length + ' giải pháp trong hệ sinh thái</span>',
       '    </div>',
       '  </div>',
@@ -26877,14 +26769,20 @@ window.SP = window.SP || {};
 
     if (presBar) {
       presBar.innerHTML = [
-        '<span class="sp-pres-label">THUYẾT TRÌNH</span>',
-        '<div class="sp-pres-tabs" role="tablist" aria-label="Chuyển góc nhìn thuyết trình">',
-        '  <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'wheel' ? ' is-active' : '') + '" data-pres-tab="wheel">Sơ đồ</button>',
-        '  <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'catalog' ? ' is-active' : '') + '" data-pres-tab="catalog">Danh mục</button>',
-        '  <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'comparisons' ? ' is-active' : '') + '" data-pres-tab="comparisons">So sánh</button>',
-        '  <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'network3d' ? ' is-active' : '') + '" data-pres-tab="network3d">Mô hình Triển khai</button>',
+        '<div class="sp-pres-bar-inner">',
+        '  <span class="sp-pres-label">THUYẾT TRÌNH</span>',
+        '  <div class="sp-pres-tabs" role="tablist" aria-label="Chuyển góc nhìn thuyết trình">',
+        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'wheel' ? ' is-active' : '') + '" data-pres-tab="wheel">Sơ đồ</button>',
+        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'catalog' ? ' is-active' : '') + '" data-pres-tab="catalog">Danh mục</button>',
+        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'comparisons' ? ' is-active' : '') + '" data-pres-tab="comparisons">So sánh</button>',
+        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'network3d' ? ' is-active' : '') + '" data-pres-tab="network3d">Mô hình Triển khai</button>',
+        '  </div>',
+        '  <button type="button" class="sp-btn sp-btn-pres-exit" id="sp-exit-pres-btn">Thoát (Esc)</button>',
         '</div>',
-        '<button type="button" class="sp-btn sp-btn-pres-exit" id="sp-exit-pres-btn">Thoát (Esc)</button>'
+        '<button type="button" class="sp-pres-peek-pill" id="sp-pres-peek-btn" aria-label="Hiện thanh điều khiển thuyết trình" title="Rê chuột lên mép trên hoặc nhấn để mở thanh Thuyết trình">',
+        '  <span class="sp-pres-peek-bar" aria-hidden="true"></span>',
+        '  <span class="sp-pres-peek-text">Thuyết trình · Esc</span>',
+        '</button>'
       ].join('');
 
       var presTabBtns = presBar.querySelectorAll('[data-pres-tab]');
@@ -26899,11 +26797,21 @@ window.SP = window.SP || {};
           togglePresentationMode(false);
         });
       }
+      var peekBtn = document.getElementById('sp-pres-peek-btn');
+      if (peekBtn) {
+        peekBtn.addEventListener('click', function () {
+          clearPresRevealTimer();
+          setPresBarRevealed(true);
+        });
+      }
     }
 
     var brandHome = document.getElementById('sp-brand-home');
     if (brandHome) {
-      brandHome.addEventListener('click', function () {
+      brandHome.addEventListener('click', function (ev) {
+        if (ev && ev.target && (ev.target.id === 'sp-version-tag' || (typeof ev.target.closest === 'function' && ev.target.closest('#sp-version-tag')))) {
+          return;
+        }
         setActiveTab('wheel');
       });
     }
@@ -27161,6 +27069,9 @@ window.SP = window.SP || {};
     document.addEventListener('fullscreenchange', function () {
       if (!document.fullscreenElement && appState.isPresentation) {
         appState.isPresentation = false;
+        _presBarHovering = false;
+        clearPresRevealTimer();
+        setPresBarRevealed(false);
         document.body.classList.remove('sp-presentation-mode');
         renderHeader();
       }
@@ -27213,6 +27124,7 @@ window.SP = window.SP || {};
     getState: function () {
       return getComponentStateSnapshot();
     },
+    getBuildInfo: getBuildInfo,
     setActiveTab: setActiveTab,
     setWheelViewMode: setWheelViewMode,
     openProduct: openProductDrawer,

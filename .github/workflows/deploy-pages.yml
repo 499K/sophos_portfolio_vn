@@ -39,6 +39,30 @@ jobs:
           echo "Applying cache-busting query ?v=${VER}"
           sed -E -i "s#((href|src)=\"src/[^\"]+\.(css|js))\"#\1?v=${VER}\"#g" _site/index.html
           grep -q "?v=${VER}" _site/index.html
+          SHORT_SHA="${GITHUB_SHA:0:7}"
+          export VER SHORT_SHA
+          python3 - <<'PY'
+          import json, os, pathlib
+          p = pathlib.Path("_site/index.html")
+          html = p.read_text(encoding="utf-8")
+          ver = os.environ["VER"]
+          meta = {
+              "version": ver,
+              "env": "online",
+              "commit": os.environ["SHORT_SHA"],
+              "ref": os.environ.get("GITHUB_REF_NAME", ""),
+          }
+          marker = '<script id="sp-seed-override"></script>'
+          assert marker in html, "Missing sp-seed-override marker in _site/index.html"
+          payload = (
+              '<script id="sp-seed-override">'
+              f'window.SP_APP_VERSION = {json.dumps(ver)}; '
+              f'window.SP_APP_META = {json.dumps(meta)};'
+              '</script>'
+          )
+          p.write_text(html.replace(marker, payload, 1), encoding="utf-8")
+          PY
+          grep -q "window.SP_APP_VERSION" _site/index.html
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

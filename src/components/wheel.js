@@ -6,6 +6,10 @@ window.SP = window.SP || {};
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var VIEW_W = 1240;
   var VIEW_H = 800;
+  var VB_X = 120;
+  var VB_Y = 26;
+  var VB_W = 1000;
+  var VB_H = 748;
   var CX = 620;
   var CY = 402;
   var R1 = 80;
@@ -261,12 +265,9 @@ window.SP = window.SP || {};
     });
     var prodUseCases = Array.isArray(product.productUseCases) ? product.productUseCases : [];
     var pos = product.positioning || {};
-    var partnerKit = product.partnerKit || {};
     var lic = product.licensing || {};
     var licMeta = getLicensingPillMeta(product);
     var packages = Array.isArray(lic.packages) ? lic.packages : [];
-    var crossSell = Array.isArray(partnerKit.crossSellUpsell) ? partnerKit.crossSellUpsell : [];
-    var questions = Array.isArray(partnerKit.discoveryQuestions) ? partnerKit.discoveryQuestions : [];
 
     var prereqHtml = '';
     if (prereqIds.length) {
@@ -315,40 +316,26 @@ window.SP = window.SP || {};
         '</div></section>'
       : '';
 
-    var sec5Html = (lic.model || packages.length || lic.prerequisites || lic.metric || partnerKit.licensingNote)
+    var sec5Html = (lic.model || packages.length || lic.prerequisites || lic.metric)
       ? '<section class="sp-drawer-section sp-licensing-section">' +
-        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">05</span> Mô hình Cấp phép (Licensing)</h3>' +
-        (licMeta ? '<p><span class="sp-lic-model-badge ' + licMeta.variant + '">' + escapeHtml(lic.model) + '</span></p>' : '') +
+        '<div class="sp-lic-header-row">' +
+          '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">05</span> Cấp phép (Licensing)</h3>' +
+          (licMeta ? '<span class="sp-lic-model-badge ' + licMeta.variant + '">' + escapeHtml(lic.model) + '</span>' : '') +
+        '</div>' +
         (packages.length
           ? '<ul class="sp-lic-pkg-list">' +
             packages.map(function (pkg) { return '<li>' + escapeHtml(pkg) + '</li>'; }).join('') +
             '</ul>'
           : '') +
-        (lic.prerequisites
-          ? '<div class="sp-lic-prereq-box"><strong>Điều kiện / Gói nền tảng:</strong> ' + escapeHtml(lic.prerequisites) + '</div>'
-          : '') +
-        ((lic.metric || partnerKit.licensingNote)
-          ? '<div class="sp-licensing-box"><p>' + escapeHtml(lic.metric || partnerKit.licensingNote) + '</p></div>'
-          : '') +
+        '<div class="sp-lic-meta-grid">' +
+          (lic.prerequisites
+            ? '<div class="sp-lic-prereq-box"><div class="sp-lic-sub-label">Điều kiện</div><p>' + escapeHtml(lic.prerequisites) + '</p></div>'
+            : '') +
+          (lic.metric
+            ? '<div class="sp-lic-metric-box"><div class="sp-lic-sub-label">Tính phí</div><p>' + escapeHtml(lic.metric) + '</p></div>'
+            : '') +
+        '</div>' +
         '</section>'
-      : '';
-
-    var sec6Html = (crossSell.length || questions.length)
-      ? '<details class="sp-drawer-section sp-advisory-section" open>' +
-        '<summary class="sp-advisory-summary">' +
-        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">06</span> Tư vấn Mở rộng &amp; Câu hỏi Khai thác</h3>' +
-        '</summary>' +
-        (crossSell.length
-          ? '<ul class="sp-partner-list">' +
-            crossSell.map(function (c) { return '<li>' + escapeHtml(c) + '</li>'; }).join('') +
-            '</ul>'
-          : '') +
-        (questions.length
-          ? '<ol class="sp-partner-list">' +
-            questions.map(function (q) { return '<li>' + escapeHtml(q) + '</li>'; }).join('') +
-            '</ol>'
-          : '') +
-        '</details>'
       : '';
 
     return (
@@ -375,8 +362,7 @@ window.SP = window.SP || {};
           '</section>'
         : '') +
       sec4Html +
-      sec5Html +
-      sec6Html
+      sec5Html
     );
   }
 
@@ -401,7 +387,7 @@ window.SP = window.SP || {};
         : '') +
       (relIds.length
         ? '<section class="sp-drawer-section">' +
-          '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">05</span> Sản phẩm tiêu biểu</h3>' +
+          '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">03</span> Sản phẩm tiêu biểu</h3>' +
           '<div class="sp-chip-list">' +
           relIds.map(function (pid) {
             var tp = productById[pid];
@@ -682,6 +668,7 @@ window.SP = window.SP || {};
       }
     }
     var totalSlides = wheelProducts.length || 1;
+    var progressPct = Math.round(((slideIdx + 1) / totalSlides) * 100);
     var points = extractProductHighlightPoints(product, 3);
     var prereqs = resolvePrereqProducts(product, productById);
 
@@ -710,8 +697,9 @@ window.SP = window.SP || {};
 
     return (
       '<div class="sp-spotlight-backdrop" data-spotlight-backdrop="1">' +
-      '<div class="sp-spotlight-modal" role="dialog" aria-modal="true" aria-labelledby="sp-spotlight-title">' +
+      '<div class="sp-spotlight-modal" role="dialog" aria-modal="true" aria-labelledby="sp-spotlight-title" style="--spot-cat-color:' + escapeHtml(catColor) + '">' +
       '<div class="sp-spotlight-accent" style="background:' + escapeHtml(catColor) + '"></div>' +
+      '<div class="sp-spotlight-progress" aria-hidden="true"><div class="sp-spotlight-progress-fill" style="width:' + progressPct + '%;background:' + escapeHtml(catColor) + '"></div></div>' +
       '<div class="sp-spotlight-header">' +
       '<div class="sp-spotlight-identity">' +
       '<div class="sp-spotlight-medallion">' + iconMarkup + '</div>' +
@@ -759,11 +747,13 @@ window.SP = window.SP || {};
   function buildPresentationLayerPopupHtml(layer, layerByRing, totalWheelCount) {
     var metrics = Array.isArray(layer.keyMetrics) ? layer.keyMetrics.slice(0, 4) : [];
     var benefits = Array.isArray(layer.customerBenefits) ? layer.customerBenefits.slice(0, 2) : [];
+    var layerPct = Math.round(((Number(layer.ringIndex) || 1) / 4) * 100);
 
     return (
       '<div class="sp-spotlight-backdrop" data-spotlight-backdrop="1">' +
-      '<div class="sp-spotlight-modal" role="dialog" aria-modal="true" aria-labelledby="sp-spotlight-title">' +
+      '<div class="sp-spotlight-modal" role="dialog" aria-modal="true" aria-labelledby="sp-spotlight-title" style="--spot-cat-color:#005BC8">' +
       '<div class="sp-spotlight-accent" style="background:#005BC8"></div>' +
+      '<div class="sp-spotlight-progress" aria-hidden="true"><div class="sp-spotlight-progress-fill" style="width:' + layerPct + '%;background:#005BC8"></div></div>' +
       '<div class="sp-spotlight-header">' +
       '<div class="sp-spotlight-identity">' +
       '<div class="sp-spotlight-medallion is-core">#' + escapeHtml(layer.ringIndex) + '</div>' +
@@ -959,6 +949,7 @@ window.SP = window.SP || {};
           ? renderPoweredByMarkup(p.poweredBy, textStartX, nameYStart + lines.length * lineStep - 2)
           : '';
 
+        var isStrictAddon = Array.isArray(p.requiresBefore) && p.requiresBefore.length > 0;
         var discMarkup =
           '<circle class="sp-node-active-halo" cx="' + nx.toFixed(2) + '" cy="' + ny.toFixed(2) + '" r="' + (rNode + 4.5) + '" ' +
           'fill="none" stroke="rgba(0, 91, 200, 0.18)" stroke-width="6"/>' +
@@ -969,14 +960,19 @@ window.SP = window.SP || {};
           ? '<circle class="sp-node-filter-ring" cx="' + nx.toFixed(2) + '" cy="' + ny.toFixed(2) + '" r="' + (rNode + 5.5) + '" stroke="' + escapeHtml(filterRingColor) + '"/>'
           : '';
 
+        var addonDotMarkup = isStrictAddon
+          ? '<circle class="sp-node-addon-dot" cx="' + (nx + rNode * 0.72).toFixed(2) + '" cy="' + (ny - rNode * 0.72).toFixed(2) + '" r="4.2" fill="#D97706" stroke="#FFFFFF" stroke-width="1.6"/>'
+          : '';
+
         nodesMarkup +=
           '<g class="' + classes.join(' ') + '" data-product-id="' + escapeHtml(p.id) + '" ' +
-          'tabindex="0" role="button" aria-label="' + escapeHtml(p.fullName || p.name) + '">' +
+          'tabindex="0" role="button" aria-label="' + escapeHtml(p.fullName || p.name) + '" style="--node-cat-color:' + escapeHtml(filterRingColor) + '">' +
           '<circle cx="' + nx.toFixed(2) + '" cy="' + ny.toFixed(2) + '" r="' + (rNode + 10) + '" fill="transparent"/>' +
           '<g class="sp-node-disc-wrap">' +
           filterHighlightMarkup +
           discMarkup +
           renderSvgIconMarkup(p.iconKey, iconSize, nx, ny) +
+          addonDotMarkup +
           '</g>' +
           '<g class="sp-node-label-group">' +
           brandSvg +
@@ -1016,24 +1012,26 @@ window.SP = window.SP || {};
 
       var coreRingsMarkup =
         '<g class="sp-core-ring' + (pinnedLayer && pinnedLayer.id === layerByRing[4].id ? ' is-selected' : '') + '" data-ring-index="4" tabindex="0" role="button" aria-label="Control Points">' +
-        '<circle class="sp-core-ring-fill" cx="' + CX + '" cy="' + CY + '" r="' + R4 + '" fill="#F0F6FF" stroke="#C7DDFC" stroke-width="1.4"/>' +
+        '<circle class="sp-core-ring-fill" cx="' + CX + '" cy="' + CY + '" r="' + R4 + '" fill="url(#sp-ring-grad-4)" stroke="#C7DDFC" stroke-width="1.4"/>' +
         '<text class="sp-core-ring-text" fill="#1D4ED8" font-size="13.5" letter-spacing="0.18em">' +
         '<textPath href="#sp-arc-r4" startOffset="50%" text-anchor="middle">' + escapeHtml(layerByRing[4].enLabel || 'CONTROL POINTS') + '</textPath>' +
         '</text>' +
         '</g>' +
         '<g class="sp-core-ring' + (pinnedLayer && pinnedLayer.id === layerByRing[3].id ? ' is-selected' : '') + '" data-ring-index="3" tabindex="0" role="button" aria-label="Agentic Autonomy + Human Judgment">' +
-        '<circle class="sp-core-ring-fill" cx="' + CX + '" cy="' + CY + '" r="' + R3 + '" fill="#DCEBFF" stroke="#9CC2FA" stroke-width="1.4"/>' +
+        '<circle class="sp-core-ring-fill" cx="' + CX + '" cy="' + CY + '" r="' + R3 + '" fill="url(#sp-ring-grad-3)" stroke="#9CC2FA" stroke-width="1.4"/>' +
         '<text class="sp-core-ring-text" fill="#1E3A8A" font-size="13.2" letter-spacing="0.13em">' +
         '<textPath href="#sp-arc-r3" startOffset="50%" text-anchor="middle">' + escapeHtml(layerByRing[3].enLabel || 'AGENTIC AUTONOMY + HUMAN JUDGMENT') + '</textPath>' +
         '</text>' +
         '</g>' +
         '<g class="sp-core-ring' + (pinnedLayer && pinnedLayer.id === layerByRing[2].id ? ' is-selected' : '') + '" data-ring-index="2" tabindex="0" role="button" aria-label="Synchronized Security">' +
         '<circle class="sp-core-ring-fill" cx="' + CX + '" cy="' + CY + '" r="' + R2 + '" fill="url(#sp-ring-grad-2)" stroke="#60A5FA" stroke-width="1.4"/>' +
+        '<circle class="sp-core-specular-rim" cx="' + CX + '" cy="' + CY + '" r="' + (R2 - 1.5) + '" fill="none" stroke="rgba(255, 255, 255, 0.28)" stroke-width="1" pointer-events="none"/>' +
         '<text class="sp-core-ring-text" fill="#FFFFFF" font-size="13.2" letter-spacing="0.14em">' +
         '<textPath href="#sp-arc-r2" startOffset="50%" text-anchor="middle">' + escapeHtml(layerByRing[2].enLabel || 'SYNCHRONIZED SECURITY™') + '</textPath>' +
         '</text>' +
         '</g>' +
         '<g class="sp-core-ring' + (pinnedLayer && pinnedLayer.id === layerByRing[1].id ? ' is-selected' : '') + '" data-ring-index="1" tabindex="0" role="button" aria-label="Unified Context Lake">' +
+        '<circle class="sp-core-center-aura" cx="' + CX + '" cy="' + CY + '" r="' + (R1 + 6) + '" fill="none" stroke="rgba(255, 255, 255, 0.45)" stroke-width="2.5" pointer-events="none"/>' +
         '<circle class="sp-core-ring-fill" cx="' + CX + '" cy="' + CY + '" r="' + R1 + '" fill="url(#sp-ring-grad-1)" stroke="#3B82F6" stroke-width="1.4"/>' +
         '<text class="sp-core-center-text" x="' + CX + '" y="' + (CY - 19) + '" text-anchor="middle">UNIFIED</text>' +
         '<text class="sp-core-center-text" x="' + CX + '" y="' + (CY + 4) + '" text-anchor="middle">CONTEXT</text>' +
@@ -1041,15 +1039,27 @@ window.SP = window.SP || {};
         '</g>';
 
       var svgHtml =
-        '<svg class="sp-wheel-svg" viewBox="0 0 ' + VIEW_W + ' ' + VIEW_H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Hệ sinh thái Sophos Fusion">' +
+        '<svg class="sp-wheel-svg" viewBox="' + VB_X + ' ' + VB_Y + ' ' + VB_W + ' ' + VB_H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Hệ sinh thái Sophos Fusion">' +
         '<defs>' +
+        '<radialGradient id="sp-wheel-ambient-grad" cx="50%" cy="50%" r="50%">' +
+        '<stop offset="68%" stop-color="#DBEAFE" stop-opacity="0.45"/>' +
+        '<stop offset="100%" stop-color="#DBEAFE" stop-opacity="0"/>' +
+        '</radialGradient>' +
+        '<radialGradient id="sp-ring-grad-4" cx="50%" cy="35%" r="65%">' +
+        '<stop offset="0%" stop-color="#F8FBFF"/>' +
+        '<stop offset="100%" stop-color="#EBF4FF"/>' +
+        '</radialGradient>' +
+        '<radialGradient id="sp-ring-grad-3" cx="50%" cy="35%" r="65%">' +
+        '<stop offset="0%" stop-color="#E6F0FF"/>' +
+        '<stop offset="100%" stop-color="#D2E5FF"/>' +
+        '</radialGradient>' +
         '<linearGradient id="sp-ring-grad-2" x1="0%" y1="0%" x2="100%" y2="100%">' +
-        '<stop offset="0%" stop-color="#1A64E8"/>' +
-        '<stop offset="100%" stop-color="#0B48C4"/>' +
+        '<stop offset="0%" stop-color="#1D6FF2"/>' +
+        '<stop offset="100%" stop-color="#0A46C2"/>' +
         '</linearGradient>' +
         '<linearGradient id="sp-ring-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">' +
-        '<stop offset="0%" stop-color="#0A2463"/>' +
-        '<stop offset="100%" stop-color="#0046C7"/>' +
+        '<stop offset="0%" stop-color="#0B4CE0"/>' +
+        '<stop offset="100%" stop-color="#09225C"/>' +
         '</linearGradient>' +
         '<filter id="sp-medallion-shadow" x="-25%" y="-25%" width="150%" height="150%">' +
         '<feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.12"/>' +
@@ -1061,6 +1071,7 @@ window.SP = window.SP || {};
         '<path id="sp-arc-r3" d="M ' + (CX - rText3) + ',' + CY + ' A ' + rText3 + ',' + rText3 + ' 0 0,1 ' + (CX + rText3) + ',' + CY + '"/>' +
         '<path id="sp-arc-r4" d="M ' + (CX - rText4) + ',' + CY + ' A ' + rText4 + ',' + rText4 + ' 0 0,1 ' + (CX + rText4) + ',' + CY + '"/>' +
         '</defs>' +
+        '<circle class="sp-wheel-ambient-ring" cx="' + CX + '" cy="' + CY + '" r="' + (R4 + 18) + '" fill="url(#sp-wheel-ambient-grad)" pointer-events="none"/>' +
         '<g class="sp-core-rings-layer">' + coreRingsMarkup + '</g>' +
         '<circle class="sp-orbit-track" cx="' + CX + '" cy="' + CY + '" r="' + R4 + '" fill="none" stroke="#CBD5E1" stroke-width="1.2" pointer-events="none"/>' +
         '<g class="sp-nodes-layer">' + nodesMarkup + '</g>' +
@@ -1154,10 +1165,16 @@ window.SP = window.SP || {};
         );
       }
 
+      var addonLegendHtml =
+        '<span class="sp-addon-legend-pill">' +
+        '<span class="sp-addon-legend-dot"></span>Chấm cam = Add-on cần nền tảng' +
+        '</span>';
       var idlePresentationHint =
-        '<span><span class="sp-wheel-status-dot"></span>Rê chuột vào sản phẩm hoặc vòng lõi để xem thẻ nổi trong suốt • Nhấn để ghim thẻ &amp; chuyển slide (← →, Esc)</span>';
+        '<span><span class="sp-wheel-status-dot"></span>Rê chuột vào sản phẩm hoặc vòng lõi để xem thẻ nổi trong suốt • Nhấn để ghim thẻ &amp; chuyển slide (← →, Esc)</span>' +
+        addonLegendHtml;
       var idleDetailHint =
-        '<span><span class="sp-wheel-status-dot"></span>Rê chuột vào sản phẩm hoặc vòng lõi để xem kết nối • Nhấn để ghim chi tiết bên phải</span>';
+        '<span><span class="sp-wheel-status-dot"></span>Rê chuột vào sản phẩm hoặc vòng lõi để xem kết nối • Nhấn để ghim chi tiết bên phải</span>' +
+        addonLegendHtml;
 
       var initialStatusHtml = pinnedProduct
         ? buildProductStatusHtml(pinnedProduct, true)
@@ -1193,6 +1210,38 @@ window.SP = window.SP || {};
           : buildPresentationLayerPopupHtml(pinnedLayer, layerByRing, N);
       }
 
+      var STAGE_LAYER_META = [
+        { ring: 1, shortTitle: 'Context Lake' },
+        { ring: 2, shortTitle: 'Sync Security' },
+        { ring: 3, shortTitle: 'Agentic AI' },
+        { ring: 4, shortTitle: 'Control Points' }
+      ];
+      var stageOverlaysHtml = '';
+      if (isPresentationView) {
+        var stageLayerBtnsHtml = STAGE_LAYER_META.map(function (item) {
+          var lyr = layerByRing[item.ring];
+          var isAct = pinnedLayer && lyr && pinnedLayer.id === lyr.id;
+          return (
+            '<button type="button" class="sp-stage-layer-btn' + (isAct ? ' is-active' : '') + '" data-stage-layer="' + item.ring + '">' +
+            '<span class="sp-stage-layer-num">' + item.ring + '</span>' +
+            '<span class="sp-stage-layer-name">' + escapeHtml(item.shortTitle) + '</span>' +
+            '</button>'
+          );
+        }).join('');
+
+        stageOverlaysHtml =
+          '<div class="sp-stage-layer-dock" role="group" aria-label="Chọn nhanh 4 lớp lõi Sophos Fusion">' +
+          '<div class="sp-stage-dock-title">4 Lớp lõi Fusion</div>' +
+          '<div class="sp-stage-layer-list">' + stageLayerBtnsHtml + '</div>' +
+          '</div>' +
+          '<div class="sp-stage-kpi-bar" aria-label="Chỉ số nền tảng Sophos Fusion 2026">' +
+          '<div class="sp-stage-kpi-item"><strong>625K+</strong><span>Tổ chức</span></div>' +
+          '<div class="sp-stage-kpi-item"><strong>500+</strong><span>Tích hợp</span></div>' +
+          '<div class="sp-stage-kpi-item"><strong>~89s</strong><span>AI Agent</span></div>' +
+          '<div class="sp-stage-kpi-item"><strong>' + escapeHtml(N) + '</strong><span>Giải pháp</span></div>' +
+          '</div>';
+      }
+
       var workspaceClasses = ['sp-wheel-workspace'];
       if (isPresentationView) workspaceClasses.push('is-presentation-view');
       if (hasSpotlight) workspaceClasses.push('has-spotlight');
@@ -1209,6 +1258,7 @@ window.SP = window.SP || {};
         '</div>' +
         '<div class="sp-wheel-stage">' +
         svgHtml +
+        stageOverlaysHtml +
         '<div class="sp-hover-popover" role="tooltip" aria-hidden="true"></div>' +
         '</div>' +
         '<div class="sp-wheel-statusbar" aria-live="polite">' + initialStatusHtml + '</div>' +
@@ -1230,6 +1280,7 @@ window.SP = window.SP || {};
       var inspectorEl = workspaceEl.querySelector('.sp-inspector-pane');
       var nodeEls = workspaceEl.querySelectorAll('.sp-node-group');
       var ringEls = workspaceEl.querySelectorAll('.sp-core-ring');
+      var stageLayerBtns = workspaceEl.querySelectorAll('[data-stage-layer]');
 
       var activeHoverType = null;
       var activeHoverKey = null;
@@ -1253,6 +1304,9 @@ window.SP = window.SP || {};
         }
         for (idx = 0; idx < ringEls.length; idx++) {
           ringEls[idx].classList.remove('is-hovered', 'is-ring-linked', 'is-selected');
+        }
+        for (idx = 0; idx < stageLayerBtns.length; idx++) {
+          stageLayerBtns[idx].classList.remove('is-active');
         }
 
         if (orbitTrackEl) {
@@ -1329,6 +1383,11 @@ window.SP = window.SP || {};
           }
           for (idx = 0; idx < nodeEls.length; idx++) {
             nodeEls[idx].classList.add('is-ring-highlighted');
+          }
+          for (idx = 0; idx < stageLayerBtns.length; idx++) {
+            if (Number(stageLayerBtns[idx].getAttribute('data-stage-layer')) === targetRing) {
+              stageLayerBtns[idx].classList.add('is-active');
+            }
           }
           return;
         }
@@ -1416,6 +1475,7 @@ window.SP = window.SP || {};
         if (!popoverEl) return;
         popoverEl.classList.remove('is-visible');
         popoverEl.setAttribute('aria-hidden', 'true');
+        if (stageEl) stageEl.classList.remove('is-popover-left');
       }
 
       function positionHoverPopover(targetType, targetKey) {
@@ -1427,20 +1487,20 @@ window.SP = window.SP || {};
           ? svgEl.getBoundingClientRect()
           : null;
 
-        var stageW = (stageRect && stageRect.width > 0) ? stageRect.width : VIEW_W;
-        var stageH = (stageRect && stageRect.height > 0) ? stageRect.height : VIEW_H;
+        var stageW = (stageRect && stageRect.width > 0) ? stageRect.width : VB_W;
+        var stageH = (stageRect && stageRect.height > 0) ? stageRect.height : VB_H;
         var scale = 1;
-        var originX = (stageW - VIEW_W) / 2;
-        var originY = (stageH - VIEW_H) / 2;
+        var originX = (stageW - VB_W) / 2 - VB_X;
+        var originY = (stageH - VB_H) / 2 - VB_Y;
 
         if (svgRect && svgRect.width > 0 && svgRect.height > 0) {
-          scale = Math.min(svgRect.width / VIEW_W, svgRect.height / VIEW_H);
-          var renderedW = VIEW_W * scale;
-          var renderedH = VIEW_H * scale;
+          scale = Math.min(svgRect.width / VB_W, svgRect.height / VB_H);
+          var renderedW = VB_W * scale;
+          var renderedH = VB_H * scale;
           var offsetLeft = stageRect ? (svgRect.left - stageRect.left) : 0;
           var offsetTop = stageRect ? (svgRect.top - stageRect.top) : 0;
-          originX = offsetLeft + (svgRect.width - renderedW) / 2;
-          originY = offsetTop + (svgRect.height - renderedH) / 2;
+          originX = offsetLeft + (svgRect.width - renderedW) / 2 - VB_X * scale;
+          originY = offsetTop + (svgRect.height - renderedH) / 2 - VB_Y * scale;
         }
 
         var pad = 16;
@@ -1505,6 +1565,10 @@ window.SP = window.SP || {};
         popoverEl.style.left = Math.round(left) + 'px';
         popoverEl.style.top = Math.round(top) + 'px';
         popoverEl.setAttribute('data-placement', placement);
+        if (stageEl) {
+          if (placement === 'left') stageEl.classList.add('is-popover-left');
+          else stageEl.classList.remove('is-popover-left');
+        }
       }
 
       function showHoverPopover(targetType, targetKey, html) {
@@ -1691,6 +1755,42 @@ window.SP = window.SP || {};
             }
           });
         })(ringEls[i]);
+      }
+
+      // Bind floating Stage Core Layer Quick Dock (Presentation view)
+      for (i = 0; i < stageLayerBtns.length; i++) {
+        (function (btn) {
+          var ringIdx = Number(btn.getAttribute('data-stage-layer'));
+          var layer = layerByRing[ringIdx];
+          if (!layer) return;
+
+          btn.addEventListener('pointerenter', function (e) {
+            if (e.pointerType === 'touch') return;
+            activateRingHover(ringIdx);
+          });
+
+          btn.addEventListener('focus', function () {
+            activateRingHover(ringIdx);
+          });
+
+          btn.addEventListener('pointerleave', function (e) {
+            if (e.pointerType === 'touch') return;
+            if (activeHoverType === 'ring' && activeHoverKey === ringIdx) {
+              restoreIdleOrPinnedWheel();
+            }
+          });
+
+          btn.addEventListener('blur', function () {
+            if (activeHoverType === 'ring' && activeHoverKey === ringIdx) {
+              restoreIdleOrPinnedWheel();
+            }
+          });
+
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            handleLayerClick(layer);
+          });
+        })(stageLayerBtns[i]);
       }
 
       // Bind top bar Category chips

@@ -71,9 +71,7 @@ window.SP.COMPARISONS = {
             mdr: "Tổ chức thiếu nhân sự trực SOC 24/7 hoặc muốn bổ sung Breach Protection Warranty (đi kèm gói Sophos MDR Plus theo điều kiện áp dụng)."
           }
         }
-      ],
-      partnerTakeaway:
-        "Lưu ý tư vấn thực tế: Cả bốn cấp độ đều có thể mua khởi điểm độc lập mà không cần mua chồng chéo license Endpoint trước. Nếu khách hàng không có nhân sự trực cảnh báo ngoài giờ hành chính, nên ưu tiên giới thiệu Sophos MDR / MDR Plus thay vì tự vận hành EDR/XDR; nếu khách hàng đã có đội SecOps và muốn giữ quyền tự chủ hoặc mở rộng lên Next-Gen SIEM, Sophos XDR là điểm xuất phát phù hợp."
+      ]
     },
     {
       id: "managed-risk-vs-ciso-advantage",
@@ -151,9 +149,7 @@ window.SP.COMPARISONS = {
               "Tạo sự liên thông giữa dịch vụ giám sát vận hành (MDR + Managed Risk) và tư vấn quản trị."
           }
         }
-      ],
-      partnerTakeaway:
-        "Lưu ý quan trọng về điều kiện cấp phép: Sophos Managed Risk là gói bổ sung bắt buộc phải có Sophos MDR hoặc Sophos MDR Plus làm nền tảng và khớp tổng số User + Server, không bán tách rời. Trong khi đó, Managed Risk giải quyết bài toán kỹ thuật 'cần vá lỗ hổng nào trước', còn CISO Advantage hỗ trợ trả lời câu hỏi quản trị 'mức độ sẵn sàng theo ISO 27001 / NIST CSF / CIS v8 đang ở đâu'."
+      ]
     },
     {
       id: "firewall-vs-workspace-protection",
@@ -219,9 +215,7 @@ window.SP.COMPARISONS = {
               "Triển khai độc lập (Standalone Bundle) hoặc gói kết hợp Sophos Endpoint Plus Workspace Protection; tính theo User, không bắt buộc mua Sophos Firewall."
           }
         }
-      ],
-      partnerTakeaway:
-        "Hai giải pháp bổ trợ cho nhau theo ngữ cảnh làm việc: Sophos Firewall bảo vệ hạ tầng vật lý, chi nhánh, server và thiết bị IoT tại văn phòng; Sophos Workspace Protection (triển khai độc lập không cần Firewall, hoặc mua gói Sophos Endpoint Plus Workspace Protection) tập trung vào người dùng làm việc từ xa, nhà thầu BYOD và ứng dụng SaaS như một phương án gọn nhẹ thay cho SASE truyền thống."
+      ]
     },
     {
       id: "nextgen-siem-vs-traditional-siem",
@@ -287,9 +281,7 @@ window.SP.COMPARISONS = {
               "Gói Add-on bắt buộc có nền tảng Sophos XDR hoặc Sophos MDR / MDR Plus trước (không bán độc lập); khớp toàn bộ User & Server."
           }
         }
-      ],
-      partnerTakeaway:
-        "Điểm cần làm rõ khi tư vấn: Sophos Next-Gen SIEM là gói Add-on bắt buộc đi kèm Sophos XDR hoặc Sophos MDR / MDR Plus (không bán độc lập). Lợi thế thực tế cho khách hàng đã dùng XDR/MDR là có thể mở rộng lưu trữ log đa nguồn (13 tháng tiêu chuẩn, tùy chọn mở rộng 3, 5, 7 hoặc 10 năm) cho ISO 27001 / PCI-DSS với chi phí dự đoán theo User & Server thay vì lo ngại biến động chi phí theo GB/ngày."
+      ]
     }
   ],
   bundles: [
@@ -301,9 +293,7 @@ window.SP.COMPARISONS = {
         "Giảm thiểu rủi ro từ ba bề mặt tấn công phổ biến: email lừa đảo (Phishing/BEC), mã hóa ransomware trên máy trạm/máy chủ và xâm nhập qua biên mạng.",
       productIds: ["sophos-endpoint", "sophos-firewall", "sophos-email"],
       synergyHighlight:
-        "Ba giải pháp triển khai độc lập nhưng chia sẻ cảnh báo trên Sophos Fusion (trước đây là Sophos Central): Sophos Email lọc tệp và liên kết độc hại trước khi vào hộp thư; nếu mã độc xuất hiện trên thiết bị, Sophos Endpoint (CryptoGuard) khóa tiến trình mã hóa và gửi Security Heartbeat để Sophos Firewall hạn chế lưu lượng ra ngoài.",
-      partnerTip:
-        "Cấu hình khởi điểm phù hợp để thay thế AV và tường lửa rời rạc; có thể nâng cấp phần Endpoint lên Sophos MDR / MDR Plus khi khách hàng cần thêm đội giám sát 24/7."
+        "Ba giải pháp triển khai độc lập nhưng chia sẻ cảnh báo trên Sophos Fusion (trước đây là Sophos Central): Sophos Email lọc tệp và liên kết độc hại trước khi vào hộp thư; nếu mã độc xuất hiện trên thiết bị, Sophos Endpoint (CryptoGuard) khóa tiến trình mã hóa và gửi Security Heartbeat để Sophos Firewall hạn chế lưu lượng ra ngoài."
     },
     {
       id: "bundle-hybrid-shadow-ai",
@@ -319,9 +309,7 @@ window.SP.COMPARISONS = {
         "sophos-mobile"
       ],
       synergyHighlight:
-        "Sophos Protected Browser (công nghệ Island) trong Workspace Protection thực thi kiểm soát dữ liệu trên trình duyệt, đồng thời kết hợp kiểm tra trạng thái tuân thủ từ Sophos Mobile và điểm rủi ro tài khoản từ Sophos ITDR trước khi cấp quyền truy cập ZTNA.",
-      partnerTip:
-        "Lưu ý điều kiện cấp phép: Workspace Protection, Mobile và ITDR có thể triển khai độc lập; riêng Sophos AI Defense là gói Add-on yêu cầu phải có nền tảng Sophos EDR, XDR hoặc MDR / MDR Plus kèm theo."
+        "Sophos Protected Browser (công nghệ Island) trong Workspace Protection thực thi kiểm soát dữ liệu trên trình duyệt, đồng thời kết hợp kiểm tra trạng thái tuân thủ từ Sophos Mobile và điểm rủi ro tài khoản từ Sophos ITDR trước khi cấp quyền truy cập ZTNA."
     },
     {
       id: "bundle-branch-sync",
@@ -337,9 +325,7 @@ window.SP.COMPARISONS = {
         "sophos-ndr"
       ],
       synergyHighlight:
-        "Firewall, Switch và AP6 Wireless quản trị tập trung qua Sophos Fusion; kết hợp Sophos NDR giám sát thụ động lưu lượng Đông–Tây trong mạng nội bộ (bao gồm hệ thống OT/IoT/camera) để phát hiện sớm hành vi di chuyển ngang.",
-      partnerTip:
-        "Lưu ý triển khai: Cả 4 giải pháp đều triển khai độc lập — Firewall, Switch và Wireless quản trị qua gói Support and Services; Sophos NDR vận hành độc lập (không bắt buộc có XDR/MDR trước) và chỉ cần hạ tầng cảm biến (máy ảo/phần cứng) cùng cổng SPAN/TAP tại switch lõi."
+        "Firewall, Switch và AP6 Wireless quản trị tập trung qua Sophos Fusion; kết hợp Sophos NDR giám sát thụ động lưu lượng Đông–Tây trong mạng nội bộ (bao gồm hệ thống OT/IoT/camera) để phát hiện sớm hành vi di chuyển ngang."
     },
     {
       id: "bundle-enterprise-secops",
@@ -356,9 +342,7 @@ window.SP.COMPARISONS = {
         "sophos-ciso-advantage"
       ],
       synergyHighlight:
-        "Xây dựng trên Unified Context Lake (500+ tích hợp): Sophos Managed Risk rà soát bề mặt tấn công, XDR và Next-Gen SIEM hợp nhất telemetry cùng lưu trữ log 13 tháng – 10 năm, đội ngũ Sophos MDR / MDR Plus hỗ trợ giám sát và ứng cứu 24/7, còn CISO Advantage tổng hợp điểm tuân thủ NIST/ISO/CIS v8 cho Ban Điều Hành.",
-      partnerTip:
-        "Lưu ý kiến trúc cấp phép: Dùng Sophos MDR / MDR Plus làm gói nền tảng để kích hoạt Add-on Managed Risk và Next-Gen SIEM (khớp số User & Server), hoặc dùng Sophos XDR làm nền tảng cho Next-Gen SIEM nếu khách hàng tự vận hành đội SOC nội bộ."
+        "Xây dựng trên Unified Context Lake (500+ tích hợp): Sophos Managed Risk rà soát bề mặt tấn công, XDR và Next-Gen SIEM hợp nhất telemetry cùng lưu trữ log 13 tháng – 10 năm, đội ngũ Sophos MDR / MDR Plus hỗ trợ giám sát và ứng cứu 24/7, còn CISO Advantage tổng hợp điểm tuân thủ NIST/ISO/CIS v8 cho Ban Điều Hành."
     }
   ]
 };

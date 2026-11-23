@@ -13,8 +13,8 @@
 }
 
 .sp-wheel-workspace.is-presentation-view .sp-wheel-svg {
-  max-width: 1180px;
-  max-height: calc(100vh - 185px);
+  max-width: 100%;
+  max-height: 100%;
 }
 
 /* Left Wheel Pane */
@@ -23,6 +23,8 @@
   flex-direction: column;
   width: 100%;
   min-width: 0;
+  height: calc(100vh - 96px);
+  min-height: 540px;
   background: #ffffff;
   border: 1px solid rgba(203, 213, 225, 0.85);
   border-radius: 20px;
@@ -36,6 +38,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
   gap: 10px 14px;
   padding: 12px 18px;
   background: linear-gradient(180deg, rgba(248, 250, 252, 0.94) 0%, rgba(255, 255, 255, 0.88) 100%);
@@ -181,10 +184,12 @@
 .sp-wheel-stage {
   position: relative;
   width: 100%;
+  flex: 1 1 0%;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 10px 6px;
+  padding: 4px 8px;
   background-color: #ffffff;
   background-image:
     radial-gradient(circle at 50% 50%, rgba(219, 234, 254, 0.44) 0%, rgba(239, 246, 255, 0.18) 38%, rgba(255, 255, 255, 0) 68%),
@@ -197,9 +202,9 @@
 .sp-wheel-svg {
   display: block;
   width: 100%;
-  max-width: 1240px;
-  height: auto;
-  max-height: calc(100vh - 220px);
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   user-select: none;
   -webkit-user-select: none;
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
@@ -250,6 +255,31 @@
   font-weight: 700;
   font-size: 14.5px;
   letter-spacing: 0.14em;
+}
+
+@keyframes spCoreAura {
+  0%,
+  100% {
+    opacity: 0.48;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.88;
+    transform: scale(1.03);
+  }
+}
+
+.sp-core-center-aura {
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spCoreAura 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-core-center-aura {
+    animation: none;
+  }
 }
 
 /* Product Medallions & Labels */
@@ -308,6 +338,19 @@
 .sp-node-icon {
   color: #005bc8;
   transition: color 0.18s ease;
+}
+
+.sp-node-addon-dot {
+  pointer-events: none;
+  transition: transform 0.18s ease, stroke-width 0.18s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sp-node-group:hover .sp-node-addon-dot,
+.sp-node-group.is-hovered .sp-node-addon-dot,
+.sp-node-group.is-selected .sp-node-addon-dot {
+  transform: scale(1.12);
 }
 
 /* Core Ring Full-Ecosystem Highlight & Related Partner Blue Highlight */
@@ -414,6 +457,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
   gap: 10px;
   padding: 10px 18px;
   background: rgba(248, 250, 252, 0.92);
@@ -471,11 +515,35 @@
   border: 2px solid #005bc8;
 }
 
+.sp-addon-legend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 251, 235, 0.9);
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sp-addon-legend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d97706;
+  flex-shrink: 0;
+}
+
 /* Right Sticky Inspector Pane */
 .sp-inspector-pane {
   position: sticky;
   top: 84px;
-  max-height: calc(100vh - 102px);
+  height: calc(100vh - 96px);
+  max-height: calc(100vh - 96px);
   overflow-y: auto;
   background: rgba(255, 255, 255, 0.96);
   border: 1px solid rgba(203, 213, 225, 0.85);
@@ -819,22 +887,191 @@
   color: #005bc8;
 }
 
-/* Presentation Fullscreen enhancements */
+/* Presentation Fullscreen enhancements — edge-to-edge 100vh with auto-reveal floating bar */
 body.sp-presentation-mode .sp-wheel-workspace {
-  padding-top: 58px;
+  padding-top: 0;
+}
+
+body.sp-presentation-mode .sp-wheel-pane {
+  height: calc(100vh - 16px);
+  min-height: 500px;
+}
+
+body.sp-presentation-mode .sp-wheel-topbar {
+  padding: 8px 16px;
 }
 
 body.sp-presentation-mode .sp-wheel-svg {
-  max-height: calc(100vh - 180px);
+  max-height: 100%;
 }
 
 body.sp-presentation-mode .sp-wheel-workspace.is-presentation-view .sp-wheel-svg {
-  max-height: calc(100vh - 145px);
+  max-height: 100%;
 }
 
 body.sp-presentation-mode .sp-inspector-pane {
-  top: 72px;
-  max-height: calc(100vh - 90px);
+  top: 8px;
+  height: calc(100vh - 16px);
+  max-height: calc(100vh - 16px);
+}
+
+/* ==========================================================================
+   Floating Frosted-Glass Stage Docks (Thuyết trình Mode Desktop)
+   ========================================================================== */
+
+.sp-stage-layer-dock {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 15;
+  width: 172px;
+  padding: 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 12px 32px rgba(10, 22, 51, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.sp-stage-dock-title {
+  margin: 0 0 7px;
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #005bc8;
+}
+
+.sp-stage-layer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sp-stage-layer-btn {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.6);
+  color: #0a1633;
+  font-size: 11.8px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sp-stage-layer-btn:hover {
+  background: rgba(239, 246, 255, 0.92);
+  border-color: #93c5fd;
+  color: #005bc8;
+  transform: translateX(2px);
+}
+
+.sp-stage-layer-btn.is-active {
+  background: linear-gradient(135deg, #005bc8 0%, #1976ff 100%);
+  border-color: #005bc8;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 91, 200, 0.22);
+}
+
+.sp-stage-layer-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #005bc8;
+  font-size: 10.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.sp-stage-layer-btn.is-active .sp-stage-layer-num {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+}
+
+.sp-stage-layer-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sp-stage-kpi-bar {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  z-index: 15;
+  display: flex;
+  align-items: stretch;
+  gap: 1px;
+  padding: 6px 8px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 12px 32px rgba(10, 22, 51, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.sp-stage-kpi-item {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 10px;
+}
+
+.sp-stage-kpi-item + .sp-stage-kpi-item {
+  border-left: 1px solid rgba(203, 213, 225, 0.55);
+}
+
+.sp-stage-kpi-item strong {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #005bc8;
+  line-height: 1.15;
+}
+
+.sp-stage-kpi-item span {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #475569;
+  line-height: 1.25;
+}
+
+.sp-wheel-stage.is-popover-left .sp-stage-layer-dock,
+.sp-wheel-stage.is-popover-left .sp-stage-kpi-bar {
+  opacity: 0.14;
+}
+
+.sp-wheel-workspace.has-spotlight .sp-stage-layer-dock,
+.sp-wheel-workspace.has-spotlight .sp-stage-kpi-bar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 1279px) {
+  .sp-stage-layer-dock,
+  .sp-stage-kpi-bar {
+    display: none;
+  }
 }
 
 /* ==========================================================================
@@ -963,6 +1200,7 @@ body.sp-presentation-mode .sp-inspector-pane {
   margin: 0;
   padding: 0;
   list-style: none;
+  counter-reset: sp-pt;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -970,7 +1208,8 @@ body.sp-presentation-mode .sp-inspector-pane {
 
 .sp-hover-popover-points li {
   position: relative;
-  padding: 6px 10px 6px 24px;
+  counter-increment: sp-pt;
+  padding: 6px 10px 6px 32px;
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.62);
   border: 1px solid rgba(226, 232, 240, 0.85);
@@ -981,14 +1220,21 @@ body.sp-presentation-mode .sp-inspector-pane {
 }
 
 .sp-hover-popover-points li::before {
-  content: "";
+  content: counter(sp-pt);
   position: absolute;
-  left: 10px;
-  top: 12px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #005bc8;
+  left: 9px;
+  top: 7px;
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  background: rgba(219, 234, 254, 0.92);
+  color: #005bc8;
+  font-size: 10.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 
 .sp-hover-popover-metrics {
@@ -1110,7 +1356,7 @@ body.sp-presentation-mode .sp-inspector-pane {
 }
 
 body.sp-presentation-mode .sp-spotlight-backdrop {
-  padding: 64px 28px 24px;
+  padding: 20px 28px 20px;
 }
 
 .sp-spotlight-modal {
@@ -1428,7 +1674,11 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
 @media (max-width: 1240px) {
   .sp-inspector-pane {
     top: 122px;
-    max-height: calc(100vh - 138px);
+    height: calc(100vh - 134px);
+    max-height: calc(100vh - 134px);
+  }
+  body:not(.sp-presentation-mode) .sp-wheel-pane {
+    height: calc(100vh - 134px);
   }
 }
 
@@ -1448,12 +1698,23 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
-  .sp-inspector-pane {
+  .sp-wheel-pane,
+  body.sp-presentation-mode .sp-wheel-pane {
+    height: auto;
+    min-height: 0;
+  }
+  .sp-wheel-stage {
+    flex: none;
+  }
+  .sp-inspector-pane,
+  body.sp-presentation-mode .sp-inspector-pane {
     position: static;
+    height: auto;
     max-height: none;
     overflow: visible;
   }
   .sp-wheel-svg {
+    height: auto;
     max-height: none;
   }
 }

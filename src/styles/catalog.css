@@ -577,15 +577,28 @@ body.sp-drawer-open {
   color: var(--sp-ink-body, #334155);
 }
 
-/* Section 05: Mô hình Cấp phép (Licensing & Điều kiện triển khai) */
+/* Section 05: Cấp phép (Licensing) — compact layout */
 .sp-licensing-section {
   background: var(--sp-surface-soft, #F8FAFC);
   border: 1px solid var(--sp-border, #E2E8F0);
   border-left: 4px solid var(--sp-blue, #005BC8);
 }
 
+.sp-lic-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.sp-lic-header-row .sp-drawer-sec-title {
+  margin-bottom: 0;
+}
+
 .sp-lic-model-row {
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .sp-lic-model-badge {
@@ -618,16 +631,16 @@ body.sp-drawer-open {
 }
 
 .sp-lic-block {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .sp-lic-sub-label {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--sp-blue, #005BC8);
-  margin-bottom: 5px;
+  margin-bottom: 4px;
 }
 
 .sp-lic-pkg-list {
@@ -635,19 +648,25 @@ body.sp-drawer-open {
   padding-left: 18px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  font-size: 13px;
-  line-height: 1.52;
+  gap: 3px;
+  font-size: 12.5px;
+  line-height: 1.45;
   color: var(--sp-ink-body, #334155);
 }
 
+.sp-lic-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
 .sp-lic-prereq-box {
-  padding: 10px 12px;
+  padding: 8px 10px;
   border-radius: 9px;
   background: var(--sp-surface, #FFFFFF);
   border: 1px solid var(--sp-border-strong, #CBD5E1);
   border-left: 3px solid var(--sp-blue, #005BC8);
-  margin-bottom: 10px;
+  margin-bottom: 0;
 }
 
 .sp-lic-prereq-box.is-strict {
@@ -663,8 +682,8 @@ body.sp-drawer-open {
 .sp-lic-prereq-box p,
 .sp-lic-metric-box p {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: 12.5px;
+  line-height: 1.48;
   color: var(--sp-ink-body, #334155);
 }
 
@@ -673,130 +692,10 @@ body.sp-drawer-open {
 }
 
 .sp-lic-metric-box {
-  padding: 10px 12px;
+  padding: 8px 10px;
   border-radius: 9px;
   background: var(--sp-surface, #FFFFFF);
   border: 1px solid var(--sp-border, #E2E8F0);
-}
-
-/* Section 06: Collapsible Advisory & Discovery Section (<details>) */
-.sp-advisory-section {
-  background: #FFFBEB;
-  border: 1px solid #FCD34D;
-  border-left: 4px solid #D97706;
-}
-
-.sp-advisory-summary {
-  list-style: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--sp-ink-primary, #0A1633);
-  user-select: none;
-}
-
-.sp-advisory-summary::-webkit-details-marker {
-  display: none;
-}
-
-.sp-advisory-summary-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.sp-advisory-chevron {
-  font-size: 14px;
-  color: #92400E;
-  transition: transform 0.2s ease;
-  flex-shrink: 0;
-}
-
-.sp-advisory-section:not([open]) .sp-advisory-chevron {
-  transform: rotate(-90deg);
-}
-
-.sp-advisory-body {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid #FDE68A;
-}
-
-/* Shared Enablement Callout Card (Core Layer Section 04) */
-.sp-partner-kit-card {
-  background: #FFFBEB;
-  border: 1px solid #FCD34D;
-  border-left: 4px solid #D97706;
-}
-
-.sp-partner-kit-header {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.sp-partner-kit-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  background: #B45309;
-  color: #FFFFFF;
-}
-
-.sp-partner-kit-sub {
-  font-size: 12px;
-  color: #92400E;
-  font-weight: 600;
-}
-
-.sp-partner-block + .sp-partner-block {
-  margin-top: 13px;
-}
-
-.sp-partner-block h4 {
-  margin: 0 0 6px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #92400E;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.sp-partner-list,
-.sp-partner-questions {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
-  line-height: 1.55;
-  color: #78350F;
-}
-
-.sp-licensing-box {
-  padding: 10px 12px;
-  border-radius: 9px;
-  background: var(--sp-surface, #FFFFFF);
-  border: 1px solid #FDE68A;
-}
-
-.sp-licensing-box p,
-.sp-partner-pitch-text {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.58;
-  color: #78350F;
 }
 
 /* Core Layer Metrics */
@@ -1475,31 +1374,6 @@ body.sp-drawer-open {
   color: var(--sp-ink-primary, #0A1633) !important;
 }
 
-.sp-partner-callout {
-  margin-top: 16px;
-  padding: 13px 16px;
-  border-radius: 12px;
-  background: #FFFBEB;
-  border: 1px solid #FDE68A;
-  border-left: 4px solid #D97706;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.sp-partner-callout p {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.56;
-  color: #78350F;
-}
-
-.sp-partner-callout.is-compact {
-  margin-top: 10px;
-  padding: 10px 12px;
-}
-
 /* Custom 2-4 Comparator */
 .sp-preset-bar {
   display: flex;
@@ -1708,11 +1582,6 @@ body.sp-drawer-open {
   background: var(--sp-surface-soft, #F8FAFC);
 }
 
-.sp-custom-compare-table tr.is-partner-row td {
-  background: #FFFBEB;
-  color: #78350F;
-}
-
 /* Solution Bundles */
 .sp-bundles-grid {
   display: grid;
@@ -1843,6 +1712,12 @@ body.sp-drawer-open {
 
   .sp-catalog-grid,
   .sp-bundles-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .sp-lic-meta-grid {
     grid-template-columns: 1fr;
   }
 }
