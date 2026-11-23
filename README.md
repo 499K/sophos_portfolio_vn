@@ -292,4 +292,4 @@ window.SP = window.SP || {};
 
 ## 5. Lịch sử Thay đổi (Changelog)
 
-Theo dõi chi tiết các cột mốc phát triển, cập nhật sản phẩm **Sophos Fusion (2026)**, cải tiến giao diện và kiến trúc kỹ thuật của dự án tại tệp [CHANGELOG.md](CHANGELOG.md).
+**Phiên bản hiện tại: `v2.3.0`** (`2026-11-23`) — theo dõi chi tiết các cột mốc phát triển, cập nhật sản phẩm **Sophos Fusion (2026)**, cải tiến giao diện và kiến trúc kỹ thuật của dự án tại tệp [CHANGELOG.md](CHANGELOG.md).

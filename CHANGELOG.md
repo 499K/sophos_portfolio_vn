@@ -6,7 +6,9 @@ Tệp phân phối độc lập chạy Offline: `dist/Sophos-Portfolio-VN-Offlin
 
 ---
 
-## [Unreleased]
+## [2.3.0] - 2026-11-23
+
+*(Bản hiện tại — gắn tag `v2.3.0`, phát triển tiếp sau tag `v2.2-balanced-model1`)*
 
 ### Tính năng mới (Added)
 - **Thẻ nổi kính mờ trong suốt khi rê chuột (`.sp-hover-popover`) trên Tab 1 (`Sơ đồ Hệ sinh thái`)**: Rê chuột vào bất kỳ nút giải pháp hay vòng lõi nào trong chế độ `Thuyết trình` (hoặc khi xem nhanh mục khác lúc đang ghim ở chế độ `Chi tiết`) sẽ hiển thị ngay thẻ Liquid Glass trong suốt (`backdrop-filter: blur(22px)`) kèm điểm nhấn màu nhóm, định vị, 3 điểm nổi bật / 4 chỉ số lõi và tình trạng cấp phép — tự động định vị 4 hướng thông minh để không che nút hay nhãn sản phẩm.
@@ -17,12 +19,26 @@ Tệp phân phối độc lập chạy Offline: `dist/Sophos-Portfolio-VN-Offlin
 - **Hiện đại hóa thị giác Tab 1 & Ngăn chi tiết (`SP.Drawer`)**: Bổ sung nền chấm kiến trúc kèm quầng sáng hướng tâm tinh tế (`.sp-wheel-stage`), thanh công tắc & thẻ lọc kính mờ có hiệu ứng nổi khi hover, nút vòng tròn phóng nhẹ kèm đổ bóng xanh mềm, và nền Ngăn chi tiết sáng thoáng hơn (`src/styles/catalog.css`).
 - **Mô tả mô hình dạng gạch đầu dòng phục vụ trình chiếu & thuyết minh**: Rút gọn văn bản dài trong `01-network-infra.js`, `02-sync-ep-edr-fw.js` và `SP.DiagramInspector` thành bố cục gạch đầu dòng súc tích (`summaryBullets`, `Tóm tắt trình bày`, `Điểm nổi bật`, ma trận & mô phỏng Heartbeat™ ngắn gọn).
 - **Cố định chiều cao Flexbox cho khung sơ đồ (`.sp-net3d-stage-card`)**: Chuyển `.sp-net3d-stage` sang co giãn `flex: 1 1 0%` bên trong khung chuẩn `100vh`, đảm bảo thanh chú giải và hàng công tắc lớp phía dưới luôn hiển thị trọn vẹn không bị thụt khỏi mép dưới màn hình.
+- **Quy chuẩn hóa quy trình dự án (`AGENTS.md`)**: Thiết lập quy trình build/validate bắt buộc, cập nhật `README.md`/`CHANGELOG.md`, tự động `git commit` có chọn lọc và quy ước phối hợp đa Agent (`/teamwork` / Swarm).
+- **Đóng gói & Kiểm thử**: Build lại `dist/Sophos-Portfolio-VN-Offline.html` (`~971.6 KB`, gồm `4 CSS + 17 JS`, `0` CDN bên ngoài), đồng bộ `README.md` và mở rộng bộ kiểm thử tự động trong `scripts/validate.py` (`ALL CHECKS PASSED 100%`).
+
+---
+
+## [2.2.0] - 2026-11-23
+
+*(Gắn tag `v2.2-balanced-model1`, commit `5ececb4`)*
+
+### Thay đổi & Cải tiến (Changed)
+- **Nâng cấp bố cục Lưới Đối xứng 4 Tầng chuẩn Sophos Fusion cho Mô hình 1 (`src/data/models/01-network-infra.js`)**:
+  - Chuẩn hóa khung `1580 × 1005` với trục xương sống chính tâm `x = 790` (*Internet / Cloud → Sophos Firewall XGS → Core Switch*), `12` vùng sử dụng modern pill headers, `17` thành phần, `16` kết nối phẳng `0` giao cắt và `11` luồng lưu lượng.
+  - Sắp xếp dọc **DMZ Zone** (*Web Server* [WAF] & *Email Server* [Email Protection]) nối thẳng không vòng dây; cân bằng 3 khối truy cập tầng đáy đồng kích thước (`484 × 230`: *Office Wired LAN*, *Wireless Zone `AP6`*, *IoT / OT · Legacy*) và bổ sung bảng **Tóm tắt 4 Tầng Bảo vệ** (`inspectorWidgets`).
+- **Đóng gói & Kiểm thử**: Cập nhật `README.md`, build lại `dist/Sophos-Portfolio-VN-Offline.html` và cập nhật các kiểm tra hình học bố cục trong `scripts/validate.py`.
 
 ---
 
 ## [2.1.0] - 2026-11-20
 
-*(Bản hiện tại — phát triển tiếp sau tag `v2.0-modular-engine`)*
+*(Phát triển tiếp sau tag `v2.0-modular-engine`)*
 
 ### Tính năng mới (Added)
 - **Công tắc 2 chế độ cho Board 1 (`Sơ đồ Hệ sinh thái`)**: Thêm công tắc phân đoạn `Chi tiết` | `Thuyết trình` (hỗ trợ phím tắt `M`, lưu trạng thái trong `localStorage` qua khóa `sp_portfolio_wheel_view_v1`, mặc định `Chi tiết`) ngay trên thanh công cụ bên phải sơ đồ.
