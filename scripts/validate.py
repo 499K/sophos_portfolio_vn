@@ -43,7 +43,6 @@ EXPECTED_FILES = [
     "src/components/wheel.js",
     "src/components/drawer.js",
     "src/components/catalog.js",
-    "src/components/studio.js",
     "src/components/diagram/diagram-sprites.js",
     "src/components/diagram/diagram-layout.js",
     "src/components/diagram/diagram-inspector.js",
@@ -56,6 +55,7 @@ LEGACY_REMOVED_FILES = [
     "src/data/secops-3d.js",
     "src/components/network3d-models.js",
     "src/components/network3d.js",
+    "src/components/studio.js",
 ]
 
 EXPECTED_CSS_ORDER = [
@@ -78,7 +78,6 @@ EXPECTED_JS_ORDER = [
     "src/components/wheel.js",
     "src/components/drawer.js",
     "src/components/catalog.js",
-    "src/components/studio.js",
     "src/components/diagram/diagram-sprites.js",
     "src/components/diagram/diagram-layout.js",
     "src/components/diagram/diagram-inspector.js",
@@ -119,7 +118,6 @@ EXPECTED_EXTRA_ICONS = [
 EXPECTED_MOUNT_IDS = [
     "app",
     "sp-drawer-root",
-    "sp-studio-root",
     "sp-toast-root",
     "sp-seed-override",
 ]
@@ -152,6 +150,16 @@ FORBIDDEN_MODE_TOKENS = [
     "Bài toán khách hàng:",
     "renderCornerLogoSvg",
     'opacity="0.92"',
+    "sp-studio-root",
+    "sp-studio-backdrop",
+    "sp-open-studio-btn",
+    "+ Quản lý Sản phẩm",
+    "+ Thêm sản phẩm mới",
+    'data-catalog-action="add-new"',
+    'data-card-action="edit"',
+    'data-drawer-action="edit-product"',
+    'data-inspector-action="edit-product"',
+    "SP.Studio",
 ]
 
 FORBIDDEN_DARK_HEXES = [
@@ -233,14 +241,11 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
 
     app_js = (ROOT_DIR / "src/app.js").read_text(encoding="utf-8")
     drawer_js = (ROOT_DIR / "src/components/drawer.js").read_text(encoding="utf-8")
-    studio_js = (ROOT_DIR / "src/components/studio.js").read_text(encoding="utf-8")
 
     if "getElementById('app')" not in app_js or "getElementById('sp-toast-root')" not in app_js:
         failures.append("src/app.js does not reference #app or #sp-toast-root as expected")
     if "getElementById('sp-drawer-root')" not in drawer_js:
         failures.append("src/components/drawer.js does not reference #sp-drawer-root")
-    if "getElementById('sp-studio-root')" not in studio_js or "#sp-seed-override" not in studio_js:
-        failures.append("src/components/studio.js does not reference #sp-studio-root or #sp-seed-override")
 
     for rel in EXPECTED_JS_ORDER:
         src = (ROOT_DIR / rel).read_text(encoding="utf-8")
@@ -652,7 +657,6 @@ function makeEl(tag, id) {
 var __domById = {
   'app': makeEl('div', 'app'),
   'sp-drawer-root': makeEl('div', 'sp-drawer-root'),
-  'sp-studio-root': makeEl('div', 'sp-studio-root'),
   'sp-toast-root': makeEl('div', 'sp-toast-root'),
   'sp-seed-override': makeEl('script', 'sp-seed-override'),
   'sp-header': makeEl('header', 'sp-header'),
@@ -790,7 +794,7 @@ assert(['endpoint','network','secops','identity','workspace','governance'].every
 assert(['anti-ransomware','soc-247','shadow-ai','hybrid-work','identity-breach','compliance','vciso-risk'].every(function (id) { return !!ucIds[id]; }),
   'Missing expected use case IDs');
 assert(expectedExtraIcons.every(function (k) { return !!icons[k]; }),
-  'Missing extra Studio icon keys');
+  'Missing extra icon keys');
 
 var EXPECTED_REQUIRES_BEFORE = {
   'sophos-managed-risk': ['sophos-mdr'],
@@ -1490,30 +1494,19 @@ assert(cmpContainer.innerHTML.indexOf('Gợi ý kết hợp &amp; mở rộng') 
 assert(cmpContainer.innerHTML.indexOf('Gợi ý triển khai') !== -1, 'Comparisons missing bundle Lưu ý/Gợi ý triển khai callout');
 assertNoForbidden(cmpContainer.innerHTML, 'Comparisons');
 
-// Studio smoke
-window.SP.Studio.open(null, {
-  products: sortedProducts, categories: cats, useCases: ucs, segments: segs
-}, {});
-var studioHtml = __domById['sp-studio-root'].innerHTML;
-var pickerCount = (studioHtml.match(/data-icon-pick="/g) || []).length;
-assert(pickerCount === 24, 'Studio expected 24 icon picker options, got ' + pickerCount);
-assert(studioHtml.indexOf('data-studio-action="export-html"') !== -1, 'Studio missing export-html action');
-assert(studioHtml.indexOf('id="sp-f-productUseCases"') !== -1 &&
-       studioHtml.indexOf('id="sp-f-requiresBefore"') !== -1 &&
-       studioHtml.indexOf('name="requiresBefore"') !== -1 &&
-       studioHtml.indexOf('name="synchronizedWith"') !== -1,
-  'Studio missing #sp-f-productUseCases, #sp-f-requiresBefore, or name="synchronizedWith" fields');
-assert(studioHtml.indexOf('is-licensing-section') !== -1 &&
-       studioHtml.indexOf('id="sp-f-licModel"') !== -1 &&
-       studioHtml.indexOf('id="sp-f-licMetric"') !== -1 &&
-       studioHtml.indexOf('id="sp-f-licPackages"') !== -1 &&
-       studioHtml.indexOf('id="sp-f-licPrerequisites"') !== -1 &&
-       studioHtml.indexOf('id="sp-f-crossSellUpsell"') !== -1 &&
-       studioHtml.indexOf('id="sp-f-discoveryQuestions"') !== -1 &&
-       studioHtml.indexOf('is-licensing-section') < studioHtml.indexOf('id="sp-f-crossSellUpsell"'),
-  'Studio missing separated Fieldset 5 (Licensing) and Fieldset 6 (Advisory) fields');
-assertNoForbidden(studioHtml, 'Studio');
-window.SP.Studio.close();
+// R1 Negative Assertions: Product Management / Studio completely removed while core views remain intact
+assert(!window.SP.Studio, 'window.SP.Studio must not exist after R1 removal');
+assert(!window.SP.App.openStudio, 'window.SP.App.openStudio must not exist after R1 removal');
+assert(wheelPinnedProd.innerHTML.indexOf('edit-product') === -1 &&
+       wheelPinnedProd.innerHTML.indexOf('Chỉnh sửa') === -1,
+  'Wheel pinned inspector must NOT render Chỉnh sửa / edit-product button');
+assert(drawerProdHtml.indexOf('edit-product') === -1 &&
+       drawerProdHtml.indexOf('Chỉnh sửa') === -1,
+  'Drawer product view must NOT render Chỉnh sửa / edit-product button');
+assert(catContainer.innerHTML.indexOf('add-new') === -1 &&
+       catContainer.innerHTML.indexOf('Thêm sản phẩm mới') === -1 &&
+       gridSlot.innerHTML.indexOf('data-card-action="edit"') === -1,
+  'Catalog must NOT render + Thêm sản phẩm mới or card Sửa buttons');
 
 // App public API, Split-Screen Wiring & Header/Presentation bar smoke
 assert(window.SP.App && window.SP.App.getState().products.length === 16, 'App.getState().products length != 16');
@@ -1770,14 +1763,17 @@ assert(Array.isArray(ztna3d.zones) && ztna3d.zones.length === 5 &&
 var secops3d = window.SP.SECOPS_3D || {};
 assert(secops3d.meta && secops3d.meta.id === 'secops-fusion' && secops3d.meta.stageViewBox === '0 0 1580 980' &&
        typeof secops3d.meta.title === 'string' &&
-       secops3d.meta.title.indexOf('Endpoint/EDR · Firewall · SD-WAN') !== -1 &&
+       secops3d.meta.title.indexOf('Synchronized Security') !== -1 &&
+       secops3d.meta.title.indexOf('Branch') !== -1 &&
+       secops3d.meta.title.indexOf('VPN') !== -1 &&
+       secops3d.meta.title.indexOf('HO') !== -1 &&
        secops3d.meta.title.indexOf('Sophos Fusion') !== -1 &&
        secops3d.meta.title.indexOf('Mô hình Triển khai 3D') === -1 &&
        secops3d.meta.title.indexOf('Mô hình 3D') === -1,
-  'SECOPS_3D.meta must specify id=secops-fusion, stageViewBox="0 0 1580 980", and clean Multi-Site title without "3D"');
+  'SECOPS_3D.meta must specify id=secops-fusion, stageViewBox="0 0 1580 980", and Synchronized Security Branch/VPN/HO title without "3D"');
 var usMatrix = secops3d.meta.userServerMatrix;
 assert(usMatrix && Array.isArray(usMatrix.rows) && usMatrix.rows.length === 4,
-  'SECOPS_3D.meta.userServerMatrix.rows must have 4 rows (HO Users, HO Servers, Branch No-Server, Remote WFH)');
+  'SECOPS_3D.meta.userServerMatrix.rows must have 4 rows (Branch No-Server, VPN/Remote, HO Users, HO Server Zone)');
 usMatrix.rows.forEach(function (r, rIdx) {
   var crit = r && (r.pillar || r.criteria);
   assert(typeof crit === 'string' && crit.trim().length > 5 &&
@@ -1785,8 +1781,9 @@ usMatrix.rows.forEach(function (r, rIdx) {
          typeof r.server === 'string' && r.server.trim().length > 10 && hasVietnamese(r.server),
     'SECOPS_3D.meta.userServerMatrix.rows[' + rIdx + '] missing pillar or Vietnamese user/server copy');
 });
-assert(usMatrix.rows.some(function (r) { return (r.pillar || '').indexOf('Không có Server') !== -1; }),
-  'SECOPS_3D.meta.userServerMatrix must include Branch Office (Không có Server) row');
+assert(usMatrix.rows.some(function (r) { return (r.pillar || '').indexOf('Không có Server') !== -1; }) &&
+       usMatrix.rows.some(function (r) { return (r.pillar || '').indexOf('VPN') !== -1; }),
+  'SECOPS_3D.meta.userServerMatrix must include Branch Office (Không có Server) and VPN / Remote Users rows');
 assert(Array.isArray(secops3d.inspectorWidgets) &&
        secops3d.inspectorWidgets.some(function (w) {
          return w && w.type === 'comparison-matrix' && Array.isArray(w.rows) && w.rows.length === 4;
@@ -1794,35 +1791,48 @@ assert(Array.isArray(secops3d.inspectorWidgets) &&
   'SECOPS_3D.inspectorWidgets must include 4-row comparison-matrix');
 var hbScenarios = secops3d.meta.heartbeatScenarios;
 assert(hbScenarios && typeof hbScenarios === 'object', 'SECOPS_3D.meta.heartbeatScenarios missing');
-['green', 'yellow', 'red', 'red-ho'].forEach(function (hbKey) {
+['green', 'yellow', 'red', 'red-vpn', 'red-ho'].forEach(function (hbKey) {
   var sc = hbScenarios[hbKey];
   assert(sc && sc.id === hbKey &&
          typeof sc.badge === 'string' && sc.badge.trim().length > 3 &&
          typeof sc.title === 'string' && hasVietnamese(sc.title) &&
          typeof sc.statusSummary === 'string' && hasVietnamese(sc.statusSummary) &&
          typeof sc.pillText === 'string' && sc.pillText.trim().length > 5 &&
-         typeof sc.sdwanPillText === 'string' && sc.sdwanPillText.trim().length > 5 &&
          typeof sc.hoServerPillText === 'string' && sc.hoServerPillText.trim().length > 5 &&
          Array.isArray(sc.actions) && sc.actions.length >= 4,
     'SECOPS_3D.meta.heartbeatScenarios.' + hbKey + ' incomplete');
 });
 assert(secops3d.simulator && secops3d.simulator.id === 'heartbeat' &&
        secops3d.simulator.defaultState === 'green' &&
-       Array.isArray(secops3d.simulator.states) && secops3d.simulator.states.length === 4,
-  'SECOPS_3D.simulator must define 4-state heartbeat simulator with defaultState=green');
+       Array.isArray(secops3d.simulator.states) && secops3d.simulator.states.length === 5,
+  'SECOPS_3D.simulator must define 5-state heartbeat simulator with defaultState=green');
 var secopsRedSim = secops3d.simulator.states.filter(function (s) { return s.id === 'red'; })[0];
+var secopsRedVpnSim = secops3d.simulator.states.filter(function (s) { return s.id === 'red-vpn'; })[0];
 var secopsRedHoSim = secops3d.simulator.states.filter(function (s) { return s.id === 'red-ho'; })[0];
 assert(secopsRedSim &&
        secopsRedSim.nodeStates && secopsRedSim.nodeStates['branch-users'] === 'compromised' &&
-       secopsRedSim.connStates && secopsRedSim.connStates['conn-sdwan-tunnel'] === 'blocked' &&
+       secopsRedSim.nodeStates['branch-peers'] === 'protected' &&
+       secopsRedSim.connStates && secopsRedSim.connStates['conn-branch-l2'] === 'blocked' &&
+       secopsRedSim.connStates['conn-sdwan-tunnel'] === 'blocked' &&
+       secopsRedSim.connStates['conn-fusion-branch-ep'] === 'rescue' &&
        secopsRedSim.zoneStates && secopsRedSim.zoneStates['zone-branch'] === 'quarantined' &&
        secopsRedSim.zoneStates['zone-ho'] === 'protected',
-  'SECOPS_3D red simulator state must mark branch-users=compromised, conn-sdwan-tunnel=blocked, zone-branch=quarantined, zone-ho=protected');
+  'SECOPS_3D red simulator state must mark branch-users=compromised, branch-peers=protected, conn-branch-l2=blocked, conn-sdwan-tunnel=blocked, conn-fusion-branch-ep=rescue, zone-branch=quarantined, zone-ho=protected');
+assert(secopsRedVpnSim &&
+       secopsRedVpnSim.nodeStates && secopsRedVpnSim.nodeStates['remote-users'] === 'compromised' &&
+       secopsRedVpnSim.nodeStates['ho-firewall'] === 'protected' &&
+       secopsRedVpnSim.nodeStates['ho-servers'] === 'protected' &&
+       secopsRedVpnSim.connStates && secopsRedVpnSim.connStates['conn-remote-ho'] === 'blocked' &&
+       secopsRedVpnSim.connStates['conn-fusion-remote'] === 'rescue' &&
+       secopsRedVpnSim.zoneStates && secopsRedVpnSim.zoneStates['zone-remote'] === 'quarantined' &&
+       secopsRedVpnSim.zoneStates['zone-ho'] === 'protected',
+  'SECOPS_3D red-vpn simulator state must mark remote-users=compromised, ho-firewall/ho-servers=protected, conn-remote-ho=blocked, conn-fusion-remote=rescue, zone-remote=quarantined, zone-ho=protected');
 assert(secopsRedHoSim &&
        secopsRedHoSim.nodeStates && secopsRedHoSim.nodeStates['ho-users'] === 'compromised' &&
        secopsRedHoSim.connStates && secopsRedHoSim.connStates['conn-ho-lateral-guard'] === 'blocked' &&
+       secopsRedHoSim.connStates['conn-fusion-ho'] === 'rescue' &&
        secopsRedHoSim.zoneStates && secopsRedHoSim.zoneStates['zone-ho'] === 'protected',
-  'SECOPS_3D red-ho simulator state must mark ho-users=compromised, conn-ho-lateral-guard=blocked, zone-ho=protected');
+  'SECOPS_3D red-ho simulator state must mark ho-users=compromised, conn-ho-lateral-guard=blocked, conn-fusion-ho=rescue, zone-ho=protected');
 
 var EXPECTED_SECOPS_LAYERS = ['fusion', 'firewall', 'endpoint', 'servers', 'remote'];
 assert(Array.isArray(secops3d.layers) && secops3d.layers.length === 5, 'SECOPS_3D.layers expected 5');
@@ -1887,10 +1897,10 @@ for (var szi = 0; szi < secops3d.zones.length; szi++) {
 }
 
 var EXPECTED_SECOPS_NODES = [
-  'sophos-fusion', 'branch-firewall', 'branch-users', 'ho-firewall',
+  'sophos-fusion', 'branch-firewall', 'branch-users', 'branch-peers', 'ho-firewall',
   'ho-users', 'ho-servers', 'wan-threats', 'remote-users'
 ];
-assert(Array.isArray(secops3d.nodes) && secops3d.nodes.length === 8, 'SECOPS_3D.nodes expected 8');
+assert(Array.isArray(secops3d.nodes) && secops3d.nodes.length === 9, 'SECOPS_3D.nodes expected 9');
 var secopsNodeMapData = {};
 var secopsNodeBoxes = [];
 (secops3d.nodes || []).forEach(function (n) {
@@ -1927,8 +1937,8 @@ for (var sni = 0; sni < secopsNodeBoxes.length; sni++) {
   }
 }
 
-assert(Array.isArray(secops3d.connections) && secops3d.connections.length === 11,
-  'SECOPS_3D.connections expected 11');
+assert(Array.isArray(secops3d.connections) && secops3d.connections.length === 13,
+  'SECOPS_3D.connections expected 13');
 var secopsConnMapData = {};
 (secops3d.connections || []).forEach(function (c) {
   assert(c && c.id && secopsNodeMapData[c.from] && secopsNodeMapData[c.to],
@@ -1944,15 +1954,32 @@ var secopsConnMapData = {};
 assert(!!secopsConnMapData['conn-branch-hb'] &&
        secopsConnMapData['conn-branch-hb'].kind === 'heartbeat' &&
        secopsConnMapData['conn-branch-hb'].bidirectional === true &&
-       Number(secopsConnMapData['conn-branch-hb'].minBadgeWidth) >= 272,
-  'SECOPS_3D conn-branch-hb must have kind=heartbeat, bidirectional=true, minBadgeWidth >= 272');
+       Number(secopsConnMapData['conn-branch-hb'].minBadgeWidth) >= 224,
+  'SECOPS_3D conn-branch-hb must have kind=heartbeat, bidirectional=true, minBadgeWidth >= 224');
+assert(!!secopsConnMapData['conn-branch-peers-hb'] &&
+       secopsConnMapData['conn-branch-peers-hb'].kind === 'heartbeat' &&
+       secopsConnMapData['conn-branch-peers-hb'].bidirectional === true,
+  'SECOPS_3D conn-branch-peers-hb must have kind=heartbeat, bidirectional=true');
+assert(!!secopsConnMapData['conn-branch-l2'] &&
+       secopsConnMapData['conn-branch-l2'].kind === 'guard' &&
+       secopsConnMapData['conn-branch-l2'].bidirectional === true &&
+       Array.isArray(secopsConnMapData['conn-branch-l2'].blockPos) &&
+       secopsConnMapData['conn-branch-l2'].blockPos.length === 2,
+  'SECOPS_3D conn-branch-l2 must have kind=guard, bidirectional=true, blockPos[2]');
 assert(!!secopsConnMapData['conn-sdwan-tunnel'] &&
        secopsConnMapData['conn-sdwan-tunnel'].kind === 'sdwan' &&
        secopsConnMapData['conn-sdwan-tunnel'].bidirectional === true &&
        Array.isArray(secopsConnMapData['conn-sdwan-tunnel'].blockPos) &&
        secopsConnMapData['conn-sdwan-tunnel'].blockPos.length === 2 &&
-       Number(secopsConnMapData['conn-sdwan-tunnel'].minBadgeWidth) >= 268,
-  'SECOPS_3D conn-sdwan-tunnel must have kind=sdwan, bidirectional=true, blockPos[2], minBadgeWidth >= 268');
+       Number(secopsConnMapData['conn-sdwan-tunnel'].minBadgeWidth) >= 248,
+  'SECOPS_3D conn-sdwan-tunnel must have kind=sdwan, bidirectional=true, blockPos[2], minBadgeWidth >= 248');
+assert(!!secopsConnMapData['conn-remote-ho'] &&
+       secopsConnMapData['conn-remote-ho'].kind === 'vpn' &&
+       secopsConnMapData['conn-remote-ho'].bidirectional === true &&
+       Array.isArray(secopsConnMapData['conn-remote-ho'].blockPos) &&
+       secopsConnMapData['conn-remote-ho'].blockPos.length === 2 &&
+       Number(secopsConnMapData['conn-remote-ho'].minBadgeWidth) >= 214,
+  'SECOPS_3D conn-remote-ho must have kind=vpn, bidirectional=true, blockPos[2], minBadgeWidth >= 214');
 assert(!!secopsConnMapData['conn-ho-user-hb'] &&
        secopsConnMapData['conn-ho-user-hb'].kind === 'heartbeat' &&
        secopsConnMapData['conn-ho-user-hb'].bidirectional === true,
@@ -2004,7 +2031,7 @@ for (var sci = 0; sci < secops3d.connections.length; sci++) {
   }
 }
 
-assert(Array.isArray(secops3d.flows) && secops3d.flows.length === 14, 'SECOPS_3D.flows expected 14');
+assert(Array.isArray(secops3d.flows) && secops3d.flows.length === 16, 'SECOPS_3D.flows expected 16');
 var secopsFlowMapData = {};
 (secops3d.flows || []).forEach(function (fl) {
   assert(fl && fl.id && Array.isArray(fl.connectionIds) && fl.connectionIds.length >= 1,
@@ -2053,6 +2080,11 @@ var secopsStepMapData = {};
   }
   secopsStepMapData[st.id] = st;
 });
+
+assert(secopsStepMapData['remote-wan'] &&
+       secopsStepMapData['remote-wan'].nodeIds.indexOf('ho-servers') !== -1 &&
+       secopsStepMapData['remote-wan'].connIds.indexOf('conn-ho-server-hb') !== -1,
+  'SECOPS_3D remote-wan flow filter must include ho-servers and conn-ho-server-hb');
 
 window.SP.App.setActiveTab('network3d');
 assert(window.SP.Network3D && typeof window.SP.Network3D.getActiveModelId === 'function' &&
@@ -2321,8 +2353,8 @@ assert(net3dViewEl.querySelectorAll('[data-story-step]').length === 5,
   'SecOps render expected 5 [data-story-step] flow filter buttons');
 assert(net3dViewEl.querySelectorAll('[data-layer-toggle]').length === 5,
   'SecOps render expected 5 [data-layer-toggle] buttons');
-assert(net3dViewEl.querySelectorAll('[data-heartbeat-sim]').length >= 4,
-  'SecOps render expected >= 4 [data-heartbeat-sim] controls');
+assert(net3dViewEl.querySelectorAll('[data-heartbeat-sim]').length >= 5,
+  'SecOps render expected >= 5 [data-heartbeat-sim] controls');
 
 var secopsZoneEls = net3dViewEl.querySelectorAll('.sp-iso-zone');
 var secopsZoneElMap = {};
@@ -2335,7 +2367,7 @@ EXPECTED_SECOPS_ZONES.forEach(function (zid) {
 var secopsNodeEls = net3dViewEl.querySelectorAll('.sp-iso-node');
 var secopsNodeElMap = {};
 secopsNodeEls.forEach(function (n) { secopsNodeElMap[n.getAttribute('data-node-id')] = n; });
-assert(secopsNodeEls.length === 8, 'SecOps render expected 8 .sp-iso-node elements, got ' + secopsNodeEls.length);
+assert(secopsNodeEls.length === 9, 'SecOps render expected 9 .sp-iso-node elements, got ' + secopsNodeEls.length);
 EXPECTED_SECOPS_NODES.forEach(function (nid) {
   assert(!!secopsNodeElMap[nid], 'SecOps render missing .sp-iso-node for ' + nid);
 });
@@ -2343,46 +2375,60 @@ EXPECTED_SECOPS_NODES.forEach(function (nid) {
 var secopsConnEls = net3dViewEl.querySelectorAll('.sp-iso-conn');
 var secopsConnElMap = {};
 secopsConnEls.forEach(function (c) { secopsConnElMap[c.getAttribute('data-conn-id')] = c; });
-assert(secopsConnEls.length === 11, 'SecOps render expected 11 .sp-iso-conn elements, got ' + secopsConnEls.length);
+assert(secopsConnEls.length === 13, 'SecOps render expected 13 .sp-iso-conn elements, got ' + secopsConnEls.length);
 assert(!!secopsConnElMap['conn-branch-hb'] &&
+       !!secopsConnElMap['conn-branch-peers-hb'] &&
+       !!secopsConnElMap['conn-branch-l2'] &&
        !!secopsConnElMap['conn-sdwan-tunnel'] &&
+       !!secopsConnElMap['conn-remote-ho'] &&
        !!secopsConnElMap['conn-ho-user-hb'] &&
        !!secopsConnElMap['conn-ho-server-hb'] &&
        !!secopsConnElMap['conn-ho-lateral-guard'],
-  'SecOps render missing Multi-Site core connections (conn-branch-hb, conn-sdwan-tunnel, HO heartbeats/guard)');
+  'SecOps render missing Multi-Site core connections (branch-hb, peers-hb, branch-l2, sdwan-tunnel, remote-ho, HO heartbeats/guard)');
 
-// Verify rendered badge widths (>= 272px conn-branch-hb, >= 268px conn-sdwan-tunnel) and bidirectional SD-WAN arrows
+// Verify rendered badge widths and bidirectional arrows / block marks
 var secopsBadgeEls = net3dViewEl.querySelectorAll('.sp-iso-conn-badge');
 var secopsBadgeBgs = net3dViewEl.querySelectorAll('.sp-iso-conn-badge-bg');
 var secopsBadgeTexts = net3dViewEl.querySelectorAll('.sp-iso-conn-badge-text');
 var branchHbBadgeIdx = -1;
+var branchL2BadgeIdx = -1;
 var sdwanBadgeIdx = -1;
+var remoteHoBadgeIdx = -1;
 var hoServerHbBadgeIdx = -1;
 var hoLateralBadgeIdx = -1;
 secopsBadgeEls.forEach(function (b, idx) {
   var cid = b.getAttribute('data-badge-conn-id');
   if (cid === 'conn-branch-hb') branchHbBadgeIdx = idx;
+  if (cid === 'conn-branch-l2') branchL2BadgeIdx = idx;
   if (cid === 'conn-sdwan-tunnel') sdwanBadgeIdx = idx;
+  if (cid === 'conn-remote-ho') remoteHoBadgeIdx = idx;
   if (cid === 'conn-ho-server-hb') hoServerHbBadgeIdx = idx;
   if (cid === 'conn-ho-lateral-guard') hoLateralBadgeIdx = idx;
 });
 var branchHbAttrEl = net3dViewEl.querySelectorAll('[data-badge-conn-id="conn-branch-hb"]')[0];
 var sdwanAttrEl = net3dViewEl.querySelectorAll('[data-badge-conn-id="conn-sdwan-tunnel"]')[0];
+var remoteHoAttrEl = net3dViewEl.querySelectorAll('[data-badge-conn-id="conn-remote-ho"]')[0];
 var hoServerHbAttrEl = net3dViewEl.querySelectorAll('[data-badge-conn-id="conn-ho-server-hb"]')[0];
-assert(branchHbBadgeIdx !== -1 && sdwanBadgeIdx !== -1 && hoServerHbBadgeIdx !== -1 && hoLateralBadgeIdx !== -1 &&
-       !!secopsBadgeTexts[branchHbBadgeIdx] && !!secopsBadgeTexts[sdwanBadgeIdx] &&
+assert(branchHbBadgeIdx !== -1 && branchL2BadgeIdx !== -1 && sdwanBadgeIdx !== -1 &&
+       remoteHoBadgeIdx !== -1 && hoServerHbBadgeIdx !== -1 && hoLateralBadgeIdx !== -1 &&
+       !!secopsBadgeTexts[branchHbBadgeIdx] && !!secopsBadgeTexts[branchL2BadgeIdx] &&
+       !!secopsBadgeTexts[sdwanBadgeIdx] && !!secopsBadgeTexts[remoteHoBadgeIdx] &&
        !!secopsBadgeTexts[hoServerHbBadgeIdx] && !!secopsBadgeTexts[hoLateralBadgeIdx] &&
-       !!secopsBadgeBgs[branchHbBadgeIdx] && !!secopsBadgeBgs[sdwanBadgeIdx] &&
-       !!branchHbAttrEl && !!sdwanAttrEl && !!hoServerHbAttrEl,
-  'SecOps missing SVG conn-branch-hb / conn-sdwan-tunnel / conn-ho-server-hb / conn-ho-lateral-guard badge elements');
-assert(Number(secopsBadgeBgs[branchHbBadgeIdx].getAttribute('width')) >= 272,
-  'SecOps conn-branch-hb rendered badge width expected >= 272px, got ' + secopsBadgeBgs[branchHbBadgeIdx].getAttribute('width'));
-assert(Number(secopsBadgeBgs[sdwanBadgeIdx].getAttribute('width')) >= 268,
-  'SecOps conn-sdwan-tunnel rendered badge width expected >= 268px, got ' + secopsBadgeBgs[sdwanBadgeIdx].getAttribute('width'));
-var sdwanChunk = (net3dViewEl.innerHTML.split('data-conn-id="conn-sdwan-tunnel"')[1] || '').split('data-conn-id="')[0];
-assert(sdwanChunk.indexOf('sp-iso-conn-arrow') !== -1 && sdwanChunk.indexOf('sp-iso-conn-arrow--start') !== -1 &&
-       sdwanChunk.indexOf('sp-iso-conn-block-mark') !== -1,
-  'SecOps conn-sdwan-tunnel must render bidirectional arrows and .sp-iso-conn-block-mark');
+       !!secopsBadgeBgs[branchHbBadgeIdx] && !!secopsBadgeBgs[sdwanBadgeIdx] && !!secopsBadgeBgs[remoteHoBadgeIdx] &&
+       !!branchHbAttrEl && !!sdwanAttrEl && !!remoteHoAttrEl && !!hoServerHbAttrEl,
+  'SecOps missing SVG badge elements for Branch, SD-WAN, Remote VPN, or HO connections');
+assert(Number(secopsBadgeBgs[branchHbBadgeIdx].getAttribute('width')) >= 224,
+  'SecOps conn-branch-hb rendered badge width expected >= 224px, got ' + secopsBadgeBgs[branchHbBadgeIdx].getAttribute('width'));
+assert(Number(secopsBadgeBgs[sdwanBadgeIdx].getAttribute('width')) >= 248,
+  'SecOps conn-sdwan-tunnel rendered badge width expected >= 248px, got ' + secopsBadgeBgs[sdwanBadgeIdx].getAttribute('width'));
+assert(Number(secopsBadgeBgs[remoteHoBadgeIdx].getAttribute('width')) >= 214,
+  'SecOps conn-remote-ho rendered badge width expected >= 214px, got ' + secopsBadgeBgs[remoteHoBadgeIdx].getAttribute('width'));
+['conn-branch-l2', 'conn-sdwan-tunnel', 'conn-remote-ho', 'conn-ho-lateral-guard'].forEach(function (bidConn) {
+  var cChunk = (net3dViewEl.innerHTML.split('data-conn-id="' + bidConn + '"')[1] || '').split('data-conn-id="')[0];
+  assert(cChunk.indexOf('sp-iso-conn-arrow') !== -1 && cChunk.indexOf('sp-iso-conn-arrow--start') !== -1 &&
+         cChunk.indexOf('sp-iso-conn-block-mark') !== -1,
+    'SecOps ' + bidConn + ' must render bidirectional arrows and .sp-iso-conn-block-mark');
+});
 
 var secopsInspector = net3dViewEl.querySelector('.sp-net3d-inspector');
 var initHbCards = secopsInspector ? secopsInspector.querySelectorAll('.sp-net3d-hb-card') : [];
@@ -2392,14 +2438,14 @@ assert(!!secopsInspector &&
        secopsInspector.querySelectorAll('.sp-net3d-story-card').length === 0 &&
        initHbCards.length === 1 && initHbCards[0].classList.contains('is-hb-green') &&
        initMatrixCards.length === 1 &&
-       secopsInspector.querySelectorAll('[data-heartbeat-sim]').length === 4 &&
+       secopsInspector.querySelectorAll('[data-heartbeat-sim]').length === 5 &&
        net3dViewEl.innerHTML.indexOf('Sophos Fusion') !== -1 &&
-       (net3dViewEl.innerHTML.indexOf('Endpoint/EDR · Firewall · SD-WAN') !== -1) &&
+       net3dViewEl.innerHTML.indexOf('Endpoint/EDR · Firewall · SD-WAN') !== -1 &&
        secopsInspector.innerHTML.indexOf('sp-net3d-overview-bullets') !== -1 &&
        secopsInspector.innerHTML.indexOf('Sophos Fusion') !== -1 &&
        secopsInspector.innerHTML.indexOf('Branch Office (Không có Server)') !== -1 &&
        hasVietnamese(secopsInspector.innerHTML),
-  'SecOps initial inspector must render 0 .sp-net3d-story-card, .sp-net3d-hb-card.is-hb-green, .sp-net3d-matrix-card, 4 toggles, and Branch Office (Không có Server)');
+  'SecOps initial inspector must render 0 .sp-net3d-story-card, .sp-net3d-hb-card.is-hb-green, .sp-net3d-matrix-card, 5 toggles, and Branch Office (Không có Server)');
 assert(net3dViewEl.innerHTML.indexOf('Mô hình Triển khai 3D') === -1 &&
        net3dViewEl.innerHTML.indexOf('Mô hình 3D') === -1 &&
        secopsInspector.innerHTML.indexOf('Mô hình Triển khai 3D') === -1 &&
@@ -2407,9 +2453,10 @@ assert(net3dViewEl.innerHTML.indexOf('Mô hình Triển khai 3D') === -1 &&
   'SecOps Model 2 rendered HTML/titles must not contain "Mô hình Triển khai 3D" or "Mô hình 3D"');
 assertNoForbidden(net3dViewEl.innerHTML + secopsInspector.innerHTML, 'SecOps initial view');
 
-// Heartbeat 4-state simulator checks (green -> yellow -> red -> red-ho -> green)
-assert(net3dViewEl.innerHTML.indexOf('Security Heartbeat™ (Xanh · Healthy)') !== -1 &&
-       net3dViewEl.innerHTML.indexOf('Xstream SD-WAN · Branch ↔ HO') !== -1,
+// Heartbeat 5-state simulator checks (green -> yellow -> red -> red-vpn -> red-ho -> green)
+assert(net3dViewEl.innerHTML.indexOf('Heartbeat™ TLS 8347 (Xanh)') !== -1 &&
+       net3dViewEl.innerHTML.indexOf('Xstream SD-WAN · Branch ↔ HO') !== -1 &&
+       net3dViewEl.innerHTML.indexOf('VPN + Security Heartbeat™') !== -1,
   'SecOps initial green SVG badge labels mismatch');
 
 window.SP.Network3D.setHeartbeatState('yellow');
@@ -2424,7 +2471,7 @@ assert(window.SP.Network3D.getHeartbeatState() === 'yellow' &&
        branchHbAttrEl.getAttribute('data-hb-state') === 'yellow' &&
        secopsBadgeTexts[branchHbBadgeIdx].textContent.indexOf('VÀNG') !== -1 &&
        sdwanAttrEl.getAttribute('data-hb-state') === 'yellow' &&
-       secopsBadgeTexts[sdwanBadgeIdx].textContent.indexOf('Giám sát Chặt') !== -1 &&
+       secopsBadgeTexts[sdwanBadgeIdx].textContent.indexOf('Siết Kiểm soát') !== -1 &&
        secopsConnElMap['conn-branch-hb'].classList.contains('is-conn-warning') &&
        yellowHbCards.length === 1 &&
        yellowHbCards[0].classList.contains('is-hb-yellow') &&
@@ -2442,6 +2489,7 @@ assert(window.SP.Network3D.getHeartbeatState() === 'red' &&
        !secopsWsEl.classList.contains('is-hb-green') &&
        secopsNodeElMap['branch-users'].classList.contains('is-compromised') &&
        !secopsNodeElMap['branch-users'].classList.contains('is-warning') &&
+       secopsNodeElMap['branch-peers'].classList.contains('is-protected') &&
        secopsNodeElMap['branch-firewall'].classList.contains('is-protected') &&
        secopsNodeElMap['ho-firewall'].classList.contains('is-protected') &&
        secopsNodeElMap['ho-users'].classList.contains('is-protected') &&
@@ -2449,14 +2497,16 @@ assert(window.SP.Network3D.getHeartbeatState() === 'red' &&
        secopsZoneElMap['zone-branch'].classList.contains('is-quarantined') &&
        secopsZoneElMap['zone-ho'].classList.contains('is-protected') &&
        secopsConnElMap['conn-branch-hb'].classList.contains('is-conn-alert') &&
+       secopsConnElMap['conn-branch-l2'].classList.contains('is-conn-blocked') &&
        secopsConnElMap['conn-sdwan-tunnel'].classList.contains('is-conn-blocked') &&
        secopsConnElMap['conn-fusion-branch-ep'].classList.contains('is-conn-rescue') &&
        secopsConnElMap['conn-ho-lateral-guard'].classList.contains('is-dimmed') &&
        !secopsConnElMap['conn-ho-lateral-guard'].classList.contains('is-conn-blocked') &&
        branchHbAttrEl.getAttribute('data-hb-state') === 'red' &&
        secopsBadgeTexts[branchHbBadgeIdx].textContent.indexOf('ĐỎ') !== -1 &&
+       secopsBadgeTexts[branchL2BadgeIdx].textContent.indexOf('Tự cô lập L2') !== -1 &&
        sdwanAttrEl.getAttribute('data-hb-state') === 'red' &&
-       secopsBadgeTexts[sdwanBadgeIdx].textContent.indexOf('Khóa SD-WAN') !== -1 &&
+       secopsBadgeTexts[sdwanBadgeIdx].textContent.indexOf('Khóa WAN') !== -1 &&
        hoServerHbAttrEl.getAttribute('data-hb-state') === 'red' &&
        secopsBadgeTexts[hoServerHbBadgeIdx].textContent.indexOf('An Toàn') !== -1 &&
        redHbCards.length === 1 &&
@@ -2464,7 +2514,30 @@ assert(window.SP.Network3D.getHeartbeatState() === 'red' &&
        redHbCards[0].classList.contains('is-sim-red') &&
        secopsInspector.querySelectorAll('.sp-net3d-matrix-card').length === 1 &&
        secopsInspector.innerHTML.indexOf('ĐỎ') !== -1,
-  'SecOps setHeartbeatState(red) failed Branch isolation / SD-WAN block / quarantine assertions');
+  'SecOps setHeartbeatState(red) failed Branch L2 isolation / SD-WAN block / quarantine assertions');
+
+window.SP.Network3D.setHeartbeatState('red-vpn');
+var redVpnHbCards = secopsInspector.querySelectorAll('.sp-net3d-hb-card');
+assert(window.SP.Network3D.getHeartbeatState() === 'red-vpn' &&
+       secopsWsEl.classList.contains('is-sim-red') &&
+       secopsWsEl.classList.contains('is-hb-red-vpn') &&
+       secopsNodeElMap['remote-users'].classList.contains('is-compromised') &&
+       secopsNodeElMap['ho-firewall'].classList.contains('is-protected') &&
+       secopsNodeElMap['ho-servers'].classList.contains('is-protected') &&
+       secopsZoneElMap['zone-remote'].classList.contains('is-quarantined') &&
+       secopsZoneElMap['zone-ho'].classList.contains('is-protected') &&
+       secopsConnElMap['conn-remote-ho'].classList.contains('is-conn-blocked') &&
+       secopsConnElMap['conn-fusion-remote'].classList.contains('is-conn-rescue') &&
+       secopsConnElMap['conn-ho-server-hb'].classList.contains('is-conn-protected') &&
+       remoteHoAttrEl.getAttribute('data-hb-state') === 'red-vpn' &&
+       secopsBadgeTexts[remoteHoBadgeIdx].textContent.indexOf('Chặn VPN') !== -1 &&
+       secopsBadgeTexts[hoServerHbBadgeIdx].textContent.indexOf('An Toàn') !== -1 &&
+       redVpnHbCards.length === 1 &&
+       redVpnHbCards[0].classList.contains('is-sim-red') &&
+       redVpnHbCards[0].classList.contains('is-hb-red-vpn') &&
+       secopsInspector.innerHTML.indexOf('Chặn VPN') !== -1 &&
+       secopsInspector.innerHTML.indexOf('HTTPS 443') !== -1,
+  'SecOps setHeartbeatState(red-vpn) failed Remote VPN block / Fusion Cloud rescue assertions');
 
 window.SP.Network3D.setHeartbeatState('red-ho');
 var redHoHbCards = secopsInspector.querySelectorAll('.sp-net3d-hb-card');
@@ -2479,11 +2552,11 @@ assert(window.SP.Network3D.getHeartbeatState() === 'red-ho' &&
        secopsConnElMap['conn-ho-lateral-guard'].classList.contains('is-conn-blocked') &&
        secopsConnElMap['conn-fusion-ho'].classList.contains('is-conn-rescue') &&
        secopsConnElMap['conn-ho-server-hb'].classList.contains('is-conn-protected') &&
-       secopsBadgeTexts[hoLateralBadgeIdx].textContent.indexOf('Chặn Lây lan') !== -1 &&
+       secopsBadgeTexts[hoLateralBadgeIdx].textContent.indexOf('Chặn L2 + ISFW') !== -1 &&
        redHoHbCards.length === 1 &&
        redHoHbCards[0].classList.contains('is-sim-red') &&
        redHoHbCards[0].classList.contains('is-hb-red-ho'),
-  'SecOps setHeartbeatState(red-ho) failed HO LAN lateral movement protection assertions');
+  'SecOps setHeartbeatState(red-ho) failed HO LAN lateral movement & ISFW protection assertions');
 
 window.SP.Network3D.setHeartbeatState('green');
 var restoredHbCards = secopsInspector.querySelectorAll('.sp-net3d-hb-card');
@@ -2492,24 +2565,33 @@ assert(window.SP.Network3D.getHeartbeatState() === 'green' &&
        secopsWsEl.classList.contains('is-sim-green') &&
        !secopsWsEl.classList.contains('is-hb-yellow') &&
        !secopsWsEl.classList.contains('is-hb-red') &&
+       !secopsWsEl.classList.contains('is-hb-red-vpn') &&
        !secopsWsEl.classList.contains('is-hb-red-ho') &&
        !secopsNodeElMap['branch-users'].classList.contains('is-compromised') &&
        !secopsNodeElMap['branch-users'].classList.contains('is-warning') &&
+       !secopsNodeElMap['remote-users'].classList.contains('is-compromised') &&
        !secopsNodeElMap['ho-users'].classList.contains('is-compromised') &&
        !secopsZoneElMap['zone-branch'].classList.contains('is-quarantined') &&
+       !secopsZoneElMap['zone-remote'].classList.contains('is-quarantined') &&
        !secopsZoneElMap['zone-ho'].classList.contains('is-protected') &&
        !secopsConnElMap['conn-branch-hb'].classList.contains('is-conn-alert') &&
+       !secopsConnElMap['conn-branch-l2'].classList.contains('is-conn-blocked') &&
        !secopsConnElMap['conn-sdwan-tunnel'].classList.contains('is-conn-blocked') &&
+       !secopsConnElMap['conn-remote-ho'].classList.contains('is-conn-blocked') &&
        !secopsConnElMap['conn-ho-lateral-guard'].classList.contains('is-conn-blocked') &&
        branchHbAttrEl.getAttribute('data-hb-state') === 'green' &&
        secopsBadgeTexts[branchHbBadgeIdx].textContent.indexOf('Xanh') !== -1 &&
+       Number(secopsBadgeBgs[branchHbBadgeIdx].getAttribute('width')) >= 224 &&
        sdwanAttrEl.getAttribute('data-hb-state') === 'green' &&
        secopsBadgeTexts[sdwanBadgeIdx].textContent.indexOf('Branch') !== -1 &&
+       Number(secopsBadgeBgs[sdwanBadgeIdx].getAttribute('width')) >= 248 &&
+       remoteHoAttrEl.getAttribute('data-hb-state') === 'green' &&
+       Number(secopsBadgeBgs[remoteHoBadgeIdx].getAttribute('width')) >= 214 &&
        restoredHbCards.length === 1 &&
        restoredHbCards[0].classList.contains('is-hb-green'),
-  'SecOps setHeartbeatState(green) failed clean restoration assertions');
+  'SecOps setHeartbeatState(green) failed clean restoration & minBadgeWidth preservation assertions');
 
-// Flow filter check ('branch-sdwan'): highlights Branch -> SD-WAN -> HO Server path without .sp-net3d-story-card
+// Flow filter check ('branch-sdwan'): highlights Branch -> L2 -> SD-WAN -> HO Server path without .sp-net3d-story-card
 var secopsStoryBtns = net3dViewEl.querySelectorAll('[data-story-step]');
 var secopsStoryBtnMap = {};
 secopsStoryBtns.forEach(function (b) { secopsStoryBtnMap[b.getAttribute('data-story-step')] = b; });
@@ -2521,12 +2603,12 @@ assert(secopsStoryBtnMap['branch-sdwan'].classList.contains('is-active') &&
        secopsInspector.querySelectorAll('.sp-net3d-hb-card').length === 1 &&
        secopsInspector.querySelectorAll('.sp-net3d-matrix-card').length === 1,
   'SecOps branch-sdwan filter must activate button and keep Overview inspector without .sp-net3d-story-card');
-['branch-users', 'branch-firewall', 'ho-firewall', 'ho-servers'].forEach(function (bid) {
+['branch-users', 'branch-peers', 'branch-firewall', 'ho-firewall', 'ho-servers'].forEach(function (bid) {
   assert(secopsNodeElMap[bid].classList.contains('is-connected') &&
          !secopsNodeElMap[bid].classList.contains('is-dimmed'),
     'SecOps branch-sdwan must highlight Branch -> SD-WAN -> HO Server node ' + bid);
 });
-['conn-branch-hb', 'conn-sdwan-tunnel', 'conn-ho-server-hb'].forEach(function (cid) {
+['conn-branch-hb', 'conn-branch-peers-hb', 'conn-branch-l2', 'conn-sdwan-tunnel', 'conn-ho-server-hb'].forEach(function (cid) {
   assert(secopsConnElMap[cid].classList.contains('is-selected') &&
          !secopsConnElMap[cid].classList.contains('is-dimmed'),
     'SecOps branch-sdwan must highlight connection ' + cid);
@@ -2537,6 +2619,56 @@ assert(secopsZoneElMap['zone-branch'].classList.contains('is-protected') &&
        secopsNodeElMap['wan-threats'].classList.contains('is-dimmed') &&
        secopsNodeElMap['remote-users'].classList.contains('is-dimmed'),
   'SecOps branch-sdwan must highlight zone-branch/zone-ho and dim non-matching nodes');
+
+// Flow-Filter-while-Red synchronization checks: set simulator state BEFORE clicking Flow Filter so activeStoryStep stays active
+var secopsPacketMap = {};
+net3dViewEl.querySelectorAll('.sp-iso-packet').forEach(function (p) {
+  secopsPacketMap[p.getAttribute('data-packet-id')] = p;
+});
+window.SP.Network3D.setHeartbeatState('red');
+secopsStoryBtnMap['branch-sdwan'].dispatchEvent({ type: 'click' });
+assert(secopsStoryBtnMap['branch-sdwan'].classList.contains('is-active') &&
+       secopsZoneElMap['zone-branch'].classList.contains('is-quarantined') &&
+       !secopsZoneElMap['zone-branch'].classList.contains('is-protected') &&
+       secopsZoneElMap['zone-ho'].classList.contains('is-protected') &&
+       secopsConnElMap['conn-sdwan-tunnel'].classList.contains('is-conn-blocked') &&
+       secopsConnElMap['conn-branch-l2'].classList.contains('is-conn-blocked') &&
+       secopsConnElMap['conn-branch-hb'].classList.contains('is-conn-alert') &&
+       secopsPacketMap['flow-branch-sdwan__0'] && secopsPacketMap['flow-branch-sdwan__0'].classList.contains('is-hidden') &&
+       secopsPacketMap['flow-branch-l2__0'] && secopsPacketMap['flow-branch-l2__0'].classList.contains('is-hidden') &&
+       secopsPacketMap['flow-branch-hb-alert__0'] && !secopsPacketMap['flow-branch-hb-alert__0'].classList.contains('is-hidden'),
+  'SecOps branch-sdwan Flow Filter during red state must stay active, preserve zone-branch is-quarantined & .is-conn-blocked barriers, and block SD-WAN/L2 packets while keeping alert flow active');
+
+secopsStoryBtnMap['fusion'].dispatchEvent({ type: 'click' });
+assert(secopsStoryBtnMap['fusion'].classList.contains('is-active') &&
+       secopsZoneElMap['zone-branch'].classList.contains('is-quarantined') &&
+       !secopsZoneElMap['zone-branch'].classList.contains('is-protected'),
+  'SecOps fusion Flow Filter during red state must preserve zone-branch is-quarantined');
+
+secopsStoryBtnMap['ho-zone'].dispatchEvent({ type: 'click' });
+assert(secopsStoryBtnMap['ho-zone'].classList.contains('is-active') &&
+       secopsPacketMap['flow-ho-lateral-guard__0'] && !secopsPacketMap['flow-ho-lateral-guard__0'].classList.contains('is-hidden'),
+  'SecOps ho-zone Flow Filter during red (Branch only) must keep flow-ho-lateral-guard active');
+
+window.SP.Network3D.setHeartbeatState('red-vpn');
+secopsStoryBtnMap['remote-wan'].dispatchEvent({ type: 'click' });
+assert(secopsStoryBtnMap['remote-wan'].classList.contains('is-active') &&
+       secopsZoneElMap['zone-remote'].classList.contains('is-quarantined') &&
+       !secopsZoneElMap['zone-remote'].classList.contains('is-protected') &&
+       secopsZoneElMap['zone-ho'].classList.contains('is-protected') &&
+       secopsConnElMap['conn-remote-ho'].classList.contains('is-conn-blocked') &&
+       secopsConnElMap['conn-fusion-remote'].classList.contains('is-conn-rescue') &&
+       secopsPacketMap['flow-remote-ho__0'] && secopsPacketMap['flow-remote-ho__0'].classList.contains('is-hidden') &&
+       secopsPacketMap['flow-fusion-remote__0'] && !secopsPacketMap['flow-fusion-remote__0'].classList.contains('is-hidden'),
+  'SecOps remote-wan Flow Filter during red-vpn state must stay active, preserve zone-remote is-quarantined & .is-conn-blocked VPN barrier, and block VPN packets while keeping Fusion rescue active');
+
+secopsStoryBtnMap['fusion'].dispatchEvent({ type: 'click' });
+assert(secopsStoryBtnMap['fusion'].classList.contains('is-active') &&
+       secopsZoneElMap['zone-remote'].classList.contains('is-quarantined') &&
+       !secopsZoneElMap['zone-remote'].classList.contains('is-protected'),
+  'SecOps fusion Flow Filter during red-vpn state must preserve zone-remote is-quarantined');
+
+window.SP.Network3D.setHeartbeatState('green');
 window.SP.Network3D.setStoryStep('all');
 
 // Click sophos-fusion node: renders 3 Drawer CTA buttons (sophos-endpoint, sophos-edr, sophos-firewall) & opens Drawer cleanly
@@ -2871,34 +3003,78 @@ function lintTopologyGeometry(modelId, rawTopo, opts) {
     });
   });
 
-  conns.forEach(function (c) {
-    var pillText = c.tag || c.midpointLabel;
-    if (!pillText) return;
+  function computeBadgeBox(c, textOverride, isOverride) {
+    var pillText = textOverride != null ? String(textOverride) : (c.tag || c.midpointLabel);
+    if (!pillText) return null;
     var pInfo = uLayout.buildFilletedSvgPath(c.svgPoints || [], 14);
     var tPos = Array.isArray(c.tagPos) && c.tagPos.length >= 2
       ? c.tagPos
       : [pInfo.midpoint.x, pInfo.midpoint.y - 26];
     var isSpan = (c.kind || c.type) === 'span-mirror';
-    var bw = isSpan
-      ? Math.max(132, Math.min(204, Math.ceil(pillText.length * 5.65 + 32)))
-      : Math.max(120, Math.min(296, Math.ceil(pillText.length * 5.5 + 32)));
-    if (c.id === 'conn-heartbeat') bw = Math.max(bw, 280);
-    if (c.minBadgeWidth) bw = Math.max(bw, Number(c.minBadgeWidth) || 0);
+    var bw;
+    if (isOverride) {
+      var minW = (c.minBadgeWidth && Number(c.minBadgeWidth)) || (c.id === 'conn-heartbeat' ? 280 : 140);
+      bw = Math.max(minW, Math.min(320, Math.ceil(pillText.length * 5.65 + 34)));
+    } else {
+      bw = isSpan
+        ? Math.max(132, Math.min(204, Math.ceil(pillText.length * 5.65 + 32)))
+        : Math.max(120, Math.min(296, Math.ceil(pillText.length * 5.5 + 32)));
+      if (c.id === 'conn-heartbeat') bw = Math.max(bw, 280);
+      if (c.minBadgeWidth) bw = Math.max(bw, Number(c.minBadgeWidth) || 0);
+    }
     if (bw % 2 !== 0) bw += 1;
-    var bRect = { minX: tPos[0] - bw / 2, maxX: tPos[0] + bw / 2 + 2.5, minY: tPos[1] - 13, maxY: tPos[1] + 14.5 };
+    return {
+      id: c.id,
+      minX: tPos[0] - bw / 2,
+      maxX: tPos[0] + bw / 2 + 2.5,
+      minY: tPos[1] - 13,
+      maxY: tPos[1] + 14.5
+    };
+  }
 
-    nodeShapes.forEach(function (nb) {
-      assert(!uBoxOverlap(bRect, nb.hw) && !uBoxOverlap(bRect, nb.pq),
-        'Universal Linter [' + modelId + ']: connection badge ' + c.id + ' overlaps node ' + nb.id);
-    });
-    zones.forEach(function (z) {
-      var hdr = uSprites.getZoneHeaderSafeRects(z);
-      (hdr.badges || []).concat(hdr.tags || []).forEach(function (hr) {
-        assert(!uBoxOverlap(bRect, hr),
-          'Universal Linter [' + modelId + ']: connection badge ' + c.id + ' overlaps zone ' + z.id + ' header');
+  function checkBadgeListGeometry(badgeRects, stateTag) {
+    badgeRects.forEach(function (bRect) {
+      nodeShapes.forEach(function (nb) {
+        assert(!uBoxOverlap(bRect, nb.hw) && !uBoxOverlap(bRect, nb.pq),
+          'Universal Linter [' + modelId + stateTag + ']: connection badge ' + bRect.id + ' overlaps node ' + nb.id);
+      });
+      zones.forEach(function (z) {
+        var hdr = uSprites.getZoneHeaderSafeRects(z);
+        (hdr.badges || []).concat(hdr.tags || []).forEach(function (hr) {
+          assert(!uBoxOverlap(bRect, hr),
+            'Universal Linter [' + modelId + stateTag + ']: connection badge ' + bRect.id + ' overlaps zone ' + z.id + ' header');
+        });
       });
     });
+    for (var bi = 0; bi < badgeRects.length; bi++) {
+      for (var bj = bi + 1; bj < badgeRects.length; bj++) {
+        assert(!uBoxOverlap(badgeRects[bi], badgeRects[bj]),
+          'Universal Linter [' + modelId + stateTag + ']: connection badge overlap ' + badgeRects[bi].id + ' vs ' + badgeRects[bj].id);
+      }
+    }
+  }
+
+  var defaultBadgeRects = [];
+  conns.forEach(function (c) {
+    var bRect = computeBadgeBox(c, null, false);
+    if (bRect) defaultBadgeRects.push(bRect);
   });
+  checkBadgeListGeometry(defaultBadgeRects, '');
+
+  if (topo.simulator && Array.isArray(topo.simulator.states)) {
+    topo.simulator.states.forEach(function (simSt) {
+      var overrides = (simSt && simSt.badgeOverrides) || {};
+      var stateRects = [];
+      conns.forEach(function (c) {
+        var ov = Object.prototype.hasOwnProperty.call(overrides, c.id) ? overrides[c.id] : null;
+        var bRect = ov && ov.text != null
+          ? computeBadgeBox(c, ov.text, true)
+          : computeBadgeBox(c, null, false);
+        if (bRect) stateRects.push(bRect);
+      });
+      checkBadgeListGeometry(stateRects, '@' + (simSt && simSt.id ? simSt.id : 'sim'));
+    });
+  }
 
   return topo;
 }

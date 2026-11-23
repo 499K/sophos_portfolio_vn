@@ -469,10 +469,8 @@ window.SP = window.SP || {};
       : '<span class="sp-inspector-state-badge is-preview">Xem trước khi rê chuột</span>';
 
     var actionsHtml = isPinned
-      ? '<button type="button" class="sp-inspector-btn" data-inspector-action="unpin">× Bỏ ghim</button>' +
-        '<button type="button" class="sp-inspector-btn is-primary" data-inspector-action="edit-product">Chỉnh sửa</button>'
+      ? '<button type="button" class="sp-inspector-btn" data-inspector-action="unpin">× Bỏ ghim</button>'
       : '<button type="button" class="sp-inspector-btn is-primary" data-inspector-action="pin-preview">Ghim để giữ chi tiết</button>' +
-        '<button type="button" class="sp-inspector-btn" data-inspector-action="edit-product">Chỉnh sửa</button>' +
         '<button type="button" class="sp-inspector-btn" data-inspector-action="back-overview">← Tổng quan</button>';
 
     return (
@@ -1378,16 +1376,6 @@ window.SP = window.SP || {};
             inspectorEl.innerHTML = buildInspectorOverviewHtml(layerByRing, N);
             bindInspectorEvents();
             restoreIdleOrPinnedWheel();
-          });
-        }
-
-        var editBtn = inspectorEl.querySelector('[data-inspector-action="edit-product"]');
-        if (editBtn) {
-          editBtn.addEventListener('click', function () {
-            var targetProd = pinnedProduct || (currentInspectorPreview && currentInspectorPreview.type === 'product' ? currentInspectorPreview.item : null);
-            if (targetProd && typeof callbacks.onEditProduct === 'function') {
-              callbacks.onEditProduct(targetProd);
-            }
           });
         }
 

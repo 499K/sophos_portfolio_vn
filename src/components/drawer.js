@@ -106,8 +106,6 @@ window.SP = window.SP || {};
     _escBound = true;
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || !_isOpen) return;
-      var studioOpen = document.querySelector('#sp-studio-root .sp-studio-backdrop.is-open');
-      if (studioOpen) return;
       e.stopImmediatePropagation();
       Drawer.close();
     });
@@ -462,12 +460,6 @@ window.SP = window.SP || {};
           '</div>' +
           '<button type="button" class="sp-drawer-close" data-drawer-action="close" aria-label="Đóng chi tiết">✕</button>' +
         '</div>' +
-        '<div class="sp-drawer-toolbar">' +
-          '<button type="button" class="sp-btn sp-btn-ghost sp-btn-sm" data-drawer-action="edit-product">' +
-            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>' +
-            '<span>Chỉnh sửa</span>' +
-          '</button>' +
-        '</div>' +
       '</header>';
 
     return headerHtml + '<div class="sp-drawer-body">' + buildProductSectionsHtml(product, state) + '</div>';
@@ -546,10 +538,6 @@ window.SP = window.SP || {};
 
       if (action === 'close') {
         Drawer.close();
-      } else if (action === 'edit-product') {
-        if (_mode === 'product' && _currentItem && _callbacks && typeof _callbacks.onEditProduct === 'function') {
-          _callbacks.onEditProduct(_currentItem);
-        }
       } else if (action === 'jump-product') {
         var pid = actionEl.getAttribute('data-product-id');
         if (!pid) return;

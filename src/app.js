@@ -3,8 +3,6 @@ window.SP = window.SP || {};
 (function () {
   'use strict';
 
-  var STORAGE_PRODUCTS_KEY = 'sp_portfolio_products_v1';
-  var STORAGE_OVERRIDE_SIG_KEY = 'sp_portfolio_override_sig_v1';
   var STORAGE_WHEEL_VIEW_KEY = 'sp_portfolio_wheel_view_v1';
 
   var appState = {
@@ -38,13 +36,6 @@ window.SP = window.SP || {};
     });
   }
 
-  function computeSeedSignature(products) {
-    if (!Array.isArray(products)) return '';
-    return products.map(function (p) {
-      return (p.id || '') + ':' + (p.fullName || p.name || '') + ':' + (p.wheelOrder != null ? p.wheelOrder : '');
-    }).join('|');
-  }
-
   function safeStorageGet(key) {
     try {
       return window.localStorage.getItem(key);
@@ -59,61 +50,6 @@ window.SP = window.SP || {};
     } catch (e) {
       // Ignore storage quota or private-mode restrictions
     }
-  }
-
-  function safeStorageRemove(key) {
-    try {
-      window.localStorage.removeItem(key);
-    } catch (e) {
-      // Ignore storage errors
-    }
-  }
-
-  function loadInitialProducts() {
-    var overrideObj = window.SP_SEED_OVERRIDE;
-    var hasOverrideProducts = Boolean(
-      overrideObj &&
-      Array.isArray(overrideObj.products) &&
-      overrideObj.products.length > 0
-    );
-
-    var overrideProducts = hasOverrideProducts ? overrideObj.products.map(cloneData) : null;
-    var overrideSig = hasOverrideProducts ? computeSeedSignature(overrideProducts) : '';
-    var savedSig = safeStorageGet(STORAGE_OVERRIDE_SIG_KEY) || '';
-    var savedRaw = safeStorageGet(STORAGE_PRODUCTS_KEY);
-
-    if (hasOverrideProducts && overrideSig !== savedSig) {
-      safeStorageSet(STORAGE_OVERRIDE_SIG_KEY, overrideSig);
-      safeStorageSet(STORAGE_PRODUCTS_KEY, JSON.stringify(overrideProducts));
-      return overrideProducts.sort(function (a, b) {
-        return (Number(a.wheelOrder) || 0) - (Number(b.wheelOrder) || 0);
-      });
-    }
-
-    if (savedRaw) {
-      try {
-        var parsed = JSON.parse(savedRaw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.sort(function (a, b) {
-            return (Number(a.wheelOrder) || 0) - (Number(b.wheelOrder) || 0);
-          });
-        }
-      } catch (e) {
-        // Fall through to seed
-      }
-    }
-
-    if (hasOverrideProducts) {
-      return overrideProducts.sort(function (a, b) {
-        return (Number(a.wheelOrder) || 0) - (Number(b.wheelOrder) || 0);
-      });
-    }
-
-    return mergeDefaultSeed();
-  }
-
-  function persistProducts() {
-    safeStorageSet(STORAGE_PRODUCTS_KEY, JSON.stringify(appState.products));
   }
 
   function showToast(message, type) {
@@ -213,13 +149,6 @@ window.SP = window.SP || {};
       onSelectCoreLayer: function (layerOrId) {
         openCoreLayerDrawer(layerOrId);
       },
-      onEditProduct: function (productOrId) {
-        var prod = resolveProduct(productOrId);
-        if (window.SP.Drawer && typeof window.SP.Drawer.close === 'function') {
-          window.SP.Drawer.close();
-        }
-        openStudioModal(prod);
-      },
       onClose: function () {
         appState.selectedId = null;
         appState.selectedLayerId = null;
@@ -305,13 +234,6 @@ window.SP = window.SP || {};
           window.SP.Drawer.openCoreLayer(nextLayer, getComponentStateSnapshot(), drawerCallbacks);
         }
       },
-      onEditProduct: function (productOrId) {
-        var editProd = resolveProduct(productOrId);
-        if (window.SP.Drawer && typeof window.SP.Drawer.close === 'function') {
-          window.SP.Drawer.close();
-        }
-        openStudioModal(editProd);
-      },
       onClose: function () {
         appState.selectedId = null;
         appState.selectedLayerId = null;
@@ -330,115 +252,6 @@ window.SP = window.SP || {};
     if (prod && window.SP.Drawer && typeof window.SP.Drawer.openProduct === 'function') {
       window.SP.Drawer.openProduct(prod, getComponentStateSnapshot(), drawerCallbacks);
     }
-  }
-
-  function refreshOpenDrawerIfNeeded() {
-    if (!window.SP.Drawer) return;
-    var isOpen = typeof window.SP.Drawer.isOpen === 'function'
-      ? window.SP.Drawer.isOpen()
-      : false;
-    if (!isOpen) return;
-
-    if (typeof window.SP.Drawer.refresh === 'function') {
-      window.SP.Drawer.refresh(getComponentStateSnapshot());
-      return;
-    }
-
-    if (appState.selectedId) {
-      var prod = findProductById(appState.selectedId);
-      if (prod && typeof window.SP.Drawer.openProduct === 'function') {
-        window.SP.Drawer.openProduct(prod, getComponentStateSnapshot(), buildDrawerCallbacks());
-      }
-    } else if (appState.selectedLayerId) {
-      var layer = resolveCoreLayer(appState.selectedLayerId);
-      if (layer && typeof window.SP.Drawer.openCoreLayer === 'function') {
-        window.SP.Drawer.openCoreLayer(layer, getComponentStateSnapshot(), buildDrawerCallbacks());
-      }
-    }
-  }
-
-  function openStudioModal(productOrNull) {
-    if (!window.SP.Studio || typeof window.SP.Studio.open !== 'function') {
-      showToast('Chức năng Quản lý Sản phẩm chưa sẵn sàng.', 'warning');
-      return;
-    }
-
-    window.SP.Studio.open(productOrNull || null, getComponentStateSnapshot(), {
-      onSaveProduct: function (productObj) {
-        if (!productObj || !productObj.id) return;
-        var idx = -1;
-        for (var i = 0; i < appState.products.length; i++) {
-          if (appState.products[i].id === productObj.id) {
-            idx = i;
-            break;
-          }
-        }
-        var isNew = idx === -1;
-        if (isNew) {
-          appState.products.push(cloneData(productObj));
-        } else {
-          appState.products[idx] = cloneData(productObj);
-        }
-        appState.products.sort(function (a, b) {
-          return (Number(a.wheelOrder) || 0) - (Number(b.wheelOrder) || 0);
-        });
-        persistProducts();
-        renderAll();
-        refreshOpenDrawerIfNeeded();
-        showToast(
-          isNew
-            ? 'Đã thêm sản phẩm "' + (productObj.fullName || productObj.name) + '" vào hệ sinh thái.'
-            : 'Đã cập nhật thông tin "' + (productObj.fullName || productObj.name) + '".',
-          'success'
-        );
-      },
-      onDeleteProduct: function (productId) {
-        var target = findProductById(productId);
-        appState.products = appState.products.filter(function (p) {
-          return p.id !== productId;
-        });
-        appState.compareIds = appState.compareIds.filter(function (id) {
-          return id !== productId;
-        });
-        if (appState.selectedId === productId) {
-          appState.selectedId = null;
-          if (window.SP.Drawer && typeof window.SP.Drawer.close === 'function') {
-            window.SP.Drawer.close();
-          }
-        }
-        persistProducts();
-        renderAll();
-        showToast(
-          'Đã xóa sản phẩm' + (target ? ' "' + (target.fullName || target.name) + '"' : '') + '.',
-          'info'
-        );
-      },
-      onImportProducts: function (productsArray) {
-        if (!Array.isArray(productsArray) || productsArray.length === 0) {
-          showToast('Tệp JSON không hợp lệ hoặc không có dữ liệu sản phẩm.', 'error');
-          return;
-        }
-        appState.products = productsArray.map(cloneData).sort(function (a, b) {
-          return (Number(a.wheelOrder) || 0) - (Number(b.wheelOrder) || 0);
-        });
-        appState.selectedId = null;
-        appState.selectedLayerId = null;
-        persistProducts();
-        renderAll();
-        showToast('Đã nhập thành công ' + appState.products.length + ' sản phẩm Sophos.', 'success');
-      },
-      onResetDefaults: function () {
-        appState.products = mergeDefaultSeed();
-        appState.selectedId = null;
-        appState.selectedLayerId = null;
-        appState.compareIds = [];
-        safeStorageRemove(STORAGE_PRODUCTS_KEY);
-        safeStorageRemove(STORAGE_OVERRIDE_SIG_KEY);
-        renderAll();
-        showToast('Đã khôi phục 16 sản phẩm Sophos Fusion mặc định.', 'success');
-      },
-      onToast: showToast
-    });
   }
 
   var VALID_TABS = { wheel: true, catalog: true, comparisons: true, network3d: true };
@@ -641,9 +454,6 @@ window.SP = window.SP || {};
       '  </button>',
       '</nav>',
       '<div class="sp-header-actions">',
-      '  <button type="button" class="sp-btn sp-btn-primary" id="sp-open-studio-btn">',
-      '    <span>+ Quản lý Sản phẩm</span>',
-      '  </button>',
       '  <button type="button" class="sp-btn" id="sp-toggle-fullscreen-btn" title="Bật chế độ Thuyết trình toàn màn hình" aria-label="Thuyết trình toàn màn hình">',
       '    <span class="sp-btn-icon" aria-hidden="true">',
       '      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
@@ -695,13 +505,6 @@ window.SP = window.SP || {};
       });
     }
 
-    var studioBtn = document.getElementById('sp-open-studio-btn');
-    if (studioBtn) {
-      studioBtn.addEventListener('click', function () {
-        openStudioModal(null);
-      });
-    }
-
     var fsBtn = document.getElementById('sp-toggle-fullscreen-btn');
     if (fsBtn) {
       fsBtn.addEventListener('click', function () {
@@ -736,9 +539,6 @@ window.SP = window.SP || {};
           },
           onClearSelection: function () {
             clearWheelSelection();
-          },
-          onEditProduct: function (productOrId) {
-            openStudioModal(resolveProduct(productOrId));
           },
           onChangeWheelViewMode: setWheelViewMode,
           onOpenFullDetail: openFullDetailFromWheel,
@@ -784,12 +584,6 @@ window.SP = window.SP || {};
         window.SP.Catalog.renderCatalog(container, snapshot, {
           onSelectProduct: function (productOrId) {
             openProductDrawer(productOrId);
-          },
-          onEditProduct: function (productOrId) {
-            openStudioModal(resolveProduct(productOrId));
-          },
-          onOpenStudioNew: function () {
-            openStudioModal(null);
           },
           onSearchChange: function (q) {
             appState.searchQuery = typeof q === 'string' ? q : '';
@@ -847,11 +641,6 @@ window.SP = window.SP || {};
     return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(el.isContentEditable);
   }
 
-  function isElementVisible(el) {
-    if (!el) return false;
-    return el.children.length > 0 && Boolean(el.querySelector('[data-open="true"], .is-open, .sp-studio-backdrop, .sp-drawer-backdrop, .sp-modal-backdrop'));
-  }
-
   function stepWheelPresentationSelection(delta) {
     if (appState.selectedId) {
       var wheelProducts = appState.products.filter(function (p) {
@@ -900,24 +689,11 @@ window.SP = window.SP || {};
 
   function bindGlobalShortcuts() {
     document.addEventListener('keydown', function (ev) {
-      var studioRoot = document.getElementById('sp-studio-root');
-      var studioOpen = Boolean((window.SP.Studio && typeof window.SP.Studio.isOpen === 'function' && window.SP.Studio.isOpen()) || isElementVisible(studioRoot));
-
       var drawerRoot = document.getElementById('sp-drawer-root');
       var drawerOpen = Boolean((window.SP.Drawer && typeof window.SP.Drawer.isOpen === 'function' && window.SP.Drawer.isOpen()) ||
         (drawerRoot && drawerRoot.children.length > 0 && drawerRoot.querySelector('.sp-drawer-backdrop')));
 
       if (ev.key === 'Escape') {
-        if (studioOpen) {
-          if (window.SP.Studio && typeof window.SP.Studio.close === 'function') {
-            window.SP.Studio.close();
-          } else if (studioRoot) {
-            var closeStudioBtn = studioRoot.querySelector('[data-studio-close], .sp-studio-close, .sp-modal-close');
-            if (closeStudioBtn) closeStudioBtn.click();
-          }
-          return;
-        }
-
         if (drawerOpen) {
           if (window.SP.Drawer && typeof window.SP.Drawer.close === 'function') {
             window.SP.Drawer.close();
@@ -948,7 +724,7 @@ window.SP = window.SP || {};
       if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
       if (isEditableTarget(ev.target)) return;
 
-      if (appState.activeTab === 'wheel' && !studioOpen && !drawerOpen) {
+      if (appState.activeTab === 'wheel' && !drawerOpen) {
         if (ev.key === 'm' || ev.key === 'M') {
           setWheelViewMode(appState.wheelViewMode === 'presentation' ? 'detail' : 'presentation');
           return;
@@ -987,7 +763,7 @@ window.SP = window.SP || {};
     appState.coreLayers = Array.isArray(window.SP.CORE_LAYERS) ? window.SP.CORE_LAYERS : [];
     appState.segments = Array.isArray(window.SP.SEGMENTS) ? window.SP.SEGMENTS : ['SMB', 'Mid-Market', 'Enterprise', 'MSP'];
     appState.comparisons = window.SP.COMPARISONS || { matrices: [], bundles: [] };
-    appState.products = loadInitialProducts();
+    appState.products = mergeDefaultSeed();
     var savedWheelView = safeStorageGet(STORAGE_WHEEL_VIEW_KEY);
     appState.wheelViewMode = savedWheelView === 'presentation' ? 'presentation' : 'detail';
 
@@ -1032,7 +808,6 @@ window.SP = window.SP || {};
     openProduct: openProductDrawer,
     openCoreLayer: openCoreLayerDrawer,
     clearSelection: clearWheelSelection,
-    openStudio: openStudioModal,
     showToast: showToast,
     parseLocationHash: parseLocationHash,
     renderAll: renderAll

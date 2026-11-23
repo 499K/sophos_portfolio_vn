@@ -30,21 +30,21 @@ window.SP = window.SP || {};
       buttonLabel: '● Entra ID + Health Xanh',
       shortLabel: '● Entra ID',
       cardBadge: 'ENTRA ID · HEALTH XANH',
-      title: 'Cloud IdP (Microsoft Entra ID) + Device Health Xanh — Kết nối ZTNA Thông suốt',
+      title: 'Entra ID (SSO/MFA) + Health Xanh — Kết nối thông suốt',
       statusSummary:
-        'Người dùng bên ngoài xác thực SSO + MFA trên Microsoft Entra ID, thiết bị báo Security Heartbeat™ Xanh về Sophos Fusion. Sophos Cloud PoP ghép phiên qua ZTNA Gateway (mở Outbound 443, 0 cổng Inbound) để cấp quyền chính xác tới từng ứng dụng nội bộ.',
+        'Xác thực Microsoft Entra ID + thiết bị Xanh → mở vi-đường hầm qua Outbound 443.',
       actions: [
         {
-          component: 'Microsoft Entra ID (Cloud IdP)',
-          text: 'Xác thực người dùng bằng SSO + MFA và kiểm tra Conditional Access; đồng bộ nhóm người dùng lên Sophos Fusion (kết hợp Hybrid Entra Connect từ AD nếu có).'
+          component: 'Microsoft Entra ID',
+          text: 'Xác thực SSO + MFA, Conditional Access; đồng bộ nhóm lên Sophos Fusion.'
         },
         {
-          component: 'Sophos Endpoint + Fusion',
-          text: 'Báo cáo liên tục trạng thái sức khỏe thiết bị (Security Heartbeat™ Xanh) song song danh tính; cho phép mở vi-đường hầm mTLS cho Agent hoặc Protected Browser cho Web.'
+          component: 'Endpoint + Fusion',
+          text: 'Kiểm tra Heartbeat™ Xanh liên tục; cấp quyền Agent (mTLS) hoặc Agentless Web.'
         },
         {
-          component: 'ZTNA Cloud PoP & Gateway',
-          text: 'ZTNA Gateway chủ động mở kết nối Outbound HTTPS 443 lên Cloud PoP (0 cổng Inbound mở trên Firewall), chuyển tiếp chính xác vào Web / ERP và RDP / SSH mà không mở LAN phẳng.'
+          component: 'Cloud PoP & Gateway',
+          text: 'Gateway mở Outbound 443 (0 cổng Inbound), chỉ mở đúng từng ứng dụng.'
         }
       ],
       badgeOverrides: {
@@ -95,21 +95,21 @@ window.SP = window.SP || {};
       buttonLabel: '◆ Active Directory (AD IdP)',
       shortLabel: '◆ On-Prem AD',
       cardBadge: 'ON-PREM AD · ZTNA 2.1+',
-      title: 'On-Premises Active Directory làm IdP Trực tiếp (Không cần Entra ID)',
+      title: 'Active Directory tại chỗ làm IdP (ZTNA 2.1+)',
       statusSummary:
-        'Kịch bản doanh nghiệp dùng trực tiếp Domain Controller nội bộ (Active Directory tại chỗ) làm nguồn định danh cho Sophos ZTNA (từ bản 2.1+). AD Sync đồng bộ nhóm lên Sophos Fusion, còn ZTNA Gateway xác thực tài khoản AD nội bộ kèm Email OTP.',
+        'Dùng trực tiếp Active Directory tại chỗ không cần Entra ID; xác thực kèm Email OTP.',
       actions: [
         {
-          component: 'On-Premises Active Directory',
-          text: 'Công cụ AD Sync đồng bộ Security Group từ Domain Controller (single-domain) lên Sophos Fusion để gắn chính sách phân quyền ứng dụng.'
+          component: 'AD Sync (On-Prem AD)',
+          text: 'Đồng bộ Security Group từ Domain Controller (single-domain) lên Sophos Fusion.'
         },
         {
-          component: 'ZTNA Gateway ↔ Domain Controller',
-          text: 'Khi External User đăng nhập, Sophos Cloud PoP chuyển yêu cầu qua kết nối Outbound 443 để ZTNA Gateway xác thực trực tiếp vào Active Directory nội bộ kèm MFA (Email OTP / Captcha).'
+          component: 'Gateway ↔ AD Nội bộ',
+          text: 'Cloud PoP chuyển yêu cầu qua Outbound 443 để Gateway xác thực AD + Email OTP.'
         },
         {
-          component: 'Sophos ZTNA Broker & Apps',
-          text: 'Sau khi xác thực AD thành công và thiết bị đạt Device Health Xanh, vi-đường hầm mTLS được cấp chỉ vào đúng Web / ERP hoặc RDP / SSH theo nhóm AD được phân quyền.'
+          component: 'Broker & Private Apps',
+          text: 'Đạt AD + Health Xanh → mở mTLS tới đúng Web / ERP hoặc RDP / SSH theo nhóm.'
         }
       ],
       badgeOverrides: {
@@ -164,21 +164,21 @@ window.SP = window.SP || {};
       buttonLabel: '■ Health ĐỎ: Thu hồi tức thì',
       shortLabel: '■ Health ĐỎ',
       cardBadge: 'CÔ LẬP ĐỎ · ZERO TRUST',
-      title: 'Device Health Chuyển ĐỎ — Thu hồi Đường hầm ZTNA Tức thì (Zero Trust)',
+      title: 'Device Health ĐỎ — Thu hồi Đường hầm ZTNA Tức thì',
       statusSummary:
-        'Dù người dùng ngoài văn phòng đã đăng nhập thành công qua Microsoft Entra ID (MFA), máy trạm vừa phát sinh tiến trình độc hại khiến Security Heartbeat™ chuyển ĐỎ. Sophos Cloud PoP & ZTNA Gateway lập tức cắt đường hầm mTLS, giữ toàn bộ ứng dụng và Active Directory nội bộ an toàn.',
+        'Máy nhiễm mã độc dù đã qua MFA → ngắt mTLS ngay, giữ ứng dụng & AD nội bộ an toàn.',
       actions: [
         {
-          component: 'Sophos Endpoint (External User)',
-          text: 'Chặn tiến trình mã độc/ransomware tại máy trạm từ xa và phát ngay tín hiệu Device Health ĐỎ về Sophos Fusion (Continuous Verification).'
+          component: 'Sophos Endpoint',
+          text: 'Chặn mã độc tại chỗ và phát ngay tín hiệu Health ĐỎ về Sophos Fusion.'
         },
         {
-          component: 'ZTNA Cloud PoP & Gateway',
-          text: 'Không chờ hết hạn phiên Entra ID: Cloud PoP và ZTNA Gateway thu hồi lập tức vi-đường hầm mTLS, hiển thị trang chặn truy cập tới Web / ERP và ngắt phiên RDP / SSH.'
+          component: 'Cloud PoP & Gateway',
+          text: 'Thu hồi tức thì mTLS; chặn Web / ERP và ngắt phiên RDP / SSH.'
         },
         {
-          component: 'Corporate Apps & On-Prem AD',
-          text: 'Mạng nội bộ, Active Directory và các máy chủ ứng dụng vẫn hoàn toàn tách biệt (không lộ cổng Inbound trên Firewall), triệt tiêu nguy cơ xâm nhập từ máy từ xa bị nhiễm.'
+          component: 'Apps & On-Prem AD',
+          text: 'Ứng dụng và Active Directory nội bộ tách biệt hoàn toàn (0 cổng Inbound mở).'
         }
       ],
       badgeOverrides: {
@@ -226,35 +226,35 @@ window.SP = window.SP || {};
   var ZTNA_MATRIX = {
     type: 'comparison-matrix',
     title: 'Đối chiếu Kiến trúc Triển khai Sophos ZTNA',
-    subtitle: 'Chọn đúng mô hình Identity, Endpoint và Gateway phù hợp hạ tầng doanh nghiệp',
+    subtitle: 'So sánh nhanh IdP, Client, Gateway và VPN cũ.',
     columns: ['Hạng mục', 'Phương án 1', 'Phương án 2'],
     rows: [
       {
         cells: [
-          'Identity Provider (IdP)',
-          'Microsoft Entra ID: Cloud SSO + MFA + Conditional Access (hỗ trợ Hybrid Entra Connect từ AD).',
-          'Active Directory tại chỗ (từ ZTNA 2.1+): AD Sync đồng bộ nhóm + xác thực DC nội bộ kèm Email OTP.'
+          'Identity (IdP)',
+          'Microsoft Entra ID: Cloud SSO + MFA + Conditional Access (hỗ trợ Hybrid AD).',
+          'Active Directory tại chỗ (2.1+): AD Sync nhóm + xác thực DC nội bộ kèm Email OTP.'
         ]
       },
       {
         cells: [
-          'Client cho External User',
-          'ZTNA Agent + Endpoint: Đóng gói đường hầm mTLS cho mọi app (Web, RDP, SSH, ERP) + kiểm tra Device Health.',
-          'Agentless (Protected Browser): Dành cho BYOD/Nhà thầu truy cập Web App, kèm DLP chống copy/tải/chụp màn hình.'
+          'Client User',
+          'ZTNA Agent + Endpoint: Đường hầm mTLS cho Web, RDP, SSH, ERP + kiểm tra Health.',
+          'Protected Browser (Agentless): BYOD/Nhà thầu truy cập Web + DLP chống copy/tải.'
         ]
       },
       {
         cells: [
-          'Vị trí ZTNA Gateway',
-          'ZTNA-as-a-Service: Cloud PoP làm trung gian + Connector nội bộ mở Outbound 443 (0 cổng mở Inbound).',
-          'On-Prem Gateway: Triển khai máy ảo ESXi / Hyper-V / Cloud hoặc tích hợp sẵn trên Sophos Firewall.'
+          'ZTNA Gateway',
+          'ZTNAaaS: Cloud PoP trung gian + Gateway nội bộ mở Outbound 443 (0 port Inbound).',
+          'Hạ tầng chạy Gateway: VM ESXi / Hyper-V / Cloud hoặc bật ngay trên Sophos Firewall.'
         ]
       },
       {
         cells: [
-          'ZTNA vs. Remote VPN cũ',
-          'Sophos ZTNA: Ẩn IP/cổng ứng dụng, chỉ mở đúng từng App (App-Level), ngắt ngay nếu Health Đỏ.',
-          'VPN truyền thống: Cấp IP vào cả dải mạng LAN phẳng, dễ lộ cổng WAN và rủi ro di chuyển ngang.'
+          'ZTNA vs. VPN',
+          'Sophos ZTNA: Ẩn IP/cổng, cấp quyền đúng từng App, tự ngắt ngay khi Health Đỏ.',
+          'VPN cũ: Mở dải LAN phẳng, lộ cổng WAN, dễ bị di chuyển ngang.'
         ]
       }
     ]
@@ -275,7 +275,13 @@ window.SP = window.SP || {};
       ztnaScenarios: ZTNA_SCENARIOS,
       ztnaMatrix: ZTNA_MATRIX,
       subtitle:
-        'Sơ đồ mô tả đầy đủ kiến trúc và quy trình 6 bước kết nối Sophos ZTNA cho người dùng từ xa (External Users) sử dụng Agent hoặc trình duyệt Protected Browser (Agentless), xác thực qua Microsoft Entra ID hoặc Active Directory tại chỗ, kiểm tra Device Health qua Sophos Fusion và đi xuyên qua Sophos Cloud PoP + ZTNA Gateway (mở Outbound 443, 0 cổng Inbound) vào ứng dụng riêng.',
+        'Luồng kết nối 6 bước Sophos ZTNA cho External Users qua Entra ID hoặc Active Directory.',
+      summaryBullets: [
+        'External Users: ZTNA Agent (Web/RDP/SSH) & Protected Browser (BYOD/Web).',
+        'Identity (IdP): Microsoft Entra ID (SSO/MFA) hoặc Active Directory tại chỗ (2.1+).',
+        'Device Health: Sophos Fusion đối chiếu Security Heartbeat™ Xanh liên tục.',
+        '0 cổng Inbound: ZTNA Gateway mở Outbound 443 lên Cloud PoP, không lộ LAN.'
+      ],
       quickStepsTitle: 'Quy trình Kết nối 6 Bước cho External Users',
       quickListTitle: 'Thành phần Trong Luồng ZTNA',
       quickComponentOrder: [
@@ -290,9 +296,9 @@ window.SP = window.SP || {};
         'internal-rdp-ssh'
       ],
       quickSteps: [
-        '① Yêu cầu & DNS + ② Xác thực IdP: External User gọi FQDN ứng dụng (erp.congty.vn hoặc RDP/SSH). ZTNA Agent (hoặc DNS công khai tới Cloud PoP cho Agentless) chặn luồng và chuyển hướng xác thực MFA qua Microsoft Entra ID hoặc Active Directory nội bộ.',
-        '③ Kiểm tra Device Health & ④ Đánh giá Policy: Sophos Endpoint gửi trạng thái Security Heartbeat™ về Sophos Fusion để đối chiếu đồng thời Nhóm AD/Entra ID + Sức khỏe thiết bị trước khi cho phép mở phiên.',
-        '⑤ Vi-đường hầm mTLS & 0 cổng Inbound + ⑥ Truy cập App-Level: ZTNA Gateway nội bộ chủ động mở kết nối Outbound HTTPS 443 lên Cloud PoP. Cloud PoP ghép đường hầm từ User tới đúng Web/ERP hoặc RDP/SSH — không lộ cổng Firewall, không cấp mạng LAN phẳng và tự cắt ngay nếu máy chuyển Đỏ.'
+        '① Yêu cầu & ② IdP: User gọi FQDN → Cloud PoP điều hướng MFA qua Microsoft Entra ID hoặc AD tại chỗ.',
+        '③ Health & ④ Policy: Sophos Fusion đối chiếu Nhóm người dùng + Security Heartbeat™ Xanh.',
+        '⑤ Outbound 443 & ⑥ App-Level: Gateway mở 0 cổng Inbound; chỉ cấp đúng App và cắt ngay nếu Đỏ.'
       ],
       legend: [
         { kind: 'ztna', label: '①⑤⑥ Vi-đường hầm mTLS & Truy cập Ứng dụng (ZTNA)', color: '#7C3AED' },
@@ -450,35 +456,33 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-idp', 'zone-fusion', 'zone-external'],
         relatedNodeIds: ['sophos-fusion', 'ext-agent-user'],
         relatedConnectionIds: ['conn-idp-fusion', 'conn-user-idp-auth'],
-        deviceType: 'Nhà cung cấp Danh tính & Thư mục Đám mây (Microsoft Entra ID / SSO + MFA)',
+        deviceType: 'Cloud Identity Provider (SSO + MFA)',
         deploymentLocation:
-          'Cloud Identity (Microsoft 365 / Azure Tenant), đăng ký ứng dụng ZTNA App Registration (Client ID, Tenant ID, Client Secret) và đồng bộ người dùng / nhóm bảo mật lên Sophos Fusion.',
+          'Cloud Microsoft Entra ID; cấu hình App Registration (OIDC/SAML) với Sophos Fusion.',
         role:
-          'Đóng vai trò đồng thời làm Directory Service (cung cấp danh sách User & Group) và Cloud Identity Provider (IdP) xác thực người dùng bên ngoài thông qua chuẩn hiện đại OIDC/SAML kèm MFA và Conditional Access.',
+          'Cung cấp danh sách User/Group và xác thực SSO + MFA cho External Users.',
         protectsOrMonitors:
-          'Xác minh chính xác danh tính người dùng từ xa trước khi cấp token truy cập ZTNA; nếu doanh nghiệp dùng Active Directory tại chỗ làm gốc, có thể kết hợp Microsoft Entra Connect để đồng bộ lên Entra ID.',
+          'Chỉ cấp phiên sau MFA & Conditional Access; hỗ trợ Hybrid Entra Connect từ AD tại chỗ.',
         connectedComponents: [
           {
             nodeId: 'ext-agent-user',
             linkType: 'SSO + MFA Challenge (OIDC / SAML)',
             direction: 'Hai chiều (External User ↔ Entra ID)',
-            description:
-              'Người dùng bên ngoài nhập thông tin tài khoản công ty + MFA để xác thực và nhận mã phiên làm việc.'
+            description: 'Xác thực đăng nhập + MFA và cấp token phiên ZTNA.'
           },
           {
             nodeId: 'sophos-fusion',
             linkType: 'User & Security Group Sync',
             direction: 'Đồng bộ Định danh (Entra ID ↔ Fusion)',
-            description:
-              'Đồng bộ danh sách người dùng và nhóm bảo mật từ Entra ID sang Sophos Fusion để gắn vào chính sách truy cập từng ứng dụng.'
+            description: 'Đồng bộ User/Group sang Sophos Fusion để gán policy.'
           }
         ],
         shortDescription:
-          'Microsoft Entra ID giúp chuẩn hóa xác thực Zero Trust cho người dùng từ xa trên nền tảng đám mây với SSO, MFA và Conditional Access trước khi phiên kết nối được chuyển về Sophos Cloud PoP.',
+          'Chuẩn hóa xác thực Cloud SSO, MFA và Conditional Access cho người dùng ZTNA.',
         highlights: [
-          'App Registration gọn nhẹ giữa Entra ID Tenant và Sophos Fusion (Client ID, Tenant ID, Client Secret).',
-          'Thực thi bắt buộc MFA và chính sách Conditional Access của doanh nghiệp ngay tại bước xác thực đầu vào.',
-          'Hỗ trợ đồng bộ hai mô hình: Cloud-only trên Entra ID hoặc Hybrid Identity từ Active Directory tại chỗ qua Microsoft Entra Connect.'
+          'App Registration gọn: Kết nối Entra ID Tenant với Fusion qua OIDC/SAML.',
+          'Bắt buộc MFA & Access: Kiểm soát rủi ro đăng nhập ngay tại cửa vào.',
+          'Linh hoạt Cloud/Hybrid: Dùng Cloud-only hoặc đồng bộ từ AD qua Entra Connect.'
         ],
         recommendedProducts: ['sophos-workspace-protection']
       },
@@ -500,45 +504,45 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-fusion', 'zone-idp', 'zone-external', 'zone-ztna', 'zone-corporate'],
         relatedNodeIds: ['entra-id', 'ext-agent-user', 'ztna-cloud-pop', 'onprem-ad'],
         relatedConnectionIds: ['conn-idp-fusion', 'conn-user-health', 'conn-fusion-policy', 'conn-ad-sync'],
-        deviceType: 'Bảng điều khiển Quản trị Tập trung ZTNA, Danh tính & Sức khỏe Thiết bị',
+        deviceType: 'Cloud Control Plane · ZTNA & Device Health',
         deploymentLocation:
-          'Tầng điều khiển đám mây Sophos Fusion (Single Pane of Glass), nơi định nghĩa toàn bộ Tài nguyên ZTNA (Resources), Chính sách nhóm người dùng (Policies) và giám sát trạng thái Endpoint.',
+          'Mặt phẳng điều khiển đám mây quản lý Tài nguyên, Policy ZTNA và Endpoint.',
         role:
-          'Nhận đồng bộ nhóm người dùng từ Entra ID hoặc AD Sync, tiếp nhận Device Health liên tục từ Sophos Endpoint trên máy ngoài văn phòng, và đẩy quyết định cấp/cắt quyền truy cập theo thời gian thực xuống Sophos Cloud PoP & ZTNA Gateway.',
+          'Hợp nhất Group từ Entra ID/AD với Device Health để điều phối lệnh xuống Cloud PoP.',
         protectsOrMonitors:
-          'Đảm bảo mọi phiên ZTNA phải thỏa mãn cả hai điều kiện: đúng Nhóm người dùng được phép VÀ thiết bị khỏe mạnh (Security Heartbeat™ Xanh).',
+          'Điều kiện kép Zero Trust: Phải đạt Đúng nhóm quyền + Security Heartbeat™ Xanh.',
         connectedComponents: [
           {
             nodeId: 'entra-id',
             linkType: 'Cloud Identity & Group Sync',
             direction: 'Hai chiều (Entra ID ↔ Fusion)',
-            description: 'Đồng bộ nhóm Entra ID phục vụ phân quyền tài nguyên ZTNA.'
+            description: 'Đồng bộ nhóm Entra ID cho chính sách ZTNA.'
           },
           {
             nodeId: 'onprem-ad',
             linkType: 'AD Sync Tool (Single-Domain)',
             direction: 'Một chiều (On-Prem AD → Fusion)',
-            description: 'Đồng bộ Security Group từ Domain Controller tại chỗ lên Sophos Fusion.'
+            description: 'Đồng bộ Security Group từ Domain Controller tại chỗ.'
           },
           {
             nodeId: 'ext-agent-user',
             linkType: 'Device Health Telemetry (Heartbeat™)',
             direction: 'Liên tục (Endpoint → Fusion)',
-            description: 'Cập nhật trạng thái Xanh / Vàng / Đỏ của thiết bị từ xa.'
+            description: 'Theo dõi sức khỏe Xanh / Vàng / Đỏ theo thời gian thực.'
           },
           {
             nodeId: 'ztna-cloud-pop',
             linkType: 'Zero Trust Policy Push & Revocation',
             direction: 'Thực thi chính sách (Fusion → Cloud PoP)',
-            description: 'Đẩy quy tắc ứng dụng và thu hồi phiên ngay khi thiết bị đổi Đỏ.'
+            description: 'Đẩy policy ứng dụng và cắt phiên tức thì khi Health Đỏ.'
           }
         ],
         shortDescription:
-          'Sophos Fusion là bộ não điều phối chính sách ZTNA tập trung: hợp nhất danh sách người dùng (từ Entra ID hoặc Active Directory), Device Health từ Endpoint và cấu hình gateway trên một màn hình duy nhất.',
+          'Bộ não điều phối Danh tính, Device Health và ZTNA Gateway trên một màn hình.',
         highlights: [
-          'Khai báo tài nguyên theo ứng dụng (FQDN, cổng HTTPS/RDP/SSH/ERP) thay vì cấp dải IP mạng như VPN cũ.',
-          'Kết hợp quy tắc Danh tính (Entra ID / AD Group) + Sức khỏe thiết bị (Security Heartbeat™ Xanh) trong một chính sách duy nhất.',
-          'Theo dõi nhật ký truy cập từng phiên người dùng từ xa vào từng ứng dụng riêng biệt để phục vụ kiểm toán.'
+          'Khai báo theo App: Quản trị theo FQDN/cổng thay vì dải IP mạng.',
+          'Policy Danh tính + Health: Chặn tự động ngay nếu thiết bị báo Đỏ.',
+          'Nhật ký truy cập tập trung: Ghi vết đầy đủ theo từng người dùng & ứng dụng.'
         ]
       },
       {
@@ -558,39 +562,39 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-external', 'zone-idp', 'zone-fusion', 'zone-ztna'],
         relatedNodeIds: ['entra-id', 'sophos-fusion', 'ztna-cloud-pop'],
         relatedConnectionIds: ['conn-user-idp-auth', 'conn-user-health', 'conn-agent-pop'],
-        deviceType: 'Thiết bị Nhân sự Từ xa cài Sophos ZTNA Agent & Sophos Endpoint (Windows / macOS)',
+        deviceType: 'Laptop Từ xa · ZTNA Agent + Endpoint',
         deploymentLocation:
-          'Bên ngoài văn phòng công ty (Work-from-Home, quán cà phê, khách sạn, mạng di động 4G/5G hoặc chi nhánh không có VPN Gateway).',
+          'Thiết bị nhân viên làm việc ngoài văn phòng (WFH, di động, chi nhánh).',
         role:
-          'Chặn bắt tự động lưu lượng gọi tới FQDN ứng dụng nội bộ (kể cả Web, RDP, SSH, ERP client, SQL/SMB), khởi tạo xác thực SSO/MFA tại IdP, gửi báo cáo Device Health và thiết lập vi-đường hầm mã hóa mTLS tới Sophos Cloud PoP.',
+          'Tự động bắt FQDN nội bộ, xác thực MFA, báo Device Health và mở hầm mTLS.',
         protectsOrMonitors:
-          'Bảo vệ toàn diện máy trạm ngoài văn phòng nhờ Sophos Endpoint (CryptoGuard, Exploit Prevention) và đảm bảo đường truyền Zero Trust mTLS không lộ cấu trúc mạng nội bộ.',
+          'Chống mã độc tại máy trạm (Endpoint) và ngắt hầm ZTNA ngay khi chuyển Đỏ.',
         connectedComponents: [
           {
             nodeId: 'entra-id',
             linkType: 'Xác thực Danh tính + MFA',
             direction: 'Hai chiều (User ↔ Cloud IdP)',
-            description: 'Thực hiện đăng nhập SSO và xác thực đa yếu tố trên Microsoft Entra ID.'
+            description: 'Đăng nhập SSO và xác thực đa yếu tố qua Entra ID.'
           },
           {
             nodeId: 'sophos-fusion',
             linkType: 'Device Health Telemetry',
             direction: 'Liên tục (Endpoint → Sophos Fusion)',
-            description: 'Gửi trạng thái sức khỏe thiết bị (Xanh / Vàng / Đỏ) làm điều kiện mở đường hầm.'
+            description: 'Gửi trạng thái Xanh / Vàng / Đỏ làm điều kiện cấp quyền.'
           },
           {
             nodeId: 'ztna-cloud-pop',
             linkType: 'Mutual TLS (mTLS) Micro-Tunnel',
             direction: 'Hai chiều tới đúng Ứng dụng',
-            description: 'Truy cập Web, ERP, RDP, SSH qua đường hầm mTLS mà không cần bật VPN.'
+            description: 'Mở hầm mTLS vào Web, ERP, RDP, SSH không cần quay số VPN.'
           }
         ],
         shortDescription:
-          'Nhân sự dùng laptop công ty cài ZTNA Agent & Sophos Endpoint có trải nghiệm liền mạch như ngồi tại văn phòng: mở ứng dụng Web/ERP hoặc Remote Desktop (RDP/SSH) trực tiếp theo FQDN mà không cần thao tác quay số VPN.',
+          'Truy cập Web lẫn phi-Web (RDP/SSH) liền mạch theo FQDN, bảo vệ bởi Endpoint.',
         highlights: [
-          'Hỗ trợ cả ứng dụng Web lẫn phi-Web (RDP, SSH, file nội bộ, phần mềm client–server) với độ trễ thấp.',
-          'ZTNA Agent tự nhận diện đúng FQDN nội bộ và thiết lập đường hầm mTLS; lưu lượng Internet khác không bị kéo vòng vô ích (giảm nghẽn so với VPN Full-Tunnel).',
-          'Kiểm tra Device Health liên tục suốt phiên: tự động cắt quyền ngay lập tức nếu thiết bị phát sinh cảnh báo Đỏ.'
+          'Hỗ trợ mọi ứng dụng: Web, ERP client, RDP, SSH, SQL/SMB.',
+          'Mở hầm thông minh: Chỉ kéo luồng nội bộ, không nghẽn Internet ngoài.',
+          'Continuous Verification: Tự thu hồi phiên ngay nếu phát hiện rủi ro Đỏ.'
         ]
       },
       {
@@ -610,28 +614,27 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-external', 'zone-ztna'],
         relatedNodeIds: ['ztna-cloud-pop'],
         relatedConnectionIds: ['conn-byod-pop'],
-        deviceType: 'Truy cập Không cần Cài Agent cho Nhà thầu & Thiết bị Cá nhân (Agentless + Protected Browser)',
+        deviceType: 'Thiết bị BYOD / Nhà thầu · Protected Browser',
         deploymentLocation:
-          'Máy tính cá nhân của nhân viên (BYOD) hoặc thiết bị của nhà thầu/đối tác bên ngoài — không thể cài phần mềm Endpoint công ty.',
+          'Máy cá nhân hoặc thiết bị đối tác không cài đặt Sophos Agent.',
         role:
-          'Truy cập trực tiếp ứng dụng Web/HTTPS nội bộ qua trình duyệt thông qua Sophos Cloud PoP (Public DNS trỏ FQDN ứng dụng về PoP). Khuyến nghị truy cập qua Sophos Protected Browser để kiểm soát DLP chặt chẽ.',
+          'Truy cập ứng dụng Web/HTTPS nội bộ qua Cloud PoP sau khi xác thực IdP.',
         protectsOrMonitors:
-          'Bảo vệ dữ liệu trình duyệt bằng công nghệ Island trên Sophos Protected Browser: chặn sao chép/dán (copy/paste), ngăn tải xuống tệp nhạy cảm, chống chụp màn hình và đóng watermark danh tính người dùng.',
+          'Protected Browser (Island DLP): chặn tải xuống, copy/paste và chụp màn hình.',
         connectedComponents: [
           {
             nodeId: 'ztna-cloud-pop',
             linkType: 'Agentless HTTPS + IdP Redirect',
             direction: 'User Browser → Sophos Cloud PoP',
-            description:
-              'Không cần cài đặt ZTNA Agent hay VPN; Cloud PoP kiểm tra xác thực Entra ID / AD và chuyển tiếp an toàn phiên HTTPS tới Web / ERP nội bộ.'
+            description: 'Reverse proxy HTTPS cho Web nội bộ không cần cài Agent.'
           }
         ],
         shortDescription:
-          'Mô hình Agentless cho phép đối tác, nhà thầu hoặc nhân viên dùng máy cá nhân BYOD truy cập nhanh các cổng Web nội bộ mà vẫn giữ lớp xác thực Entra ID / AD và kiểm soát DLP chống rò rỉ dữ liệu qua trình duyệt.',
+          'Cấp quyền Web nhanh cho BYOD/Nhà thầu kèm lớp bảo vệ DLP trên trình duyệt.',
         highlights: [
-          'Không cần cài Agent lên thiết bị cá nhân/nhà thầu — triển khai cấp quyền truy cập Web chỉ trong vài phút.',
-          'Public DNS phân giải FQDN trực tiếp về Sophos Cloud PoP; người dùng xác thực MFA xong mới được proxy vào Web/ERP.',
-          'Kết hợp Sophos Protected Browser (gói Sophos Workspace Protection) để khóa hành vi tải tệp, in ấn, copy/paste và chụp ảnh màn hình.'
+          'Không cần cài Agent: Triển khai truy cập Web chỉ trong vài phút.',
+          'Xác thực đầy đủ: Public DNS trỏ về Cloud PoP + bắt buộc MFA Entra/AD.',
+          'Chống rò rỉ trình duyệt: Chặn download, in ấn, copy/paste & gắn watermark.'
         ]
       },
       {
@@ -651,45 +654,45 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-ztna', 'zone-fusion', 'zone-external'],
         relatedNodeIds: ['sophos-fusion', 'ext-agent-user', 'ext-byod-user', 'ztna-gateway'],
         relatedConnectionIds: ['conn-fusion-policy', 'conn-agent-pop', 'conn-byod-pop', 'conn-gateway-outbound'],
-        deviceType: 'Trạm trung chuyển Đám mây ZTNA-as-a-Service (Sophos Cloud Point of Presence)',
+        deviceType: 'Cloud Broker (ZTNA-as-a-Service)',
         deploymentLocation:
-          'Hạ tầng đám mây khu vực gần vị trí đặt ứng dụng (chọn vùng PoP tối ưu độ trễ ngay trên Sophos Fusion), nằm trước toàn bộ hệ thống doanh nghiệp.',
+          'Cụm PoP đám mây gần người dùng/ứng dụng, đứng trước mạng doanh nghiệp.',
         role:
-          'Làm điểm hẹn trung gian (Zero Trust Broker) tiếp nhận đường hầm mTLS từ Agent hoặc phiên HTTPS Agentless từ trình duyệt; đối chiếu Token danh tính + Nhóm người dùng + Device Health với chính sách từ Sophos Fusion trước khi ghép luồng qua Outbound 443 của ZTNA Gateway.',
+          'Đối chiếu Token + Nhóm + Device Health trước khi ghép phiên qua Gateway.',
         protectsOrMonitors:
-          'Ẩn hoàn toàn địa chỉ IP thật và cổng dịch vụ của Firewall/Server doanh nghiệp khỏi Internet (chống dò quét Shodan/exploit cổng VPN), chỉ cho phép lưu lượng hợp lệ sau xác thực đi tiếp.',
+          'Ẩn hoàn toàn IP thật & cổng dịch vụ nội bộ; triệt tiêu bề mặt dò quét Internet.',
         connectedComponents: [
           {
             nodeId: 'sophos-fusion',
             linkType: 'Policy Enforcement & Token Validation',
             direction: 'Nhận quy tắc chính sách & Health',
-            description: 'Cập nhật danh sách tài nguyên, nhóm người dùng hợp lệ và trạng thái Heartbeat Đỏ để chặn kịp thời.'
+            description: 'Nhận policy tài nguyên và lệnh cắt phiên khi Health Đỏ.'
           },
           {
             nodeId: 'ext-agent-user',
             linkType: 'mTLS Tunnel (Agent-Based)',
             direction: 'Hai chiều tới User bên ngoài',
-            description: 'Tiếp nhận các kết nối Web, RDP, SSH, ERP từ ZTNA Agent sau khi kiểm tra danh tính + Health.'
+            description: 'Tiếp nhận đường hầm mTLS từ ZTNA Agent cho Web/RDP/SSH.'
           },
           {
             nodeId: 'ext-byod-user',
             linkType: 'Agentless Web Reverse Proxy',
             direction: 'Browser HTTPS → PoP',
-            description: 'Chuyển hướng xác thực Entra ID / AD và phục vụ ứng dụng Web cho thiết bị không cài Agent.'
+            description: 'Điều hướng MFA và phục vụ Web nội bộ cho máy không cài Agent.'
           },
           {
             nodeId: 'ztna-gateway',
             linkType: 'Outbound 443 Brokered Tunnel',
             direction: 'Nhận kết nối chủ động từ Gateway',
-            description: 'Ghép phiên người dùng từ xa xuống ZTNA Gateway nội bộ thông qua kênh Outbound đã thiết lập sẵn.'
+            description: 'Ghép phiên hợp lệ xuống Gateway qua kênh Outbound 443.'
           }
         ],
         shortDescription:
-          'Sophos Cloud PoP đóng vai trò chốt gác Zero Trust trên đám mây trong mô hình ZTNA-as-a-Service (ZTNAaaS): kiểm tra danh tính + Device Health và ghép nối phiên làm việc vào nội bộ mà doanh nghiệp không phải mở bất kỳ cổng Inbound nào.',
+          'Chốt gác Zero Trust trên mây: ghép phiên bảo mật mà không cần mở cổng Inbound.',
         highlights: [
-          'Triển khai chọn vùng PoP gần trụ sở/Cloud nhất để giữ độ trễ truy cập ứng dụng tối thiểu.',
-          'Không phơi bày địa chỉ IP công khai hay cổng VPN/NAT của hệ thống nội bộ ra mạng Internet.',
-          'Thực thi nguyên tắc kiểm tra liên tục: danh tính hợp lệ ở phút đầu nhưng máy nhiễm mã độc ở phút thứ 10 vẫn bị ngắt kết nối tức thì.'
+          'Tối ưu độ trễ: Chọn vùng Cloud PoP gần trụ sở hoặc Cloud workload.',
+          'Không lộ IP công khai: Ngăn rà quét Shodan & tấn công cổng VPN biên.',
+          'Kiểm tra liên tục: Tự cắt phiên ngay khi thiết bị đổi trạng thái Đỏ.'
         ]
       },
       {
@@ -710,45 +713,45 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-ztna', 'zone-corporate'],
         relatedNodeIds: ['ztna-cloud-pop', 'onprem-ad', 'internal-web-apps', 'internal-rdp-ssh'],
         relatedConnectionIds: ['conn-gateway-outbound', 'conn-gateway-ad', 'conn-gateway-web', 'conn-gateway-rdp'],
-        deviceType: 'Bộ kết nối ZTNA Nội bộ (VM ESXi / Hyper-V / AWS / Azure hoặc tích hợp sẵn trên Sophos Firewall)',
+        deviceType: 'Gateway Nội bộ · VM hoặc Sophos Firewall',
         deploymentLocation:
-          'Đặt bên trong ranh giới mạng nội bộ (trước vùng ứng dụng Private Apps & Domain Controller) hoặc kích hoạt trực tiếp module ZTNA tích hợp trên Sophos Firewall.',
+          'Trong mạng nội bộ (VM ESXi/Hyper-V/Cloud hoặc module trên Sophos Firewall).',
         role:
-          'Chủ động mở kết nối mã hóa hướng ra (Outbound HTTPS 443) tới Sophos Cloud PoP để nhận lưu lượng đã được ủy quyền và chuyển tiếp nội bộ (App-Level proxy) tới đúng Web Server, ERP hoặc RDP/SSH — đồng thời hỗ trợ xác thực trực tiếp vào Active Directory tại chỗ (bản ZTNA 2.1+ trở lên).',
+          'Mở Outbound HTTPS 443 lên Cloud PoP và proxy tới đúng Web/ERP hoặc RDP/SSH.',
         protectsOrMonitors:
-          'Loại bỏ 100% nhu cầu mở port Inbound hay cấu hình DNAT trên tường lửa biên; đảm bảo chỉ đúng cổng/ứng dụng đích được kết nối và tách biệt hoàn toàn người dùng ngoài khỏi toàn bộ dải LAN nội bộ.',
+          '0 cổng Inbound / 0 DNAT trên tường lửa; cô lập hoàn toàn User khỏi dải LAN.',
         connectedComponents: [
           {
             nodeId: 'ztna-cloud-pop',
             linkType: 'Outbound Persistent TLS 443',
             direction: 'Gateway → Cloud PoP (0 Inbound Port)',
-            description: 'Kết nối chủ động chiều đi qua cổng 443 giúp Firewall giữ trạng thái đóng cổng hoàn toàn từ bên ngoài.'
+            description: 'Kết nối đi chủ động 443, Firewall giữ trạng thái đóng cổng.'
           },
           {
             nodeId: 'onprem-ad',
             linkType: 'Direct On-Prem AD Auth (ZTNA 2.1+)',
             direction: 'Hai chiều (Gateway ↔ Domain Controller)',
-            description: 'Cho phép xác thực trực tiếp tài khoản Active Directory nội bộ kèm MFA Email OTP khi không dùng Entra ID.'
+            description: 'Xác thực trực tiếp AD nội bộ + Email OTP khi không dùng Entra.'
           },
           {
             nodeId: 'internal-web-apps',
             linkType: 'App-Level Proxy (HTTPS / ERP)',
             direction: 'Một chiều có kiểm soát (Gateway → Web/ERP)',
-            description: 'Chuyển tiếp lưu lượng ứng dụng Web nội bộ cho cả người dùng Agent lẫn Agentless.'
+            description: 'Chuyển tiếp ứng dụng Web cho cả Agent lẫn Agentless.'
           },
           {
             nodeId: 'internal-rdp-ssh',
             linkType: 'Non-Web Micro-Tunnel (RDP / SSH)',
             direction: 'Chỉ cấp cho ZTNA Agent + Health Xanh',
-            description: 'Cấp kết nối trực tiếp tới đúng máy chủ quản trị/ERP qua cổng RDP/SSH/DB mà không mở VLAN.'
+            description: 'Cấp quyền đúng cổng RDP/SSH/DB mà không mở cả VLAN.'
           }
         ],
         shortDescription:
-          'ZTNA Gateway là cầu nối bảo mật đứng bên trong doanh nghiệp — mở Outbound 443 ra Sophos Cloud PoP nên tường lửa không phải mở bất kỳ cổng Inbound nào, hỗ trợ chạy trên VMware ESXi, Hyper-V, Cloud hoặc tích hợp ngay trên Sophos Firewall.',
+          'Cầu nối nội bộ Outbound 443 (0 cổng Inbound), chạy trên VM hoặc Sophos Firewall.',
         highlights: [
-          'Kiến trúc Outbound-only (cổng 443): triệt tiêu bề mặt tấn công cổng VPN/DNAT truyền thống.',
-          'Triển khai linh hoạt: máy ảo gọn nhẹ (ESXi / Hyper-V / AWS / Azure) hoặc bật trực tiếp trên Sophos Firewall (v19.5 MR3+ / v20+).',
-          'Hỗ trợ xác thực trực tiếp Active Directory tại chỗ (ZTNA 2.1+) cho tổ chức chưa đưa danh tính lên Entra ID.'
+          'Outbound-only 443: Loại bỏ 100% việc mở port hay DNAT ngoài biên.',
+          'Triển khai linh hoạt: Máy ảo ESXi/Hyper-V/Cloud hoặc Firewall (v19.5 MR3+).',
+          'Direct AD IdP (ZTNA 2.1+): Xác thực AD nội bộ khi chưa dùng Entra ID.'
         ]
       },
       {
@@ -768,33 +771,33 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-corporate', 'zone-fusion', 'zone-ztna'],
         relatedNodeIds: ['sophos-fusion', 'ztna-gateway'],
         relatedConnectionIds: ['conn-ad-sync', 'conn-gateway-ad'],
-        deviceType: 'Hệ thống Thư mục & Định danh Nội bộ (On-Premises Microsoft Active Directory Domain Controller)',
+        deviceType: 'On-Premises Active Directory Domain Controller',
         deploymentLocation:
-          'Bên trong mạng doanh nghiệp (Corporate Network), kết nối nội bộ với ZTNA Gateway và đồng bộ nhóm bảo mật lên Sophos Fusion qua công cụ AD Sync (hoặc lên Entra ID qua Microsoft Entra Connect).',
+          'Bên trong mạng nội bộ; đồng bộ Security Group lên Fusion qua AD Sync.',
         role:
-          'Cung cấp nguồn danh tính người dùng và Security Group nội bộ cho doanh nghiệp vận hành On-Premises AD — vừa dùng được qua mô hình Hybrid (AD → Entra Connect → Entra ID), vừa hỗ trợ làm IdP trực tiếp từ bản ZTNA 2.1+ kèm MFA Email OTP / Captcha.',
+          'Cung cấp danh tính & nhóm quyền qua Hybrid Entra Connect hoặc Direct AD IdP.',
         protectsOrMonitors:
-          'Lưu ý kỹ thuật khi triển khai: hỗ trợ mô hình Single-Domain trong Forest, yêu cầu gán người dùng vào Security/Distribution Group chuẩn (AD Sync không đọc Primary Group mặc định).',
+          'Lưu ý triển khai: Hỗ trợ Single-Domain; AD Sync đọc Security Group chuẩn (không đọc Primary Group).',
         connectedComponents: [
           {
             nodeId: 'sophos-fusion',
             linkType: 'Sophos AD Sync Tool',
             direction: 'Đồng bộ Nhóm (AD → Sophos Fusion)',
-            description: 'Đồng bộ danh sách User và Security Group nội bộ (không nhận Primary Group) lên chính sách ZTNA.'
+            description: 'Đồng bộ User & Security Group lên chính sách ZTNA.'
           },
           {
             nodeId: 'ztna-gateway',
             linkType: 'On-Premises Identity Provider (ZTNA 2.1+)',
             direction: 'Xác thực Trực tiếp (Gateway ↔ DC)',
-            description: 'Xác thực đăng nhập trực tiếp với AD nội bộ kèm Email OTP khi doanh nghiệp chưa dùng Entra ID.'
+            description: 'Xác thực trực tiếp AD tại chỗ kèm Email OTP qua Gateway.'
           }
         ],
         shortDescription:
-          'Active Directory tại chỗ hoạt động trơn tru với Sophos ZTNA theo cả 2 lộ trình: đồng bộ Hybrid lên Microsoft Entra ID qua Entra Connect, hoặc cấu hình On-Prem AD làm IdP trực tiếp từ bản ZTNA 2.1+ mà không bắt buộc phải có Entra ID.',
+          'Tích hợp Active Directory tại chỗ qua Hybrid Entra ID hoặc Direct AD IdP (2.1+).',
         highlights: [
-          'Hỗ trợ Direct On-Premises AD IdP (ZTNA 2.1+ / Sophos Firewall v19.5 MR3+): dùng tài khoản Domain Controller nội bộ + Email OTP.',
-          'Công cụ AD Sync đồng bộ gọn nhẹ nhóm Security Group lên Sophos Fusion để phân quyền ứng dụng.',
-          'Lưu ý thiết kế thực tế: áp dụng mô hình Single-Domain và đảm bảo User là thành viên của Security Group (không dùng chỉ mỗi Primary Group).'
+          'Direct AD IdP (ZTNA 2.1+ / SFOS v19.5 MR3+): Xác thực DC nội bộ + Email OTP.',
+          'Công cụ AD Sync: Đồng bộ nhóm quyền AD lên Sophos Fusion tự động.',
+          'Điều kiện kỹ thuật: Mô hình Single-Domain và gán User vào Security Group.'
         ]
       },
       {
@@ -814,27 +817,27 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-corporate', 'zone-ztna'],
         relatedNodeIds: ['ztna-gateway'],
         relatedConnectionIds: ['conn-gateway-web'],
-        deviceType: 'Ứng dụng Web, ERP, CRM & Cổng Nội bộ (HTTPS App-Level Resources)',
+        deviceType: 'Ứng dụng Web / ERP / CRM Nội bộ (HTTPS)',
         deploymentLocation:
-          'Phân vùng máy chủ ứng dụng nội bộ phía sau ZTNA Gateway (On-Premises Data Center hoặc Private Cloud AWS/Azure/GCP).',
+          'Data Center hoặc Private Cloud phía sau ZTNA Gateway.',
         role:
-          'Cung cấp các ứng dụng Web nghiệp vụ thiết yếu (ERP Web, cổng nhân sự HRM, hệ thống kế toán, wiki nội bộ) qua kết nối App-Level được proxy cục bộ từ ZTNA Gateway.',
+          'Phục vụ cổng Web, ERP, HRM nội bộ qua reverse proxy theo từng FQDN.',
         protectsOrMonitors:
-          'Ẩn hoàn toàn khỏi Internet (không cần NAT port 443 tại Firewall biên), chỉ nhận lưu lượng nội bộ xuất phát từ ZTNA Gateway đã qua kiểm tra Entra ID / AD và chính sách nhóm.',
+          'Không mở NAT 443 ngoài biên; chỉ tiếp nhận phiên đã qua Entra ID / AD.',
         connectedComponents: [
           {
             nodeId: 'ztna-gateway',
             linkType: 'Local HTTPS Reverse Proxy (App-Level)',
             direction: 'Gateway → Web / ERP Portal',
-            description: 'Hỗ trợ phục vụ cho cả nhân sự dùng ZTNA Agent và nhà thầu/BYOD qua Protected Browser.'
+            description: 'Proxy cho cả ZTNA Agent và Protected Browser (BYOD).'
           }
         ],
         shortDescription:
-          'Nhóm ứng dụng Web/HTTPS nội bộ có thể được công bố an toàn qua ZTNA cho cả máy nhân viên cài Agent lẫn thiết bị BYOD/nhà thầu không cài Agent — thay thế hoàn toàn việc mở NAT port công khai trên Firewall.',
+          'Công bố ứng dụng Web nội bộ cho cả Agent lẫn BYOD mà không mở port NAT.',
         highlights: [
-          'Hỗ trợ đồng thời cả hai chế độ Agent-based và Agentless (Protected Browser) trên cùng tài nguyên Web.',
-          'Không cần mở cổng 80/443 trên Firewall biên ra ngoài Internet.',
-          'Phân quyền chi tiết từng URL/ứng dụng theo từng Security Group trên Entra ID hoặc Active Directory.'
+          'Hỗ trợ 2 chế độ: Dùng chung cho Agent-based và Agentless Browser.',
+          'Ẩn hoàn toàn Web Server: Không mở cổng 80/443 trên Firewall biên.',
+          'Phân quyền chi tiết: Gán đúng từng URL/App theo nhóm Entra ID hoặc AD.'
         ]
       },
       {
@@ -854,27 +857,27 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-corporate', 'zone-ztna'],
         relatedNodeIds: ['ztna-gateway'],
         relatedConnectionIds: ['conn-gateway-rdp'],
-        deviceType: 'Hệ thống Quản trị, Máy chủ Cơ sở Dữ liệu & Phần mềm Phi-Web (TCP / RDP / SSH / SMB)',
+        deviceType: 'Máy chủ Quản trị & Database (RDP / SSH / TCP)',
         deploymentLocation:
-          'Phân vùng máy chủ lõi nhạy cảm bên trong Corporate Network — tuyệt đối không mở cổng RDP (3389), SSH (22) hay SQL ra Internet.',
+          'Vùng máy chủ lõi trong Corporate Network (cấm mở RDP/SSH ra Internet).',
         role:
-          'Phục vụ kỹ sư IT quản trị máy chủ (RDP/SSH), truy vấn cơ sở dữ liệu hoặc phần mềm client–server chuyên dụng — chỉ cho phép truy cập qua ZTNA Agent (không hỗ trợ Agentless) khi Device Health đạt trạng thái Xanh.',
+          'Phục vụ quản trị RDP/SSH, Database và app client–server chỉ qua ZTNA Agent.',
         protectsOrMonitors:
-          'Chặt chẽ ở cấp giao thức và ứng dụng: chỉ mở đúng cặp IP/cổng của máy chủ được phân quyền cho nhóm quản trị, chặn hoàn toàn di chuyển ngang sang các máy chủ khác và tự ngắt ngay nếu máy trạm từ xa đổi Đỏ.',
+          'Khóa chặt cấp cổng + IP đích; chặn BYOD/Agentless và tự ngắt khi Health Đỏ.',
         connectedComponents: [
           {
             nodeId: 'ztna-gateway',
             linkType: 'Non-Web TCP Micro-Tunnel',
             direction: 'Gateway → Đúng Cổng RDP / SSH / DB',
-            description: 'Chỉ cho phép kết nối xuất phát từ máy đã cài Sophos ZTNA Agent và đạt Device Health Xanh.'
+            description: 'Bắt buộc ZTNA Agent + Security Heartbeat™ Xanh.'
           }
         ],
         shortDescription:
-          'Các hệ thống trọng yếu dùng giao thức phi-Web (RDP, SSH, phần mềm ERP Client, Database) được khóa chặt nhất: bắt buộc phải có Sophos ZTNA Agent + Device Health Xanh và không mở dải mạng LAN phẳng như VPN cũ.',
+          'Bảo vệ máy chủ RDP/SSH/DB: chỉ cho phép ZTNA Agent + Health Xanh, không mở LAN.',
         highlights: [
-          'Thay thế hoàn toàn Remote VPN cho tác vụ quản trị RDP / SSH — loại bỏ rủi ro mở cổng 3389/22 hay dò quét mạng nội bộ.',
-          'Yêu cầu bắt buộc ZTNA Agent + Security Heartbeat™ Xanh; máy BYOD không cài Agent không thể chạm tới vùng máy chủ này.',
-          'Ngắt phiên quản trị lập tức nếu phát hiện rủi ro mã độc phát sinh trên máy kỹ sư.'
+          'Thay thế VPN quản trị: Loại bỏ rủi ro mở cổng 3389/22 hay quét LAN.',
+          'Agent-Only + Health Xanh: Chặn tuyệt đối thiết bị BYOD không Agent.',
+          'Ngắt phiên tức thì: Thu hồi đường hầm ngay nếu máy quản trị báo Đỏ.'
         ]
       }
     ],

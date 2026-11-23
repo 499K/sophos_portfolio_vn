@@ -653,16 +653,16 @@ window.SP = window.SP || {};
     var isDefaultFlowView = !runtime.selectedNodeId && (!runtime.activeStoryStep || runtime.activeStoryStep === 'all');
 
     if (Array.isArray(flow.onlyInSimStates) && flow.onlyInSimStates.length) {
-      if (!isDefaultFlowView || !activeSimId || flow.onlyInSimStates.indexOf(activeSimId) === -1) {
+      if (runtime.selectedNodeId || !activeSimId || flow.onlyInSimStates.indexOf(activeSimId) === -1) {
         return false;
       }
     }
     if (Array.isArray(flow.excludeInSimStates) && flow.excludeInSimStates.length) {
-      if (isDefaultFlowView && activeSimId && flow.excludeInSimStates.indexOf(activeSimId) !== -1) {
+      if (!runtime.selectedNodeId && activeSimId && flow.excludeInSimStates.indexOf(activeSimId) !== -1) {
         return false;
       }
     }
-    if (simObj && simObj.connStates && isDefaultFlowView) {
+    if (simObj && simObj.connStates && !runtime.selectedNodeId) {
       for (var bc = 0; bc < connIds.length; bc++) {
         if (simObj.connStates[connIds[bc]] === 'blocked') {
           return false;
@@ -1405,8 +1405,9 @@ window.SP = window.SP || {};
   function applyBadgeConfig(entry, cfg, stateId) {
     if (!entry || !cfg) return;
     var text = cfg.text != null ? String(cfg.text) : (entry.defaultCfg ? entry.defaultCfg.text : '');
-    var minW = entry.connId === 'conn-heartbeat' ? 280 : 140;
-    var pbw = Math.max(minW, Math.min(310, Math.ceil(text.length * 5.65 + 34)));
+    var connMeta = runtime.connById ? runtime.connById[entry.connId] : null;
+    var minW = (connMeta && Number(connMeta.minBadgeWidth)) || (entry.connId === 'conn-heartbeat' ? 280 : 140);
+    var pbw = Math.max(minW, Math.min(320, Math.ceil(text.length * 5.65 + 34)));
     if (pbw % 2 !== 0) pbw += 1;
     var halfPbw = pbw / 2;
 
@@ -1656,7 +1657,7 @@ window.SP = window.SP || {};
       var connEl = runtime.connElsById[c.id];
       if (!connEl) continue;
 
-      var simConnState = (cVis && !selectedId && !stepConnSet && !stepNodeSet) ? (connStates[c.id] || null) : null;
+      var simConnState = (cVis && !selectedId) ? (connStates[c.id] || null) : null;
       var cState = 'idle';
       if (selectedId) {
         cState = (c.from === selectedId || c.to === selectedId || Boolean(relatedConnSet[c.id])) ? 'selected' : 'dimmed';
@@ -1722,14 +1723,16 @@ window.SP = window.SP || {};
         for (var az = 0; az < activeStep.zoneIds.length; az++) {
           var azId = activeStep.zoneIds[az];
           coverageSet[azId] = true;
-          zoneModeByZone[azId] = stepCovMode;
+          var simAzMode = zoneStates[azId];
+          zoneModeByZone[azId] = (simAzMode && simAzMode !== 'protected') ? simAzMode : (stepCovMode || simAzMode);
         }
       } else if (stepNodeSet) {
         for (var zn = 0; zn < nodes.length; zn++) {
           var stepNode = nodes[zn];
           if (stepNode && stepNodeSet[stepNode.id] && isNodeVisible(stepNode) && stepNode.zoneId) {
             coverageSet[stepNode.zoneId] = true;
-            zoneModeByZone[stepNode.zoneId] = stepCovMode;
+            var simStepNodeMode = zoneStates[stepNode.zoneId];
+            zoneModeByZone[stepNode.zoneId] = (simStepNodeMode && simStepNodeMode !== 'protected') ? simStepNodeMode : (stepCovMode || simStepNodeMode);
           }
         }
       }

@@ -330,12 +330,6 @@ body.sp-presentation-mode .sp-net3d-stage-card {
   opacity: 0.28;
 }
 
-.sp-net3d-workspace.is-model-secops .sp-iso-zone.is-dimmed,
-.sp-net3d-workspace.is-model-secops .sp-iso-conn.is-dimmed,
-.sp-net3d-workspace.is-model-secops .sp-iso-node.is-dimmed {
-  opacity: 0.22;
-}
-
 .sp-iso-zone.is-protected .sp-iso-zone-bg {
   fill: #DBEAFE;
   fill-opacity: 0.56;
@@ -687,54 +681,6 @@ body.sp-presentation-mode .sp-net3d-stage-card {
   background: #92400E;
   border-color: #1F1E1B;
   color: #FEF3C7;
-}
-
-.sp-net3d-story-btn[data-story-step="step-1-ep"].is-active {
-  background: #2563EB;
-  border-color: #1F1E1B;
-  color: #FFFFFF;
-}
-
-.sp-net3d-story-btn[data-story-step="step-2-edr"].is-active {
-  background: #0284C7;
-  border-color: #1F1E1B;
-  color: #FFFFFF;
-}
-
-.sp-net3d-story-btn[data-story-step="step-3-xdr"].is-active {
-  background: #6D28D9;
-  border-color: #1F1E1B;
-  color: #F5F3FF;
-}
-
-.sp-net3d-story-btn[data-story-step="step-4-mdr"].is-active {
-  background: #0F766E;
-  border-color: #1F1E1B;
-  color: #ECFDF5;
-}
-
-.sp-net3d-story-btn[data-story-step="flow-fusion"].is-active {
-  background: #4F46E5;
-  border-color: #1F1E1B;
-  color: #EEF2FF;
-}
-
-.sp-net3d-story-btn[data-story-step="flow-user-server"].is-active {
-  background: #0284C7;
-  border-color: #1F1E1B;
-  color: #FFFFFF;
-}
-
-.sp-net3d-story-btn[data-story-step="flow-heartbeat"].is-active {
-  background: #059669;
-  border-color: #1F1E1B;
-  color: #ECFDF5;
-}
-
-.sp-net3d-story-btn[data-story-step="flow-edr-rca"].is-active {
-  background: #005BC8;
-  border-color: #1F1E1B;
-  color: #FFFFFF;
 }
 
 /* Docked Stage Footer: Traffic Legend & Hint */
@@ -1549,24 +1495,6 @@ body.sp-presentation-mode .sp-net3d-inspector {
   margin-bottom: 7px;
 }
 
-.sp-net3d-story-card.is-step-step-1-ep .sp-net3d-story-chapter {
-  background: #EFF6FF;
-  border-color: #BFDBFE;
-  color: #1D4ED8;
-}
-
-.sp-net3d-story-card.is-step-step-2-edr .sp-net3d-story-chapter {
-  background: #E0F2FE;
-  border-color: #BAE6FD;
-  color: #0369A1;
-}
-
-.sp-net3d-story-card.is-step-step-3-xdr .sp-net3d-story-chapter {
-  background: #F5F3FF;
-  border-color: #DDD6FE;
-  color: #6D28D9;
-}
-
 .sp-net3d-story-headline {
   margin: 0 0 10px;
   font-size: 15.5px;
@@ -1762,40 +1690,43 @@ body.sp-presentation-mode .sp-net3d-inspector {
   fill: #0284C7;
 }
 
-.sp-iso-node[data-node-id="secops-mdr"]:hover .sp-iso-node-ring,
-.sp-iso-node[data-node-id="secops-mdr"].is-hovered .sp-iso-node-ring,
-.sp-iso-node[data-node-id="secops-mdr"].is-selected .sp-iso-node-ring {
-  stroke: #0F766E;
+.sp-iso-conn[data-kind="sdwan"].is-selected .sp-iso-conn-line {
+  stroke: #0284C7;
+  stroke-width: 3.2;
 }
 
-.sp-iso-node[data-node-id="secops-mdr"].is-selected .sp-iso-plaque-card,
-.sp-iso-node[data-node-id="secops-mdr"]:hover .sp-iso-plaque-card {
-  fill: #ECFDF5;
-  stroke: #0F766E;
+.sp-iso-conn[data-kind="sdwan"].is-selected .sp-iso-conn-arrow {
+  fill: #0284C7;
 }
 
-.sp-iso-node[data-node-id="secops-xdr"]:hover .sp-iso-node-ring,
-.sp-iso-node[data-node-id="secops-xdr"].is-hovered .sp-iso-node-ring,
-.sp-iso-node[data-node-id="secops-xdr"].is-selected .sp-iso-node-ring,
-.sp-iso-node[data-node-id="secops-ecosystem"].is-selected .sp-iso-node-ring,
+.sp-iso-conn[data-kind="vpn"].is-selected .sp-iso-conn-line {
+  stroke: #2563EB;
+  stroke-width: 3.2;
+}
+
+.sp-iso-conn[data-kind="vpn"].is-selected .sp-iso-conn-arrow {
+  fill: #2563EB;
+}
+
+.sp-iso-conn[data-kind="guard"].is-selected .sp-iso-conn-line {
+  stroke: #0F766E;
+  stroke-width: 3.1;
+}
+
+.sp-iso-conn[data-kind="guard"].is-selected .sp-iso-conn-arrow {
+  fill: #0F766E;
+}
+
 .sp-iso-node[data-node-id="sophos-fusion"]:hover .sp-iso-node-ring,
 .sp-iso-node[data-node-id="sophos-fusion"].is-hovered .sp-iso-node-ring,
 .sp-iso-node[data-node-id="sophos-fusion"].is-selected .sp-iso-node-ring {
   stroke: #4F46E5;
 }
 
-.sp-iso-node[data-node-id="secops-xdr"].is-selected .sp-iso-plaque-card,
-.sp-iso-node[data-node-id="secops-xdr"]:hover .sp-iso-plaque-card,
-.sp-iso-node[data-node-id="secops-ecosystem"].is-selected .sp-iso-plaque-card,
 .sp-iso-node[data-node-id="sophos-fusion"].is-selected .sp-iso-plaque-card,
 .sp-iso-node[data-node-id="sophos-fusion"]:hover .sp-iso-plaque-card {
   fill: #EEF2FF;
   stroke: #4F46E5;
-}
-
-.sp-iso-node[data-node-id="dc-servers"].is-selected .sp-iso-node-ring,
-.sp-iso-node[data-node-id="cloud-servers"].is-selected .sp-iso-node-ring {
-  stroke: #0F766E;
 }
 
 .sp-iso-node[data-node-id="wan-threats"].is-selected .sp-iso-node-ring,
@@ -1830,12 +1761,12 @@ body.sp-presentation-mode .sp-net3d-inspector {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3.5px 8.5px;
+  padding: 3px 7.5px;
   border-radius: 7px;
   border: 1px solid #D5CEC0;
   background: #FAF8F2;
   color: #3F3B34;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   line-height: 1.25;
   white-space: nowrap;
@@ -2170,43 +2101,9 @@ body.sp-presentation-mode .sp-net3d-inspector {
   box-shadow: 0 4px 20px rgba(217, 119, 6, 0.10);
 }
 
-.sp-net3d-workspace.is-hb-yellow .sp-iso-conn[data-conn-id="conn-heartbeat"] .sp-iso-conn-line {
-  stroke: #D97706;
-  stroke-width: 3.2;
-}
-
-.sp-net3d-workspace.is-hb-yellow .sp-iso-conn[data-conn-id="conn-heartbeat"] .sp-iso-conn-arrow {
-  fill: #D97706;
-}
-
 .sp-net3d-workspace.is-hb-red .sp-net3d-stage-card {
   border-color: #EF4444;
   box-shadow: 0 4px 24px rgba(220, 38, 38, 0.14);
-}
-
-.sp-net3d-workspace.is-hb-red .sp-iso-conn[data-conn-id="conn-heartbeat"] .sp-iso-conn-line {
-  stroke: #DC2626;
-  stroke-width: 3.4;
-}
-
-.sp-net3d-workspace.is-hb-red .sp-iso-conn[data-conn-id="conn-heartbeat"] .sp-iso-conn-arrow {
-  fill: #DC2626;
-}
-
-.sp-net3d-workspace.is-hb-red .sp-iso-conn[data-conn-id="conn-auto-isolate"] .sp-iso-conn-line,
-.sp-net3d-workspace.is-hb-red .sp-iso-conn[data-conn-id="conn-lateral-guard"] .sp-iso-conn-line {
-  stroke-width: 3.4;
-}
-
-.sp-net3d-workspace.is-hb-red .sp-iso-zone[data-zone-id="zone-servers"].is-protected .sp-iso-zone-bg {
-  fill: #CCFBF1;
-  fill-opacity: 0.62;
-  stroke: #0F766E;
-  stroke-width: 2.2;
-}
-
-.sp-net3d-workspace.is-hb-red .sp-iso-zone[data-zone-id="zone-servers"].is-protected .sp-iso-zone-tag {
-  fill: #0F766E;
 }
 
 body.sp-presentation-mode .sp-net3d-model-bar {

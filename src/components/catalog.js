@@ -317,9 +317,6 @@ window.SP = window.SP || {};
             '<button type="button" class="sp-btn sp-btn-primary sp-btn-sm sp-card-detail-btn" data-card-action="detail" data-product-id="' + esc(p.id) + '">' +
               'Chi tiết' +
             '</button>' +
-            '<button type="button" class="sp-btn sp-btn-ghost sp-btn-sm" data-card-action="edit" data-product-id="' + esc(p.id) + '">' +
-              'Sửa' +
-            '</button>' +
           '</div>' +
         '</article>';
     }
@@ -458,16 +455,6 @@ window.SP = window.SP || {};
         return;
       }
 
-      // Open Studio New
-      if (e.target.closest('[data-catalog-action="add-new"]')) {
-        if (typeof cb.onOpenStudioNew === 'function') {
-          cb.onOpenStudioNew();
-        } else if (SP.Studio && typeof SP.Studio.open === 'function') {
-          SP.Studio.open(null, state, {});
-        }
-        return;
-      }
-
       // Reset all filters
       if (e.target.closest('[data-catalog-action="reset-filters"]')) {
         _localFilter.searchQuery = '';
@@ -491,7 +478,7 @@ window.SP = window.SP || {};
         return;
       }
 
-      // Card detail / edit / header click
+      // Card detail / header click
       var cardAct = e.target.closest('[data-card-action]');
       if (cardAct) {
         var act = cardAct.getAttribute('data-card-action');
@@ -503,12 +490,6 @@ window.SP = window.SP || {};
             cb.onSelectProduct(prod);
           } else if (SP.Drawer) {
             SP.Drawer.openProduct(prod, state, {});
-          }
-        } else if (act === 'edit') {
-          if (typeof cb.onEditProduct === 'function') {
-            cb.onEditProduct(prod);
-          } else if (SP.Studio) {
-            SP.Studio.open(prod, state, {});
           }
         }
         return;
@@ -1039,9 +1020,6 @@ window.SP = window.SP || {};
                 '<input type="search" class="sp-catalog-search" value="' + esc(_localFilter.searchQuery) + '" placeholder="Tìm kiếm giải pháp, tính năng, bài toán (vd: ransomware, AI, ZTNA, SIEM)..." aria-label="Tìm kiếm sản phẩm Sophos">' +
                 '<button type="button" class="sp-search-clear" style="display:' + (_localFilter.searchQuery ? 'inline-flex' : 'none') + '" aria-label="Xóa tìm kiếm">✕</button>' +
               '</div>' +
-              '<button type="button" class="sp-btn sp-btn-primary" data-catalog-action="add-new">' +
-                '<span>+ Thêm sản phẩm mới</span>' +
-              '</button>' +
             '</div>' +
 
             '<div class="sp-filter-row">' +
