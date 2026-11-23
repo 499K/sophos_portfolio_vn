@@ -29,3 +29,12 @@
 - Kiểm tra `git status` và chỉ `git add` đúng các tệp thuộc phạm vi thay đổi của nhiệm vụ hiện tại (**không** dùng `git add -A` hay `git add .` bừa bãi để tránh gom nhầm tệp rác hoặc thay đổi chưa liên quan).
 - Viết commit message ngắn gọn, rõ ý theo chuẩn **Conventional Commits** (`feat(...): ...`, `fix(...): ...`, `docs(...): ...`, `refactor(...): ...`, `chore(...): ...`).
 - **Không tự ý** chạy `git push`, `git tag`, `git commit --amend`, hoặc các lệnh ghi đè lịch sử (`reset --hard`, `push --force`) trừ khi người dùng yêu cầu rõ ràng.
+
+## Quy ước phối hợp đa Agent (`/teamwork` / Swarm)
+
+Áp dụng khi thực hiện từ 2 đầu việc độc lập trở lên song song trong cùng một phiên làm việc:
+
+- **Cô lập workspace**: Mỗi worker có chỉnh sửa mã nguồn phải chạy trên workspace riêng (`share` hoặc `branch`) và được phân rõ phạm vi tệp phụ trách (tránh để 2 worker cùng sửa `src/styles/base.css`, `src/styles/network3d.css` hoặc `index.html`).
+- **Tránh xung đột tệp dùng chung**: Các worker con chỉ chỉnh sửa mã nguồn/dữ liệu thuộc phần được giao — **không** tự chạy `scripts/build_offline.py` để ghi đè `dist/Sophos-Portfolio-VN-Offline.html` và **không** tự chỉnh `README.md`, `CHANGELOG.md` hay tạo commit cuối.
+- **Chốt tập trung tại Coordinator**: Sau khi hợp nhất (merge) toàn bộ thay đổi của các worker về nhánh chính, Coordinator mới thực hiện 1 lần duy nhất toàn bộ quy trình ở mục trên (`build_offline.py` → `validate.py` → cập nhật `README.md` & `CHANGELOG.md` → `git commit`).
+
