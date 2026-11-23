@@ -648,6 +648,28 @@ window.SP = window.SP || {};
       if (!conn || !isConnectionVisible(conn)) return false;
     }
 
+    var simObj = getActiveSimulatorStateObj();
+    var activeSimId = simObj ? simObj.id : null;
+    var isDefaultFlowView = !runtime.selectedNodeId && (!runtime.activeStoryStep || runtime.activeStoryStep === 'all');
+
+    if (Array.isArray(flow.onlyInSimStates) && flow.onlyInSimStates.length) {
+      if (!isDefaultFlowView || !activeSimId || flow.onlyInSimStates.indexOf(activeSimId) === -1) {
+        return false;
+      }
+    }
+    if (Array.isArray(flow.excludeInSimStates) && flow.excludeInSimStates.length) {
+      if (isDefaultFlowView && activeSimId && flow.excludeInSimStates.indexOf(activeSimId) !== -1) {
+        return false;
+      }
+    }
+    if (simObj && simObj.connStates && isDefaultFlowView) {
+      for (var bc = 0; bc < connIds.length; bc++) {
+        if (simObj.connStates[connIds[bc]] === 'blocked') {
+          return false;
+        }
+      }
+    }
+
     if (!runtime.selectedNodeId && runtime.activeStoryStep && runtime.activeStoryStep !== 'all') {
       var step = runtime.storyStepById[runtime.activeStoryStep];
       if (step && Array.isArray(step.flowIds)) {
@@ -661,11 +683,9 @@ window.SP = window.SP || {};
       }
     }
 
-    var simObj = getActiveSimulatorStateObj();
     if (
       simObj &&
-      !runtime.selectedNodeId &&
-      (!runtime.activeStoryStep || runtime.activeStoryStep === 'all') &&
+      isDefaultFlowView &&
       simObj.id !== (runtime.simulator && runtime.simulator.defaultState)
     ) {
       if (Array.isArray(simObj.highlightFlowIds) && simObj.highlightFlowIds.length) {
@@ -1443,6 +1463,16 @@ window.SP = window.SP || {};
       } else if (entry.isOverridden && entry.defaultCfg) {
         applyBadgeConfig(entry, entry.defaultCfg, stateId);
         entry.isOverridden = false;
+      } else {
+        var nextStateAttr = stateId || '';
+        if (entry.groupEl) {
+          entry.groupEl.setAttribute('data-sim-state', nextStateAttr);
+          entry.groupEl.setAttribute('data-hb-state', nextStateAttr);
+        }
+        if (entry.attrEl) {
+          entry.attrEl.setAttribute('data-sim-state', nextStateAttr);
+          entry.attrEl.setAttribute('data-hb-state', nextStateAttr);
+        }
       }
     }
   }
@@ -1512,6 +1542,7 @@ window.SP = window.SP || {};
     var simConnSet = null;
     var simZoneSet = null;
     var nodeStates = (activeSimObj && activeSimObj.nodeStates) || {};
+    var connStates = (activeSimObj && activeSimObj.connStates) || {};
     var zoneStates = (activeSimObj && activeSimObj.zoneStates) || {};
     var hasSimHighlight = Boolean(
       activeSimObj &&
@@ -1625,6 +1656,7 @@ window.SP = window.SP || {};
       var connEl = runtime.connElsById[c.id];
       if (!connEl) continue;
 
+      var simConnState = (cVis && !selectedId && !stepConnSet && !stepNodeSet) ? (connStates[c.id] || null) : null;
       var cState = 'idle';
       if (selectedId) {
         cState = (c.from === selectedId || c.to === selectedId || Boolean(relatedConnSet[c.id])) ? 'selected' : 'dimmed';
@@ -1647,6 +1679,11 @@ window.SP = window.SP || {};
       setClass(connEl, 'is-hidden', !cVis);
       setClass(connEl, 'is-selected', cVis && cState === 'selected');
       setClass(connEl, 'is-dimmed', cVis && cState === 'dimmed');
+      setClass(connEl, 'is-conn-alert', simConnState === 'alert');
+      setClass(connEl, 'is-conn-blocked', simConnState === 'blocked');
+      setClass(connEl, 'is-conn-warning', simConnState === 'warning');
+      setClass(connEl, 'is-conn-protected', simConnState === 'protected');
+      setClass(connEl, 'is-conn-rescue', simConnState === 'rescue');
     }
 
     // Unified metadata-driven zone states
@@ -1715,6 +1752,7 @@ window.SP = window.SP || {};
       var isCov = Boolean(coverageSet[zoneId]);
       var zMode = isCov ? (zoneModeByZone[zoneId] || '') : '';
       setClass(zEl, 'is-protected', zMode === 'protected');
+      setClass(zEl, 'is-quarantined', zMode === 'quarantined');
       setClass(zEl, 'is-monitored', zMode === 'monitored');
       setClass(zEl, 'is-ztna', zMode === 'ztna');
       setClass(zEl, 'is-dimmed', (hasZoneSelectionFocus && !isCov) || zMode === 'dimmed');
@@ -1742,10 +1780,13 @@ window.SP = window.SP || {};
       var speed = typeof item.flow.speed === 'number' ? item.flow.speed : 0.28;
       var u = (runtime.flowClockSec * speed + item.offset) % 1;
       if (u < 0) u += 1;
+      var sampleU = item.flow.reverse ? (1 - u) : u;
+      if (sampleU < 0) sampleU = 0;
+      if (sampleU > 1) sampleU = 1;
 
       var segIdx = item.ranges.length - 1;
       for (var s = 0; s < item.ranges.length; s++) {
-        if (u <= item.ranges[s].end) {
+        if (sampleU <= item.ranges[s].end) {
           segIdx = s;
           break;
         }
@@ -1753,7 +1794,7 @@ window.SP = window.SP || {};
 
       var range = item.ranges[segIdx];
       var span = Math.max(0.0001, range.end - range.start);
-      var localT = Math.max(0, Math.min(1, (u - range.start) / span));
+      var localT = Math.max(0, Math.min(1, (sampleU - range.start) / span));
       var pt = Layout.samplePathAt(item.pathInfos[segIdx], localT);
       if (pt) {
         item.el.setAttribute('transform', 'translate(' + pt.x.toFixed(2) + ', ' + pt.y.toFixed(2) + ')');

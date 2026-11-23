@@ -1947,13 +1947,15 @@ body.sp-presentation-mode .sp-net3d-inspector {
 
 .sp-net3d-hb-card-toggles {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
+  max-width: 100%;
 }
 
 .sp-net3d-hb-card-toggles .sp-net3d-hb-btn {
-  padding: 2.5px 6.5px;
-  font-size: 10.5px;
+  padding: 2.5px 5.5px;
+  font-size: 10px;
 }
 
 .sp-net3d-hb-card-title {
@@ -2769,4 +2771,98 @@ body.sp-presentation-mode .sp-net3d-hb-sim {
 .sp-iso-node.is-protected .sp-iso-plaque-card {
   fill: #ECFDF5;
   stroke: #059669;
+}
+
+/* ---------- Generic Connection State, Block Barrier & Quarantine Zones ---------- */
+
+.sp-iso-conn-block-mark {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.sp-iso-conn.is-conn-blocked .sp-iso-conn-block-mark {
+  opacity: 1;
+}
+
+.sp-iso-conn.is-conn-blocked .sp-iso-conn-line,
+.sp-iso-conn.is-conn-blocked.is-selected .sp-iso-conn-line {
+  stroke: #DC2626;
+  stroke-width: 2.9;
+  stroke-dasharray: 8 6;
+}
+
+.sp-iso-conn.is-conn-blocked .sp-iso-conn-arrow,
+.sp-iso-conn.is-conn-blocked.is-selected .sp-iso-conn-arrow {
+  fill: #DC2626;
+}
+
+.sp-iso-conn.is-conn-alert .sp-iso-conn-line,
+.sp-iso-conn.is-conn-alert.is-selected .sp-iso-conn-line {
+  stroke: #DC2626;
+  stroke-width: 3.3;
+  stroke-dasharray: none;
+}
+
+.sp-iso-conn.is-conn-alert .sp-iso-conn-arrow,
+.sp-iso-conn.is-conn-alert.is-selected .sp-iso-conn-arrow {
+  fill: #DC2626;
+}
+
+.sp-iso-conn.is-conn-warning .sp-iso-conn-line,
+.sp-iso-conn.is-conn-warning.is-selected .sp-iso-conn-line {
+  stroke: #D97706;
+  stroke-width: 3.1;
+}
+
+.sp-iso-conn.is-conn-warning .sp-iso-conn-arrow,
+.sp-iso-conn.is-conn-warning.is-selected .sp-iso-conn-arrow {
+  fill: #D97706;
+}
+
+.sp-iso-conn.is-conn-protected .sp-iso-conn-line,
+.sp-iso-conn.is-conn-protected.is-selected .sp-iso-conn-line {
+  stroke: #059669;
+  stroke-width: 2.8;
+}
+
+.sp-iso-conn.is-conn-protected .sp-iso-conn-arrow,
+.sp-iso-conn.is-conn-protected.is-selected .sp-iso-conn-arrow {
+  fill: #059669;
+}
+
+.sp-iso-conn.is-conn-rescue .sp-iso-conn-line,
+.sp-iso-conn.is-conn-rescue.is-selected .sp-iso-conn-line {
+  stroke: #4F46E5;
+  stroke-width: 3.0;
+  stroke-dasharray: none;
+}
+
+.sp-iso-conn.is-conn-rescue .sp-iso-conn-arrow,
+.sp-iso-conn.is-conn-rescue.is-selected .sp-iso-conn-arrow {
+  fill: #4F46E5;
+}
+
+.sp-iso-zone.is-quarantined .sp-iso-zone-bg {
+  fill: #FEF2F2;
+  fill-opacity: 0.62;
+  stroke: #DC2626;
+  stroke-width: 2.2;
+  stroke-dasharray: 8 5;
+}
+
+.sp-iso-zone.is-quarantined .sp-iso-zone-tag {
+  fill: #991B1B;
+}
+
+.sp-net3d-workspace.is-sim-red .sp-iso-zone.is-protected .sp-iso-zone-bg {
+  fill: #ECFDF5;
+  fill-opacity: 0.62;
+  stroke: #059669;
+  stroke-width: 2.2;
+  stroke-dasharray: none;
+}
+
+.sp-net3d-workspace.is-sim-red .sp-iso-zone.is-protected .sp-iso-zone-tag {
+  fill: #065F46;
 }

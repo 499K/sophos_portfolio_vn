@@ -851,6 +851,7 @@ window.SP = window.SP || {};
     'story-step': { stroke: '#1D4ED8', width: 3.1, dash: '' },
     telemetry: { stroke: '#4F46E5', width: 2.4, dash: '' },
     heartbeat: { stroke: '#059669', width: 2.7, dash: '' },
+    guard: { stroke: '#0F766E', width: 2.3, dash: ' stroke-dasharray="6 4"' },
     response: { stroke: '#DC2626', width: 2.7, dash: ' stroke-dasharray="7 4.5"' },
     primary: { stroke: '#1F1E1B', width: 2.5, dash: '' }
   };
@@ -928,7 +929,7 @@ window.SP = window.SP || {};
       var halfPbw = pbw / 2;
       var pillStroke = strokeColor;
       var pillDot = strokeColor;
-      var pillTextFill = kind === 'heartbeat' ? '#065F46' : (kind === 'response' ? '#991B1B' : '#1E293B');
+      var pillTextFill = kind === 'heartbeat' ? '#065F46' : (kind === 'guard' ? '#0F766E' : (kind === 'response' ? '#991B1B' : '#1E293B'));
 
       parts.push(
         '<g class="sp-iso-span-badge sp-iso-conn-badge" data-badge-kind="' + esc(kind) + '" data-badge-conn-id="' + esc(conn.id) + '" transform="translate(' + ptx + ', ' + pty + ')">',
@@ -936,6 +937,18 @@ window.SP = window.SP || {};
         '<rect class="sp-iso-conn-badge-bg" x="' + (-halfPbw) + '" y="-13" width="' + pbw + '" height="25" rx="8" fill="#FFFFFF" stroke="' + pillStroke + '" stroke-width="1.5"/>',
         '<circle class="sp-iso-conn-badge-dot" cx="' + r2(-halfPbw + 12) + '" cy="-0.5" r="3.4" fill="' + pillDot + '" stroke="#1F1E1B" stroke-width="1"/>',
         '<text class="sp-iso-conn-badge-text" x="' + r2(-halfPbw + 21) + '" y="3" font-size="10" font-weight="700" fill="' + pillTextFill + '">' + esc(pillText) + '</text>',
+        '</g>'
+      );
+    }
+
+    if (Array.isArray(conn.blockPos) && conn.blockPos.length >= 2) {
+      var bx = r2(conn.blockPos[0]);
+      var by = r2(conn.blockPos[1]);
+      parts.push(
+        '<g class="sp-iso-conn-block-mark" data-block-conn-id="' + esc(conn.id) + '" transform="translate(' + bx + ', ' + by + ')" aria-hidden="true">' +
+        '<circle r="13" fill="#FFFFFF"/>' +
+        '<circle r="10.5" fill="#DC2626" stroke="#1F1E1B" stroke-width="1.6"/>' +
+        '<path d="M-4,-4 L4,4 M4,-4 L-4,4" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>' +
         '</g>'
       );
     }

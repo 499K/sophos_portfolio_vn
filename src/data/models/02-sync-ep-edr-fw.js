@@ -85,54 +85,82 @@ window.SP = window.SP || {};
       badge: 'VÀNG · NGHI NGỜ EDR',
       title: 'Nghi ngờ — Cảnh báo EDR & Siết Kiểm soát SD-WAN',
       statusSummary:
-        'Máy trạm Branch chạy script lạ làm Heartbeat™ chuyển VÀNG; IT điều tra RCA và siết kiểm soát SD-WAN.',
-      pillText: 'Security Heartbeat™: VÀNG (Điều tra EDR)',
+        'Máy trạm Branch có hành vi bất thường khiến Heartbeat™ chuyển VÀNG (chưa cô lập hoàn toàn) — IT kiểm tra theo 4 bước:',
+      pillText: '① Heartbeat™: VÀNG (Điều tra EDR)',
       sdwanPillText: 'Xstream SD-WAN · Giám sát Chặt',
       hoServerPillText: 'Heartbeat™ · HO Servers',
       actions: [
         {
-          component: 'Sophos Fusion',
-          text: 'Đẩy cảnh báo EDR VÀNG từ Branch lên Console, liên kết ngữ cảnh Firewall.'
+          component: '① Sophos Endpoint (Branch)',
+          text: 'Bật Adaptive Attack Protection, khóa chống gỡ Agent và báo Heartbeat™ VÀNG về Branch Firewall.'
         },
         {
-          component: 'Sophos Endpoint',
-          text: 'Bật Adaptive Attack Protection, khóa chống gỡ Agent trên máy nghi ngờ.'
+          component: '② Branch & HO Firewall (SD-WAN)',
+          text: 'Siết chính sách đường hầm Xstream SD-WAN với thiết bị VÀNG; giữ kết nối ứng dụng cần thiết để không gián đoạn.'
         },
         {
-          component: 'Sophos EDR',
-          text: 'Dựng cây Root Cause Analysis & chạy Live Discover rà soát toàn mạng.'
+          component: '③ Sophos Fusion (EDR · Live Discover)',
+          text: 'Dựng cây Root Cause Analysis (RCA) và chạy Live Discover rà soát xem script lạ có lan sang máy khác không.'
         },
         {
-          component: 'Sophos Firewall (Branch & HO)',
-          text: 'Siết chính sách đường hầm SD-WAN với thiết bị VÀNG trước khi vào HO.'
+          component: '④ Đánh giá Tự động · Phục hồi',
+          text: 'Nếu xác nhận an toàn, trạng thái tự về XANH; nếu tiến triển thành mã độc, lập tức kích hoạt Cô lập ĐỎ (< 1 giây).'
         }
       ]
     },
     red: {
       id: 'red',
-      badge: 'ĐỎ · CÔ LẬP TỰ ĐỘNG',
-      title: 'Nguy hiểm — Cô lập Branch & Bảo vệ HO Server Zone',
+      badge: 'ĐỎ · CÔ LẬP CHI NHÁNH',
+      title: 'Tự động Cô lập Máy nhiễm tại Chi nhánh — Khóa đường SD-WAN về HO',
       statusSummary:
-        'Phát hiện mã hóa tại Branch (máy chuyển ĐỎ): Branch Firewall cô lập tại chỗ, chặn lây lan qua SD-WAN, giữ HO an toàn.',
-      pillText: 'Heartbeat™: ĐỎ → Đã Cô lập Branch',
-      sdwanPillText: 'SD-WAN: Chặn Di chuyển Ngang → HO',
-      hoServerPillText: 'HO & Server Zone An Toàn',
+        'Cơ chế Synchronized Security phản ứng < 1 giây theo đúng 4 bước đánh số ①→④ trên sơ đồ, không cần IT thao tác tay:',
+      pillText: '① Heartbeat™ ĐỎ → Cô lập tại chỗ',
+      sdwanPillText: '② ✕ Khóa SD-WAN · Chặn sang HO',
+      hoServerPillText: '④ HO Server Zone An Toàn ✓',
       actions: [
         {
-          component: 'Sophos Fusion',
-          text: 'Ghi nhận hồ sơ sự cố Đỏ EDR + Firewall và mở kênh Live Response.'
+          component: '① Phát hiện & Báo Heartbeat™ ĐỎ (Branch Endpoint)',
+          text: 'CryptoGuard chặn mã hóa, rollback tệp sạch, phát tín hiệu Security Heartbeat™ ĐỎ (TLS 8347) về Branch Firewall và tự cô lập L2 với các máy sạch cùng LAN Chi nhánh.'
         },
         {
-          component: 'Sophos Endpoint (Branch)',
-          text: 'CryptoGuard chặn mã hóa, rollback tệp sạch và tự cô lập máy trạm.'
+          component: '② Khóa Xstream SD-WAN & WAN (Branch Firewall ✕)',
+          text: 'Nhận tín hiệu ĐỎ, Branch Firewall tự động cắt lưu lượng từ máy nhiễm ra Internet và khóa chặt đường hầm Xstream SD-WAN sang Trụ sở chính (rào chặn ✕ đỏ, dừng toàn bộ gói tin).'
         },
         {
-          component: 'Branch Firewall & SD-WAN',
-          text: 'Cắt ngay lưu lượng từ máy ĐỎ và khóa đường di chuyển ngang sang HO.'
+          component: '③ Vẫn mở Kênh Cứu hộ Cloud (Sophos Fusion · Live Response)',
+          text: 'Dù bị cắt khỏi LAN và SD-WAN, máy ĐỎ vẫn duy trì kênh quản trị mã hóa riêng lên Sophos Fusion để IT điều tra RCA và dọn sạch từ xa qua Live Response.'
         },
         {
-          component: 'HO Firewall & HO Server Zone',
-          text: 'Từ chối mọi phiên bất thường từ Branch; HO Users & Servers vẫn an toàn.'
+          component: '④ HO An toàn 100% & Tự khôi phục về XANH',
+          text: 'HO XGS Firewall, HO Users và HO Server Zone cách ly an toàn hoàn toàn. Khi mã độc được xử lý xong, Heartbeat™ tự quay về XANH và SD-WAN mở lại tự động.'
+        }
+      ]
+    },
+    'red-ho': {
+      id: 'red-ho',
+      badge: 'ĐỎ · CHẶN LÂY LAN HO',
+      title: 'Tự động Cô lập Máy nhiễm tại HO — Chặn Di chuyển Ngang sang Server Zone',
+      statusSummary:
+        'Khi một máy trạm trong Head Office chuyển ĐỎ, lớp L2 cùng mạng và tường lửa ISFW phối hợp phong tỏa tức thì theo 4 bước ①→④:',
+      pillText: '① Heartbeat™ ĐỎ (TLS 8347)',
+      sdwanPillText: '② ✕ Chặn Lây lan → Server',
+      hoServerPillText: '④ HO Server Zone An Toàn ✓',
+      actions: [
+        {
+          component: '① Báo Heartbeat™ ĐỎ (HO Users · TLS 8347)',
+          text: 'Endpoint tại HO phát hiện ransomware/trojan, rollback tệp và gửi tín hiệu Heartbeat™ ĐỎ tức thì tới HO XGS Firewall.'
+        },
+        {
+          component: '② Chặn Di chuyển Ngang L2 & ISFW (Rào chặn ✕)',
+          text: 'HO XGS Firewall thông báo tới mọi máy sạch cùng VLAN/LAN (Lateral Movement Protection từ chối kết nối từ máy ĐỎ) đồng thời chặn phiên SMB/RDP/WinRM sang Server Zone.'
+        },
+        {
+          component: '③ Cảnh báo EDR & Live Response (Sophos Fusion)',
+          text: 'HO XGS Firewall & Endpoint đẩy sự cố ĐỎ lên Sophos Fusion; IT dùng Live Response dọn sạch tiến trình độc hại từ xa dù mạng nội bộ đã bị cắt.'
+        },
+        {
+          component: '④ HO Server Zone An Toàn & Tự Phục Hồi XANH',
+          text: 'ERP, AD, Database trong HO Server Zone giữ nguyên 100% an toàn; khi Endpoint xác nhận hết mối đe dọa, Heartbeat™ tự phục hồi XANH để máy làm việc lại bình thường.'
         }
       ]
     }
@@ -260,7 +288,7 @@ window.SP = window.SP || {};
         {
           id: 'response',
           kind: 'response',
-          label: 'Chặn Di chuyển Ngang & Cô lập Tự động',
+          label: 'Đường bị Chặn (✕) & Cô lập Tự động khi Đỏ',
           color: '#DC2626',
           swatch: 'response',
           dashed: true
@@ -284,6 +312,7 @@ window.SP = window.SP || {};
           statusSummary: HEARTBEAT_SCENARIOS.green.statusSummary,
           actions: HEARTBEAT_SCENARIOS.green.actions,
           badgeOverrides: {},
+          connStates: {},
           nodeStates: {},
           zoneStates: {},
           highlightNodeIds: null,
@@ -313,6 +342,13 @@ window.SP = window.SP || {};
               textFill: '#92400E',
               bgFill: '#FFFBEB'
             },
+            'conn-fusion-branch-ep': {
+              text: '③ EDR Live Discover & RCA',
+              stroke: '#4F46E5',
+              dot: '#4F46E5',
+              textFill: '#3730A3',
+              bgFill: '#EEF2FF'
+            },
             'conn-ho-server-hb': {
               text: HEARTBEAT_SCENARIOS.yellow.hoServerPillText,
               stroke: '#059669',
@@ -320,6 +356,11 @@ window.SP = window.SP || {};
               textFill: '#065F46',
               bgFill: '#FFFFFF'
             }
+          },
+          connStates: {
+            'conn-branch-hb': 'warning',
+            'conn-sdwan-tunnel': 'warning',
+            'conn-fusion-branch-ep': 'rescue'
           },
           nodeStates: {
             'branch-users': 'warning'
@@ -329,19 +370,26 @@ window.SP = window.SP || {};
             'sophos-fusion',
             'branch-users',
             'branch-firewall',
-            'ho-firewall'
+            'ho-firewall',
+            'ho-servers'
           ],
           highlightConnIds: [
             'conn-branch-hb',
             'conn-sdwan-tunnel',
-            'conn-fusion-branch-ep'
+            'conn-fusion-branch-ep',
+            'conn-ho-server-hb'
+          ],
+          highlightFlowIds: [
+            'flow-branch-hb-warn',
+            'flow-fusion-branch-ep',
+            'flow-branch-sdwan'
           ]
         },
         {
           id: 'red',
           tone: 'red',
-          buttonLabel: '■ Đỏ: Cô lập Tự động',
-          shortLabel: '■ Đỏ',
+          buttonLabel: '■ Đỏ: Cô lập Branch',
+          shortLabel: '■ Branch',
           cardBadge: HEARTBEAT_SCENARIOS.red.badge,
           title: HEARTBEAT_SCENARIOS.red.title,
           statusSummary: HEARTBEAT_SCENARIOS.red.statusSummary,
@@ -361,6 +409,20 @@ window.SP = window.SP || {};
               textFill: '#991B1B',
               bgFill: '#FEF2F2'
             },
+            'conn-fusion-branch-ep': {
+              text: '③ Kênh EDR Live Response (Vẫn mở)',
+              stroke: '#4F46E5',
+              dot: '#4F46E5',
+              textFill: '#3730A3',
+              bgFill: '#EEF2FF'
+            },
+            'conn-ho-user-hb': {
+              text: '④ HO Users An Toàn ✓',
+              stroke: '#059669',
+              dot: '#059669',
+              textFill: '#065F46',
+              bgFill: '#ECFDF5'
+            },
             'conn-ho-server-hb': {
               text: HEARTBEAT_SCENARIOS.red.hoServerPillText,
               stroke: '#059669',
@@ -368,6 +430,13 @@ window.SP = window.SP || {};
               textFill: '#065F46',
               bgFill: '#ECFDF5'
             }
+          },
+          connStates: {
+            'conn-branch-hb': 'alert',
+            'conn-sdwan-tunnel': 'blocked',
+            'conn-fusion-branch-ep': 'rescue',
+            'conn-ho-user-hb': 'protected',
+            'conn-ho-server-hb': 'protected'
           },
           nodeStates: {
             'branch-users': 'compromised',
@@ -377,6 +446,7 @@ window.SP = window.SP || {};
             'ho-servers': 'protected'
           },
           zoneStates: {
+            'zone-branch': 'quarantined',
             'zone-ho': 'protected'
           },
           highlightNodeIds: [
@@ -391,10 +461,85 @@ window.SP = window.SP || {};
             'conn-branch-hb',
             'conn-sdwan-tunnel',
             'conn-fusion-branch-ep',
-            'conn-fusion-branch-fw',
+            'conn-ho-user-hb',
+            'conn-ho-server-hb'
+          ],
+          highlightFlowIds: [
+            'flow-branch-hb-alert',
+            'flow-fusion-branch-ep',
+            'flow-ho-user-hb',
+            'flow-ho-server-hb'
+          ]
+        },
+        {
+          id: 'red-ho',
+          tone: 'red',
+          buttonLabel: '■ Đỏ: Cô lập LAN HO',
+          shortLabel: '■ LAN HO',
+          cardBadge: HEARTBEAT_SCENARIOS['red-ho'].badge,
+          title: HEARTBEAT_SCENARIOS['red-ho'].title,
+          statusSummary: HEARTBEAT_SCENARIOS['red-ho'].statusSummary,
+          actions: HEARTBEAT_SCENARIOS['red-ho'].actions,
+          badgeOverrides: {
+            'conn-ho-user-hb': {
+              text: HEARTBEAT_SCENARIOS['red-ho'].pillText,
+              stroke: '#DC2626',
+              dot: '#DC2626',
+              textFill: '#991B1B',
+              bgFill: '#FEF2F2'
+            },
+            'conn-ho-lateral-guard': {
+              text: HEARTBEAT_SCENARIOS['red-ho'].sdwanPillText,
+              stroke: '#DC2626',
+              dot: '#DC2626',
+              textFill: '#991B1B',
+              bgFill: '#FEF2F2'
+            },
+            'conn-fusion-ho': {
+              text: '③ Cảnh báo EDR & Live Response',
+              stroke: '#4F46E5',
+              dot: '#4F46E5',
+              textFill: '#3730A3',
+              bgFill: '#EEF2FF'
+            },
+            'conn-ho-server-hb': {
+              text: HEARTBEAT_SCENARIOS['red-ho'].hoServerPillText,
+              stroke: '#059669',
+              dot: '#059669',
+              textFill: '#065F46',
+              bgFill: '#ECFDF5'
+            }
+          },
+          connStates: {
+            'conn-ho-user-hb': 'alert',
+            'conn-ho-lateral-guard': 'blocked',
+            'conn-fusion-ho': 'rescue',
+            'conn-ho-server-hb': 'protected'
+          },
+          nodeStates: {
+            'ho-users': 'compromised',
+            'ho-firewall': 'protected',
+            'ho-servers': 'protected'
+          },
+          zoneStates: {
+            'zone-ho': 'protected'
+          },
+          highlightNodeIds: [
+            'sophos-fusion',
+            'ho-firewall',
+            'ho-users',
+            'ho-servers'
+          ],
+          highlightConnIds: [
+            'conn-ho-user-hb',
+            'conn-ho-lateral-guard',
             'conn-fusion-ho',
-            'conn-ho-server-hb',
-            'conn-ho-lateral-guard'
+            'conn-ho-server-hb'
+          ],
+          highlightFlowIds: [
+            'flow-ho-user-hb-alert',
+            'flow-fusion-ho',
+            'flow-ho-server-hb'
           ]
         }
       ]
@@ -1355,6 +1500,7 @@ window.SP = window.SP || {};
         midpointLabel: 'Xstream SD-WAN · Branch ↔ HO',
         tag: 'Xstream SD-WAN · Branch ↔ HO',
         tagPos: [525, 398],
+        blockPos: [525, 434],
         waypoints: [
           [316, 434],
           [720, 434]
@@ -1474,16 +1620,17 @@ window.SP = window.SP || {};
         id: 'conn-ho-lateral-guard',
         from: 'ho-users',
         to: 'ho-servers',
-        kind: 'response',
-        type: 'response',
+        kind: 'guard',
+        type: 'guard',
         bidirectional: true,
         flow: 'response',
         layers: ['endpoint', 'servers', 'firewall'],
-        minBadgeWidth: 152,
-        label: 'Chặn Di chuyển Ngang & Kiểm soát Truy cập (HO Users ↔ HO Server Zone)',
-        midpointLabel: 'Chặn Di chuyển Ngang',
-        tag: 'Chặn Di chuyển Ngang',
+        minBadgeWidth: 176,
+        label: 'Bảo vệ Di chuyển Ngang L2 & ISFW (HO Users ↔ HO Server Zone)',
+        midpointLabel: 'Bảo vệ Ngang L2 (Sẵn sàng)',
+        tag: 'Bảo vệ Ngang L2 (Sẵn sàng)',
         tagPos: [810, 718],
+        blockPos: [808, 780],
         waypoints: [
           [726, 780],
           [890, 780]
@@ -1588,12 +1735,44 @@ window.SP = window.SP || {};
       },
       {
         id: 'flow-ho-lateral-guard',
-        label: 'Chặn Di chuyển Ngang (HO Users ✕→ HO Server Zone)',
+        label: 'Bảo vệ Di chuyển Ngang L2 & ISFW (HO Users ↔ HO Server Zone)',
         kind: 'normal',
-        color: '#DC2626',
+        color: '#0F766E',
         connectionIds: ['conn-ho-lateral-guard'],
+        excludeInSimStates: ['red', 'red-ho'],
+        packetCount: 2,
+        speed: 0.24
+      },
+      {
+        id: 'flow-branch-hb-warn',
+        label: 'Cảnh báo Security Heartbeat™ VÀNG (Branch Users → Branch Firewall)',
+        kind: 'normal',
+        color: '#D97706',
+        connectionIds: ['conn-branch-hb'],
+        onlyInSimStates: ['yellow'],
         packetCount: 2,
         speed: 0.30
+      },
+      {
+        id: 'flow-branch-hb-alert',
+        label: 'Tín hiệu Security Heartbeat™ ĐỎ (Branch Users → Branch Firewall · TLS 8347)',
+        kind: 'normal',
+        color: '#DC2626',
+        connectionIds: ['conn-branch-hb'],
+        onlyInSimStates: ['red'],
+        packetCount: 2,
+        speed: 0.34
+      },
+      {
+        id: 'flow-ho-user-hb-alert',
+        label: 'Tín hiệu Security Heartbeat™ ĐỎ (HO Users → HO XGS Firewall · TLS 8347)',
+        kind: 'normal',
+        color: '#DC2626',
+        connectionIds: ['conn-ho-user-hb'],
+        reverse: true,
+        onlyInSimStates: ['red-ho'],
+        packetCount: 2,
+        speed: 0.34
       }
     ],
 
