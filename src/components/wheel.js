@@ -1,0 +1,1599 @@
+window.SP = window.SP || {};
+
+(function () {
+  'use strict';
+
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var VIEW_W = 1240;
+  var VIEW_H = 800;
+  var CX = 620;
+  var CY = 402;
+  var R1 = 80;
+  var R2 = 142;
+  var R3 = 210;
+  var R4 = 282;
+
+  var LIGHT_CAT_COLORS = {
+    endpoint: '#005BC8',
+    network: '#0284C7',
+    secops: '#2563EB',
+    identity: '#6D28D9',
+    workspace: '#059669',
+    governance: '#D97706'
+  };
+
+  function getCategoryLightColor(catOrId) {
+    var id = typeof catOrId === 'string' ? catOrId : (catOrId && catOrId.id);
+    if (id && LIGHT_CAT_COLORS[id]) return LIGHT_CAT_COLORS[id];
+    return '#005BC8';
+  }
+
+  function getLicensingPillMeta(product) {
+    var lic = product && product.licensing;
+    var raw = lic && lic.model ? String(lic.model).trim() : '';
+    var lower = raw.toLowerCase();
+    if (!raw) return null;
+    if (lower.indexOf('phần cứng') !== -1 || lower.indexOf('hardware') !== -1) {
+      return { label: 'Phần cứng + Thuê bao', variant: 'is-hardware', title: raw };
+    }
+    if (lower.indexOf('độc lập') === 0 || lower.indexOf('standalone') === 0) {
+      return { label: 'Độc lập', variant: 'is-standalone', title: raw };
+    }
+    if (lower.indexOf('add-on') !== -1 || lower.indexOf('bổ sung') !== -1 || lower.indexOf('bắt buộc') !== -1) {
+      return { label: 'Add-on', variant: 'is-addon', title: raw };
+    }
+    return { label: 'Độc lập', variant: 'is-standalone', title: raw };
+  }
+
+  var DEFAULT_CORE_LAYERS = [
+    {
+      id: 'unified-context-lake',
+      ringIndex: 1,
+      enLabel: 'UNIFIED CONTEXT LAKE',
+      viTitle: 'Unified Context Lake — Hồ Dữ Liệu Ngữ Cảnh Hợp Nhất',
+      shortSummary: 'Tổng hợp và chuẩn hóa dữ liệu từ Endpoint, Firewall, Network, Email, Cloud, Identity cùng 500+ nguồn tích hợp từ Sophos và bên thứ ba về một kho dữ liệu ngữ cảnh tập trung.',
+      keyMetrics: ['500+ tích hợp đa hãng', 'Lưu trữ log dài hạn'],
+      relatedProductIds: ['sophos-next-gen-siem', 'sophos-xdr', 'sophos-mdr']
+    },
+    {
+      id: 'synchronized-security',
+      ringIndex: 2,
+      enLabel: 'SYNCHRONIZED SECURITY™',
+      viTitle: 'Synchronized Security™ — Bảo Mật Đồng Bộ Tự Động',
+      shortSummary: 'Các sản phẩm Sophos chia sẻ trạng thái bảo mật (Security Heartbeat™) để tự động cô lập thiết bị rủi ro và phối hợp xử lý theo chính sách.',
+      keyMetrics: ['Cô lập tự động theo chính sách', 'Liên thông đa điểm kiểm soát'],
+      relatedProductIds: ['sophos-endpoint', 'sophos-firewall', 'sophos-switch', 'sophos-wireless']
+    },
+    {
+      id: 'agentic-autonomy',
+      ringIndex: 3,
+      enLabel: 'AGENTIC AUTONOMY + HUMAN JUDGMENT',
+      viTitle: 'Agentic Autonomy + Human Judgment — AI Tác Tử & Chuyên Gia Con Người',
+      shortSummary: 'AI tác tử hỗ trợ phân loại và xử lý khoảng 52% sự cố trong khoảng 89 giây, kết hợp giám sát bởi chuyên gia Sophos MDR/XDR.',
+      keyMetrics: ['625.000+ tổ chức', '~89 giây AI phân tích'],
+      relatedProductIds: ['sophos-mdr', 'sophos-xdr', 'sophos-edr', 'sophos-ciso-advantage']
+    },
+    {
+      id: 'control-points',
+      ringIndex: 4,
+      enLabel: 'CONTROL POINTS',
+      viTitle: 'Control Points — Hệ Thống Điểm Kiểm Soát Đa Lớp',
+      shortSummary: 'Các điểm kiểm soát từ thiết bị đầu cuối, tường lửa, mạng LAN/Wi-Fi, danh tính đến email và công cụ AI được quản lý tập trung.',
+      keyMetrics: ['16 giải pháp', 'Quản trị trên Sophos Fusion'],
+      relatedProductIds: ['sophos-endpoint', 'sophos-firewall', 'sophos-email', 'sophos-workspace-protection']
+    }
+  ];
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function normalizeVi(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .toLowerCase();
+  }
+
+  function buildMapById(listOrMap) {
+    var map = {};
+    if (!listOrMap) return map;
+    if (Array.isArray(listOrMap)) {
+      for (var i = 0; i < listOrMap.length; i++) {
+        var item = listOrMap[i];
+        if (item && item.id) map[item.id] = item;
+      }
+      return map;
+    }
+    return listOrMap;
+  }
+
+  function toArray(listOrMap) {
+    if (!listOrMap) return [];
+    if (Array.isArray(listOrMap)) return listOrMap;
+    var arr = [];
+    for (var k in listOrMap) {
+      if (Object.prototype.hasOwnProperty.call(listOrMap, k)) {
+        arr.push(listOrMap[k]);
+      }
+    }
+    return arr;
+  }
+
+  function splitLabelLines(name) {
+    var upper = String(name || '').trim().toUpperCase();
+    if (!upper) return [''];
+    if (upper.length <= 16) return [upper];
+    var words = upper.split(/\s+/);
+    if (words.length < 2) return [upper];
+    var mid = Math.ceil(upper.length / 2);
+    var bestIdx = 1;
+    var bestDiff = Infinity;
+    var acc = words[0].length;
+    for (var i = 1; i < words.length; i++) {
+      var diff = Math.abs(acc - mid);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestIdx = i;
+      }
+      acc += 1 + words[i].length;
+    }
+    return [words.slice(0, bestIdx).join(' '), words.slice(bestIdx).join(' ')];
+  }
+
+  function productMatchesFilters(p, activeCat, activeUc, normQuery) {
+    if (activeCat && p.category !== activeCat) return false;
+    if (activeUc) {
+      var ucs = Array.isArray(p.useCases) ? p.useCases : [];
+      if (ucs.indexOf(activeUc) === -1) return false;
+    }
+    if (normQuery) {
+      var ucText = Array.isArray(p.productUseCases)
+        ? p.productUseCases.map(function (u) { return (u && (u.title || '') + ' ' + (u.scenario || '')) || ''; }).join(' ')
+        : '';
+      var haystack = normalizeVi(
+        [
+          p.fullName,
+          p.name,
+          p.shortSummary,
+          p.productType,
+          p.positioning && p.positioning.headline,
+          p.poweredBy,
+          ucText
+        ].join(' ')
+      );
+      if (haystack.indexOf(normQuery) === -1) return false;
+    }
+    return true;
+  }
+
+  function renderSvgIconMarkup(iconKey, size, cx, cy) {
+    var icons = window.SP.ICONS || {};
+    var inner = icons[iconKey] || icons.shield || '';
+    var scale = size / 24;
+    var sw = size < 20 ? 1.85 : 1.65;
+    var tx = (cx - size / 2).toFixed(2);
+    var ty = (cy - size / 2).toFixed(2);
+    return (
+      '<g class="sp-node-icon" transform="translate(' + tx + ',' + ty + ') scale(' + scale.toFixed(4) + ')" ' +
+      'fill="none" stroke="currentColor" stroke-width="' + sw + '" ' +
+      'stroke-linecap="round" stroke-linejoin="round" pointer-events="none">' +
+      inner +
+      '</g>'
+    );
+  }
+
+  function renderBrandMarkSvg(brandPrefix, leftX, topY, height) {
+    var geom = window.SP._LOGO_GEOM;
+    var h = height || 13.5;
+    var prefix = String(brandPrefix || 'SOPHOS').trim().toUpperCase();
+
+    if (geom && (prefix === 'SOPHOS' || !prefix)) {
+      var scale = h / geom.aspectHeight;
+      return (
+        '<g class="sp-node-brand" transform="translate(' + leftX.toFixed(2) + ',' + topY.toFixed(2) + ') scale(' + scale.toFixed(4) + ')" ' +
+        'fill="currentColor" pointer-events="none">' +
+        '<path fill="currentColor" fill-rule="evenodd" d="' + geom.shieldPath + '"/>' +
+        geom.buildWordmarkMarkup(0) +
+        '</g>'
+      );
+    }
+
+    if (geom) {
+      var sScale = h / geom.aspectHeight;
+      var textStart = leftX + (geom.wordmarkStartX || 52) * sScale;
+      return (
+        '<g class="sp-node-brand" pointer-events="none">' +
+        '<g transform="translate(' + leftX.toFixed(2) + ',' + topY.toFixed(2) + ') scale(' + sScale.toFixed(4) + ')" fill="currentColor">' +
+        '<path fill="currentColor" fill-rule="evenodd" d="' + geom.shieldPath + '"/>' +
+        '</g>' +
+        '<text x="' + textStart.toFixed(2) + '" y="' + (topY + h - 1.5).toFixed(2) + '" ' +
+        'text-anchor="start" fill="currentColor" font-size="11.5" font-weight="800" letter-spacing="0.08em">' +
+        escapeHtml(prefix) +
+        '</text>' +
+        '</g>'
+      );
+    }
+
+    return (
+      '<text class="sp-node-brand" x="' + leftX.toFixed(2) + '" y="' + (topY + h - 1).toFixed(2) + '" ' +
+      'text-anchor="start" fill="currentColor" font-size="11.5" font-weight="800" letter-spacing="0.1em">' +
+      escapeHtml(prefix) +
+      '</text>'
+    );
+  }
+
+  function renderPoweredByMarkup(poweredBy, startX, yPos) {
+    var text = String(poweredBy || '').trim();
+    if (!text) return '';
+    var lower = text.toLowerCase();
+    if (lower.indexOf('tenable') !== -1) {
+      var idx = lower.indexOf('tenable');
+      var lead = text.slice(0, idx).trim();
+      var brand = text.slice(idx);
+      return (
+        '<text class="sp-node-powered" x="' + startX.toFixed(2) + '" y="' + yPos.toFixed(2) + '" text-anchor="start" pointer-events="none">' +
+        escapeHtml(lead ? lead + ' ' : '') +
+        '<tspan font-weight="600" fill="#475569">⬡ ' + escapeHtml(brand) + '</tspan>' +
+        '</text>'
+      );
+    }
+    return (
+      '<text class="sp-node-powered" x="' + startX.toFixed(2) + '" y="' + yPos.toFixed(2) + '" text-anchor="start" pointer-events="none">' +
+      escapeHtml(text) +
+      '</text>'
+    );
+  }
+
+  function buildFallbackProductBodyHtml(product, state, productById) {
+    var strengths = Array.isArray(product.strengths) ? product.strengths : [];
+    var prereqIds = Array.isArray(product.requiresBefore) ? product.requiresBefore : [];
+    var rawSyncIds = Array.isArray(product.synchronizedWith) ? product.synchronizedWith : [];
+    var syncIds = rawSyncIds.filter(function (id) {
+      return prereqIds.indexOf(id) === -1;
+    });
+    var prodUseCases = Array.isArray(product.productUseCases) ? product.productUseCases : [];
+    var pos = product.positioning || {};
+    var partnerKit = product.partnerKit || {};
+    var lic = product.licensing || {};
+    var licMeta = getLicensingPillMeta(product);
+    var packages = Array.isArray(lic.packages) ? lic.packages : [];
+    var crossSell = Array.isArray(partnerKit.crossSellUpsell) ? partnerKit.crossSellUpsell : [];
+    var questions = Array.isArray(partnerKit.discoveryQuestions) ? partnerKit.discoveryQuestions : [];
+
+    var prereqHtml = '';
+    if (prereqIds.length) {
+      prereqHtml =
+        '<div class="sp-sync-links-wrap">' +
+        '<div class="sp-meta-label">Cần đầu tư trước (Điều kiện triển khai Add-on):</div>' +
+        '<div class="sp-chip-list">' +
+        prereqIds.map(function (pid) {
+          var tp = productById[pid];
+          return tp
+            ? '<button type="button" class="sp-prereq-chip" data-drawer-action="jump-product" data-product-id="' + escapeHtml(tp.id) + '">' +
+              '<span class="sp-sync-chip-name">' + escapeHtml(tp.fullName || tp.name) + '</span><span class="sp-sync-chip-arrow">→</span></button>'
+            : '';
+        }).join('') +
+        '</div></div>';
+    }
+
+    var syncHtml = '';
+    if (syncIds.length) {
+      syncHtml =
+        '<div class="sp-sync-links-wrap">' +
+        '<div class="sp-meta-label">Sản phẩm phối hợp liên quan (nhấn để chuyển nhanh):</div>' +
+        '<div class="sp-chip-list">' +
+        syncIds.map(function (sid) {
+          var tp = productById[sid];
+          return tp
+            ? '<button type="button" class="sp-sync-chip" data-drawer-action="jump-product" data-product-id="' + escapeHtml(tp.id) + '">' +
+              '<span class="sp-sync-chip-name">' + escapeHtml(tp.fullName || tp.name) + '</span><span class="sp-sync-chip-arrow">→</span></button>'
+            : '';
+        }).join('') +
+        '</div></div>';
+    }
+
+    var sec4Html = prodUseCases.length
+      ? '<section class="sp-drawer-section">' +
+        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">04</span> Use Cases thực tế</h3>' +
+        '<div class="sp-uc-badge-grid">' +
+        prodUseCases.map(function (item) {
+          return (
+            '<div class="sp-uc-card">' +
+            '<div class="sp-uc-card-name">' + escapeHtml(item.title || '') + '</div>' +
+            (item.scenario ? '<div class="sp-uc-card-desc">' + escapeHtml(item.scenario) + '</div>' : '') +
+            '</div>'
+          );
+        }).join('') +
+        '</div></section>'
+      : '';
+
+    var sec5Html = (lic.model || packages.length || lic.prerequisites || lic.metric || partnerKit.licensingNote)
+      ? '<section class="sp-drawer-section sp-licensing-section">' +
+        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">05</span> Mô hình Cấp phép (Licensing)</h3>' +
+        (licMeta ? '<p><span class="sp-lic-model-badge ' + licMeta.variant + '">' + escapeHtml(lic.model) + '</span></p>' : '') +
+        (packages.length
+          ? '<ul class="sp-lic-pkg-list">' +
+            packages.map(function (pkg) { return '<li>' + escapeHtml(pkg) + '</li>'; }).join('') +
+            '</ul>'
+          : '') +
+        (lic.prerequisites
+          ? '<div class="sp-lic-prereq-box"><strong>Điều kiện / Gói nền tảng:</strong> ' + escapeHtml(lic.prerequisites) + '</div>'
+          : '') +
+        ((lic.metric || partnerKit.licensingNote)
+          ? '<div class="sp-licensing-box"><p>' + escapeHtml(lic.metric || partnerKit.licensingNote) + '</p></div>'
+          : '') +
+        '</section>'
+      : '';
+
+    var sec6Html = (crossSell.length || questions.length)
+      ? '<details class="sp-drawer-section sp-advisory-section" open>' +
+        '<summary class="sp-advisory-summary">' +
+        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">06</span> Tư vấn Mở rộng &amp; Câu hỏi Khai thác</h3>' +
+        '</summary>' +
+        (crossSell.length
+          ? '<ul class="sp-partner-list">' +
+            crossSell.map(function (c) { return '<li>' + escapeHtml(c) + '</li>'; }).join('') +
+            '</ul>'
+          : '') +
+        (questions.length
+          ? '<ol class="sp-partner-list">' +
+            questions.map(function (q) { return '<li>' + escapeHtml(q) + '</li>'; }).join('') +
+            '</ol>'
+          : '') +
+        '</details>'
+      : '';
+
+    return (
+      '<section class="sp-drawer-section">' +
+      '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">01</span> Định vị &amp; Tổng quan</h3>' +
+      (product.shortSummary ? '<p class="sp-drawer-summary">' + escapeHtml(product.shortSummary) + '</p>' : '') +
+      (pos.headline ? '<div class="sp-drawer-headline-box">“' + escapeHtml(pos.headline) + '”</div>' : '') +
+      '</section>' +
+      (strengths.length
+        ? '<section class="sp-drawer-section">' +
+          '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">02</span> Điểm mạnh cốt lõi</h3>' +
+          '<ol class="sp-strength-list">' +
+          strengths.map(function (s, idx) {
+            return '<li class="sp-strength-item"><span class="sp-strength-num">' + (idx + 1) + '</span><span class="sp-strength-text">' + escapeHtml(s) + '</span></li>';
+          }).join('') +
+          '</ol></section>'
+        : '') +
+      ((prereqHtml || syncHtml || product.syncStory)
+        ? '<section class="sp-drawer-section">' +
+          '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">03</span> Synchronized Security™</h3>' +
+          (product.syncStory ? '<div class="sp-sync-story-box"><p>' + escapeHtml(product.syncStory) + '</p></div>' : '') +
+          prereqHtml +
+          syncHtml +
+          '</section>'
+        : '') +
+      sec4Html +
+      sec5Html +
+      sec6Html
+    );
+  }
+
+  function buildFallbackCoreBodyHtml(layer, productById) {
+    var metrics = Array.isArray(layer.keyMetrics) ? layer.keyMetrics : [];
+    var relIds = Array.isArray(layer.relatedProductIds) ? layer.relatedProductIds : [];
+    return (
+      '<section class="sp-drawer-section">' +
+      '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">01</span> Kiến trúc lớp lõi</h3>' +
+      (layer.description || layer.shortSummary
+        ? '<p class="sp-drawer-summary">' + escapeHtml(layer.description || layer.shortSummary) + '</p>'
+        : '') +
+      '</section>' +
+      (metrics.length
+        ? '<section class="sp-drawer-section">' +
+          '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">02</span> Chỉ số cốt lõi</h3>' +
+          '<div class="sp-metric-grid">' +
+          metrics.map(function (m) {
+            return '<div class="sp-metric-card"><div class="sp-metric-label">' + escapeHtml(m) + '</div></div>';
+          }).join('') +
+          '</div></section>'
+        : '') +
+      (relIds.length
+        ? '<section class="sp-drawer-section">' +
+          '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">05</span> Sản phẩm tiêu biểu</h3>' +
+          '<div class="sp-chip-list">' +
+          relIds.map(function (pid) {
+            var tp = productById[pid];
+            return tp
+              ? '<button type="button" class="sp-sync-chip" data-drawer-action="jump-product" data-product-id="' + escapeHtml(tp.id) + '">' +
+                '<span class="sp-sync-chip-name">' + escapeHtml(tp.fullName || tp.name) + '</span><span class="sp-sync-chip-arrow">→</span></button>'
+              : '';
+          }).join('') +
+          '</div></section>'
+        : '')
+    );
+  }
+
+  function buildInspectorOverviewHtml(layerByRing, totalWheelCount) {
+    var layersHtml = [1, 2, 3, 4].map(function (ringIdx) {
+      var lyr = layerByRing[ringIdx];
+      if (!lyr) return '';
+      return (
+        '<button type="button" class="sp-inspector-layer-btn" data-overview-core="' + ringIdx + '">' +
+        '<span class="sp-inspector-layer-head">' +
+        '<span class="sp-inspector-layer-num">' + ringIdx + '</span>' +
+        '<span>' + escapeHtml(lyr.enLabel || lyr.viTitle) + '</span>' +
+        '</span>' +
+        '<span class="sp-inspector-layer-desc">' + escapeHtml(lyr.shortSummary || '') + '</span>' +
+        '</button>'
+      );
+    }).join('');
+
+    return (
+      '<div class="sp-inspector-header">' +
+      '<div class="sp-inspector-badges">' +
+      '<span class="sp-inspector-state-badge is-overview">KIẾN TRÚC SOPHOS FUSION</span>' +
+      '</div>' +
+      '<h3 class="sp-inspector-title">Hệ sinh thái Bảo mật Sophos Fusion</h3>' +
+      '<p class="sp-inspector-subtitle">Kết nối dữ liệu ngữ cảnh, AI tác tử và chuyên gia bảo mật trên các lớp kiểm soát của doanh nghiệp.</p>' +
+      '</div>' +
+      '<div class="sp-inspector-body">' +
+      '<div class="sp-inspector-metrics">' +
+      '<div class="sp-inspector-metric-card"><span class="sp-inspector-metric-val">625.000+</span><span class="sp-inspector-metric-lbl">Tổ chức sử dụng</span></div>' +
+      '<div class="sp-inspector-metric-card"><span class="sp-inspector-metric-val">500+</span><span class="sp-inspector-metric-lbl">Tích hợp hệ sinh thái</span></div>' +
+      '<div class="sp-inspector-metric-card"><span class="sp-inspector-metric-val">~89 giây</span><span class="sp-inspector-metric-lbl">AI Agent phân tích</span></div>' +
+      '<div class="sp-inspector-metric-card"><span class="sp-inspector-metric-val">' + escapeHtml(totalWheelCount) + ' giải pháp</span><span class="sp-inspector-metric-lbl">Điểm kiểm soát</span></div>' +
+      '</div>' +
+      '<h4 class="sp-inspector-subhead">4 Lớp Lõi Sophos Fusion</h4>' +
+      '<div class="sp-inspector-layer-list">' + layersHtml + '</div>' +
+      '<div class="sp-inspector-guide">' +
+      'Rê chuột để xem nhanh &bull; Nhấn vào sản phẩm hoặc vòng lõi để ghim &amp; xem thông tin chi tiết.' +
+      '</div>' +
+      '</div>'
+    );
+  }
+
+  function buildInspectorProductHtml(product, isPinned, state, catById, productById) {
+    var cat = catById[product.category];
+    var catColor = getCategoryLightColor(cat || product.category);
+    var catName = (cat && (cat.shortName || cat.name)) || product.category || 'Giải pháp';
+    var licMeta = getLicensingPillMeta(product);
+    var iconMarkup = window.SP.renderIcon ? window.SP.renderIcon(product.iconKey, 24) : '';
+    var sectionsHtml = (window.SP.Drawer && typeof window.SP.Drawer.buildProductSectionsHtml === 'function')
+      ? window.SP.Drawer.buildProductSectionsHtml(product, state)
+      : buildFallbackProductBodyHtml(product, state, productById);
+
+    var stateBadge = isPinned
+      ? '<span class="sp-inspector-state-badge is-pinned">Đã ghim</span>'
+      : '<span class="sp-inspector-state-badge is-preview">Xem trước khi rê chuột</span>';
+
+    var actionsHtml = isPinned
+      ? '<button type="button" class="sp-inspector-btn" data-inspector-action="unpin">× Bỏ ghim</button>' +
+        '<button type="button" class="sp-inspector-btn is-primary" data-inspector-action="edit-product">Chỉnh sửa</button>'
+      : '<button type="button" class="sp-inspector-btn is-primary" data-inspector-action="pin-preview">Ghim để giữ chi tiết</button>' +
+        '<button type="button" class="sp-inspector-btn" data-inspector-action="edit-product">Chỉnh sửa</button>' +
+        '<button type="button" class="sp-inspector-btn" data-inspector-action="back-overview">← Tổng quan</button>';
+
+    return (
+      '<div class="sp-inspector-header">' +
+      '<div class="sp-inspector-top-row">' +
+      '<div class="sp-inspector-identity">' +
+      '<div class="sp-inspector-medallion">' + iconMarkup + '</div>' +
+      '<div>' +
+      '<div class="sp-inspector-badges">' +
+      stateBadge +
+      '<span class="sp-cat-badge" style="--cat-color:' + escapeHtml(catColor) + '">' +
+      '<span class="sp-cat-dot"></span>' + escapeHtml(catName) +
+      '</span>' +
+      (licMeta
+        ? '<span class="sp-inspector-lic-pill ' + licMeta.variant + '" title="' + escapeHtml(licMeta.title) + '">' + escapeHtml(licMeta.label) + '</span>'
+        : '') +
+      (product.poweredBy ? '<span class="sp-powered-badge">' + escapeHtml(product.poweredBy) + '</span>' : '') +
+      '</div>' +
+      '<h3 class="sp-inspector-title">' + escapeHtml(product.fullName || product.name) + '</h3>' +
+      '</div>' +
+      '</div>' +
+      '</div>' +
+      '<div class="sp-inspector-actions">' + actionsHtml + '</div>' +
+      '</div>' +
+      '<div class="sp-inspector-body">' + sectionsHtml + '</div>'
+    );
+  }
+
+  function buildInspectorCoreLayerHtml(layer, isPinned, state, productById) {
+    var sectionsHtml = (window.SP.Drawer && typeof window.SP.Drawer.buildCoreLayerSectionsHtml === 'function')
+      ? window.SP.Drawer.buildCoreLayerSectionsHtml(layer, state)
+      : buildFallbackCoreBodyHtml(layer, productById);
+
+    var stateBadge = isPinned
+      ? '<span class="sp-inspector-state-badge is-pinned">Đã ghim</span>'
+      : '<span class="sp-inspector-state-badge is-preview">Xem trước khi rê chuột</span>';
+
+    var actionsHtml = isPinned
+      ? '<button type="button" class="sp-inspector-btn" data-inspector-action="unpin">× Bỏ ghim</button>'
+      : '<button type="button" class="sp-inspector-btn is-primary" data-inspector-action="pin-preview">Ghim lớp lõi này</button>' +
+        '<button type="button" class="sp-inspector-btn" data-inspector-action="back-overview">← Tổng quan</button>';
+
+    return (
+      '<div class="sp-inspector-header">' +
+      '<div class="sp-inspector-top-row">' +
+      '<div class="sp-inspector-identity">' +
+      '<div class="sp-inspector-medallion is-core"><span style="font-weight:800;font-size:15px;">#' + escapeHtml(layer.ringIndex) + '</span></div>' +
+      '<div>' +
+      '<div class="sp-inspector-badges">' +
+      stateBadge +
+      '<span class="sp-powered-badge">' + escapeHtml(layer.enLabel) + '</span>' +
+      '</div>' +
+      '<h3 class="sp-inspector-title">' + escapeHtml(layer.viTitle || layer.enLabel) + '</h3>' +
+      '</div>' +
+      '</div>' +
+      '</div>' +
+      '<div class="sp-inspector-actions">' + actionsHtml + '</div>' +
+      '</div>' +
+      '<div class="sp-inspector-body">' + sectionsHtml + '</div>'
+    );
+  }
+
+  function buildPresentationProductPopupHtml(product, wheelProducts, catById, productById) {
+    var cat = catById[product.category];
+    var catColor = getCategoryLightColor(cat || product.category);
+    var catName = (cat && (cat.shortName || cat.name)) || product.category || 'Giải pháp';
+    var licMeta = getLicensingPillMeta(product);
+    var iconMarkup = window.SP.renderIcon ? window.SP.renderIcon(product.iconKey, 28) : '';
+    var pos = product.positioning || {};
+
+    var slideIdx = 0;
+    for (var i = 0; i < wheelProducts.length; i++) {
+      if (wheelProducts[i] && wheelProducts[i].id === product.id) {
+        slideIdx = i;
+        break;
+      }
+    }
+    var totalSlides = wheelProducts.length || 1;
+
+    var points = [];
+    var prodUcs = Array.isArray(product.productUseCases) ? product.productUseCases : [];
+    var k;
+    if (prodUcs.length > 0) {
+      for (k = 0; k < prodUcs.length && k < 3; k++) {
+        if (prodUcs[k] && prodUcs[k].title) {
+          points.push(prodUcs[k].title);
+        }
+      }
+    } else if (Array.isArray(product.strengths)) {
+      for (k = 0; k < product.strengths.length && k < 3; k++) {
+        if (product.strengths[k]) {
+          points.push(product.strengths[k]);
+        }
+      }
+    }
+
+    var prereqIds = Array.isArray(product.requiresBefore) ? product.requiresBefore : [];
+    var prereqChips = [];
+    for (k = 0; k < prereqIds.length; k++) {
+      var tp = productById[prereqIds[k]];
+      if (tp) {
+        prereqChips.push(
+          '<button type="button" class="sp-spotlight-prereq-chip" data-spotlight-jump="' + escapeHtml(tp.id) + '">' +
+          escapeHtml(tp.fullName || tp.name) + ' →' +
+          '</button>'
+        );
+      }
+    }
+
+    var licStripHtml = '';
+    if (prereqChips.length > 0) {
+      licStripHtml =
+        '<div class="sp-spotlight-lic is-prereq">' +
+        '<span class="sp-spotlight-lic-label">Cần đầu tư trước:</span>' +
+        '<div class="sp-spotlight-prereq-list">' + prereqChips.join('') + '</div>' +
+        '</div>';
+    } else if (licMeta && licMeta.variant === 'is-hardware') {
+      licStripHtml =
+        '<div class="sp-spotlight-lic is-standalone">' +
+        '<span class="sp-spotlight-lic-label">Cấp phép:</span>' +
+        '<span>Phần cứng + Thuê bao — triển khai độc lập</span>' +
+        '</div>';
+    } else {
+      licStripHtml =
+        '<div class="sp-spotlight-lic is-standalone">' +
+        '<span class="sp-spotlight-lic-label">Cấp phép:</span>' +
+        '<span>Độc lập — không cần gói nền tảng</span>' +
+        '</div>';
+    }
+
+    return (
+      '<div class="sp-spotlight-backdrop" data-spotlight-backdrop="1">' +
+      '<div class="sp-spotlight-modal" role="dialog" aria-modal="true" aria-labelledby="sp-spotlight-title">' +
+      '<div class="sp-spotlight-header">' +
+      '<div class="sp-spotlight-identity">' +
+      '<div class="sp-spotlight-medallion">' + iconMarkup + '</div>' +
+      '<div class="sp-spotlight-title-wrap">' +
+      '<div class="sp-spotlight-badges">' +
+      '<span class="sp-cat-badge" style="--cat-color:' + escapeHtml(catColor) + '">' +
+      '<span class="sp-cat-dot"></span>' + escapeHtml(catName) +
+      '</span>' +
+      (licMeta
+        ? '<span class="sp-inspector-lic-pill ' + licMeta.variant + '" title="' + escapeHtml(licMeta.title) + '">' + escapeHtml(licMeta.label) + '</span>'
+        : '') +
+      (product.poweredBy ? '<span class="sp-powered-badge">' + escapeHtml(product.poweredBy) + '</span>' : '') +
+      '<span class="sp-spotlight-counter">' + (slideIdx + 1) + ' / ' + totalSlides + '</span>' +
+      '</div>' +
+      '<h3 class="sp-spotlight-title" id="sp-spotlight-title">' + escapeHtml(product.fullName || product.name) + '</h3>' +
+      (product.productType ? '<p class="sp-spotlight-type">' + escapeHtml(product.productType) + '</p>' : '') +
+      '</div>' +
+      '</div>' +
+      '<button type="button" class="sp-spotlight-close" data-spotlight-action="close" aria-label="Đóng thẻ thuyết trình">✕</button>' +
+      '</div>' +
+      '<div class="sp-spotlight-body">' +
+      (pos.headline ? '<div class="sp-spotlight-headline">' + escapeHtml(pos.headline) + '</div>' : '') +
+      (product.shortSummary ? '<p class="sp-spotlight-summary">' + escapeHtml(product.shortSummary) + '</p>' : '') +
+      (points.length > 0
+        ? '<ul class="sp-spotlight-points">' +
+          points.map(function (pt) {
+            return '<li>' + escapeHtml(pt) + '</li>';
+          }).join('') +
+          '</ul>'
+        : '') +
+      licStripHtml +
+      '</div>' +
+      '<div class="sp-spotlight-footer">' +
+      '<div class="sp-spotlight-nav">' +
+      '<button type="button" class="sp-spotlight-btn" data-spotlight-action="prev">← Trước</button>' +
+      '<button type="button" class="sp-spotlight-btn" data-spotlight-action="next">Tiếp →</button>' +
+      '</div>' +
+      '<button type="button" class="sp-spotlight-btn is-primary" data-spotlight-action="full-detail">Xem chi tiết đầy đủ</button>' +
+      '</div>' +
+      '</div>' +
+      '</div>'
+    );
+  }
+
+  function buildPresentationLayerPopupHtml(layer, layerByRing, totalWheelCount) {
+    var metrics = Array.isArray(layer.keyMetrics) ? layer.keyMetrics.slice(0, 4) : [];
+    var benefits = Array.isArray(layer.customerBenefits) ? layer.customerBenefits.slice(0, 2) : [];
+
+    return (
+      '<div class="sp-spotlight-backdrop" data-spotlight-backdrop="1">' +
+      '<div class="sp-spotlight-modal" role="dialog" aria-modal="true" aria-labelledby="sp-spotlight-title">' +
+      '<div class="sp-spotlight-header">' +
+      '<div class="sp-spotlight-identity">' +
+      '<div class="sp-spotlight-medallion is-core">#' + escapeHtml(layer.ringIndex) + '</div>' +
+      '<div class="sp-spotlight-title-wrap">' +
+      '<div class="sp-spotlight-badges">' +
+      '<span class="sp-spotlight-ring-badge">LỚP LÕI #' + escapeHtml(layer.ringIndex) + ' / 4</span>' +
+      '<span class="sp-powered-badge">' + escapeHtml(layer.enLabel) + '</span>' +
+      '</div>' +
+      '<h3 class="sp-spotlight-title" id="sp-spotlight-title">' + escapeHtml(layer.viTitle || layer.enLabel) + '</h3>' +
+      '<p class="sp-spotlight-type">Kiến trúc Sophos Fusion — kết nối đồng bộ cùng ' + escapeHtml(totalWheelCount) + ' giải pháp</p>' +
+      '</div>' +
+      '</div>' +
+      '<button type="button" class="sp-spotlight-close" data-spotlight-action="close" aria-label="Đóng thẻ thuyết trình">✕</button>' +
+      '</div>' +
+      '<div class="sp-spotlight-body">' +
+      (layer.shortSummary ? '<div class="sp-spotlight-headline">' + escapeHtml(layer.shortSummary) + '</div>' : '') +
+      (metrics.length > 0
+        ? '<div class="sp-spotlight-metrics">' +
+          metrics.map(function (m) {
+            return '<div class="sp-spotlight-metric-chip">' + escapeHtml(m) + '</div>';
+          }).join('') +
+          '</div>'
+        : '') +
+      (benefits.length > 0
+        ? '<ul class="sp-spotlight-points">' +
+          benefits.map(function (b) {
+            return '<li>' + escapeHtml(b) + '</li>';
+          }).join('') +
+          '</ul>'
+        : '') +
+      '</div>' +
+      '<div class="sp-spotlight-footer">' +
+      '<div class="sp-spotlight-nav">' +
+      '<button type="button" class="sp-spotlight-btn" data-spotlight-action="prev">← Lớp trước</button>' +
+      '<button type="button" class="sp-spotlight-btn" data-spotlight-action="next">Lớp tiếp →</button>' +
+      '</div>' +
+      '<button type="button" class="sp-spotlight-btn is-primary" data-spotlight-action="full-detail">Xem chi tiết đầy đủ</button>' +
+      '</div>' +
+      '</div>' +
+      '</div>'
+    );
+  }
+
+  window.SP.Wheel = {
+    render: function (containerEl, state, callbacks) {
+      if (!containerEl) return;
+      state = state || {};
+      callbacks = callbacks || {};
+
+      var products = toArray(state.products);
+      var categories = toArray(state.categories);
+      var useCases = toArray(state.useCases);
+      var coreLayersRaw = toArray(state.coreLayers);
+      var activeCat = state.activeCategory || null;
+      var activeUc = state.activeUseCase || null;
+      var normQuery = normalizeVi(state.searchQuery || '').trim();
+      var selectedId = state.selectedId || null;
+      var selectedLayerId = state.selectedLayerId || null;
+      var wheelViewMode = state.wheelViewMode === 'presentation' ? 'presentation' : 'detail';
+      var isPresentationView = wheelViewMode === 'presentation';
+
+      var catById = buildMapById(categories);
+      var ucById = buildMapById(useCases);
+      var productById = buildMapById(products);
+
+      var layerByRing = {};
+      var layerById = {};
+      var i;
+      for (i = 0; i < DEFAULT_CORE_LAYERS.length; i++) {
+        layerByRing[DEFAULT_CORE_LAYERS[i].ringIndex] = DEFAULT_CORE_LAYERS[i];
+        layerById[DEFAULT_CORE_LAYERS[i].id] = DEFAULT_CORE_LAYERS[i];
+      }
+      for (i = 0; i < coreLayersRaw.length; i++) {
+        if (coreLayersRaw[i]) {
+          if (coreLayersRaw[i].ringIndex) layerByRing[coreLayersRaw[i].ringIndex] = coreLayersRaw[i];
+          if (coreLayersRaw[i].id) layerById[coreLayersRaw[i].id] = coreLayersRaw[i];
+        }
+      }
+
+      var pinnedProduct = selectedId ? (productById[selectedId] || null) : null;
+      var pinnedLayer = selectedLayerId
+        ? (layerById[selectedLayerId] || null)
+        : (selectedId && layerById[selectedId] ? layerById[selectedId] : null);
+
+      var wheelProducts = products
+        .filter(function (p) {
+          return p && p.showOnWheel !== false;
+        })
+        .map(function (p, origIdx) {
+          return { product: p, origIdx: origIdx };
+        })
+        .sort(function (a, b) {
+          var oa = typeof a.product.wheelOrder === 'number' ? a.product.wheelOrder : 999;
+          var ob = typeof b.product.wheelOrder === 'number' ? b.product.wheelOrder : 999;
+          if (oa !== ob) return oa - ob;
+          return a.origIdx - b.origIdx;
+        })
+        .map(function (wrap) {
+          return wrap.product;
+        });
+
+      var N = wheelProducts.length;
+      var rNode = N <= 16 ? 24 : Math.max(16, Math.round(24 * (16 / N)));
+      var iconSize = N <= 16 ? 22 : Math.max(15, Math.round(22 * (16 / N)));
+      var hasActiveFilter = !!(activeCat || activeUc || normQuery);
+
+      var nodePositions = {};
+      var nodesMarkup = '';
+
+      for (i = 0; i < N; i++) {
+        var p = wheelProducts[i];
+        var angleDeg = -90 + (i * 360) / N;
+        var rad = (angleDeg * Math.PI) / 180;
+        var cos = Math.cos(rad);
+        var sin = Math.sin(rad);
+        var nx = CX + R4 * cos;
+        var ny = CY + R4 * sin;
+        nodePositions[p.id] = { x: nx, y: ny, cos: cos, sin: sin, product: p };
+
+        var matches = productMatchesFilters(p, activeCat, activeUc, normQuery);
+        var isSelected = pinnedProduct && pinnedProduct.id === p.id;
+        var classes = ['sp-node-group'];
+        if (hasActiveFilter && !matches) classes.push('is-dimmed');
+        if (isSelected) classes.push('is-selected');
+
+        var catObj = catById[p.category];
+        var filterRingColor = getCategoryLightColor(catObj || p.category);
+
+        // Official Sub-brand Lockup geometry (shield + SOPHOS, product name aligned under 'S' of SOPHOS)
+        var geom = window.SP._LOGO_GEOM || { aspectWidth: 336, aspectHeight: 36, wordmarkStartX: 52 };
+        var lines = splitLabelLines(p.name || p.fullName || '');
+        var hasPowered = !!(p.poweredBy && String(p.poweredBy).trim());
+        var maxNameChars = 0;
+        for (var lIdx = 0; lIdx < lines.length; lIdx++) {
+          if (lines[lIdx].length > maxNameChars) maxNameChars = lines[lIdx].length;
+        }
+
+        var fontScale = N <= 16 ? 1 : (N > 18 ? 0.88 : 0.94);
+        var brandH = 13.5 * fontScale;
+        var brandScale = brandH / geom.aspectHeight;
+        var brandW = geom.aspectWidth * brandScale;
+        var textIndent = (geom.wordmarkStartX || 52) * brandScale;
+        var poweredW = hasPowered ? String(p.poweredBy).trim().length * 5.8 * fontScale : 0;
+        var textBlockW = Math.max(maxNameChars * 8.5 * fontScale, poweredW);
+        var totalLockupW = Math.max(brandW, textIndent + textBlockW);
+
+        var lineStep = 16.5 * fontScale;
+        var blockH = brandH + 4 + lines.length * lineStep + (hasPowered ? 13 * fontScale : 0);
+
+        var rLabel = R4 + rNode + 16;
+        var ax = CX + rLabel * cos;
+        var ay = CY + rLabel * sin;
+        var lockupLeftX;
+        var blockTopY;
+
+        if (Math.abs(cos) < 0.12) {
+          lockupLeftX = ax - totalLockupW / 2;
+          blockTopY = sin < 0 ? (ay - blockH) : ay;
+        } else {
+          var extraX = 8 * sin * sin;
+          lockupLeftX = cos > 0 ? (ax + extraX) : (ax - totalLockupW - extraX);
+          var vAlign = 0.5 - 0.5 * sin;
+          blockTopY = ay - vAlign * blockH;
+        }
+
+        lockupLeftX = Math.max(14, Math.min(lockupLeftX, VIEW_W - totalLockupW - 14));
+        blockTopY = Math.max(10, Math.min(blockTopY, VIEW_H - blockH - 10));
+
+        var textStartX = lockupLeftX + textIndent;
+        var brandSvg = renderBrandMarkSvg(p.brandPrefix || 'SOPHOS', lockupLeftX, blockTopY, brandH);
+        var nameYStart = blockTopY + brandH + 13.5 * fontScale;
+        var nameSvg = '';
+        for (var nl = 0; nl < lines.length; nl++) {
+          nameSvg +=
+            '<text class="sp-node-name" x="' + textStartX.toFixed(2) + '" y="' + (nameYStart + nl * lineStep).toFixed(2) + '" ' +
+            'text-anchor="start"' + (fontScale < 1 ? ' font-size="' + (13.5 * fontScale).toFixed(1) + '"' : '') + '>' +
+            escapeHtml(lines[nl]) +
+            '</text>';
+        }
+        var poweredSvg = hasPowered
+          ? renderPoweredByMarkup(p.poweredBy, textStartX, nameYStart + lines.length * lineStep - 2)
+          : '';
+
+        var discMarkup =
+          '<circle class="sp-node-active-halo" cx="' + nx.toFixed(2) + '" cy="' + ny.toFixed(2) + '" r="' + (rNode + 4.5) + '" ' +
+          'fill="none" stroke="rgba(0, 91, 200, 0.18)" stroke-width="6"/>' +
+          '<circle class="sp-node-circle" cx="' + nx.toFixed(2) + '" cy="' + ny.toFixed(2) + '" r="' + rNode + '" ' +
+          'fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#sp-medallion-shadow)"/>';
+
+        var filterHighlightMarkup = hasActiveFilter && matches
+          ? '<circle class="sp-node-filter-ring" cx="' + nx.toFixed(2) + '" cy="' + ny.toFixed(2) + '" r="' + (rNode + 5.5) + '" stroke="' + escapeHtml(filterRingColor) + '"/>'
+          : '';
+
+        nodesMarkup +=
+          '<g class="' + classes.join(' ') + '" data-product-id="' + escapeHtml(p.id) + '" ' +
+          'tabindex="0" role="button" aria-label="' + escapeHtml(p.fullName || p.name) + '">' +
+          '<circle cx="' + nx.toFixed(2) + '" cy="' + ny.toFixed(2) + '" r="' + (rNode + 10) + '" fill="transparent"/>' +
+          '<g class="sp-node-disc-wrap">' +
+          filterHighlightMarkup +
+          discMarkup +
+          renderSvgIconMarkup(p.iconKey, iconSize, nx, ny) +
+          '</g>' +
+          '<g class="sp-node-label-group">' +
+          brandSvg +
+          nameSvg +
+          poweredSvg +
+          '</g>' +
+          '</g>';
+      }
+
+      // Top bar Category & Core Layer pills
+      var catChipsHtml =
+        '<button type="button" class="sp-wheel-chip' + (!activeCat ? ' is-active' : '') + '" data-cat-id="">' +
+        'Tất cả (' + N + ')' +
+        '</button>' +
+        categories.map(function (c) {
+          var isAct = activeCat === c.id;
+          var dotColor = getCategoryLightColor(c);
+          return (
+            '<button type="button" class="sp-wheel-chip' + (isAct ? ' is-active' : '') + '" data-cat-id="' + escapeHtml(c.id) + '">' +
+            '<span class="sp-wheel-chip-dot" style="background:' + escapeHtml(dotColor) + '"></span>' +
+            escapeHtml(c.shortName || c.name) +
+            '</button>'
+          );
+        }).join('');
+
+      if (activeUc) {
+        var ucObj = ucById[activeUc];
+        catChipsHtml +=
+          '<button type="button" class="sp-wheel-chip sp-wheel-chip--reset" data-clear-uc="1">' +
+          'Bài toán: ' + escapeHtml(ucObj ? (ucObj.shortName || ucObj.name) : activeUc) + ' ×' +
+          '</button>';
+      }
+
+      var rText2 = 108;
+      var rText3 = 173;
+      var rText4 = 238;
+
+      var coreRingsMarkup =
+        '<g class="sp-core-ring' + (pinnedLayer && pinnedLayer.id === layerByRing[4].id ? ' is-selected' : '') + '" data-ring-index="4" tabindex="0" role="button" aria-label="Control Points">' +
+        '<circle class="sp-core-ring-fill" cx="' + CX + '" cy="' + CY + '" r="' + R4 + '" fill="#F0F6FF" stroke="#C7DDFC" stroke-width="1.4"/>' +
+        '<text class="sp-core-ring-text" fill="#1D4ED8" font-size="13.5" letter-spacing="0.18em">' +
+        '<textPath href="#sp-arc-r4" startOffset="50%" text-anchor="middle">' + escapeHtml(layerByRing[4].enLabel || 'CONTROL POINTS') + '</textPath>' +
+        '</text>' +
+        '</g>' +
+        '<g class="sp-core-ring' + (pinnedLayer && pinnedLayer.id === layerByRing[3].id ? ' is-selected' : '') + '" data-ring-index="3" tabindex="0" role="button" aria-label="Agentic Autonomy + Human Judgment">' +
+        '<circle class="sp-core-ring-fill" cx="' + CX + '" cy="' + CY + '" r="' + R3 + '" fill="#DCEBFF" stroke="#9CC2FA" stroke-width="1.4"/>' +
+        '<text class="sp-core-ring-text" fill="#1E3A8A" font-size="13.2" letter-spacing="0.13em">' +
+        '<textPath href="#sp-arc-r3" startOffset="50%" text-anchor="middle">' + escapeHtml(layerByRing[3].enLabel || 'AGENTIC AUTONOMY + HUMAN JUDGMENT') + '</textPath>' +
+        '</text>' +
+        '</g>' +
+        '<g class="sp-core-ring' + (pinnedLayer && pinnedLayer.id === layerByRing[2].id ? ' is-selected' : '') + '" data-ring-index="2" tabindex="0" role="button" aria-label="Synchronized Security">' +
+        '<circle class="sp-core-ring-fill" cx="' + CX + '" cy="' + CY + '" r="' + R2 + '" fill="url(#sp-ring-grad-2)" stroke="#60A5FA" stroke-width="1.4"/>' +
+        '<text class="sp-core-ring-text" fill="#FFFFFF" font-size="13.2" letter-spacing="0.14em">' +
+        '<textPath href="#sp-arc-r2" startOffset="50%" text-anchor="middle">' + escapeHtml(layerByRing[2].enLabel || 'SYNCHRONIZED SECURITY™') + '</textPath>' +
+        '</text>' +
+        '</g>' +
+        '<g class="sp-core-ring' + (pinnedLayer && pinnedLayer.id === layerByRing[1].id ? ' is-selected' : '') + '" data-ring-index="1" tabindex="0" role="button" aria-label="Unified Context Lake">' +
+        '<circle class="sp-core-ring-fill" cx="' + CX + '" cy="' + CY + '" r="' + R1 + '" fill="url(#sp-ring-grad-1)" stroke="#3B82F6" stroke-width="1.4"/>' +
+        '<text class="sp-core-center-text" x="' + CX + '" y="' + (CY - 19) + '" text-anchor="middle">UNIFIED</text>' +
+        '<text class="sp-core-center-text" x="' + CX + '" y="' + (CY + 4) + '" text-anchor="middle">CONTEXT</text>' +
+        '<text class="sp-core-center-text" x="' + CX + '" y="' + (CY + 27) + '" text-anchor="middle">LAKE</text>' +
+        '</g>';
+
+      var svgHtml =
+        '<svg class="sp-wheel-svg" viewBox="0 0 ' + VIEW_W + ' ' + VIEW_H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Hệ sinh thái Sophos Fusion">' +
+        '<defs>' +
+        '<linearGradient id="sp-ring-grad-2" x1="0%" y1="0%" x2="100%" y2="100%">' +
+        '<stop offset="0%" stop-color="#1A64E8"/>' +
+        '<stop offset="100%" stop-color="#0B48C4"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="sp-ring-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">' +
+        '<stop offset="0%" stop-color="#0A2463"/>' +
+        '<stop offset="100%" stop-color="#0046C7"/>' +
+        '</linearGradient>' +
+        '<filter id="sp-medallion-shadow" x="-25%" y="-25%" width="150%" height="150%">' +
+        '<feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.12"/>' +
+        '</filter>' +
+        '<filter id="sp-core-focus-shadow" x="-15%" y="-15%" width="130%" height="130%">' +
+        '<feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#005BC8" flood-opacity="0.24"/>' +
+        '</filter>' +
+        '<path id="sp-arc-r2" d="M ' + (CX - rText2) + ',' + CY + ' A ' + rText2 + ',' + rText2 + ' 0 0,1 ' + (CX + rText2) + ',' + CY + '"/>' +
+        '<path id="sp-arc-r3" d="M ' + (CX - rText3) + ',' + CY + ' A ' + rText3 + ',' + rText3 + ' 0 0,1 ' + (CX + rText3) + ',' + CY + '"/>' +
+        '<path id="sp-arc-r4" d="M ' + (CX - rText4) + ',' + CY + ' A ' + rText4 + ',' + rText4 + ' 0 0,1 ' + (CX + rText4) + ',' + CY + '"/>' +
+        '</defs>' +
+        '<g class="sp-core-rings-layer">' + coreRingsMarkup + '</g>' +
+        '<circle class="sp-orbit-track" cx="' + CX + '" cy="' + CY + '" r="' + R4 + '" fill="none" stroke="#CBD5E1" stroke-width="1.2" pointer-events="none"/>' +
+        '<g class="sp-nodes-layer">' + nodesMarkup + '</g>' +
+        '</svg>';
+
+      var mobileStripHtml =
+        '<div class="sp-wheel-mobile-strip">' +
+        '<p class="sp-wheel-mobile-title">Chạm nhanh 4 Lớp Lõi &amp; Sản phẩm (' + N + '):</p>' +
+        '<div class="sp-wheel-mobile-cores">' +
+        [1, 2, 3, 4].map(function (ringIdx) {
+          var layer = layerByRing[ringIdx];
+          var isSel = pinnedLayer && layer && pinnedLayer.id === layer.id;
+          return (
+            '<button type="button" class="sp-wheel-core-pill' + (isSel ? ' is-active' : '') + '" data-mobile-core="' + ringIdx + '">' +
+            ringIdx + '. ' + escapeHtml(layer.enLabel) +
+            '</button>'
+          );
+        }).join('') +
+        '</div>' +
+        '<div class="sp-wheel-mobile-grid">' +
+        wheelProducts.map(function (p) {
+          var iconFn = window.SP.renderIcon;
+          var iconSvg = iconFn ? iconFn(p.iconKey, 16) : '';
+          var isSel = pinnedProduct && pinnedProduct.id === p.id;
+          return (
+            '<button type="button" class="sp-wheel-mobile-btn' + (isSel ? ' is-active' : '') + '" data-mobile-product="' + escapeHtml(p.id) + '">' +
+            iconSvg +
+            '<span>' + escapeHtml(p.name || p.fullName) + '</span>' +
+            '</button>'
+          );
+        }).join('') +
+        '</div>' +
+        '</div>';
+
+      function resolveProductNames(ids) {
+        var names = [];
+        for (var k = 0; k < ids.length; k++) {
+          var tp = productById[ids[k]];
+          if (tp) names.push(tp.name || tp.fullName);
+        }
+        return names;
+      }
+
+      function buildProductStatusHtml(prod, isPinnedView) {
+        var prereqIds = Array.isArray(prod.requiresBefore) ? prod.requiresBefore : [];
+        var syncIds = Array.isArray(prod.synchronizedWith) ? prod.synchronizedWith : [];
+        var filteredPartners = syncIds.filter(function (id) {
+          return id !== prod.id && prereqIds.indexOf(id) === -1;
+        });
+
+        var prereqNames = resolveProductNames(prereqIds);
+        var partnerNames = resolveProductNames(filteredPartners);
+
+        var items = [
+          '<span class="sp-status-item">' +
+          '<span class="sp-status-dot sp-status-dot--active"></span>' +
+          (isPinnedView ? 'Đang chọn: ' : 'Đang xem: ') +
+          '<strong>' + escapeHtml(prod.fullName || prod.name) + '</strong>' +
+          '</span>'
+        ];
+
+        if (prereqNames.length > 0) {
+          items.push(
+            '<span class="sp-status-item">' +
+            '<span class="sp-status-dot sp-status-dot--prereq"></span>' +
+            'Cần đầu tư trước: <strong>' + escapeHtml(prereqNames.join(', ')) + '</strong>' +
+            '</span>'
+          );
+        }
+
+        if (partnerNames.length > 0) {
+          items.push(
+            '<span class="sp-status-item">' +
+            '<span class="sp-status-dot sp-status-dot--partner"></span>' +
+            'Liên quan: <strong>' + escapeHtml(partnerNames.join(', ')) + '</strong>' +
+            '</span>'
+          );
+        }
+
+        return '<div class="sp-status-legend">' + items.join('') + '</div>';
+      }
+
+      function buildCoreRingStatusHtml(layer) {
+        return (
+          '<div class="sp-status-legend">' +
+          '<span class="sp-status-item">' +
+          '<span class="sp-status-dot sp-status-dot--active"></span>' +
+          'Triết lý Sophos Fusion: <strong>' + escapeHtml(layer.enLabel || layer.viTitle) + '</strong> kết nối và vận hành đồng bộ cùng cả <strong>' + N + '</strong> giải pháp trong hệ sinh thái.' +
+          '</span>' +
+          '</div>'
+        );
+      }
+
+      var idlePresentationHint =
+        '<span><span class="sp-wheel-status-dot"></span>Rê chuột để làm nổi bật • Nhấn vào giải pháp hoặc vòng lõi để mở thẻ thuyết trình ngắn gọn (← → chuyển slide, Esc đóng)</span>';
+      var idleDetailHint =
+        '<span><span class="sp-wheel-status-dot"></span>Rê chuột vào sản phẩm hoặc vòng lõi để xem kết nối • Nhấn để ghim chi tiết bên phải</span>';
+
+      var initialStatusHtml = pinnedProduct
+        ? buildProductStatusHtml(pinnedProduct, true)
+        : pinnedLayer
+          ? buildCoreRingStatusHtml(pinnedLayer)
+          : (isPresentationView ? idlePresentationHint : idleDetailHint);
+
+      var viewSwitchHtml =
+        '<div class="sp-wheel-view-switch" role="group" aria-label="Chế độ hiển thị sơ đồ">' +
+        '<button type="button" class="sp-wheel-view-btn' + (!isPresentationView ? ' is-active' : '') + '" data-wheel-view="detail" aria-pressed="' + (!isPresentationView ? 'true' : 'false') + '">Chi tiết</button>' +
+        '<button type="button" class="sp-wheel-view-btn' + (isPresentationView ? ' is-active' : '') + '" data-wheel-view="presentation" aria-pressed="' + (isPresentationView ? 'true' : 'false') + '">Thuyết trình</button>' +
+        '</div>';
+
+      var rightPaneHtml = '';
+      if (!isPresentationView) {
+        var initialInspectorHtml = pinnedProduct
+          ? buildInspectorProductHtml(pinnedProduct, true, state, catById, productById)
+          : pinnedLayer
+            ? buildInspectorCoreLayerHtml(pinnedLayer, true, state, productById)
+            : buildInspectorOverviewHtml(layerByRing, N);
+
+        rightPaneHtml =
+          '<aside class="sp-inspector-pane" aria-label="Thông tin chi tiết sản phẩm Sophos">' +
+          initialInspectorHtml +
+          '</aside>';
+      }
+
+      var spotlightHtml = '';
+      if (isPresentationView && (pinnedProduct || pinnedLayer)) {
+        spotlightHtml = pinnedProduct
+          ? buildPresentationProductPopupHtml(pinnedProduct, wheelProducts, catById, productById)
+          : buildPresentationLayerPopupHtml(pinnedLayer, layerByRing, N);
+      }
+
+      containerEl.innerHTML =
+        '<div class="sp-wheel-workspace' + (isPresentationView ? ' is-presentation-view' : '') + '">' +
+        '<section class="sp-wheel-pane" aria-label="Sơ đồ Hệ sinh thái Sophos Fusion">' +
+        '<div class="sp-wheel-topbar">' +
+        '<div class="sp-wheel-legend-group">' +
+        '<span class="sp-wheel-legend-label">Nhóm:</span>' +
+        catChipsHtml +
+        '</div>' +
+        viewSwitchHtml +
+        '</div>' +
+        '<div class="sp-wheel-stage">' +
+        svgHtml +
+        '</div>' +
+        '<div class="sp-wheel-statusbar" aria-live="polite">' + initialStatusHtml + '</div>' +
+        mobileStripHtml +
+        '</section>' +
+        rightPaneHtml +
+        spotlightHtml +
+        '</div>';
+
+      // Bind interactive event handlers
+      var workspaceEl = containerEl.querySelector ? containerEl.querySelector('.sp-wheel-workspace') : null;
+      if (!workspaceEl) return;
+
+      var orbitTrackEl = workspaceEl.querySelector('.sp-orbit-track');
+      var statusBarEl = workspaceEl.querySelector('.sp-wheel-statusbar');
+      var inspectorEl = workspaceEl.querySelector('.sp-inspector-pane');
+      var nodeEls = workspaceEl.querySelectorAll('.sp-node-group');
+      var ringEls = workspaceEl.querySelectorAll('.sp-core-ring');
+
+      var activeHoverType = null;
+      var activeHoverKey = null;
+      var currentInspectorPreview = null; // { type: 'product'|'layer', item: obj }
+
+      function setStatusText(html) {
+        if (statusBarEl) statusBarEl.innerHTML = html;
+      }
+
+      function applySvgFocusState(focusProduct, focusLayer, isHovering) {
+        var idx;
+        for (idx = 0; idx < nodeEls.length; idx++) {
+          nodeEls[idx].classList.remove(
+            'is-hovered',
+            'is-prereq',
+            'is-partner',
+            'is-ring-highlighted',
+            'is-dimmed',
+            'is-selected'
+          );
+        }
+        for (idx = 0; idx < ringEls.length; idx++) {
+          ringEls[idx].classList.remove('is-hovered', 'is-ring-linked', 'is-selected');
+        }
+
+        if (orbitTrackEl) {
+          orbitTrackEl.style.opacity = focusLayer ? '0' : '1';
+        }
+
+        if (focusProduct) {
+          var prereqSet = {};
+          var prereqIds = Array.isArray(focusProduct.requiresBefore) ? focusProduct.requiresBefore : [];
+          for (var pIdx = 0; pIdx < prereqIds.length; pIdx++) {
+            if (prereqIds[pIdx] && prereqIds[pIdx] !== focusProduct.id) {
+              prereqSet[prereqIds[pIdx]] = true;
+            }
+          }
+
+          var partnerSet = {};
+          var syncIds = Array.isArray(focusProduct.synchronizedWith) ? focusProduct.synchronizedWith : [];
+          for (var s = 0; s < syncIds.length; s++) {
+            var sid = syncIds[s];
+            if (sid && sid !== focusProduct.id && !prereqSet[sid]) {
+              partnerSet[sid] = true;
+            }
+          }
+
+          var hasPrereq = false;
+          for (var pk in prereqSet) {
+            if (Object.prototype.hasOwnProperty.call(prereqSet, pk)) {
+              hasPrereq = true;
+              break;
+            }
+          }
+          var hasPartner = false;
+          for (var sk in partnerSet) {
+            if (Object.prototype.hasOwnProperty.call(partnerSet, sk)) {
+              hasPartner = true;
+              break;
+            }
+          }
+          var hasLinked = hasPrereq || hasPartner;
+
+          for (idx = 0; idx < nodeEls.length; idx++) {
+            var el = nodeEls[idx];
+            var pid = el.getAttribute('data-product-id');
+            if (pid === focusProduct.id) {
+              if (isHovering) el.classList.add('is-hovered');
+              if (pinnedProduct && pinnedProduct.id === pid) el.classList.add('is-selected');
+            } else if (prereqSet[pid]) {
+              el.classList.add('is-prereq');
+            } else if (partnerSet[pid]) {
+              el.classList.add('is-partner');
+            } else if (hasLinked) {
+              el.classList.add('is-dimmed');
+            } else if (hasActiveFilter) {
+              var fp = productById[pid];
+              if (!fp || !productMatchesFilters(fp, activeCat, activeUc, normQuery)) {
+                el.classList.add('is-dimmed');
+              }
+            }
+          }
+          return;
+        }
+
+        if (focusLayer) {
+          var targetRing = Number(focusLayer.ringIndex) || 0;
+          for (idx = 0; idx < ringEls.length; idx++) {
+            var rEl = ringEls[idx];
+            var rNum = Number(rEl.getAttribute('data-ring-index'));
+            if (rNum === targetRing) {
+              if (isHovering) rEl.classList.add('is-hovered');
+              if (pinnedLayer && pinnedLayer.id === focusLayer.id) rEl.classList.add('is-selected');
+            } else if (rNum > targetRing) {
+              rEl.classList.add('is-ring-linked');
+            }
+          }
+          for (idx = 0; idx < nodeEls.length; idx++) {
+            nodeEls[idx].classList.add('is-ring-highlighted');
+          }
+          return;
+        }
+
+        // Idle filter state
+        if (hasActiveFilter) {
+          for (idx = 0; idx < nodeEls.length; idx++) {
+            var fpid = nodeEls[idx].getAttribute('data-product-id');
+            var fprod = productById[fpid];
+            if (!fprod || !productMatchesFilters(fprod, activeCat, activeUc, normQuery)) {
+              nodeEls[idx].classList.add('is-dimmed');
+            }
+          }
+        }
+      }
+
+      function bindInspectorEvents() {
+        if (!inspectorEl) return;
+
+        var unpinBtn = inspectorEl.querySelector('[data-inspector-action="unpin"]');
+        if (unpinBtn) {
+          unpinBtn.addEventListener('click', function () {
+            currentInspectorPreview = null;
+            if (typeof callbacks.onClearSelection === 'function') {
+              callbacks.onClearSelection();
+            }
+          });
+        }
+
+        var pinPrevBtn = inspectorEl.querySelector('[data-inspector-action="pin-preview"]');
+        if (pinPrevBtn && currentInspectorPreview) {
+          pinPrevBtn.addEventListener('click', function () {
+            if (currentInspectorPreview.type === 'product' && typeof callbacks.onSelectProduct === 'function') {
+              callbacks.onSelectProduct(currentInspectorPreview.item);
+            } else if (currentInspectorPreview.type === 'layer' && typeof callbacks.onSelectCoreLayer === 'function') {
+              callbacks.onSelectCoreLayer(currentInspectorPreview.item);
+            }
+          });
+        }
+
+        var backBtn = inspectorEl.querySelector('[data-inspector-action="back-overview"]');
+        if (backBtn) {
+          backBtn.addEventListener('click', function () {
+            currentInspectorPreview = null;
+            inspectorEl.innerHTML = buildInspectorOverviewHtml(layerByRing, N);
+            bindInspectorEvents();
+            restoreIdleOrPinnedWheel();
+          });
+        }
+
+        var editBtn = inspectorEl.querySelector('[data-inspector-action="edit-product"]');
+        if (editBtn) {
+          editBtn.addEventListener('click', function () {
+            var targetProd = pinnedProduct || (currentInspectorPreview && currentInspectorPreview.type === 'product' ? currentInspectorPreview.item : null);
+            if (targetProd && typeof callbacks.onEditProduct === 'function') {
+              callbacks.onEditProduct(targetProd);
+            }
+          });
+        }
+
+        var jumpBtns = inspectorEl.querySelectorAll('[data-drawer-action="jump-product"]');
+        for (var j = 0; j < jumpBtns.length; j++) {
+          jumpBtns[j].addEventListener('click', function () {
+            var targetId = this.getAttribute('data-product-id');
+            var targetProd = productById[targetId];
+            if (targetProd && typeof callbacks.onSelectProduct === 'function') {
+              callbacks.onSelectProduct(targetProd);
+            }
+          });
+        }
+
+        var overviewCoreBtns = inspectorEl.querySelectorAll('[data-overview-core]');
+        for (var oc = 0; oc < overviewCoreBtns.length; oc++) {
+          (function (btn) {
+            var rIdx = Number(btn.getAttribute('data-overview-core'));
+            var layer = layerByRing[rIdx];
+            if (!layer) return;
+            btn.addEventListener('pointerenter', function () {
+              applySvgFocusState(null, layer, true);
+              setStatusText(buildCoreRingStatusHtml(layer));
+            });
+            btn.addEventListener('pointerleave', function () {
+              restoreIdleOrPinnedWheel();
+            });
+            btn.addEventListener('click', function () {
+              if (typeof callbacks.onSelectCoreLayer === 'function') {
+                callbacks.onSelectCoreLayer(layer);
+              }
+            });
+          })(overviewCoreBtns[oc]);
+        }
+      }
+
+      function restoreIdleOrPinnedWheel() {
+        activeHoverType = null;
+        activeHoverKey = null;
+        if (pinnedProduct) {
+          applySvgFocusState(pinnedProduct, null, false);
+          setStatusText(buildProductStatusHtml(pinnedProduct, true));
+        } else if (pinnedLayer) {
+          applySvgFocusState(null, pinnedLayer, false);
+          setStatusText(buildCoreRingStatusHtml(pinnedLayer));
+        } else {
+          applySvgFocusState(null, null, false);
+          setStatusText(isPresentationView ? idlePresentationHint : idleDetailHint);
+        }
+      }
+
+      function activateProductHover(prod) {
+        if (!prod) return;
+        activeHoverType = 'node';
+        activeHoverKey = prod.id;
+        applySvgFocusState(prod, null, true);
+        setStatusText(buildProductStatusHtml(prod, false));
+
+        if (!isPresentationView && !pinnedProduct && !pinnedLayer && inspectorEl) {
+          if (!currentInspectorPreview || currentInspectorPreview.type !== 'product' || currentInspectorPreview.item.id !== prod.id) {
+            currentInspectorPreview = { type: 'product', item: prod };
+            inspectorEl.innerHTML = buildInspectorProductHtml(prod, false, state, catById, productById);
+            bindInspectorEvents();
+          }
+        }
+      }
+
+      function activateRingHover(ringIndex) {
+        var layer = layerByRing[ringIndex];
+        if (!layer) return;
+        activeHoverType = 'ring';
+        activeHoverKey = ringIndex;
+        applySvgFocusState(null, layer, true);
+        setStatusText(buildCoreRingStatusHtml(layer));
+
+        if (!isPresentationView && !pinnedProduct && !pinnedLayer && inspectorEl) {
+          if (!currentInspectorPreview || currentInspectorPreview.type !== 'layer' || currentInspectorPreview.item.id !== layer.id) {
+            currentInspectorPreview = { type: 'layer', item: layer };
+            inspectorEl.innerHTML = buildInspectorCoreLayerHtml(layer, false, state, productById);
+            bindInspectorEvents();
+          }
+        }
+      }
+
+      function handleProductClick(prod) {
+        if (!prod) return;
+        if (isPresentationView && pinnedProduct && pinnedProduct.id === prod.id) {
+          if (typeof callbacks.onClearSelection === 'function') {
+            callbacks.onClearSelection();
+          }
+          return;
+        }
+        if (typeof callbacks.onSelectProduct === 'function') {
+          callbacks.onSelectProduct(prod);
+        }
+      }
+
+      function handleLayerClick(layer) {
+        if (!layer) return;
+        if (isPresentationView && pinnedLayer && pinnedLayer.id === layer.id) {
+          if (typeof callbacks.onClearSelection === 'function') {
+            callbacks.onClearSelection();
+          }
+          return;
+        }
+        if (typeof callbacks.onSelectCoreLayer === 'function') {
+          callbacks.onSelectCoreLayer(layer);
+        }
+      }
+
+      // Initialize pinned state visuals & bind inspector events
+      restoreIdleOrPinnedWheel();
+      bindInspectorEvents();
+
+      // Bind node listeners
+      for (i = 0; i < nodeEls.length; i++) {
+        (function (nodeEl) {
+          var pid = nodeEl.getAttribute('data-product-id');
+          var prod = productById[pid];
+          if (!prod) return;
+
+          nodeEl.addEventListener('pointerenter', function (e) {
+            if (e.pointerType === 'touch') return;
+            activateProductHover(prod);
+          });
+
+          nodeEl.addEventListener('focus', function () {
+            activateProductHover(prod);
+          });
+
+          nodeEl.addEventListener('pointerleave', function (e) {
+            if (e.pointerType === 'touch') return;
+            if (activeHoverType === 'node' && activeHoverKey === prod.id) {
+              restoreIdleOrPinnedWheel();
+            }
+          });
+
+          nodeEl.addEventListener('blur', function () {
+            if (activeHoverType === 'node' && activeHoverKey === prod.id) {
+              restoreIdleOrPinnedWheel();
+            }
+          });
+
+          nodeEl.addEventListener('click', function (e) {
+            e.stopPropagation();
+            handleProductClick(prod);
+          });
+
+          nodeEl.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleProductClick(prod);
+            }
+          });
+        })(nodeEls[i]);
+      }
+
+      // Bind core ring listeners
+      for (i = 0; i < ringEls.length; i++) {
+        (function (ringEl) {
+          var ringIdx = Number(ringEl.getAttribute('data-ring-index'));
+          var layer = layerByRing[ringIdx];
+          if (!layer) return;
+
+          ringEl.addEventListener('pointerenter', function (e) {
+            if (e.pointerType === 'touch') return;
+            activateRingHover(ringIdx);
+          });
+
+          ringEl.addEventListener('focus', function () {
+            activateRingHover(ringIdx);
+          });
+
+          ringEl.addEventListener('pointerleave', function (e) {
+            if (e.pointerType === 'touch') return;
+            if (activeHoverType === 'ring' && activeHoverKey === ringIdx) {
+              restoreIdleOrPinnedWheel();
+            }
+          });
+
+          ringEl.addEventListener('blur', function () {
+            if (activeHoverType === 'ring' && activeHoverKey === ringIdx) {
+              restoreIdleOrPinnedWheel();
+            }
+          });
+
+          ringEl.addEventListener('click', function (e) {
+            e.stopPropagation();
+            handleLayerClick(layer);
+          });
+
+          ringEl.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleLayerClick(layer);
+            }
+          });
+        })(ringEls[i]);
+      }
+
+      // Bind top bar Category chips
+      var catBtns = workspaceEl.querySelectorAll('[data-cat-id]');
+      for (i = 0; i < catBtns.length; i++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            var cid = btn.getAttribute('data-cat-id') || null;
+            if (typeof callbacks.onFilterCategory === 'function') {
+              callbacks.onFilterCategory(cid === activeCat ? null : cid);
+            }
+          });
+        })(catBtns[i]);
+      }
+
+      var clearUcBtn = workspaceEl.querySelector('[data-clear-uc]');
+      if (clearUcBtn) {
+        clearUcBtn.addEventListener('click', function () {
+          if (typeof callbacks.onFilterUseCase === 'function') {
+            callbacks.onFilterUseCase(null);
+          }
+        });
+      }
+
+      // Bind wheel view mode segmented switch
+      var viewBtns = workspaceEl.querySelectorAll('.sp-wheel-view-btn');
+      for (i = 0; i < viewBtns.length; i++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            var nextMode = btn.getAttribute('data-wheel-view');
+            if (nextMode && typeof callbacks.onChangeWheelViewMode === 'function') {
+              callbacks.onChangeWheelViewMode(nextMode);
+            }
+          });
+        })(viewBtns[i]);
+      }
+
+      // Bind Kiểu A Spotlight Modal controls in Presentation view
+      var backdropEl = workspaceEl.querySelector('[data-spotlight-backdrop]');
+      if (backdropEl) {
+        backdropEl.addEventListener('click', function (e) {
+          if (e.target === backdropEl && typeof callbacks.onClearSelection === 'function') {
+            callbacks.onClearSelection();
+          }
+        });
+      }
+
+      var closeSpotlightBtn = workspaceEl.querySelector('[data-spotlight-action="close"]');
+      if (closeSpotlightBtn) {
+        closeSpotlightBtn.addEventListener('click', function () {
+          if (typeof callbacks.onClearSelection === 'function') {
+            callbacks.onClearSelection();
+          }
+        });
+      }
+
+      function stepSpotlight(delta) {
+        if (pinnedProduct && wheelProducts.length > 0 && typeof callbacks.onSelectProduct === 'function') {
+          var curIdx = -1;
+          for (var w = 0; w < wheelProducts.length; w++) {
+            if (wheelProducts[w] && wheelProducts[w].id === pinnedProduct.id) {
+              curIdx = w;
+              break;
+            }
+          }
+          var baseIdx = curIdx === -1 ? 0 : curIdx;
+          var nextIdx = (baseIdx + delta + wheelProducts.length) % wheelProducts.length;
+          callbacks.onSelectProduct(wheelProducts[nextIdx]);
+          return;
+        }
+        if (pinnedLayer && typeof callbacks.onSelectCoreLayer === 'function') {
+          var curRing = Number(pinnedLayer.ringIndex) || 1;
+          var nextRing = ((curRing - 1 + delta + 4) % 4) + 1;
+          var nextLayer = layerByRing[nextRing];
+          if (nextLayer) {
+            callbacks.onSelectCoreLayer(nextLayer);
+          }
+        }
+      }
+
+      var prevBtn = workspaceEl.querySelector('[data-spotlight-action="prev"]');
+      if (prevBtn) {
+        prevBtn.addEventListener('click', function () {
+          stepSpotlight(-1);
+        });
+      }
+
+      var nextBtn = workspaceEl.querySelector('[data-spotlight-action="next"]');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', function () {
+          stepSpotlight(1);
+        });
+      }
+
+      var fullDetailBtn = workspaceEl.querySelector('[data-spotlight-action="full-detail"]');
+      if (fullDetailBtn) {
+        fullDetailBtn.addEventListener('click', function () {
+          if (typeof callbacks.onOpenFullDetail === 'function') {
+            callbacks.onOpenFullDetail(pinnedProduct || pinnedLayer, pinnedProduct ? 'product' : 'layer');
+          }
+        });
+      }
+
+      var spotJumpBtns = workspaceEl.querySelectorAll('[data-spotlight-jump]');
+      for (i = 0; i < spotJumpBtns.length; i++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            var pid = btn.getAttribute('data-spotlight-jump');
+            var targetProd = productById[pid];
+            if (targetProd && typeof callbacks.onSelectProduct === 'function') {
+              callbacks.onSelectProduct(targetProd);
+            }
+          });
+        })(spotJumpBtns[i]);
+      }
+
+      // Bind mobile quick strip buttons
+      var mobCoreBtns = workspaceEl.querySelectorAll('[data-mobile-core]');
+      for (i = 0; i < mobCoreBtns.length; i++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            var rIdx = Number(btn.getAttribute('data-mobile-core'));
+            var layer = layerByRing[rIdx];
+            handleLayerClick(layer);
+          });
+        })(mobCoreBtns[i]);
+      }
+
+      var mobBtns = workspaceEl.querySelectorAll('[data-mobile-product]');
+      for (i = 0; i < mobBtns.length; i++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            var pid = btn.getAttribute('data-mobile-product');
+            var prod = productById[pid];
+            handleProductClick(prod);
+          });
+        })(mobBtns[i]);
+      }
+    }
+  };
+})();

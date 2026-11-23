@@ -1,0 +1,3466 @@
+#!/usr/bin/env python3
+"""Comprehensive QA & verification suite for Sophos Portfolio VN."""
+
+from __future__ import annotations
+
+import argparse
+import functools
+import http.server
+import json
+import os
+import re
+import socketserver
+import subprocess
+import sys
+import tempfile
+import threading
+import urllib.request
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+INDEX_PATH = ROOT_DIR / "index.html"
+OFFLINE_PATH = ROOT_DIR / "dist" / "Sophos-Portfolio-VN-Offline.html"
+OSASCRIPT_BIN = "/usr/bin/osascript"
+
+EXPECTED_FILES = [
+    "index.html",
+    "README.md",
+    "scripts/build_offline.py",
+    "dist/Sophos-Portfolio-VN-Offline.html",
+    "src/styles/base.css",
+    "src/styles/wheel.css",
+    "src/styles/catalog.css",
+    "src/styles/network3d.css",
+    "src/data/taxonomy.js",
+    "src/data/products-right.js",
+    "src/data/products-left.js",
+    "src/data/comparisons.js",
+    "src/data/models/registry.js",
+    "src/data/models/01-network-infra.js",
+    "src/data/models/02-sync-ep-edr-fw.js",
+    "src/components/icons.js",
+    "src/components/wheel.js",
+    "src/components/drawer.js",
+    "src/components/catalog.js",
+    "src/components/studio.js",
+    "src/components/diagram/diagram-sprites.js",
+    "src/components/diagram/diagram-layout.js",
+    "src/components/diagram/diagram-inspector.js",
+    "src/components/diagram/diagram-engine.js",
+    "src/app.js",
+]
+
+LEGACY_REMOVED_FILES = [
+    "src/data/network-3d.js",
+    "src/data/secops-3d.js",
+    "src/components/network3d-models.js",
+    "src/components/network3d.js",
+]
+
+EXPECTED_CSS_ORDER = [
+    "src/styles/base.css",
+    "src/styles/wheel.css",
+    "src/styles/catalog.css",
+    "src/styles/network3d.css",
+]
+
+EXPECTED_JS_ORDER = [
+    "src/data/taxonomy.js",
+    "src/data/products-right.js",
+    "src/data/products-left.js",
+    "src/data/comparisons.js",
+    "src/data/models/registry.js",
+    "src/data/models/01-network-infra.js",
+    "src/data/models/02-sync-ep-edr-fw.js",
+    "src/components/icons.js",
+    "src/components/wheel.js",
+    "src/components/drawer.js",
+    "src/components/catalog.js",
+    "src/components/studio.js",
+    "src/components/diagram/diagram-sprites.js",
+    "src/components/diagram/diagram-layout.js",
+    "src/components/diagram/diagram-inspector.js",
+    "src/components/diagram/diagram-engine.js",
+    "src/app.js",
+]
+
+EXPECTED_PRODUCT_IDS = [
+    "sophos-endpoint",
+    "sophos-firewall",
+    "sophos-mdr",
+    "sophos-email",
+    "sophos-managed-risk",
+    "sophos-edr",
+    "sophos-ndr",
+    "sophos-xdr",
+    "sophos-ai-defense",
+    "sophos-switch",
+    "sophos-mobile",
+    "sophos-wireless",
+    "sophos-workspace-protection",
+    "sophos-itdr",
+    "sophos-next-gen-siem",
+    "sophos-ciso-advantage",
+]
+
+EXPECTED_EXTRA_ICONS = [
+    "ztna",
+    "server",
+    "cloud",
+    "browser",
+    "phish",
+    "dns",
+    "advisory",
+    "shield",
+]
+
+EXPECTED_MOUNT_IDS = [
+    "app",
+    "sp-drawer-root",
+    "sp-studio-root",
+    "sp-toast-root",
+    "sp-seed-override",
+]
+
+FORBIDDEN_MODE_TOKENS = [
+    "sp-mode-banner",
+    "Góc nhìn Partner / Sales đang bật",
+    "sp-audience-toggle",
+    "sp-drawer-audience",
+    "sp-partner-teaser-btn",
+    "sp-stats-partner-pill",
+    "sp-hud-partner-chip",
+    "sp-f-featuredRingHighlight",
+    "sp-wheel-hud",
+    "sp-node-partner-ring",
+    "spPulseRing",
+    "spArcFlow",
+    "sp-btn-cyan",
+    "sp-btn-outline-cyan",
+    "sp-sync-arcs",
+    "drawSyncArcs",
+    "sp-sync-arc-line",
+    "sp-sync-dot",
+    "sp-wheel-core-pills",
+    "data-core-ring=",
+    "sp-uc-select",
+    'data-role="uc-select"',
+    'data-role="seg-pills"',
+    "data-seg-filter",
+    "Bài toán khách hàng:",
+    "renderCornerLogoSvg",
+    'opacity="0.92"',
+]
+
+FORBIDDEN_DARK_HEXES = [
+    "#020c26",
+    "#041540",
+    "#071b4e",
+    "#0b2463",
+    "#00f0ff",
+    "#38f6ff",
+    "#38bdf8",
+]
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, format: str, *args: object) -> None:
+        pass
+
+
+class ReusableTCPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
+def check_files(failures: list[str]) -> list[str]:
+    missing = []
+    empty = []
+    for rel in EXPECTED_FILES:
+        path = ROOT_DIR / rel
+        if not path.is_file():
+            missing.append(rel)
+        elif path.stat().st_size == 0:
+            empty.append(rel)
+    leftover_legacy = [rel for rel in LEGACY_REMOVED_FILES if (ROOT_DIR / rel).exists()]
+    if missing:
+        failures.append(f"Missing expected files: {missing}")
+    if empty:
+        failures.append(f"Empty expected files: {empty}")
+    if leftover_legacy:
+        failures.append(f"Legacy monolithic files still exist (must be removed): {leftover_legacy}")
+    return [
+        f"Files: {len(EXPECTED_FILES) - len(missing)}/{len(EXPECTED_FILES)} present and non-empty "
+        f"({len(LEGACY_REMOVED_FILES) - len(leftover_legacy)}/{len(LEGACY_REMOVED_FILES)} legacy monoliths removed)"
+    ]
+
+
+def check_html_and_ids(failures: list[str]) -> list[str]:
+    index_html = INDEX_PATH.read_text(encoding="utf-8")
+    offline_html = OFFLINE_PATH.read_text(encoding="utf-8")
+
+    css_refs = re.findall(
+        r'<link\s+[^>]*rel=["\']stylesheet["\'][^>]*href=["\']([^"\']+)["\']',
+        index_html,
+        flags=re.IGNORECASE,
+    )
+    js_refs = re.findall(
+        r'<script[^>]*\ssrc=["\']([^"\']+)["\']',
+        index_html,
+        flags=re.IGNORECASE,
+    )
+
+    if css_refs != EXPECTED_CSS_ORDER:
+        failures.append(f"index.html CSS load order mismatch: got {css_refs}, expected {EXPECTED_CSS_ORDER}")
+    if js_refs != EXPECTED_JS_ORDER:
+        failures.append(f"index.html JS load order mismatch: got {js_refs}, expected {EXPECTED_JS_ORDER}")
+
+    if not re.search(r'<meta\s+name=["\']theme-color["\']\s+content=["\']#FFFFFF["\']', index_html, flags=re.IGNORECASE):
+        failures.append('index.html missing <meta name="theme-color" content="#FFFFFF">')
+    if not re.search(r'<link\s+[^>]*rel=["\']preload["\'][^>]*href=["\']src/styles/base\.css["\']', index_html, flags=re.IGNORECASE):
+        failures.append('index.html missing HTTP/2 preload for src/styles/base.css')
+    if not re.search(r'<link\s+[^>]*rel=["\']preload["\'][^>]*href=["\']src/app\.js["\']', index_html, flags=re.IGNORECASE):
+        failures.append('index.html missing HTTP/2 preload for src/app.js')
+    if re.search(r'<link\b', offline_html, flags=re.IGNORECASE):
+        failures.append('dist/Sophos-Portfolio-VN-Offline.html contains unstripped <link> tag(s)')
+
+    for label, doc in [("index.html", index_html), ("dist/Sophos-Portfolio-VN-Offline.html", offline_html)]:
+        for dom_id in EXPECTED_MOUNT_IDS:
+            if not re.search(rf'id=["\']{re.escape(dom_id)}["\']', doc):
+                failures.append(f"{label} missing element id=#{dom_id}")
+
+    app_js = (ROOT_DIR / "src/app.js").read_text(encoding="utf-8")
+    drawer_js = (ROOT_DIR / "src/components/drawer.js").read_text(encoding="utf-8")
+    studio_js = (ROOT_DIR / "src/components/studio.js").read_text(encoding="utf-8")
+
+    if "getElementById('app')" not in app_js or "getElementById('sp-toast-root')" not in app_js:
+        failures.append("src/app.js does not reference #app or #sp-toast-root as expected")
+    if "getElementById('sp-drawer-root')" not in drawer_js:
+        failures.append("src/components/drawer.js does not reference #sp-drawer-root")
+    if "getElementById('sp-studio-root')" not in studio_js or "#sp-seed-override" not in studio_js:
+        failures.append("src/components/studio.js does not reference #sp-studio-root or #sp-seed-override")
+
+    for rel in EXPECTED_JS_ORDER:
+        src = (ROOT_DIR / rel).read_text(encoding="utf-8")
+        if not src.lstrip().startswith("window.SP = window.SP || {};"):
+            failures.append(f"{rel} does not start with 'window.SP = window.SP || {{}};'")
+        if re.search(r'^\s*(?:import|export)\s+', src, flags=re.MULTILINE):
+            failures.append(f"{rel} contains ES module import/export syntax (breaks file:// classic scripts)")
+
+    # Check zero leftover legacy/dark tokens in UI HTML, CSS, JS, and offline bundle UI blocks
+    scan_paths = [INDEX_PATH, OFFLINE_PATH] + [ROOT_DIR / p for p in EXPECTED_CSS_ORDER + EXPECTED_JS_ORDER]
+    for path in scan_paths:
+        content = path.read_text(encoding="utf-8")
+        for token in FORBIDDEN_MODE_TOKENS:
+            if token in content:
+                failures.append(f"Forbidden removed UI token '{token}' found in {path.relative_to(ROOT_DIR)}")
+
+    # Check zero unverified regulatory references ("Nghị định 13" / "NĐ-CP") and 2026 legacy ban across src/, index.html, dist bundle, and README.md
+    reg_pattern = re.compile(r"nghị\s+định\s+13|nđ-?cp", re.IGNORECASE)
+    legacy_2026_patterns = [
+        ("legacy Intercept X naming", re.compile(r"intercept\s*x", re.IGNORECASE)),
+        ("legacy 350+ integration metric", re.compile(r"350\+?\s*(?:nguồn|tích\s+hợp|bộ\s+kết\s+nối|công\s+cụ)", re.IGNORECASE)),
+        ("legacy MDR Essentials/Complete tier", re.compile(r"mdr\s+(?:essentials|complete)", re.IGNORECASE)),
+        ("legacy Email Security/Advanced tier", re.compile(r"email\s+(?:security|advanced)", re.IGNORECASE)),
+        ("legacy Mobile Standard/Advanced tier", re.compile(r"mobile\s+(?:standard|advanced)", re.IGNORECASE)),
+    ]
+    reg_scan_paths = sorted(p for p in (ROOT_DIR / "src").rglob("*") if p.is_file()) + [
+        INDEX_PATH,
+        OFFLINE_PATH,
+        ROOT_DIR / "README.md",
+    ]
+    for path in reg_scan_paths:
+        content = path.read_text(encoding="utf-8")
+        reg_match = reg_pattern.search(content)
+        if reg_match:
+            failures.append(
+                f"Forbidden regulatory reference '{reg_match.group(0)}' found in {path.relative_to(ROOT_DIR)}"
+            )
+        for leg_label, leg_rx in legacy_2026_patterns:
+            leg_match = leg_rx.search(content)
+            if leg_match:
+                failures.append(
+                    f"Forbidden {leg_label} '{leg_match.group(0)}' found in {path.relative_to(ROOT_DIR)}"
+                )
+
+    ui_paths = [INDEX_PATH] + [ROOT_DIR / p for p in EXPECTED_CSS_ORDER] + [
+        ROOT_DIR / p
+        for p in EXPECTED_JS_ORDER
+        if not p.startswith("src/data/")
+    ]
+    for path in ui_paths:
+        lowered = path.read_text(encoding="utf-8").lower()
+        for hex_code in FORBIDDEN_DARK_HEXES:
+            if hex_code in lowered:
+                failures.append(f"Dark/neon hex '{hex_code}' found in UI file {path.relative_to(ROOT_DIR)}")
+
+    # Also verify no dark/neon hexes inside offline bundle's <style> or UI <script> blocks
+    bundle_ui_blocks = re.findall(r'<style\b[^>]*>(.*?)</style>', offline_html, flags=re.IGNORECASE | re.DOTALL)
+    bundle_ui_blocks += [
+        m.group(1)
+        for m in re.finditer(
+            r'<script\b[^>]*data-src=["\']src/(?:components|app\.js)[^"\']*["\'][^>]*>(.*?)</script>',
+            offline_html,
+            flags=re.IGNORECASE | re.DOTALL,
+        )
+    ]
+    bundle_ui_text = "\n".join(bundle_ui_blocks).lower()
+    for hex_code in FORBIDDEN_DARK_HEXES:
+        if hex_code in bundle_ui_text:
+            failures.append(f"Dark/neon hex '{hex_code}' found in offline bundle UI blocks")
+
+    # Check presentation mode clearance & UX invariants in CSS
+    base_css = (ROOT_DIR / "src/styles/base.css").read_text(encoding="utf-8")
+    catalog_css = (ROOT_DIR / "src/styles/catalog.css").read_text(encoding="utf-8")
+    wheel_css = (ROOT_DIR / "src/styles/wheel.css").read_text(encoding="utf-8")
+
+    if "overflow-x: clip;" not in base_css:
+        failures.append("src/styles/base.css: html, body must use overflow-x: clip; (not overflow-x: hidden) for sticky")
+    if ".sp-btn:disabled" not in base_css:
+        failures.append("src/styles/base.css: missing .sp-btn:disabled styling")
+    if "border-bottom: none;" in wheel_css:
+        failures.append("src/styles/wheel.css: found border-bottom: none; (must not clip Inspector Section 05 border)")
+    if not re.search(r'@media\s*\(\s*max-width:\s*1240px\s*\)\s*\{\s*\.sp-inspector-pane\s*\{', wheel_css):
+        failures.append("src/styles/wheel.css: missing @media (max-width: 1240px) .sp-inspector-pane sticky top offset")
+    if not re.search(r'\.sp-partner-kit-pill\s*\{[^}]*background:\s*#B45309', catalog_css, flags=re.IGNORECASE | re.DOTALL):
+        failures.append("src/styles/catalog.css: .sp-partner-kit-pill must use #B45309 for WCAG AA contrast")
+    for cls_tok in (
+        ".sp-licensing-section",
+        ".sp-lic-model-badge",
+        ".sp-lic-prereq-box",
+        ".sp-advisory-section",
+        ".sp-prereq-chip",
+        ".sp-mini-chip-prereq",
+        ".sp-filter-reset-wrap",
+        ".sp-card-segments",
+        ".sp-seg-tag",
+        ".sp-tag-segment",
+    ):
+        if cls_tok not in catalog_css:
+            failures.append(f"src/styles/catalog.css: missing {cls_tok} styling")
+    for w_tok in (
+        ".sp-inspector-lic-pill",
+        ".is-prereq",
+        ".is-partner",
+        ".is-ring-highlighted",
+        ".is-ring-linked",
+        ".sp-wheel-core-pill",
+        ".sp-wheel-view-switch",
+        ".sp-wheel-workspace.is-presentation-view",
+        ".sp-spotlight-backdrop",
+        ".sp-spotlight-modal",
+        ".sp-spotlight-headline",
+        ".sp-spotlight-lic.is-prereq",
+    ):
+        if w_tok not in wheel_css:
+            failures.append(f"src/styles/wheel.css: missing {w_tok} styling")
+
+    wheel_js = (ROOT_DIR / "src/components/wheel.js").read_text(encoding="utf-8")
+    for arc_tok in (".sp-sync-arcs", "sp-sync-arcs", "drawSyncArcs", ".sp-sync-arc-line", "sp-sync-arc-line", ".sp-sync-dot", "sp-sync-dot", "renderCornerLogoSvg", 'opacity="0.92"'):
+        for tgt_label, tgt_txt in (
+            ("src/components/wheel.js", wheel_js),
+            ("src/styles/wheel.css", wheel_css),
+            ("dist/Sophos-Portfolio-VN-Offline.html", offline_html),
+        ):
+            if arc_tok in tgt_txt:
+                failures.append(f"Removed sync-arc/corner-logo token '{arc_tok}' found in {tgt_label}")
+
+    if not re.search(
+        r'\.sp-inspector-metrics\s*\{[^}]*grid-template-columns:\s*repeat\(\s*2\s*,\s*minmax\(\s*0\s*,\s*1fr\s*\)\s*\)',
+        wheel_css,
+        flags=re.DOTALL,
+    ):
+        failures.append("src/styles/wheel.css: .sp-inspector-metrics must use repeat(2, minmax(0, 1fr)) for 2x2 grid")
+
+    m_pres_pad = re.search(
+        r'body\.sp-presentation-mode\s+\.sp-wheel-workspace\s*\{[^}]*padding-top:\s*(\d+)px',
+        wheel_css,
+        flags=re.DOTALL,
+    )
+    if not m_pres_pad or int(m_pres_pad.group(1)) < 50:
+        got_pad = m_pres_pad.group(1) if m_pres_pad else "missing"
+        failures.append(
+            f"src/styles/wheel.css: body.sp-presentation-mode .sp-wheel-workspace padding-top={got_pad}px "
+            f"(must be >= 50px to clear #sp-presentation-bar)"
+        )
+
+    return [
+        f"HTML/IDs: CSS({len(css_refs)}) & JS({len(js_refs)}) order exact; HTTP/2 preloads verified & stripped in bundle; 2x2 metrics grid; 0 dark/legacy-2025/arc/NĐ-13 tokens"
+    ]
+
+
+def check_offline_purity(failures: list[str]) -> list[str]:
+    patterns = [
+        ("external <script src>", re.compile(r'<script[^>]+src=["\']\s*(?:https?:|//)', re.IGNORECASE)),
+        ("external <link href>", re.compile(r'<link[^>]+href=["\']\s*(?:https?:|//)', re.IGNORECASE)),
+        ("external @import", re.compile(r'@import\s+(?:url\s*\()?\s*["\']?\s*(?:https?:|//)', re.IGNORECASE)),
+        ("external CSS url()", re.compile(r'url\(\s*["\']?\s*(?:https?:|//)', re.IGNORECASE)),
+    ]
+
+    targets = [INDEX_PATH, OFFLINE_PATH] + [ROOT_DIR / p for p in EXPECTED_CSS_ORDER + EXPECTED_JS_ORDER]
+    hits = []
+    for path in targets:
+        text = path.read_text(encoding="utf-8")
+        for label, rx in patterns:
+            matches = rx.findall(text)
+            if matches:
+                hits.append(f"{path.relative_to(ROOT_DIR)} ({label}: {matches[:3]})")
+
+    if hits:
+        failures.append(f"Offline purity violation(s): {hits}")
+
+    offline_html = OFFLINE_PATH.read_text(encoding="utf-8")
+    if re.search(r'<link\s+[^>]*rel=["\']stylesheet["\'][^>]*href=', offline_html, flags=re.IGNORECASE):
+        failures.append("dist/Sophos-Portfolio-VN-Offline.html still contains external/local <link rel='stylesheet' href=...>")
+    if re.search(r'<script[^>]*\ssrc=', offline_html, flags=re.IGNORECASE):
+        failures.append("dist/Sophos-Portfolio-VN-Offline.html still contains <script src=...>")
+    if "window.SP_IS_STANDALONE = true;" not in offline_html:
+        failures.append("dist/Sophos-Portfolio-VN-Offline.html missing window.SP_IS_STANDALONE = true;")
+
+    size_kb = OFFLINE_PATH.stat().st_size / 1024.0
+    return [f"Offline Purity: 0 external CDNs/URLs across source + bundle ({size_kb:.1f} KB standalone)"]
+
+
+def build_jxa_runner(js_paths: list[Path] | None = None, inline_scripts: list[str] | None = None) -> str:
+    """Create a JXA script with a faithful lightweight DOM mock to validate syntax and runtime."""
+    mock_dom_js = r"""
+ObjC.import('Foundation');
+
+function readTextFile(path) {
+  var err = Ref();
+  var str = $.NSString.stringWithContentsOfFileEncodingError(path, $.NSUTF8StringEncoding, err);
+  if (!str) {
+    throw new Error('Cannot read file: ' + path);
+  }
+  return ObjC.unwrap(str);
+}
+
+var __listeners = {};
+var __storage = {};
+
+function makeClassList(el) {
+  return {
+    add: function () {
+      var parts = (el.className || '').split(/\s+/).filter(Boolean);
+      for (var i = 0; i < arguments.length; i++) {
+        if (parts.indexOf(arguments[i]) === -1) parts.push(arguments[i]);
+      }
+      el.className = parts.join(' ');
+    },
+    remove: function () {
+      var parts = (el.className || '').split(/\s+/).filter(Boolean);
+      for (var i = 0; i < arguments.length; i++) {
+        var idx = parts.indexOf(arguments[i]);
+        if (idx !== -1) parts.splice(idx, 1);
+      }
+      el.className = parts.join(' ');
+    },
+    contains: function (c) {
+      return (el.className || '').split(/\s+/).indexOf(c) !== -1;
+    }
+  };
+}
+
+function parseOpeningTagElements(html, matchFn) {
+  var results = [];
+  var tagRe = /<([a-zA-Z0-9_-]+)([^>]*?)>/g;
+  var tm;
+  while ((tm = tagRe.exec(String(html || ''))) !== null) {
+    var tag = tm[1];
+    var rawAttrs = tm[2] || '';
+    var attrs = {};
+    var attrRe = /([a-zA-Z0-9_:-]+)=(?:"([^"]*)"|'([^']*)')/g;
+    var am;
+    while ((am = attrRe.exec(rawAttrs)) !== null) {
+      attrs[am[1]] = am[2] != null ? am[2] : (am[3] || '');
+    }
+    if (matchFn(tag, attrs)) {
+      var node = makeEl(tag, attrs.id || '');
+      node.attributes = attrs;
+      node.className = attrs['class'] || '';
+      results.push(node);
+    }
+  }
+  return results;
+}
+
+function makeEl(tag, id) {
+  var _inner = '';
+  var _cachedSub = {};
+  var _cachedAll = {};
+  var _evListeners = {};
+  var el = {
+    tagName: String(tag || 'DIV').toUpperCase(),
+    id: id || '',
+    className: '',
+    style: {},
+    value: '',
+    checked: false,
+    hidden: false,
+    children: [],
+    parentNode: null,
+    attributes: {},
+    setAttribute: function (k, v) {
+      el.attributes[k] = String(v);
+      if (k === 'id') el.id = String(v);
+      if (k === 'class') el.className = String(v);
+    },
+    getAttribute: function (k) {
+      if (k === 'id') return el.id;
+      if (k === 'class') return el.className;
+      return Object.prototype.hasOwnProperty.call(el.attributes, k) ? el.attributes[k] : null;
+    },
+    appendChild: function (child) {
+      if (child && child.__isFragment) {
+        child.children.forEach(function (c) {
+          c.parentNode = el;
+          el.children.push(c);
+        });
+        return child;
+      }
+      if (child) {
+        child.parentNode = el;
+        el.children.push(child);
+      }
+      return child;
+    },
+    removeChild: function (child) {
+      var idx = el.children.indexOf(child);
+      if (idx !== -1) el.children.splice(idx, 1);
+      return child;
+    },
+    contains: function () { return true; },
+    addEventListener: function (ev, fn) {
+      if (!ev || typeof fn !== 'function') return;
+      _evListeners[ev] = _evListeners[ev] || [];
+      _evListeners[ev].push(fn);
+    },
+    dispatchEvent: function (evOrType) {
+      var ev = (evOrType && typeof evOrType === 'object')
+        ? evOrType
+        : { type: String(evOrType || '') };
+      if (!ev.stopPropagation) ev.stopPropagation = function () {};
+      if (!ev.preventDefault) ev.preventDefault = function () {};
+      if (ev.pointerType === undefined) ev.pointerType = 'mouse';
+      if (!ev.target) ev.target = el;
+      var list = _evListeners[ev.type] || [];
+      for (var i = 0; i < list.length; i++) {
+        list[i].call(el, ev);
+      }
+      return true;
+    },
+    focus: function () {},
+    scrollIntoView: function () {},
+    closest: function () { return null; },
+    getBoundingClientRect: function () {
+      return { left: 0, top: 0, width: 1280, height: 800, right: 1280, bottom: 800 };
+    },
+    querySelector: function (sel) {
+      var mClass = sel && sel.match(/^\.([a-zA-Z0-9_-]+)$/);
+      if (mClass) {
+        var cls = mClass[1];
+        if (_inner.indexOf(cls) === -1) return null;
+        if (!_cachedSub[sel]) {
+          var sub = makeEl('div');
+          sub.innerHTML = _inner;
+          sub.parentNode = el;
+          _cachedSub[sel] = sub;
+        }
+        return _cachedSub[sel];
+      }
+      var mAttr = sel && sel.match(/^\[([a-zA-Z0-9_-]+)(?:="([^"]*)")?\]$/);
+      if (mAttr) {
+        var aName = mAttr[1];
+        var aVal = mAttr[2];
+        var needle = aVal !== undefined ? (aName + '="' + aVal + '"') : (aName + '=');
+        if (_inner.indexOf(needle) === -1) return null;
+        if (!_cachedSub[sel]) {
+          var subA = makeEl('div');
+          subA.innerHTML = _inner;
+          subA.parentNode = el;
+          _cachedSub[sel] = subA;
+        }
+        return _cachedSub[sel];
+      }
+      return null;
+    },
+    querySelectorAll: function (sel) {
+      if (!sel || !_inner) return [];
+      if (Object.prototype.hasOwnProperty.call(_cachedAll, sel)) {
+        return _cachedAll[sel];
+      }
+      var mClass = sel.match(/^\.([a-zA-Z0-9_-]+)$/);
+      if (mClass) {
+        var targetCls = mClass[1];
+        var matchedByCls = parseOpeningTagElements(_inner, function (_tag, attrs) {
+          var parts = String(attrs['class'] || '').split(/\s+/);
+          return parts.indexOf(targetCls) !== -1;
+        });
+        _cachedAll[sel] = matchedByCls;
+        return matchedByCls;
+      }
+      var mAttr = sel.match(/^\[([a-zA-Z0-9_-]+)(?:="([^"]*)")?\]$/);
+      if (mAttr) {
+        var attrName = mAttr[1];
+        var attrVal = mAttr[2];
+        var matchedByAttr = parseOpeningTagElements(_inner, function (_tag, attrs) {
+          if (!Object.prototype.hasOwnProperty.call(attrs, attrName)) return false;
+          return attrVal === undefined ? true : attrs[attrName] === attrVal;
+        });
+        _cachedAll[sel] = matchedByAttr;
+        return matchedByAttr;
+      }
+      return [];
+    }
+  };
+  el.classList = makeClassList(el);
+  Object.defineProperty(el, 'innerHTML', {
+    get: function () { return _inner; },
+    set: function (val) {
+      _inner = String(val == null ? '' : val);
+      _cachedSub = {};
+      _cachedAll = {};
+    }
+  });
+  Object.defineProperty(el, 'textContent', {
+    get: function () { return _inner; },
+    set: function (val) {
+      _inner = String(val == null ? '' : val);
+      _cachedSub = {};
+      _cachedAll = {};
+    }
+  });
+  return el;
+}
+
+var __domById = {
+  'app': makeEl('div', 'app'),
+  'sp-drawer-root': makeEl('div', 'sp-drawer-root'),
+  'sp-studio-root': makeEl('div', 'sp-studio-root'),
+  'sp-toast-root': makeEl('div', 'sp-toast-root'),
+  'sp-seed-override': makeEl('script', 'sp-seed-override'),
+  'sp-header': makeEl('header', 'sp-header'),
+  'sp-mode-banner': makeEl('div', 'sp-mode-banner'),
+  'sp-presentation-bar': makeEl('div', 'sp-presentation-bar'),
+  'sp-main': makeEl('main', 'sp-main'),
+  'sp-view-container': makeEl('div', 'sp-view-container')
+};
+
+var document = {
+  readyState: 'complete',
+  activeElement: null,
+  fullscreenElement: null,
+  hidden: false,
+  body: makeEl('body', 'body'),
+  documentElement: makeEl('html', 'html'),
+  getElementById: function (id) {
+    if (__domById[id]) return __domById[id];
+    if (id === 'sp-toggle-fullscreen-btn' && __domById['sp-header']) {
+      return __domById['sp-header'].querySelector('[id="sp-toggle-fullscreen-btn"]');
+    }
+    return null;
+  },
+  createElement: function (tag) { return makeEl(tag); },
+  createElementNS: function (ns, tag) { return makeEl(tag); },
+  createDocumentFragment: function () {
+    var frag = { __isFragment: true, children: [] };
+    frag.appendChild = function (c) { frag.children.push(c); return c; };
+    return frag;
+  },
+  querySelector: function () { return null; },
+  querySelectorAll: function () { return []; },
+  addEventListener: function (ev, fn) {
+    __listeners[ev] = __listeners[ev] || [];
+    __listeners[ev].push(fn);
+  },
+  removeEventListener: function () {}
+};
+
+var window = {
+  SP: {},
+  innerWidth: 1440,
+  innerHeight: 900,
+  devicePixelRatio: 1,
+  localStorage: {
+    getItem: function (k) { return Object.prototype.hasOwnProperty.call(__storage, k) ? __storage[k] : null; },
+    setItem: function (k, v) { __storage[k] = String(v); },
+    removeItem: function (k) { delete __storage[k]; }
+  },
+  addEventListener: function () {},
+  removeEventListener: function () {},
+  setTimeout: function () { return 0; },
+  clearTimeout: function () {},
+  confirm: function () { return true; }
+};
+var localStorage = window.localStorage;
+var requestAnimationFrame = function (cb) { cb(); };
+var setTimeout = window.setTimeout;
+"""
+    eval_lines = []
+    if js_paths:
+        for p in js_paths:
+            escaped = json.dumps(str(p))
+            eval_lines.append(f"eval(readTextFile({escaped}));")
+    if inline_scripts:
+        for idx, code in enumerate(inline_scripts):
+            # Unescape defensive <\/script back to </script if present in string literals?
+            # Actually valid JS string literal "<\/script" evaluates identically to "</script"!
+            eval_lines.append(f"// inline block {idx}\neval({json.dumps(code)});")
+
+    checks_js = r"""
+var expectedIds = __EXPECTED_IDS__;
+var expectedExtraIcons = __EXPECTED_EXTRA_ICONS__;
+var report = {};
+
+var cats = window.SP.CATEGORIES || [];
+var ucs = window.SP.USE_CASES || [];
+var layers = window.SP.CORE_LAYERS || [];
+var segs = window.SP.SEGMENTS || [];
+var right = window.SP.PRODUCTS_RIGHT || [];
+var left = window.SP.PRODUCTS_LEFT || [];
+var comparisons = window.SP.COMPARISONS || {};
+var icons = window.SP.ICONS || {};
+
+var allProducts = right.concat(left);
+var sortedProducts = allProducts.slice().sort(function (a, b) {
+  return a.wheelOrder - b.wheelOrder;
+});
+
+report.counts = {
+  categories: cats.length,
+  useCases: ucs.length,
+  coreLayers: layers.length,
+  segments: segs.length,
+  productsRight: right.length,
+  productsLeft: left.length,
+  productsTotal: allProducts.length,
+  iconsTotal: Object.keys(icons).length,
+  matrices: (comparisons.matrices || []).length,
+  bundles: (comparisons.bundles || []).length
+};
+
+var errors = [];
+function assert(cond, msg) {
+  if (!cond) errors.push(msg);
+}
+
+function hasVietnamese(str) {
+  return /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ]/.test(String(str || ''));
+}
+
+assert(right.length === 8, 'PRODUCTS_RIGHT length expected 8, got ' + right.length);
+assert(left.length === 8, 'PRODUCTS_LEFT length expected 8, got ' + left.length);
+assert(allProducts.length === 16, 'Total seed products expected 16, got ' + allProducts.length);
+
+var actualIds = sortedProducts.map(function (p) { return p.id; });
+assert(JSON.stringify(actualIds) === JSON.stringify(expectedIds),
+  'Clockwise product ID order mismatch: got ' + JSON.stringify(actualIds));
+
+var actualOrders = sortedProducts.map(function (p) { return p.wheelOrder; });
+assert(JSON.stringify(actualOrders) === JSON.stringify([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]),
+  'wheelOrder mismatch: got ' + JSON.stringify(actualOrders));
+
+var catIds = {};
+cats.forEach(function (c) { catIds[c.id] = true; });
+var ucIds = {};
+ucs.forEach(function (u) { ucIds[u.id] = true; });
+var segSet = {};
+segs.forEach(function (s) { segSet[s] = true; });
+var prodIdSet = {};
+allProducts.forEach(function (p) { prodIdSet[p.id] = true; });
+
+assert(['endpoint','network','secops','identity','workspace','governance'].every(function (id) { return !!catIds[id]; }),
+  'Missing expected category IDs');
+assert(['anti-ransomware','soc-247','shadow-ai','hybrid-work','identity-breach','compliance','vciso-risk'].every(function (id) { return !!ucIds[id]; }),
+  'Missing expected use case IDs');
+assert(expectedExtraIcons.every(function (k) { return !!icons[k]; }),
+  'Missing extra Studio icon keys');
+
+var EXPECTED_REQUIRES_BEFORE = {
+  'sophos-managed-risk': ['sophos-mdr'],
+  'sophos-ai-defense': ['sophos-edr', 'sophos-xdr', 'sophos-mdr'],
+  'sophos-next-gen-siem': ['sophos-xdr', 'sophos-mdr']
+};
+var seenProductUcTitles = {};
+
+sortedProducts.forEach(function (p) {
+  assert(p.showOnWheel === true, p.id + ': showOnWheel must be true');
+  assert(p.featuredRingHighlight === false, p.id + ' must have featuredRingHighlight: false');
+  if (p.id === 'sophos-managed-risk') {
+    assert(/tenable/i.test(p.poweredBy || ''), 'sophos-managed-risk must include Powered by tenable');
+  }
+  if (p.id === 'sophos-xdr') {
+    assert(/secureworks/i.test(p.poweredBy || ''), 'sophos-xdr must include Powered by Secureworks');
+  }
+  assert(!!catIds[p.category], p.id + ': invalid category ' + p.category);
+  assert(!!icons[p.iconKey], p.id + ': missing iconKey in ICONS: ' + p.iconKey);
+  assert(Array.isArray(p.useCases) && p.useCases.length > 0, p.id + ': empty useCases');
+  (p.useCases || []).forEach(function (u) {
+    assert(!!ucIds[u], p.id + ': invalid useCase ' + u);
+  });
+  assert(Array.isArray(p.targetSegments) && p.targetSegments.length > 0, p.id + ': empty targetSegments');
+  (p.targetSegments || []).forEach(function (s) {
+    assert(!!segSet[s], p.id + ': invalid segment ' + s);
+  });
+  assert(Array.isArray(p.synchronizedWith) && p.synchronizedWith.length === 0,
+    p.id + ': default seed synchronizedWith must be empty array [] (got ' + JSON.stringify(p.synchronizedWith) + ')');
+  (p.synchronizedWith || []).forEach(function (sid) {
+    assert(!!prodIdSet[sid], p.id + ': invalid synchronizedWith ID ' + sid);
+    assert(sid !== p.id, p.id + ': self-reference in synchronizedWith');
+  });
+
+  // Completeness & Vietnamese checks
+  assert(typeof p.shortSummary === 'string' && p.shortSummary.trim().length > 20 && hasVietnamese(p.shortSummary),
+    p.id + ': shortSummary missing or not Vietnamese');
+  assert(p.positioning && p.positioning.headline && p.positioning.whereItFits && p.positioning.idealCustomer,
+    p.id + ': incomplete positioning');
+  assert(hasVietnamese(p.positioning && p.positioning.headline), p.id + ': positioning.headline not Vietnamese');
+  assert(Array.isArray(p.strengths) && p.strengths.length >= 3 && p.strengths.every(function (s) { return typeof s === 'string' && s.trim().length > 10 && hasVietnamese(s); }),
+    p.id + ': strengths must have >= 3 non-empty Vietnamese strings');
+  assert(typeof p.syncStory === 'string' && p.syncStory.trim().length > 20 && hasVietnamese(p.syncStory),
+    p.id + ': syncStory missing or not Vietnamese');
+  var pk = p.partnerKit || {};
+  assert(Array.isArray(pk.crossSellUpsell) && pk.crossSellUpsell.length >= 1 && pk.crossSellUpsell.every(function (c) { return typeof c === 'string' && c.trim().length > 10; }),
+    p.id + ': partnerKit.crossSellUpsell invalid');
+  assert(Array.isArray(pk.discoveryQuestions) && pk.discoveryQuestions.length >= 3 && pk.discoveryQuestions.every(function (q) { return typeof q === 'string' && q.trim().length > 10; }),
+    p.id + ': partnerKit.discoveryQuestions must have >= 3 strings');
+  assert(typeof pk.licensingNote === 'string' && pk.licensingNote.trim().length > 10,
+    p.id + ': partnerKit.licensingNote missing');
+
+  // Structured licensing schema checks
+  var lic = p.licensing;
+  assert(lic && typeof lic === 'object' && !Array.isArray(lic), p.id + ': missing structured licensing object');
+  assert(typeof lic.model === 'string' && lic.model.trim().length > 3, p.id + ': licensing.model invalid');
+  assert(Array.isArray(lic.packages) && lic.packages.length >= 1 && lic.packages.every(function (pkg) {
+    return typeof pkg === 'string' && pkg.trim().length > 4;
+  }), p.id + ': licensing.packages must be non-empty array of strings');
+  assert(typeof lic.prerequisites === 'string' && lic.prerequisites.trim().length > 5,
+    p.id + ': licensing.prerequisites missing');
+  assert(typeof lic.metric === 'string' && lic.metric.trim().length > 4,
+    p.id + ': licensing.metric missing');
+
+  if (p.id === 'sophos-managed-risk') {
+    assert(/\bMDR\b/i.test(lic.prerequisites), p.id + ': licensing.prerequisites must explicitly name MDR');
+  } else if (p.id === 'sophos-ndr') {
+    assert(/độc lập|standalone/i.test(lic.model), p.id + ': licensing.model must indicate standalone');
+    assert(/không\s+(?:yêu cầu\s+)?bắt buộc/i.test(lic.prerequisites) || /độc lập/i.test(lic.prerequisites),
+      p.id + ': licensing.prerequisites must state standalone / no mandatory base product');
+  } else if (p.id === 'sophos-ai-defense') {
+    assert(/(?:\bEDR\b|\bXDR\b|\bMDR\b)/i.test(lic.prerequisites), p.id + ': licensing.prerequisites must explicitly name EDR, XDR, or MDR');
+  } else if (p.id === 'sophos-next-gen-siem') {
+    assert(/(?:\bXDR\b|\bMDR\b)/i.test(lic.prerequisites), p.id + ': licensing.prerequisites must explicitly name XDR or MDR');
+  }
+
+  // Standalone CISO Advantage & tightened switch useCases checks
+  if (p.id === 'sophos-ciso-advantage') {
+    assert(/độc lập|standalone/i.test(lic.model) && !/add-?on/i.test(lic.model),
+      'sophos-ciso-advantage must use Standalone licensing model');
+  }
+  if (p.id === 'sophos-switch') {
+    assert((p.useCases || []).indexOf('anti-ransomware') === -1,
+      'sophos-switch must not include anti-ransomware tag');
+  }
+
+  // requiresBefore integrity & exact 3 add-ons check
+  assert(Array.isArray(p.requiresBefore), p.id + ': requiresBefore must be an array');
+  p.requiresBefore.forEach(function (rid) {
+    assert(!!prodIdSet[rid], p.id + ': invalid requiresBefore ID ' + rid);
+    assert(rid !== p.id, p.id + ': self-reference in requiresBefore');
+  });
+  var expReq = EXPECTED_REQUIRES_BEFORE[p.id] || [];
+  var gotReqSorted = p.requiresBefore.slice().sort();
+  var expReqSorted = expReq.slice().sort();
+  assert(JSON.stringify(gotReqSorted) === JSON.stringify(expReqSorted),
+    p.id + ': requiresBefore mismatch: got ' + JSON.stringify(p.requiresBefore) + ', expected ' + JSON.stringify(expReq));
+
+  // Per-product unique operational productUseCases checks
+  assert(Array.isArray(p.productUseCases) && p.productUseCases.length >= 3,
+    p.id + ': productUseCases must have >= 3 entries');
+  p.productUseCases.forEach(function (ucItem) {
+    assert(ucItem && typeof ucItem === 'object', p.id + ': invalid productUseCases entry');
+    assert(typeof ucItem.title === 'string' && ucItem.title.trim().length > 8 && hasVietnamese(ucItem.title),
+      p.id + ': productUseCases.title missing or not Vietnamese');
+    assert(typeof ucItem.scenario === 'string' && ucItem.scenario.trim().length > 15 && hasVietnamese(ucItem.scenario),
+      p.id + ': productUseCases.scenario missing or not Vietnamese');
+    var titleKey = ucItem.title.trim().toLowerCase();
+    assert(!seenProductUcTitles[titleKey],
+      p.id + ': duplicate productUseCases.title "' + ucItem.title + '" (already in ' + seenProductUcTitles[titleKey] + ')');
+    seenProductUcTitles[titleKey] = p.id;
+  });
+});
+
+assert(layers.length === 4, 'CORE_LAYERS expected 4 layers');
+layers.forEach(function (l, idx) {
+  assert(l.ringIndex === idx + 1, 'CORE_LAYERS ringIndex mismatch for ' + l.id);
+  assert(Array.isArray(l.relatedProductIds) && l.relatedProductIds.length > 0, l.id + ': empty relatedProductIds');
+  (l.relatedProductIds || []).forEach(function (pid) {
+    assert(!!prodIdSet[pid], l.id + ': invalid relatedProductId ' + pid);
+  });
+  assert(l.viTitle && l.shortSummary && l.description && l.partnerPitch, l.id + ': incomplete layer fields');
+  assert(Array.isArray(l.keyMetrics) && l.keyMetrics.length >= 2, l.id + ': keyMetrics < 2');
+  assert(Array.isArray(l.customerBenefits) && l.customerBenefits.length >= 2, l.id + ': customerBenefits < 2');
+});
+
+// 2026 verified naming & metrics positive assertions
+var layer0Text = [layers[0].shortSummary || '', layers[0].description || '', (layers[0].keyMetrics || []).join(' ')].join(' ');
+assert(layers[0].id === 'unified-context-lake' && layer0Text.indexOf('500+') !== -1,
+  'layers[0] (unified-context-lake) must include 500+ in summary/description/keyMetrics');
+var prodJsonById = {};
+sortedProducts.forEach(function (p) { prodJsonById[p.id] = JSON.stringify(p); });
+[
+  ['sophos-endpoint', 'Sophos Endpoint 100'],
+  ['sophos-firewall', 'Xstream Protection Plus'],
+  ['sophos-mdr', '500+'],
+  ['sophos-mdr', 'Sophos MDR Plus'],
+  ['sophos-email', 'Sophos Email Plus'],
+  ['sophos-email', 'DMARC Manager'],
+  ['sophos-xdr', '500+'],
+  ['sophos-mobile', 'Sophos Mobile Threat Defense'],
+  ['sophos-mobile', 'Sophos Mobile Device Management'],
+  ['sophos-itdr', '160+'],
+  ['sophos-next-gen-siem', '13 tháng']
+].forEach(function (pair) {
+  var pid = pair[0];
+  var expectedSub = pair[1];
+  assert(prodJsonById[pid] && prodJsonById[pid].indexOf(expectedSub) !== -1,
+    pid + ': missing 2026 verified string "' + expectedSub + '"');
+});
+
+assert((comparisons.matrices || []).length === 4, 'COMPARISONS.matrices expected 4');
+(comparisons.matrices || []).forEach(function (m) {
+  assert(Array.isArray(m.columns) && m.columns.length >= 2, m.id + ': columns invalid');
+  assert(Array.isArray(m.rows) && m.rows.length >= 3, m.id + ': rows invalid');
+  assert(typeof m.partnerTakeaway === 'string' && m.partnerTakeaway.trim().length > 15, m.id + ': missing partnerTakeaway');
+  (m.rows || []).forEach(function (r) {
+    m.columns.forEach(function (c) {
+      assert(r.values && typeof r.values[c.key] === 'string' && r.values[c.key].trim().length > 0,
+        m.id + ': missing cell value for row "' + r.criteria + '" col "' + c.key + '"');
+    });
+  });
+});
+
+assert((comparisons.bundles || []).length === 4, 'COMPARISONS.bundles expected 4');
+(comparisons.bundles || []).forEach(function (b) {
+  assert(Array.isArray(b.productIds) && b.productIds.length >= 3, b.id + ': bundle productIds < 3');
+  (b.productIds || []).forEach(function (pid) {
+    assert(!!prodIdSet[pid], b.id + ': invalid bundle productId ' + pid);
+  });
+  assert(b.synergyHighlight && b.partnerTip, b.id + ': missing synergyHighlight or partnerTip');
+});
+
+// Logo geometry assertions (2025/2026 Sophos Shield + Extended Wordmark)
+var logoSvg = window.SP.renderSophosLogo(20);
+var miniSvg = window.SP.renderMiniShield(14);
+assert(logoSvg.indexOf('viewBox="0 0 336 36"') !== -1, 'renderSophosLogo must use viewBox="0 0 336 36"');
+assert(miniSvg.indexOf('viewBox="0 0 46 36"') !== -1, 'renderMiniShield must use viewBox="0 0 46 36"');
+assert(window.SP._LOGO_GEOM && window.SP._LOGO_GEOM.wordmarkStartX === 52, '_LOGO_GEOM.wordmarkStartX must === 52');
+
+// Runtime component render checks (Executive Light Mode + Split-Screen, N=16 & N=17)
+var wheelContainer16 = makeEl('div');
+window.SP.Wheel.render(wheelContainer16, {
+  products: sortedProducts,
+  coreLayers: layers,
+  categories: cats,
+  useCases: ucs
+}, {});
+var html16 = wheelContainer16.innerHTML;
+var nodes16 = (html16.match(/class="sp-node-group[\s"]/g) || []).length;
+var rings16 = (html16.match(/class="sp-core-ring[\s"]/g) || []).length;
+var halos16 = (html16.match(/class="sp-node-active-halo"/g) || []).length;
+var idleCircles16 = html16.match(/<circle class="sp-node-circle"[^>]*>/g) || [];
+assert(html16.indexOf('viewBox="0 0 1240 800"') !== -1, 'Wheel SVG must use viewBox="0 0 1240 800"');
+assert(html16.indexOf('sp-wheel-workspace') !== -1 && html16.indexOf('sp-wheel-pane') !== -1 && html16.indexOf('sp-inspector-pane') !== -1,
+  'Wheel missing Split-Screen workspace/pane/inspector structure');
+assert(html16.indexOf('sp-wheel-statusbar') !== -1, 'Wheel missing .sp-wheel-statusbar');
+assert(html16.indexOf('KIẾN TRÚC SOPHOS FUSION') !== -1 &&
+       html16.indexOf('625.000+') !== -1 &&
+       html16.indexOf('500+') !== -1 &&
+       html16.indexOf('89 giây') !== -1 &&
+       html16.indexOf('16 giải pháp') !== -1,
+  'Wheel initial overview missing 2026 Sophos Fusion metrics (625.000+, 500+, 89 giây, 16 giải pháp)');
+assert(nodes16 === 16, 'Wheel N=16 rendered node count expected 16, got ' + nodes16);
+assert(rings16 === 4, 'Wheel N=16 rendered core rings expected 4, got ' + rings16);
+assert(halos16 === 16, 'Wheel N=16 expected 16 .sp-node-active-halo elements, got ' + halos16);
+assert(idleCircles16.length === 16 && idleCircles16.every(function (c) {
+  return c.indexOf('fill="#FFFFFF"') !== -1 && c.indexOf('stroke="#CBD5E1"') !== -1;
+}), 'Idle .sp-node-circle must use crisp #FFFFFF fill and #CBD5E1 stroke');
+assert(html16.indexOf('Tất cả (16)') !== -1, 'Wheel N=16 topbar count missing');
+assert(html16.indexOf('Nhóm:') !== -1, 'Wheel topbar missing Nhóm: category row');
+assert([1, 2, 3, 4].every(function (k) { return html16.indexOf('data-overview-core="' + k + '"') !== -1; }),
+  'Wheel Right Inspector missing [data-overview-core="1..4"] buttons');
+assert(html16.indexOf('M 512,402 A 108,108 0 0,1 728,402') !== -1, 'Wheel rText2=108 upright arc path missing');
+assert(html16.indexOf('M 447,402 A 173,173 0 0,1 793,402') !== -1, 'Wheel rText3=173 upright arc path missing');
+assert(html16.indexOf('M 382,402 A 238,238 0 0,1 858,402') !== -1, 'Wheel rText4=238 upright arc path missing');
+assert((html16.match(/class="sp-node-name"[^>]*text-anchor="start"/g) || []).length >= 16, 'Wheel N=16 node names must use text-anchor="start"');
+
+function assertWheelLabelsWithinBounds(svgHtml, labelTag, enforceRadialSymmetry) {
+  var brandRe = /class="sp-node-brand" transform="translate\(([0-9.-]+),([0-9.-]+)\)/g;
+  var bm;
+  var brandCount = 0;
+  while ((bm = brandRe.exec(svgHtml)) !== null) {
+    brandCount++;
+    var bx = parseFloat(bm[1]);
+    var by = parseFloat(bm[2]);
+    assert(bx >= 10 && bx <= 1160, labelTag + ' brand translate X out of bounds: ' + bx);
+    assert(by >= 5 && by <= 785, labelTag + ' brand translate Y out of bounds: ' + by);
+  }
+  assert(brandCount > 0, labelTag + ' no brand lockups found');
+  var nameRe = /class="sp-node-name" x="([0-9.-]+)" y="([0-9.-]+)"/g;
+  var nm;
+  while ((nm = nameRe.exec(svgHtml)) !== null) {
+    var nx = parseFloat(nm[1]);
+    var ny = parseFloat(nm[2]);
+    assert(nx >= 10 && nx <= 1180, labelTag + ' name X out of bounds: ' + nx);
+    assert(ny >= 10 && ny <= 795, labelTag + ' name Y out of bounds: ' + ny);
+  }
+
+  var chunks = svgHtml.split('<g class="sp-node-group').slice(1);
+  assert(chunks.length === brandCount, labelTag + ' node chunk vs brand lockup count mismatch');
+  var boxesById = {};
+  var boxList = [];
+  chunks.forEach(function (chunk) {
+    var pidM = chunk.match(/data-product-id="([^"]+)"/);
+    assert(!!pidM, labelTag + ' node chunk missing data-product-id');
+    var pid = pidM[1];
+    var lblParts = chunk.split('<g class="sp-node-label-group">');
+    assert(lblParts.length >= 2, labelTag + ' missing .sp-node-label-group for ' + pid);
+    var lblSlice = lblParts[1];
+    var bMatch = lblSlice.match(/class="sp-node-brand" transform="translate\(([0-9.-]+),([0-9.-]+)\) scale\(([0-9.-]+)\)"/);
+    assert(!!bMatch, labelTag + ' missing brand transform/scale for ' + pid);
+    var lx = parseFloat(bMatch[1]);
+    var ly = parseFloat(bMatch[2]);
+    var bScale = parseFloat(bMatch[3]);
+    var fontScale = (bScale * 36) / 13.5;
+    var minX = lx;
+    var minY = ly;
+    var maxX = lx + 336 * bScale;
+    var maxY = ly + 36 * bScale;
+
+    var lineRe = /<text class="sp-node-name" x="([0-9.-]+)" y="([0-9.-]+)"[^>]*>([^<]*)<\/text>/g;
+    var lm;
+    while ((lm = lineRe.exec(lblSlice)) !== null) {
+      var tx = parseFloat(lm[1]);
+      var ty = parseFloat(lm[2]);
+      var txt = lm[3].replace(/&amp;/g, '&');
+      minX = Math.min(minX, tx);
+      maxX = Math.max(maxX, tx + txt.length * 8.5 * fontScale);
+      maxY = Math.max(maxY, ty + 3);
+    }
+
+    var powMatch = lblSlice.match(/<text class="sp-node-powered" x="([0-9.-]+)" y="([0-9.-]+)"[^>]*>([\s\S]*?)<\/text>/);
+    if (powMatch) {
+      var px = parseFloat(powMatch[1]);
+      var py = parseFloat(powMatch[2]);
+      var pPlain = powMatch[3].replace(/<[^>]+>/g, '');
+      minX = Math.min(minX, px);
+      maxX = Math.max(maxX, px + pPlain.length * 5.8 * fontScale);
+      maxY = Math.max(maxY, py + 3);
+    }
+
+    var nearX = Math.max(minX, Math.min(620, maxX));
+    var nearY = Math.max(minY, Math.min(402, maxY));
+    var clearR4 = Math.sqrt((nearX - 620) * (nearX - 620) + (nearY - 402) * (nearY - 402)) - 282;
+    var minRequiredClear = enforceRadialSymmetry ? 32 : 16;
+    assert(clearR4 >= minRequiredClear,
+      labelTag + ' ' + pid + ' label box clears R4=282 by only ' + clearR4.toFixed(2) + 'px (expected >= ' + minRequiredClear + 'px)');
+    boxesById[pid] = { id: pid, minX: minX, maxX: maxX, minY: minY, maxY: maxY, clearR4: clearR4 };
+    boxList.push(boxesById[pid]);
+  });
+
+  // Non-overlap check between label bounding boxes
+  for (var i = 0; i < boxList.length; i++) {
+    for (var j = i + 1; j < boxList.length; j++) {
+      var a = boxList[i];
+      var b = boxList[j];
+      var overlapX = a.minX < b.maxX && b.minX < a.maxX;
+      var overlapY = a.minY < b.maxY && b.minY < a.maxY;
+      assert(!(overlapX && overlapY),
+        labelTag + ' overlapping label boxes: ' + a.id + ' vs ' + b.id);
+    }
+  }
+
+  if (enforceRadialSymmetry) {
+    assert(boxesById['sophos-firewall'] && boxesById['sophos-ciso-advantage'],
+      labelTag + ' missing top diagonal pair for symmetry check');
+    var topDiff = Math.abs(boxesById['sophos-firewall'].minY - boxesById['sophos-ciso-advantage'].minY);
+    assert(topDiff <= 2,
+      labelTag + ' top diagonal Y symmetry mismatch (firewall vs ciso): ' + topDiff.toFixed(2) + 'px');
+
+    assert(boxesById['sophos-xdr'] && boxesById['sophos-switch'],
+      labelTag + ' missing bottom diagonal pair for symmetry check');
+    var botDiff = Math.abs(boxesById['sophos-xdr'].minY - boxesById['sophos-switch'].minY);
+    assert(botDiff <= 2,
+      labelTag + ' bottom diagonal Y symmetry mismatch (xdr vs switch): ' + botDiff.toFixed(2) + 'px');
+  }
+}
+assertWheelLabelsWithinBounds(html16, 'N=16', true);
+
+// Pinned product & core layer Inspector states
+var wheelPinnedProd = makeEl('div');
+window.SP.Wheel.render(wheelPinnedProd, {
+  products: sortedProducts, coreLayers: layers, categories: cats, useCases: ucs,
+  selectedId: 'sophos-endpoint'
+}, {});
+assert(wheelPinnedProd.innerHTML.indexOf('Đã ghim') !== -1 && wheelPinnedProd.innerHTML.indexOf('× Bỏ ghim') !== -1,
+  'Wheel pinned product state missing pin/unpin controls');
+assert(wheelPinnedProd.innerHTML.indexOf('sp-inspector-lic-pill') !== -1,
+  'Wheel pinned product inspector missing .sp-inspector-lic-pill badge');
+assert(wheelPinnedProd.innerHTML.indexOf('sp-licensing-section') !== -1 &&
+       wheelPinnedProd.innerHTML.indexOf('Mô hình Cấp phép') !== -1 &&
+       wheelPinnedProd.innerHTML.indexOf('<details class="sp-drawer-section sp-advisory-section" open>') !== -1 &&
+       wheelPinnedProd.innerHTML.indexOf('Tư vấn Mở rộng &amp; Câu hỏi Khai thác') !== -1,
+  'Wheel pinned product inspector missing separated Licensing (05) / Advisory (06) sections');
+
+var wheelPinnedLayer = makeEl('div');
+window.SP.Wheel.render(wheelPinnedLayer, {
+  products: sortedProducts, coreLayers: layers, categories: cats, useCases: ucs,
+  selectedLayerId: 'agentic-autonomy'
+}, {});
+assert(wheelPinnedLayer.innerHTML.indexOf('Đã ghim') !== -1 && wheelPinnedLayer.innerHTML.indexOf('Lưu ý khi giới thiệu kiến trúc') !== -1,
+  'Wheel pinned core layer state missing shared core layer sections');
+
+// Runtime DOM highlight verification: Core Rings 1-4 hover, Pinned Ring 4/Ring 2 persistence, and Add-on .is-prereq / .is-partner
+function getWheelElements(container) {
+  var ws = container.querySelector('.sp-wheel-workspace');
+  assert(!!ws, 'Wheel missing .sp-wheel-workspace element');
+  return {
+    ws: ws,
+    nodes: ws.querySelectorAll('.sp-node-group'),
+    rings: ws.querySelectorAll('.sp-core-ring'),
+    statusEl: ws.querySelector('.sp-wheel-statusbar')
+  };
+}
+
+var w16Refs = getWheelElements(wheelContainer16);
+assert(w16Refs.nodes.length === 16 && w16Refs.rings.length === 4,
+  'Wheel DOM querySelectorAll expected 16 nodes & 4 rings');
+[1, 2, 3, 4].forEach(function (ringNum) {
+  var targetRing = w16Refs.rings.filter(function (r) {
+    return Number(r.getAttribute('data-ring-index')) === ringNum;
+  })[0];
+  assert(!!targetRing, 'Missing Core Ring ' + ringNum);
+  targetRing.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
+  assert(targetRing.classList.contains('is-hovered'), 'Ring ' + ringNum + ' hover missing .is-hovered');
+  var linkedRings = w16Refs.rings.filter(function (r) { return r.classList.contains('is-ring-linked'); });
+  assert(linkedRings.length === 4 - ringNum,
+    'Ring ' + ringNum + ' hover expected ' + (4 - ringNum) + ' .is-ring-linked outer rings, got ' + linkedRings.length);
+  w16Refs.rings.forEach(function (r) {
+    var rn = Number(r.getAttribute('data-ring-index'));
+    if (rn > ringNum) {
+      assert(r.classList.contains('is-ring-linked'), 'Outer Ring ' + rn + ' must gain .is-ring-linked when Ring ' + ringNum + ' hovered');
+    }
+  });
+  var highlightedNodes = w16Refs.nodes.filter(function (n) { return n.classList.contains('is-ring-highlighted'); });
+  assert(highlightedNodes.length === 16,
+    'Ring ' + ringNum + ' hover expected all 16 nodes .is-ring-highlighted, got ' + highlightedNodes.length);
+  assert(w16Refs.statusEl && w16Refs.statusEl.innerHTML.indexOf('Triết lý Sophos Fusion') !== -1,
+    'Ring ' + ringNum + ' hover missing Sophos Fusion statusbar legend');
+  targetRing.dispatchEvent({ type: 'pointerleave', pointerType: 'mouse' });
+  assert(w16Refs.nodes.filter(function (n) { return n.classList.contains('is-ring-highlighted'); }).length === 0,
+    'Ring ' + ringNum + ' pointerleave must clear .is-ring-highlighted');
+});
+
+// Pinned Ring 4 (Control Points) & Pinned Ring 2 persistence test
+var wheelPinnedRing4 = makeEl('div');
+window.SP.Wheel.render(wheelPinnedRing4, {
+  products: sortedProducts, coreLayers: layers, categories: cats, useCases: ucs,
+  selectedLayerId: 'control-points'
+}, {});
+var r4Refs = getWheelElements(wheelPinnedRing4);
+assert(r4Refs.rings.some(function (r) { return Number(r.getAttribute('data-ring-index')) === 4 && r.classList.contains('is-selected'); }),
+  'Pinned Control Points (Ring 4) missing .is-selected');
+assert(r4Refs.nodes.filter(function (n) { return n.classList.contains('is-ring-highlighted'); }).length === 16,
+  'Pinned Control Points (Ring 4) must keep all 16 nodes .is-ring-highlighted');
+
+var wheelPinnedRing2 = makeEl('div');
+window.SP.Wheel.render(wheelPinnedRing2, {
+  products: sortedProducts, coreLayers: layers, categories: cats, useCases: ucs,
+  selectedLayerId: 'synchronized-security'
+}, {});
+var r2Refs = getWheelElements(wheelPinnedRing2);
+assert(r2Refs.rings.filter(function (r) { return r.classList.contains('is-ring-linked'); }).length === 2,
+  'Pinned Ring 2 must keep Rings 3 & 4 .is-ring-linked');
+assert(r2Refs.nodes.filter(function (n) { return n.classList.contains('is-ring-highlighted'); }).length === 16,
+  'Pinned Ring 2 must keep all 16 nodes .is-ring-highlighted');
+var switchNode = r2Refs.nodes.filter(function (n) { return n.getAttribute('data-product-id') === 'sophos-switch'; })[0];
+switchNode.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
+switchNode.dispatchEvent({ type: 'pointerleave', pointerType: 'mouse' });
+assert(r2Refs.nodes.filter(function (n) { return n.classList.contains('is-ring-highlighted'); }).length === 16 &&
+       r2Refs.rings.filter(function (r) { return r.classList.contains('is-ring-linked'); }).length === 2,
+  'Pinned Ring 2 highlights must restore cleanly after node hover/leave');
+
+// Standalone product pin & hover: must NOT dim other 15 nodes and must omit "Liên quan"
+var epRefs = getWheelElements(wheelPinnedProd);
+assert(epRefs.nodes.filter(function (n) { return n.classList.contains('is-selected'); }).length === 1 &&
+       epRefs.nodes.filter(function (n) { return n.classList.contains('is-prereq'); }).length === 0 &&
+       epRefs.nodes.filter(function (n) { return n.classList.contains('is-partner'); }).length === 0 &&
+       epRefs.nodes.filter(function (n) { return n.classList.contains('is-dimmed'); }).length === 0,
+  'Pinned standalone product (sophos-endpoint) must NOT dim other nodes or set prereq/partner');
+assert(epRefs.statusEl && epRefs.statusEl.innerHTML.indexOf('Liên quan') === -1 &&
+       epRefs.statusEl.innerHTML.indexOf('Cần đầu tư trước') === -1,
+  'Standalone wheel statusbar must omit Liên quan & Cần đầu tư trước');
+
+var fwNode = w16Refs.nodes.filter(function (n) { return n.getAttribute('data-product-id') === 'sophos-firewall'; })[0];
+fwNode.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
+assert(fwNode.classList.contains('is-hovered') &&
+       w16Refs.nodes.filter(function (n) { return n.classList.contains('is-dimmed'); }).length === 0,
+  'Hovering standalone sophos-firewall must NOT dim other nodes');
+fwNode.dispatchEvent({ type: 'pointerleave', pointerType: 'mouse' });
+
+// Standalone Sophos NDR Wheel selection: 0 .is-prereq, 0 .is-dimmed, omits "Cần đầu tư trước"
+var wheelPinnedNdr = makeEl('div');
+window.SP.Wheel.render(wheelPinnedNdr, {
+  products: sortedProducts, coreLayers: layers, categories: cats, useCases: ucs,
+  selectedId: 'sophos-ndr'
+}, {});
+var ndrRefs = getWheelElements(wheelPinnedNdr);
+assert(ndrRefs.nodes.filter(function (n) { return n.classList.contains('is-selected'); }).length === 1 &&
+       ndrRefs.nodes.filter(function (n) { return n.classList.contains('is-prereq'); }).length === 0 &&
+       ndrRefs.nodes.filter(function (n) { return n.classList.contains('is-partner'); }).length === 0 &&
+       ndrRefs.nodes.filter(function (n) { return n.classList.contains('is-dimmed'); }).length === 0,
+  'Pinned standalone sophos-ndr must render 0 .is-prereq, 0 .is-partner, and 0 .is-dimmed');
+assert(ndrRefs.statusEl && ndrRefs.statusEl.innerHTML.indexOf('Cần đầu tư trước') === -1 &&
+       ndrRefs.statusEl.innerHTML.indexOf('Liên quan') === -1,
+  'Pinned standalone sophos-ndr wheel statusbar must omit Cần đầu tư trước and Liên quan');
+
+// Pinned & Hovered Add-on (.is-prereq amber, 0 .is-partner on default seed) persistence test
+var wheelPinnedSiem = makeEl('div');
+window.SP.Wheel.render(wheelPinnedSiem, {
+  products: sortedProducts, coreLayers: layers, categories: cats, useCases: ucs,
+  selectedId: 'sophos-next-gen-siem'
+}, {});
+var siemRefs = getWheelElements(wheelPinnedSiem);
+var siemPrereqIds = siemRefs.nodes.filter(function (n) { return n.classList.contains('is-prereq'); })
+  .map(function (n) { return n.getAttribute('data-product-id'); }).sort();
+var siemPartnerIds = siemRefs.nodes.filter(function (n) { return n.classList.contains('is-partner'); })
+  .map(function (n) { return n.getAttribute('data-product-id'); }).sort();
+var siemDimmedCount = siemRefs.nodes.filter(function (n) { return n.classList.contains('is-dimmed'); }).length;
+assert(JSON.stringify(siemPrereqIds) === JSON.stringify(['sophos-mdr', 'sophos-xdr']),
+  'Pinned sophos-next-gen-siem .is-prereq mismatch: ' + JSON.stringify(siemPrereqIds));
+assert(siemPartnerIds.length === 0 && siemDimmedCount === 13,
+  'Pinned sophos-next-gen-siem expected 0 .is-partner & 13 .is-dimmed on default seed, got partner=' + siemPartnerIds.length + ' dimmed=' + siemDimmedCount);
+assert(siemRefs.statusEl && siemRefs.statusEl.innerHTML.indexOf('Cần đầu tư trước') !== -1 &&
+       siemRefs.statusEl.innerHTML.indexOf('Liên quan') === -1,
+  'Add-on wheel statusbar must show Cần đầu tư trước and omit Liên quan when synchronizedWith=[]');
+var mrNode = siemRefs.nodes.filter(function (n) { return n.getAttribute('data-product-id') === 'sophos-managed-risk'; })[0];
+mrNode.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
+var mrPrereqIds = siemRefs.nodes.filter(function (n) { return n.classList.contains('is-prereq'); })
+  .map(function (n) { return n.getAttribute('data-product-id'); });
+assert(mrNode.classList.contains('is-hovered') && JSON.stringify(mrPrereqIds) === JSON.stringify(['sophos-mdr']) &&
+       siemRefs.nodes.filter(function (n) { return n.classList.contains('is-partner'); }).length === 0,
+  'Hovering sophos-managed-risk must temporarily highlight only sophos-mdr as .is-prereq and 0 .is-partner');
+mrNode.dispatchEvent({ type: 'pointerleave', pointerType: 'mouse' });
+var restoredSiemPrereqs = siemRefs.nodes.filter(function (n) { return n.classList.contains('is-prereq'); })
+  .map(function (n) { return n.getAttribute('data-product-id'); }).sort();
+assert(JSON.stringify(restoredSiemPrereqs) === JSON.stringify(['sophos-mdr', 'sophos-xdr']),
+  'Pointerleave must restore pinned sophos-next-gen-siem .is-prereq highlights');
+
+// User-configured synchronizedWith still lights .is-partner and statusbar "Liên quan"
+var epCustom = JSON.parse(JSON.stringify(sortedProducts[0]));
+epCustom.synchronizedWith = ['sophos-firewall', 'sophos-mdr'];
+var customProducts = [epCustom].concat(sortedProducts.slice(1));
+var wheelCustomSync = makeEl('div');
+window.SP.Wheel.render(wheelCustomSync, {
+  products: customProducts, coreLayers: layers, categories: cats, useCases: ucs,
+  selectedId: 'sophos-endpoint'
+}, {});
+var customRefs = getWheelElements(wheelCustomSync);
+var customPartnerIds = customRefs.nodes.filter(function (n) { return n.classList.contains('is-partner'); })
+  .map(function (n) { return n.getAttribute('data-product-id'); }).sort();
+assert(JSON.stringify(customPartnerIds) === JSON.stringify(['sophos-firewall', 'sophos-mdr']) &&
+       customRefs.nodes.filter(function (n) { return n.classList.contains('is-dimmed'); }).length === 13,
+  'User-configured synchronizedWith must light .is-partner nodes cleanly and dim remaining 13');
+assert(customRefs.statusEl && customRefs.statusEl.innerHTML.indexOf('Liên quan') !== -1,
+  'User-configured synchronizedWith must display Liên quan in wheel statusbar');
+
+// Dynamic N=17 wheel math & rendering sanity check
+var prod17 = JSON.parse(JSON.stringify(sortedProducts[0]));
+prod17.id = 'sophos-ztna-17';
+prod17.wheelOrder = 16;
+prod17.showOnWheel = true;
+prod17.featuredRingHighlight = false;
+prod17.name = 'ZTNA TEST';
+prod17.fullName = 'Sophos ZTNA Test';
+prod17.iconKey = 'ztna';
+var products17 = sortedProducts.concat([prod17]);
+
+var wheelContainer17 = makeEl('div');
+window.SP.Wheel.render(wheelContainer17, {
+  products: products17,
+  coreLayers: layers,
+  categories: cats,
+  useCases: ucs
+}, {});
+var html17 = wheelContainer17.innerHTML;
+var nodes17 = (html17.match(/class="sp-node-group[\s"]/g) || []).length;
+assert(nodes17 === 17, 'Wheel N=17 rendered node count expected 17, got ' + nodes17);
+assert((html17.match(/class="sp-node-active-halo"/g) || []).length === 17, 'Wheel N=17 expected 17 active halos');
+assert(html17.indexOf('Tất cả (17)') !== -1, 'Wheel N=17 topbar count missing');
+assertWheelLabelsWithinBounds(html17, 'N=17', false);
+
+// Verify 360/17 geometry on rendered <circle class="sp-node-circle" cx="..." cy="...">
+var circleRegex = /<circle class="sp-node-circle" cx="([0-9.]+)" cy="([0-9.]+)"/g;
+var coords17 = [];
+var m;
+while ((m = circleRegex.exec(html17)) !== null) {
+  coords17.push({ x: parseFloat(m[1]), y: parseFloat(m[2]) });
+}
+assert(coords17.length === 17, 'Expected 17 node circle coordinates, got ' + coords17.length);
+var angles17 = coords17.map(function (pt) {
+  var dx = pt.x - 620;
+  var dy = pt.y - 402;
+  var r = Math.sqrt(dx * dx + dy * dy);
+  assert(Math.abs(r - 282) < 0.1, 'Node radius expected 282, got ' + r);
+  return Math.atan2(dy, dx) * 180 / Math.PI;
+});
+var expectedStep17 = 360 / 17;
+for (var ai = 0; ai < angles17.length; ai++) {
+  var nextAng = angles17[(ai + 1) % angles17.length];
+  var diff = nextAng - angles17[ai];
+  if (diff < 0) diff += 360;
+  assert(Math.abs(diff - expectedStep17) < 0.05,
+    'N=17 angular step mismatch at idx ' + ai + ': got ' + diff.toFixed(4) + ', expected ' + expectedStep17.toFixed(4));
+}
+
+// Drawer unconditional unified full-info checks (Product + Core Layer)
+var forbiddenDom = __FORBIDDEN_TOKENS__;
+var forbiddenHexesDom = __FORBIDDEN_HEXES__;
+function assertNoForbidden(markup, label) {
+  var lower = String(markup || '').toLowerCase();
+  forbiddenDom.forEach(function (tok) {
+    assert(markup.indexOf(tok) === -1, label + ' must not contain "' + tok + '"');
+  });
+  forbiddenHexesDom.forEach(function (hx) {
+    assert(lower.indexOf(hx) === -1, label + ' must not leak dark/neon hex "' + hx + '"');
+  });
+}
+
+assertNoForbidden(html16, 'Wheel N=16');
+assertNoForbidden(html17, 'Wheel N=17');
+assertNoForbidden(wheelPinnedProd.innerHTML, 'Wheel pinned product');
+assertNoForbidden(wheelPinnedLayer.innerHTML, 'Wheel pinned layer');
+assert(typeof window.SP.Drawer.buildProductSectionsHtml === 'function' && typeof window.SP.Drawer.buildCoreLayerSectionsHtml === 'function',
+  'Drawer must export buildProductSectionsHtml and buildCoreLayerSectionsHtml');
+
+window.SP.Drawer.openProduct(sortedProducts[0], {
+  products: sortedProducts, coreLayers: layers, categories: cats, useCases: ucs
+}, {});
+var drawerProdHtml = __domById['sp-drawer-root'].innerHTML;
+var sec05Idx = drawerProdHtml.indexOf('sp-licensing-section');
+var sec06Idx = drawerProdHtml.indexOf('<details class="sp-drawer-section sp-advisory-section" open>');
+assert(sec05Idx !== -1 && sec06Idx !== -1 && sec05Idx < sec06Idx,
+  'Drawer product must separate Section 05 (.sp-licensing-section) before collapsible Section 06 (<details class="sp-drawer-section sp-advisory-section" open>)');
+var sec05Slice = drawerProdHtml.slice(sec05Idx, sec06Idx);
+var sec06Slice = drawerProdHtml.slice(sec06Idx);
+assert(sec05Slice.indexOf('Mô hình Cấp phép') !== -1 &&
+       sec05Slice.indexOf('sp-lic-model-badge') !== -1 &&
+       sec05Slice.indexOf('sp-lic-pkg-list') !== -1 &&
+       sec05Slice.indexOf('sp-lic-prereq-box') !== -1 &&
+       sec05Slice.indexOf('sp-lic-metric-box') !== -1,
+  'Drawer Section 05 missing structured licensing UI elements');
+assert(sec05Slice.indexOf('Gợi ý kết hợp &amp; mở rộng') === -1 && sec05Slice.indexOf('sp-discovery-list') === -1,
+  'Drawer Section 05 Licensing must remain strictly separated from Section 06 Advisory');
+assert(sec06Slice.indexOf('sp-advisory-summary') !== -1 &&
+       sec06Slice.indexOf('sp-advisory-chevron') !== -1 &&
+       sec06Slice.indexOf('Tư vấn Mở rộng &amp; Câu hỏi Khai thác') !== -1 &&
+       sec06Slice.indexOf('Gợi ý kết hợp &amp; mở rộng') !== -1,
+  'Drawer Section 06 Advisory missing expected collapsible summary or Cross-sell/Discovery blocks');
+assertNoForbidden(drawerProdHtml, 'Drawer product');
+window.SP.Drawer.close();
+
+// Verify Drawer strict prerequisite box & chips ONLY appear on the exact 3 add-on products,
+// and Section 03 hides empty "Sản phẩm phối hợp liên quan" placeholder when synchronizedWith=[]
+sortedProducts.forEach(function (prod) {
+  var secHtml = window.SP.Drawer.buildProductSectionsHtml(prod, {
+    products: sortedProducts, coreLayers: layers, categories: cats, useCases: ucs
+  });
+  var hasStrictBox = secHtml.indexOf('sp-lic-prereq-box is-strict') !== -1;
+  var hasPrereqChips = secHtml.indexOf('sp-prereq-chip') !== -1;
+  var isExpectedAddon = !!EXPECTED_REQUIRES_BEFORE[prod.id];
+  assert(hasStrictBox === isExpectedAddon,
+    prod.id + ': Drawer .sp-lic-prereq-box.is-strict=' + hasStrictBox + ', expected=' + isExpectedAddon);
+  assert(hasPrereqChips === isExpectedAddon,
+    prod.id + ': Drawer .sp-prereq-chip=' + hasPrereqChips + ', expected=' + isExpectedAddon);
+  assert(secHtml.indexOf('sp-sync-links-wrap') === -1 && secHtml.indexOf('Chưa có sản phẩm liên kết') === -1,
+    prod.id + ': Drawer Section 03 must omit empty sp-sync-links-wrap placeholder when synchronizedWith=[]');
+  assert(secHtml.indexOf(escHtmlForCheck(prod.productUseCases[0].title)) !== -1,
+    prod.id + ': Drawer Section 04 missing per-product productUseCases[0].title');
+});
+
+var ndrProd = sortedProducts.filter(function (p) { return p.id === 'sophos-ndr'; })[0];
+assert(!!ndrProd, 'Missing sophos-ndr seed product');
+var ndrDrawerHtml = window.SP.Drawer.buildProductSectionsHtml(ndrProd, {
+  products: sortedProducts, coreLayers: layers, categories: cats, useCases: ucs
+});
+assert(ndrDrawerHtml.indexOf('sp-lic-model-badge is-standalone') !== -1 &&
+       ndrDrawerHtml.indexOf('sp-lic-prereq-box is-strict') === -1 &&
+       ndrDrawerHtml.indexOf('sp-prereq-chip') === -1,
+  'Drawer standalone sophos-ndr must render .sp-lic-model-badge.is-standalone with 0 .is-strict and 0 .sp-prereq-chip');
+
+var customSecHtml = window.SP.Drawer.buildProductSectionsHtml(epCustom, {
+  products: customProducts, coreLayers: layers, categories: cats, useCases: ucs
+});
+assert(customSecHtml.indexOf('sp-sync-links-wrap') !== -1 && (customSecHtml.match(/class="sp-sync-chip"/g) || []).length === 2,
+  'Drawer Section 03 must render 2 .sp-sync-chip buttons when user configures synchronizedWith');
+
+var siemProd = sortedProducts.filter(function (p) { return p.id === 'sophos-next-gen-siem'; })[0];
+var siemSecHtml = window.SP.Drawer.buildProductSectionsHtml(siemProd, {
+  products: sortedProducts, coreLayers: layers, categories: cats, useCases: ucs
+});
+assert(siemSecHtml.indexOf('Cần đầu tư trước (Điều kiện triển khai Add-on):') !== -1 &&
+       (siemSecHtml.match(/class="sp-prereq-chip"/g) || []).length === 2,
+  'Drawer Section 03 for sophos-next-gen-siem must render 2 .sp-prereq-chip buttons');
+
+var managedRiskProd = sortedProducts.filter(function (p) { return p.id === 'sophos-managed-risk'; })[0];
+assert(!!managedRiskProd, 'Missing sophos-managed-risk seed product');
+var addonDrawerHtml = window.SP.Drawer.buildProductSectionsHtml(managedRiskProd, {
+  products: sortedProducts, coreLayers: layers, categories: cats, useCases: ucs
+});
+assert(addonDrawerHtml.indexOf('sp-lic-model-badge is-addon') !== -1 &&
+       addonDrawerHtml.indexOf('sp-lic-prereq-box is-strict') !== -1 &&
+       (addonDrawerHtml.match(/class="sp-prereq-chip"/g) || []).length === 1,
+  'Drawer strict add-on (sophos-managed-risk) must render .sp-lic-model-badge.is-addon, .sp-lic-prereq-box.is-strict, and 1 .sp-prereq-chip');
+
+function escHtmlForCheck(val) {
+  return String(val == null ? '' : val)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+window.SP.Drawer.openCoreLayer(layers[2], {
+  products: sortedProducts, coreLayers: layers, categories: cats, useCases: ucs
+}, {});
+var drawerLayerHtml = __domById['sp-drawer-root'].innerHTML;
+assert(drawerLayerHtml.indexOf('625.000+') !== -1 && drawerLayerHtml.indexOf('89') !== -1, 'Drawer core layer #3 missing key metrics');
+assert(drawerLayerHtml.indexOf('Lưu ý khi giới thiệu kiến trúc') !== -1 && drawerLayerHtml.indexOf(escHtmlForCheck(layers[2].partnerPitch)) !== -1,
+  'Drawer core layer must render partnerPitch unconditionally');
+assertNoForbidden(drawerLayerHtml, 'Drawer core layer');
+window.SP.Drawer.close();
+
+// Catalog & Comparisons smoke (unified full-info mode)
+var catContainer = makeEl('div');
+window.SP.Catalog.renderCatalog(catContainer, {
+  products: sortedProducts, categories: cats, useCases: ucs, segments: segs
+}, {});
+assert(catContainer.innerHTML.indexOf('sp-catalog-shell') !== -1, 'Catalog render missing sp-catalog-shell');
+assert(catContainer.innerHTML.indexOf('data-role="cat-pills"') !== -1 &&
+       catContainer.innerHTML.indexOf('data-role="filter-reset-wrap"') !== -1,
+  'Catalog toolbar missing data-role="cat-pills" or data-role="filter-reset-wrap"');
+var gridSlot = catContainer.querySelector('.sp-catalog-shell').querySelector('[data-role="catalog-grid-slot"]');
+assert(gridSlot && (gridSlot.innerHTML.match(/class="sp-prod-card/g) || []).length === 16, 'Catalog expected 16 rendered product cards');
+assert(gridSlot && (gridSlot.innerHTML.match(/class="sp-card-segments"/g) || []).length === 16 &&
+       (gridSlot.innerHTML.match(/class="sp-seg-tag"/g) || []).length >= 16,
+  'Catalog cards must preserve 16 .sp-card-segments containers and .sp-seg-tag badges');
+assert(gridSlot && gridSlot.innerHTML.indexOf('sp-lic-model-badge') !== -1 &&
+       gridSlot.innerHTML.indexOf('sp-lic-model-badge is-addon') !== -1 &&
+       gridSlot.innerHTML.indexOf('sp-card-lic-note') !== -1 &&
+       gridSlot.innerHTML.indexOf('Yêu cầu / Cấp phép:') !== -1,
+  'Catalog cards must display structured .sp-lic-model-badge and .sp-card-lic-note');
+assertNoForbidden(catContainer.innerHTML + (gridSlot ? gridSlot.innerHTML : ''), 'Catalog');
+
+var cmpContainer = makeEl('div');
+window.SP.Catalog.renderComparisons(cmpContainer, {
+  products: sortedProducts, categories: cats, useCases: ucs, comparisons: comparisons
+}, {});
+assert(cmpContainer.innerHTML.indexOf('Lưu ý tư vấn') !== -1, 'Comparisons missing matrix Lưu ý tư vấn callout');
+assert(cmpContainer.innerHTML.indexOf('Use Cases thực tế') !== -1 &&
+       cmpContainer.innerHTML.indexOf(escHtmlForCheck(sortedProducts[0].productUseCases[0].title)) !== -1,
+  'Comparisons custom table missing per-product productUseCases rendering');
+assert(cmpContainer.innerHTML.indexOf('Cấp phép &amp; Điều kiện (Licensing)') !== -1, 'Comparisons missing Licensing & Prerequisites comparator row');
+assert(cmpContainer.innerHTML.indexOf('Gợi ý kết hợp &amp; mở rộng') !== -1, 'Comparisons missing Cross-sell & Expansion comparator row');
+assert(cmpContainer.innerHTML.indexOf('Gợi ý triển khai') !== -1, 'Comparisons missing bundle Lưu ý/Gợi ý triển khai callout');
+assertNoForbidden(cmpContainer.innerHTML, 'Comparisons');
+
+// Studio smoke
+window.SP.Studio.open(null, {
+  products: sortedProducts, categories: cats, useCases: ucs, segments: segs
+}, {});
+var studioHtml = __domById['sp-studio-root'].innerHTML;
+var pickerCount = (studioHtml.match(/data-icon-pick="/g) || []).length;
+assert(pickerCount === 24, 'Studio expected 24 icon picker options, got ' + pickerCount);
+assert(studioHtml.indexOf('data-studio-action="export-html"') !== -1, 'Studio missing export-html action');
+assert(studioHtml.indexOf('id="sp-f-productUseCases"') !== -1 &&
+       studioHtml.indexOf('id="sp-f-requiresBefore"') !== -1 &&
+       studioHtml.indexOf('name="requiresBefore"') !== -1 &&
+       studioHtml.indexOf('name="synchronizedWith"') !== -1,
+  'Studio missing #sp-f-productUseCases, #sp-f-requiresBefore, or name="synchronizedWith" fields');
+assert(studioHtml.indexOf('is-licensing-section') !== -1 &&
+       studioHtml.indexOf('id="sp-f-licModel"') !== -1 &&
+       studioHtml.indexOf('id="sp-f-licMetric"') !== -1 &&
+       studioHtml.indexOf('id="sp-f-licPackages"') !== -1 &&
+       studioHtml.indexOf('id="sp-f-licPrerequisites"') !== -1 &&
+       studioHtml.indexOf('id="sp-f-crossSellUpsell"') !== -1 &&
+       studioHtml.indexOf('id="sp-f-discoveryQuestions"') !== -1 &&
+       studioHtml.indexOf('is-licensing-section') < studioHtml.indexOf('id="sp-f-crossSellUpsell"'),
+  'Studio missing separated Fieldset 5 (Licensing) and Fieldset 6 (Advisory) fields');
+assertNoForbidden(studioHtml, 'Studio');
+window.SP.Studio.close();
+
+// App public API, Split-Screen Wiring & Header/Presentation bar smoke
+assert(window.SP.App && window.SP.App.getState().products.length === 16, 'App.getState().products length != 16');
+assert(!Object.prototype.hasOwnProperty.call(window.SP.App.getState(), 'audienceMode'), 'App state must not contain audienceMode');
+var headerHtml = (__domById['sp-header'] && __domById['sp-header'].innerHTML) || '';
+assert(headerHtml.indexOf('viewBox="0 0 336 36"') !== -1, 'Header .sp-brand-logo must render updated Sophos 336x36 logo');
+assert(headerHtml.indexOf('sp-toggle-fullscreen-btn') !== -1 && headerHtml.indexOf('sp-btn-icon') !== -1,
+  'Header fullscreen button missing sp-btn-icon for <=780px viewports');
+assert(headerHtml.indexOf('data-tab="network3d"') !== -1 &&
+       headerHtml.indexOf('Mô hình Triển khai') !== -1 &&
+       headerHtml.indexOf('Mô hình Triển khai 3D') === -1 &&
+       headerHtml.indexOf('Mô hình 3D') === -1,
+  'Header must render "Mô hình Triển khai" tab (data-tab="network3d") without "3D"');
+assertNoForbidden(headerHtml, 'Header');
+var presBarHtml = (__domById['sp-presentation-bar'] && __domById['sp-presentation-bar'].innerHTML) || '';
+assert(presBarHtml.indexOf('data-pres-tab="wheel"') !== -1 &&
+       presBarHtml.indexOf('data-pres-tab="catalog"') !== -1 &&
+       presBarHtml.indexOf('data-pres-tab="comparisons"') !== -1 &&
+       presBarHtml.indexOf('data-pres-tab="network3d"') !== -1 &&
+       presBarHtml.indexOf('Mô hình Triển khai') !== -1 &&
+       presBarHtml.indexOf('Mô hình Triển khai 3D') === -1 &&
+       presBarHtml.indexOf('Mô hình 3D') === -1,
+  'Presentation bar missing compact view tabs, missing "Mô hình Triển khai", or contains "3D"');
+assertNoForbidden(presBarHtml, 'Presentation bar');
+
+// Split-Screen Wiring: Default Detail view + Wheel opens inline Inspector (no Drawer); Catalog opens Drawer
+window.SP.App.setActiveTab('wheel');
+assert(window.SP.App.getState().wheelViewMode === 'detail' &&
+       typeof window.SP.App.setWheelViewMode === 'function',
+  'App.getState().wheelViewMode must default to detail and expose setWheelViewMode');
+var detailStartHtml = (__domById['sp-view-container'] && __domById['sp-view-container'].innerHTML) || '';
+assert(detailStartHtml.indexOf('sp-wheel-view-switch') !== -1 &&
+       detailStartHtml.indexOf('data-wheel-view="detail" aria-pressed="true"') !== -1 &&
+       detailStartHtml.indexOf('sp-inspector-pane') !== -1 &&
+       detailStartHtml.indexOf('sp-spotlight-modal') === -1,
+  'Default wheel detail view missing segmented switch / inspector or unexpectedly rendered spotlight modal');
+window.SP.App.openProduct('sophos-endpoint');
+assert(!window.SP.Drawer.isOpen(), 'Wheel openProduct must NOT open slide-over Drawer');
+var wheelViewHtml = (__domById['sp-view-container'] && __domById['sp-view-container'].innerHTML) || '';
+assert(wheelViewHtml.indexOf('Đã ghim') !== -1 && wheelViewHtml.indexOf('Sophos Endpoint') !== -1,
+  'App.openProduct on wheel tab did not pin Inspector');
+window.SP.App.clearSelection();
+wheelViewHtml = (__domById['sp-view-container'] && __domById['sp-view-container'].innerHTML) || '';
+assert(wheelViewHtml.indexOf('KIẾN TRÚC SOPHOS FUSION') !== -1, 'App.clearSelection did not return Inspector to Overview');
+
+window.SP.App.setActiveTab('catalog');
+window.SP.App.openProduct('sophos-endpoint');
+assert(window.SP.Drawer.isOpen(), 'App.openProduct on catalog tab must open Drawer');
+window.SP.Drawer.close();
+
+// 3D Network Security topology & interactive view checks
+var net3d = window.SP.NETWORK_3D || {};
+assert(Array.isArray(net3d.layers) && net3d.layers.length === 6, 'NETWORK_3D.layers expected 6');
+var remoteLayer = (net3d.layers || []).filter(function (l) { return l.id === 'remote'; })[0];
+assert(remoteLayer && remoteLayer.productId === 'sophos-workspace-protection',
+  'NETWORK_3D.layers missing remote layer with productId=sophos-workspace-protection');
+assert(Array.isArray(net3d.zones) && net3d.zones.length === 12, 'NETWORK_3D.zones expected 12');
+var dmzZone = (net3d.zones || []).filter(function (z) { return z.id === 'zone-dmz'; })[0];
+assert(!!dmzZone, 'NETWORK_3D.zones missing zone-dmz');
+var sdwanZone = (net3d.zones || []).filter(function (z) { return z.id === 'zone-sdwan'; })[0];
+assert(!!sdwanZone, 'NETWORK_3D.zones missing zone-sdwan');
+var hybridZone = (net3d.zones || []).filter(function (z) { return z.id === 'zone-hybrid'; })[0];
+assert(!!hybridZone, 'NETWORK_3D.zones missing zone-hybrid');
+var dcZone = (net3d.zones || []).filter(function (z) { return z.id === 'zone-dc'; })[0];
+var dcFwZone = (net3d.zones || []).filter(function (z) { return z.id === 'zone-dc-fw'; })[0];
+var coreZone = (net3d.zones || []).filter(function (z) { return z.id === 'zone-core'; })[0];
+assert(!!dcZone && !!dcFwZone && !!coreZone, 'NETWORK_3D.zones missing zone-dc, zone-dc-fw, or zone-core');
+[dcZone, dcFwZone, coreZone].forEach(function (zA, zi) {
+  [dcZone, dcFwZone, coreZone].forEach(function (zB, zj) {
+    if (zj <= zi) return;
+    var rA = zA.svgRect || [];
+    var rB = zB.svgRect || [];
+    var ovX = rA[0] < rB[0] + rB[2] && rB[0] < rA[0] + rA[2];
+    var ovY = rA[1] < rB[1] + rB[3] && rB[1] < rA[1] + rA[3];
+    assert(!(ovX && ovY), 'NETWORK_3D Row 3 zone overlap: ' + zA.id + ' vs ' + zB.id);
+  });
+});
+var ndrZone = (net3d.zones || []).filter(function (z) { return z.id === 'zone-ndr'; })[0];
+assert(!!ndrZone, 'NETWORK_3D.zones missing zone-ndr');
+var iotZone = (net3d.zones || []).filter(function (z) { return z.id === 'zone-iot'; })[0];
+assert(!!iotZone, 'NETWORK_3D.zones missing zone-iot');
+assert(Array.isArray(net3d.nodes) && net3d.nodes.length === 17, 'NETWORK_3D.nodes expected 17');
+var isfwNode = (net3d.nodes || []).filter(function (n) { return n.id === 'internal-firewall'; })[0];
+assert(isfwNode && isfwNode.zoneId === 'zone-dc-fw' && isfwNode.productId === 'sophos-firewall' &&
+       isfwNode.modelType === 'internal-firewall',
+  'NETWORK_3D internal-firewall must have zoneId=zone-dc-fw, productId=sophos-firewall, modelType=internal-firewall');
+var ndrNode = (net3d.nodes || []).filter(function (n) { return n.id === 'ndr'; })[0];
+assert(ndrNode && ndrNode.zoneId === 'zone-ndr' && ndrNode.productId === 'sophos-ndr',
+  'NETWORK_3D ndr must have zoneId=zone-ndr and productId=sophos-ndr');
+var sdwanNode = (net3d.nodes || []).filter(function (n) { return n.id === 'sdwan-branches'; })[0];
+var vpnNode = (net3d.nodes || []).filter(function (n) { return n.id === 'remote-vpn'; })[0];
+var ztnaNode = (net3d.nodes || []).filter(function (n) { return n.id === 'ztna-access'; })[0];
+assert(sdwanNode && sdwanNode.zoneId === 'zone-sdwan' && sdwanNode.productId === 'sophos-firewall',
+  'NETWORK_3D sdwan-branches must have zoneId=zone-sdwan and productId=sophos-firewall');
+assert(vpnNode && vpnNode.zoneId === 'zone-hybrid' && vpnNode.productId === 'sophos-firewall',
+  'NETWORK_3D remote-vpn must have zoneId=zone-hybrid and productId=sophos-firewall');
+assert(ztnaNode && ztnaNode.zoneId === 'zone-hybrid' && ztnaNode.productId === 'sophos-workspace-protection',
+  'NETWORK_3D ztna-access must have zoneId=zone-hybrid and productId=sophos-workspace-protection');
+var dmzWebNode = (net3d.nodes || []).filter(function (n) { return n.id === 'dmz-web-server'; })[0];
+var dmzEmailNode = (net3d.nodes || []).filter(function (n) { return n.id === 'dmz-email-server'; })[0];
+assert(dmzWebNode && dmzWebNode.zoneId === 'zone-dmz' && dmzWebNode.productId === 'sophos-firewall',
+  'NETWORK_3D dmz-web-server must have zoneId=zone-dmz and productId=sophos-firewall');
+assert(dmzEmailNode && dmzEmailNode.zoneId === 'zone-dmz' && dmzEmailNode.productId === 'sophos-firewall',
+  'NETWORK_3D dmz-email-server must have zoneId=zone-dmz and productId=sophos-firewall');
+var iotNode = (net3d.nodes || []).filter(function (n) { return n.id === 'iot-ot-devices'; })[0];
+var legacyNode = (net3d.nodes || []).filter(function (n) { return n.id === 'legacy-systems'; })[0];
+assert(iotNode && iotNode.zoneId === 'zone-iot' && iotNode.productId === 'sophos-ndr',
+  'NETWORK_3D iot-ot-devices must have zoneId=zone-iot and productId=sophos-ndr');
+assert(legacyNode && legacyNode.zoneId === 'zone-iot' && legacyNode.productId === 'sophos-ndr',
+  'NETWORK_3D legacy-systems must have zoneId=zone-iot and productId=sophos-ndr');
+assert(Array.isArray(net3d.connections) && net3d.connections.length === 16, 'NETWORK_3D.connections expected 16');
+var coreIsfwConn = (net3d.connections || []).filter(function (c) { return c.id === 'conn-core-isfw'; })[0];
+var isfwServerConn = (net3d.connections || []).filter(function (c) { return c.id === 'conn-isfw-server'; })[0];
+assert(coreIsfwConn && coreIsfwConn.kind === 'inline' && coreIsfwConn.from === 'core-switch' && coreIsfwConn.to === 'internal-firewall',
+  'NETWORK_3D conn-core-isfw must be kind=inline from core-switch to internal-firewall');
+assert(isfwServerConn && isfwServerConn.kind === 'inline' && isfwServerConn.from === 'internal-firewall' && isfwServerConn.to === 'server-zone',
+  'NETWORK_3D conn-isfw-server must be kind=inline from internal-firewall to server-zone');
+var sdwanConn = (net3d.connections || []).filter(function (c) { return c.id === 'conn-sdwan-wan'; })[0];
+var vpnConn = (net3d.connections || []).filter(function (c) { return c.id === 'conn-vpn-fw'; })[0];
+var ztnaConn = (net3d.connections || []).filter(function (c) { return c.id === 'conn-ztna-fw'; })[0];
+assert(sdwanConn && sdwanConn.kind === 'sdwan' && sdwanConn.from === 'sdwan-branches' && sdwanConn.to === 'internet-cloud',
+  'NETWORK_3D conn-sdwan-wan must be kind=sdwan from sdwan-branches to internet-cloud');
+assert(vpnConn && vpnConn.kind === 'vpn' && vpnConn.from === 'remote-vpn' && vpnConn.to === 'firewall',
+  'NETWORK_3D conn-vpn-fw must be kind=vpn from remote-vpn to firewall');
+assert(ztnaConn && ztnaConn.kind === 'ztna' && ztnaConn.from === 'ztna-access' && ztnaConn.to === 'firewall',
+  'NETWORK_3D conn-ztna-fw must be kind=ztna from ztna-access to firewall');
+var spanConn = (net3d.connections || []).filter(function (c) { return c.id === 'conn-core-ndr'; })[0];
+assert(spanConn && spanConn.kind === 'span-mirror' && spanConn.from === 'core-switch' && spanConn.to === 'ndr',
+  'NETWORK_3D conn-core-ndr must be span-mirror from core-switch to ndr');
+var fwWebConn = (net3d.connections || []).filter(function (c) { return c.id === 'conn-fw-web'; })[0];
+var fwEmailConn = (net3d.connections || []).filter(function (c) { return c.id === 'conn-fw-email'; })[0];
+assert(fwWebConn && fwWebConn.kind === 'dmz' && fwWebConn.from === 'firewall' && fwWebConn.to === 'dmz-web-server',
+  'NETWORK_3D conn-fw-web must be kind=dmz from firewall to dmz-web-server');
+assert(fwEmailConn && fwEmailConn.kind === 'dmz' && fwEmailConn.from === 'firewall' && fwEmailConn.to === 'dmz-email-server',
+  'NETWORK_3D conn-fw-email must be kind=dmz from firewall to dmz-email-server');
+var coreIotConn = (net3d.connections || []).filter(function (c) { return c.id === 'conn-core-iot'; })[0];
+var coreLegacyConn = (net3d.connections || []).filter(function (c) { return c.id === 'conn-core-legacy'; })[0];
+assert(coreIotConn && coreIotConn.kind === 'iot' && coreIotConn.from === 'core-switch' && coreIotConn.to === 'iot-ot-devices',
+  'NETWORK_3D conn-core-iot must be kind=iot from core-switch to iot-ot-devices');
+assert(coreLegacyConn && coreLegacyConn.kind === 'iot' && coreLegacyConn.from === 'core-switch' && coreLegacyConn.to === 'legacy-systems',
+  'NETWORK_3D conn-core-legacy must be kind=iot from core-switch to legacy-systems');
+assert(Array.isArray(net3d.flows) && net3d.flows.length === 11, 'NETWORK_3D.flows expected 11');
+var coreServerFlow = (net3d.flows || []).filter(function (f) { return f.id === 'flow-core-server'; })[0];
+assert(coreServerFlow && JSON.stringify(coreServerFlow.connectionIds) === JSON.stringify(['conn-core-isfw', 'conn-isfw-server']),
+  'NETWORK_3D flow-core-server.connectionIds must equal ["conn-core-isfw", "conn-isfw-server"]');
+assert(net3d.flows.some(function (f) { return f.kind === 'normal'; }) &&
+       net3d.flows.some(function (f) { return f.kind === 'mirrored'; }),
+  'NETWORK_3D.flows must include both normal and mirrored kinds');
+assert(net3d.flows.some(function (f) { return f.id === 'flow-sdwan-hq'; }) &&
+       net3d.flows.some(function (f) { return f.id === 'flow-vpn-lan'; }) &&
+       net3d.flows.some(function (f) { return f.id === 'flow-ztna-app'; }) &&
+       net3d.flows.some(function (f) { return f.id === 'flow-dmz-web'; }) &&
+       net3d.flows.some(function (f) { return f.id === 'flow-dmz-email'; }) &&
+       net3d.flows.some(function (f) { return f.id === 'flow-core-iot'; }) &&
+       net3d.flows.some(function (f) { return f.id === 'flow-core-legacy'; }),
+  'NETWORK_3D.flows must include flow-sdwan-hq, flow-vpn-lan, flow-ztna-app, flow-dmz-web, flow-dmz-email, flow-core-iot, and flow-core-legacy');
+assert(Array.isArray(net3d.cameraPresets) && net3d.cameraPresets.length === 7, 'NETWORK_3D.cameraPresets expected 7');
+assert(Array.isArray(net3d.futureExpansionLayers) && net3d.futureExpansionLayers.length >= 6,
+  'NETWORK_3D.futureExpansionLayers expected >= 6');
+
+assert(net3d.meta && net3d.meta.tabTitle === 'Mô hình Triển khai' &&
+       typeof net3d.meta.title === 'string' &&
+       net3d.meta.title.indexOf('Mô hình Triển khai 3D') === -1 &&
+       net3d.meta.title.indexOf('Mô hình 3D') === -1,
+  'NETWORK_3D.meta must use "Mô hình Triển khai" and must not contain "3D"');
+
+// Model 2 (Multi-Site Architecture: Sophos Fusion · Endpoint/EDR · Firewall · SD-WAN) & Modular Registry checks
+assert(!!window.SP.ModelRegistry && typeof window.SP.ModelRegistry.getAll === 'function' &&
+       typeof window.SP.ModelRegistry.register === 'function' &&
+       typeof window.SP.ModelRegistry.unregister === 'function' &&
+       typeof window.SP.ModelRegistry.getGroups === 'function',
+  'SP.ModelRegistry API missing');
+assert(!!window.SP.DiagramSprites && !!window.SP.DiagramSprites.MODEL_RENDERERS &&
+       typeof window.SP.DiagramSprites.getHardwareBounds === 'function' &&
+       typeof window.SP.DiagramSprites.getPlaqueBounds === 'function' &&
+       typeof window.SP.DiagramSprites.getZoneHeaderSafeRects === 'function',
+  'SP.DiagramSprites API or bounds helpers missing');
+assert(!!window.SP.DiagramLayout && typeof window.SP.DiagramLayout.resolveTopology === 'function' &&
+       typeof window.SP.DiagramLayout.parseViewBox === 'function' &&
+       typeof window.SP.DiagramLayout.getPortPoint === 'function',
+  'SP.DiagramLayout API missing');
+assert(!!window.SP.DiagramInspector && typeof window.SP.DiagramInspector.render === 'function',
+  'SP.DiagramInspector API missing');
+assert(!!window.SP.DiagramEngine && window.SP.Network3D === window.SP.DiagramEngine,
+  'SP.DiagramEngine / SP.Network3D alias mismatch');
+
+var depModels = window.SP.DEPLOYMENT_MODELS || [];
+assert(Array.isArray(depModels) && depModels.length === 2,
+  'SP.DEPLOYMENT_MODELS expected 2 entries, got ' + (depModels && depModels.length));
+assert(depModels[0] && depModels[0].id === 'network' &&
+       (depModels[0].legacyGlobalKey === 'NETWORK_3D' || depModels[0].topologyKey === 'NETWORK_3D') &&
+       depModels[0].topology === window.SP.NETWORK_3D &&
+       typeof depModels[0].label === 'string' &&
+       depModels[0].label.indexOf('Mô hình Triển khai 3D') === -1 &&
+       depModels[0].label.indexOf('Mô hình 3D') === -1,
+  'SP.DEPLOYMENT_MODELS[0] must be network -> NETWORK_3D without "3D"');
+assert(depModels[1] && depModels[1].id === 'secops-fusion' &&
+       (depModels[1].legacyGlobalKey === 'SECOPS_3D' || depModels[1].topologyKey === 'SECOPS_3D') &&
+       depModels[1].topology === window.SP.SECOPS_3D &&
+       depModels[1].label === 'Endpoint/EDR · Firewall · SD-WAN' &&
+       depModels[1].label.indexOf('Mô hình Triển khai 3D') === -1 &&
+       depModels[1].label.indexOf('Mô hình 3D') === -1,
+  'SP.DEPLOYMENT_MODELS[1] must be secops-fusion -> SECOPS_3D with label "Endpoint/EDR · Firewall · SD-WAN"');
+
+var secops3d = window.SP.SECOPS_3D || {};
+assert(secops3d.meta && secops3d.meta.id === 'secops-fusion' && secops3d.meta.stageViewBox === '0 0 1580 980' &&
+       typeof secops3d.meta.title === 'string' &&
+       secops3d.meta.title.indexOf('Endpoint/EDR · Firewall · SD-WAN') !== -1 &&
+       secops3d.meta.title.indexOf('Sophos Fusion') !== -1 &&
+       secops3d.meta.title.indexOf('Mô hình Triển khai 3D') === -1 &&
+       secops3d.meta.title.indexOf('Mô hình 3D') === -1,
+  'SECOPS_3D.meta must specify id=secops-fusion, stageViewBox="0 0 1580 980", and clean Multi-Site title without "3D"');
+var usMatrix = secops3d.meta.userServerMatrix;
+assert(usMatrix && Array.isArray(usMatrix.rows) && usMatrix.rows.length === 4,
+  'SECOPS_3D.meta.userServerMatrix.rows must have 4 rows (HO Users, HO Servers, Branch No-Server, Remote WFH)');
+usMatrix.rows.forEach(function (r, rIdx) {
+  var crit = r && (r.pillar || r.criteria);
+  assert(typeof crit === 'string' && crit.trim().length > 5 &&
+         typeof r.user === 'string' && r.user.trim().length > 10 && hasVietnamese(r.user) &&
+         typeof r.server === 'string' && r.server.trim().length > 10 && hasVietnamese(r.server),
+    'SECOPS_3D.meta.userServerMatrix.rows[' + rIdx + '] missing pillar or Vietnamese user/server copy');
+});
+assert(usMatrix.rows.some(function (r) { return (r.pillar || '').indexOf('Không có Server') !== -1; }),
+  'SECOPS_3D.meta.userServerMatrix must include Branch Office (Không có Server) row');
+assert(Array.isArray(secops3d.inspectorWidgets) &&
+       secops3d.inspectorWidgets.some(function (w) {
+         return w && w.type === 'comparison-matrix' && Array.isArray(w.rows) && w.rows.length === 4;
+       }),
+  'SECOPS_3D.inspectorWidgets must include 4-row comparison-matrix');
+var hbScenarios = secops3d.meta.heartbeatScenarios;
+assert(hbScenarios && typeof hbScenarios === 'object', 'SECOPS_3D.meta.heartbeatScenarios missing');
+['green', 'yellow', 'red'].forEach(function (hbKey) {
+  var sc = hbScenarios[hbKey];
+  assert(sc && sc.id === hbKey &&
+         typeof sc.badge === 'string' && sc.badge.trim().length > 3 &&
+         typeof sc.title === 'string' && hasVietnamese(sc.title) &&
+         typeof sc.statusSummary === 'string' && hasVietnamese(sc.statusSummary) &&
+         typeof sc.pillText === 'string' && sc.pillText.trim().length > 5 &&
+         typeof sc.sdwanPillText === 'string' && sc.sdwanPillText.trim().length > 5 &&
+         typeof sc.hoServerPillText === 'string' && sc.hoServerPillText.trim().length > 5 &&
+         Array.isArray(sc.actions) && sc.actions.length >= 3,
+    'SECOPS_3D.meta.heartbeatScenarios.' + hbKey + ' incomplete');
+});
+assert(secops3d.simulator && secops3d.simulator.id === 'heartbeat' &&
+       secops3d.simulator.defaultState === 'green' &&
+       Array.isArray(secops3d.simulator.states) && secops3d.simulator.states.length === 3,
+  'SECOPS_3D.simulator must define 3-state heartbeat simulator with defaultState=green');
+var secopsRedSim = secops3d.simulator.states.filter(function (s) { return s.id === 'red'; })[0];
+assert(secopsRedSim &&
+       secopsRedSim.nodeStates && secopsRedSim.nodeStates['branch-users'] === 'compromised' &&
+       secopsRedSim.zoneStates && secopsRedSim.zoneStates['zone-ho'] === 'protected',
+  'SECOPS_3D red simulator state must mark branch-users=compromised and zone-ho=protected');
+
+var EXPECTED_SECOPS_LAYERS = ['fusion', 'firewall', 'endpoint', 'servers', 'remote'];
+assert(Array.isArray(secops3d.layers) && secops3d.layers.length === 5, 'SECOPS_3D.layers expected 5');
+var secopsLayerSet = {};
+(secops3d.layers || []).forEach(function (l) {
+  assert(l && l.id, 'SECOPS_3D layer missing id');
+  if (l.id === 'fusion') {
+    assert(l.productId === null, 'SECOPS_3D layer fusion must have productId === null');
+  } else {
+    assert(!!prodIdSet[l.productId], 'SECOPS_3D layer invalid productId: ' + l.id);
+  }
+  secopsLayerSet[l.id] = true;
+});
+EXPECTED_SECOPS_LAYERS.forEach(function (lid) {
+  assert(!!secopsLayerSet[lid], 'SECOPS_3D.layers missing layer id ' + lid);
+});
+
+var EXPECTED_SECOPS_PRESETS = ['overview', 'sophos-fusion', 'branch-sdwan', 'head-office', 'remote-wan'];
+assert(Array.isArray(secops3d.cameraPresets) && secops3d.cameraPresets.length === 5,
+  'SECOPS_3D.cameraPresets expected 5');
+var secopsPresetSet = {};
+(secops3d.cameraPresets || []).forEach(function (p) {
+  assert(p && p.id && Array.isArray(p.viewBox) && p.viewBox.length === 4,
+    'SECOPS_3D preset invalid viewBox: ' + (p && p.id));
+  var px = p.viewBox[0], py = p.viewBox[1], pw = p.viewBox[2], ph = p.viewBox[3];
+  assert(px >= 0 && py >= 0 && pw > 0 && ph > 0 && px + pw <= 1580 && py + ph <= 980,
+    'SECOPS_3D preset out of 1580x980 stage bounds: ' + p.id);
+  secopsPresetSet[p.id] = true;
+});
+EXPECTED_SECOPS_PRESETS.forEach(function (pid) {
+  assert(!!secopsPresetSet[pid], 'SECOPS_3D.cameraPresets missing ' + pid);
+});
+
+var EXPECTED_SECOPS_ZONES = ['zone-fusion', 'zone-branch', 'zone-ho', 'zone-wan', 'zone-remote'];
+assert(Array.isArray(secops3d.zones) && secops3d.zones.length === 5, 'SECOPS_3D.zones expected 5');
+var secopsZoneMap = {};
+(secops3d.zones || []).forEach(function (z) {
+  assert(z && z.id && Array.isArray(z.svgRect) && z.svgRect.length >= 4, 'SECOPS_3D zone invalid svgRect: ' + (z && z.id));
+  var zx = z.svgRect[0], zy = z.svgRect[1], zw = z.svgRect[2], zh = z.svgRect[3];
+  assert(zx >= 0 && zy >= 0 && zw > 0 && zh > 0 && zx + zw <= 1580 && zy + zh <= 980,
+    'SECOPS_3D zone out of 1580x980 stage bounds: ' + z.id);
+  secopsZoneMap[z.id] = z;
+});
+EXPECTED_SECOPS_ZONES.forEach(function (zid) {
+  assert(!!secopsZoneMap[zid], 'SECOPS_3D.zones missing ' + zid);
+});
+assert(secopsZoneMap['zone-branch'].headerPos === 'bottom' &&
+       secopsZoneMap['zone-ho'].headerPos === 'bottom' &&
+       secopsZoneMap['zone-wan'].headerPos === 'bottom' &&
+       secopsZoneMap['zone-remote'].headerPos === 'bottom' &&
+       secopsZoneMap['zone-branch'].rightBadge === 'KHÔNG CÓ SERVER',
+  'SECOPS_3D bottom-row zones must use headerPos="bottom" and zone-branch rightBadge="KHÔNG CÓ SERVER"');
+for (var szi = 0; szi < secops3d.zones.length; szi++) {
+  var za = secops3d.zones[szi].svgRect;
+  for (var szj = szi + 1; szj < secops3d.zones.length; szj++) {
+    var zb = secops3d.zones[szj].svgRect;
+    var zOverlapX = za[0] < zb[0] + zb[2] && zb[0] < za[0] + za[2];
+    var zOverlapY = za[1] < zb[1] + zb[3] && zb[1] < za[1] + za[3];
+    assert(!(zOverlapX && zOverlapY),
+      'SECOPS_3D zone intersection detected: ' + secops3d.zones[szi].id + ' vs ' + secops3d.zones[szj].id);
+  }
+}
+
+var EXPECTED_SECOPS_NODES = [
+  'sophos-fusion', 'branch-firewall', 'branch-users', 'ho-firewall',
+  'ho-users', 'ho-servers', 'wan-threats', 'remote-users'
+];
+assert(Array.isArray(secops3d.nodes) && secops3d.nodes.length === 8, 'SECOPS_3D.nodes expected 8');
+var secopsNodeMapData = {};
+var secopsNodeBoxes = [];
+(secops3d.nodes || []).forEach(function (n) {
+  var nLayer = n && (n.layerId || n.layer);
+  assert(n && n.id && secopsZoneMap[n.zoneId] && (nLayer === 'wan' || secopsLayerSet[nLayer]),
+    'SECOPS_3D node invalid zone/layer: ' + (n && n.id));
+  if (n.id === 'sophos-fusion') {
+    assert(n.productId === null && Array.isArray(n.recommendedProducts) && n.recommendedProducts.length === 3 &&
+           n.recommendedProducts.every(function (pid) { return !!prodIdSet[pid]; }),
+      'SECOPS_3D sophos-fusion must have productId=null and 3 valid recommendedProducts');
+  } else {
+    assert(!!prodIdSet[n.productId], 'SECOPS_3D node invalid productId: ' + n.id);
+  }
+  var pos = Array.isArray(n.svgPos) ? n.svgPos : [n.x, n.y];
+  assert(typeof pos[0] === 'number' && typeof pos[1] === 'number', 'SECOPS_3D node missing svgPos: ' + n.id);
+  var zr = secopsZoneMap[n.zoneId].svgRect;
+  assert(pos[0] > zr[0] + 50 && pos[0] < zr[0] + zr[2] - 50 &&
+         pos[1] > zr[1] + 55 && pos[1] < zr[1] + zr[3] - 50,
+    'SECOPS_3D node ' + n.id + ' center/footprint outside zone ' + n.zoneId);
+  secopsNodeMapData[n.id] = n;
+  // Conservative hardware + plaque bounding box (hw +/-70px X, -50..+38 Y; plaque +/-95px X, +38..+72 Y)
+  secopsNodeBoxes.push({ id: n.id, minX: pos[0] - 95, maxX: pos[0] + 95, minY: pos[1] - 50, maxY: pos[1] + 72 });
+});
+EXPECTED_SECOPS_NODES.forEach(function (nid) {
+  assert(!!secopsNodeMapData[nid], 'SECOPS_3D.nodes missing ' + nid);
+});
+for (var sni = 0; sni < secopsNodeBoxes.length; sni++) {
+  var nba = secopsNodeBoxes[sni];
+  for (var snj = sni + 1; snj < secopsNodeBoxes.length; snj++) {
+    var nbb = secopsNodeBoxes[snj];
+    var nOvX = nba.minX < nbb.maxX && nbb.minX < nba.maxX;
+    var nOvY = nba.minY < nbb.maxY && nbb.minY < nba.maxY;
+    assert(!(nOvX && nOvY), 'SECOPS_3D node footprint overlap: ' + nba.id + ' vs ' + nbb.id);
+  }
+}
+
+assert(Array.isArray(secops3d.connections) && secops3d.connections.length === 11,
+  'SECOPS_3D.connections expected 11');
+var secopsConnMapData = {};
+(secops3d.connections || []).forEach(function (c) {
+  assert(c && c.id && secopsNodeMapData[c.from] && secopsNodeMapData[c.to],
+    'SECOPS_3D connection invalid from/to: ' + (c && c.id));
+  var pts = Array.isArray(c.svgPoints) ? c.svgPoints : c.waypoints;
+  assert(Array.isArray(pts) && pts.length >= 2, 'SECOPS_3D connection missing svgPoints: ' + c.id);
+  pts.forEach(function (pt) {
+    assert(Array.isArray(pt) && pt.length >= 2 && pt[0] >= 0 && pt[0] <= 1580 && pt[1] >= 0 && pt[1] <= 980,
+      'SECOPS_3D connection waypoint out of 1580x980 stage bounds: ' + c.id);
+  });
+  secopsConnMapData[c.id] = c;
+});
+assert(!!secopsConnMapData['conn-branch-hb'] &&
+       secopsConnMapData['conn-branch-hb'].kind === 'heartbeat' &&
+       secopsConnMapData['conn-branch-hb'].bidirectional === true &&
+       Number(secopsConnMapData['conn-branch-hb'].minBadgeWidth) >= 272,
+  'SECOPS_3D conn-branch-hb must have kind=heartbeat, bidirectional=true, minBadgeWidth >= 272');
+assert(!!secopsConnMapData['conn-sdwan-tunnel'] &&
+       secopsConnMapData['conn-sdwan-tunnel'].kind === 'sdwan' &&
+       secopsConnMapData['conn-sdwan-tunnel'].bidirectional === true &&
+       Number(secopsConnMapData['conn-sdwan-tunnel'].minBadgeWidth) >= 268,
+  'SECOPS_3D conn-sdwan-tunnel must have kind=sdwan, bidirectional=true, minBadgeWidth >= 268');
+assert(!!secopsConnMapData['conn-ho-user-hb'] &&
+       secopsConnMapData['conn-ho-user-hb'].kind === 'heartbeat' &&
+       secopsConnMapData['conn-ho-user-hb'].bidirectional === true,
+  'SECOPS_3D missing conn-ho-user-hb with kind=heartbeat & bidirectional=true');
+assert(!!secopsConnMapData['conn-ho-server-hb'] &&
+       secopsConnMapData['conn-ho-server-hb'].kind === 'heartbeat' &&
+       secopsConnMapData['conn-ho-server-hb'].bidirectional === true,
+  'SECOPS_3D missing conn-ho-server-hb with kind=heartbeat & bidirectional=true');
+assert(!!secopsConnMapData['conn-ho-lateral-guard'] &&
+       secopsConnMapData['conn-ho-lateral-guard'].kind === 'response' &&
+       secopsConnMapData['conn-ho-lateral-guard'].bidirectional === true,
+  'SECOPS_3D missing conn-ho-lateral-guard with kind=response & bidirectional=true');
+
+function secopsOrient(p, q, r) {
+  var val = (q[1] - p[1]) * (r[0] - q[0]) - (q[0] - p[0]) * (r[1] - q[1]);
+  if (Math.abs(val) < 1e-9) return 0;
+  return val > 0 ? 1 : 2;
+}
+function secopsOnSeg(p, q, r) {
+  return q[0] <= Math.max(p[0], r[0]) && q[0] >= Math.min(p[0], r[0]) &&
+         q[1] <= Math.max(p[1], r[1]) && q[1] >= Math.min(p[1], r[1]);
+}
+function secopsSegsIntersect(p1, q1, p2, q2) {
+  var o1 = secopsOrient(p1, q1, p2);
+  var o2 = secopsOrient(p1, q1, q2);
+  var o3 = secopsOrient(p2, q2, p1);
+  var o4 = secopsOrient(p2, q2, q1);
+  if (o1 !== o2 && o3 !== o4) return true;
+  if (o1 === 0 && secopsOnSeg(p1, p2, q1)) return true;
+  if (o2 === 0 && secopsOnSeg(p1, q2, q1)) return true;
+  if (o3 === 0 && secopsOnSeg(p2, p1, q2)) return true;
+  if (o4 === 0 && secopsOnSeg(p2, q1, q2)) return true;
+  return false;
+}
+for (var sci = 0; sci < secops3d.connections.length; sci++) {
+  var cA = secops3d.connections[sci];
+  var ptsA = cA.svgPoints || cA.waypoints;
+  for (var scj = sci + 1; scj < secops3d.connections.length; scj++) {
+    var cB = secops3d.connections[scj];
+    var ptsB = cB.svgPoints || cB.waypoints;
+    for (var ka = 0; ka < ptsA.length - 1; ka++) {
+      for (var kb = 0; kb < ptsB.length - 1; kb++) {
+        assert(!secopsSegsIntersect(ptsA[ka], ptsA[ka + 1], ptsB[kb], ptsB[kb + 1]),
+          'SECOPS_3D connection intersection detected: ' + cA.id + ' vs ' + cB.id);
+      }
+    }
+  }
+}
+
+assert(Array.isArray(secops3d.flows) && secops3d.flows.length === 11, 'SECOPS_3D.flows expected 11');
+var secopsFlowMapData = {};
+(secops3d.flows || []).forEach(function (fl) {
+  assert(fl && fl.id && Array.isArray(fl.connectionIds) && fl.connectionIds.length >= 1,
+    'SECOPS_3D flow invalid: ' + (fl && fl.id));
+  fl.connectionIds.forEach(function (cid) {
+    assert(!!secopsConnMapData[cid], 'SECOPS_3D flow ' + fl.id + ' references missing connection ' + cid);
+  });
+  secopsFlowMapData[fl.id] = fl;
+});
+assert(secopsFlowMapData['flow-branch-sdwan'] &&
+       JSON.stringify(secopsFlowMapData['flow-branch-sdwan'].connectionIds) ===
+         JSON.stringify(['conn-branch-hb', 'conn-sdwan-tunnel', 'conn-ho-server-hb']),
+  'SECOPS_3D flow-branch-sdwan must traverse conn-branch-hb -> conn-sdwan-tunnel -> conn-ho-server-hb');
+
+var EXPECTED_SECOPS_STEPS = ['all', 'fusion', 'branch-sdwan', 'ho-zone', 'remote-wan'];
+assert(Array.isArray(secops3d.storySteps) && secops3d.storySteps.length === 5, 'SECOPS_3D.storySteps expected 5');
+var secopsStepMapData = {};
+(secops3d.storySteps || []).forEach(function (st, stIdx) {
+  assert(st && st.id === EXPECTED_SECOPS_STEPS[stIdx],
+    'SECOPS_3D storySteps[' + stIdx + '] expected ' + EXPECTED_SECOPS_STEPS[stIdx] + ', got ' + (st && st.id));
+  assert(!Object.prototype.hasOwnProperty.call(st, 'storyNarrative') && !st.storyNarrative,
+    'SECOPS_3D storyStep ' + st.id + ' must NOT include storyNarrative (pure flow filter)');
+  assert(typeof st.label === 'string' && st.label.trim().length > 0 &&
+         typeof st.viTitle === 'string' && hasVietnamese(st.viTitle),
+    'SECOPS_3D storyStep ' + st.id + ' missing label/viTitle');
+  if (st.id === 'all') {
+    assert(st.nodeIds === null && st.zoneIds === null && st.connIds === null && st.flowIds === null,
+      'SECOPS_3D step "all" must use null nodeIds/zoneIds/connIds/flowIds');
+  } else {
+    assert(Array.isArray(st.nodeIds) && st.nodeIds.length >= 3 &&
+           Array.isArray(st.zoneIds) && st.zoneIds.length >= 1 &&
+           Array.isArray(st.connIds) && st.connIds.length >= 3 &&
+           Array.isArray(st.flowIds) && st.flowIds.length >= 3,
+      'SECOPS_3D flow filter ' + st.id + ' missing nodeIds/zoneIds/connIds/flowIds arrays');
+    st.nodeIds.forEach(function (id) { assert(!!secopsNodeMapData[id], st.id + ' invalid nodeId ' + id); });
+    st.zoneIds.forEach(function (id) { assert(!!secopsZoneMap[id], st.id + ' invalid zoneId ' + id); });
+    st.connIds.forEach(function (id) { assert(!!secopsConnMapData[id], st.id + ' invalid connId ' + id); });
+    st.flowIds.forEach(function (id) { assert(!!secopsFlowMapData[id], st.id + ' invalid flowId ' + id); });
+  }
+  secopsStepMapData[st.id] = st;
+});
+
+window.SP.App.setActiveTab('network3d');
+assert(window.SP.Network3D && typeof window.SP.Network3D.getActiveModelId === 'function' &&
+       window.SP.Network3D.getActiveModelId() === 'network',
+  'Network3D initial getActiveModelId() must equal "network"');
+var net3dViewEl = __domById['sp-view-container'];
+assert(net3dViewEl && net3dViewEl.className.indexOf('is-network3d-view') !== -1,
+  'App.setActiveTab(network3d) must set .is-network3d-view on #sp-view-container');
+var net3dHtml = (net3dViewEl && net3dViewEl.innerHTML) || '';
+assert(net3dHtml.indexOf('sp-net3d-workspace') !== -1, 'Network3D render missing .sp-net3d-workspace');
+assert(net3dHtml.indexOf('sp-net3d-svg') !== -1, 'Network3D render missing .sp-net3d-svg');
+assert(net3dHtml.indexOf('zone-dmz') !== -1 &&
+       net3dHtml.indexOf('dmz-web-server') !== -1 &&
+       net3dHtml.indexOf('dmz-email-server') !== -1 &&
+       net3dHtml.indexOf('Web Server') !== -1 &&
+       net3dHtml.indexOf('Email Server') !== -1,
+  'Network3D render missing DMZ zone or Web Server / Email Server markers');
+assert(net3dHtml.indexOf('zone-sdwan') !== -1 &&
+       net3dHtml.indexOf('zone-hybrid') !== -1 &&
+       net3dHtml.indexOf('sdwan-branches') !== -1 &&
+       net3dHtml.indexOf('remote-vpn') !== -1 &&
+       net3dHtml.indexOf('ztna-access') !== -1 &&
+       net3dHtml.indexOf('SD-WAN Branches') !== -1 &&
+       net3dHtml.indexOf('Remote VPN') !== -1 &&
+       net3dHtml.indexOf('Sophos ZTNA') !== -1,
+  'Network3D render missing SD-WAN / Hybrid zones or SD-WAN Branches / Remote VPN / Sophos ZTNA markers');
+assert(net3dHtml.indexOf('zone-ndr') !== -1 &&
+       net3dHtml.indexOf('zone-iot') !== -1 &&
+       net3dHtml.indexOf('iot-ot-devices') !== -1 &&
+       net3dHtml.indexOf('legacy-systems') !== -1 &&
+       (net3dHtml.indexOf('IoT &amp; OT Devices') !== -1 || net3dHtml.indexOf('IoT & OT') !== -1) &&
+       net3dHtml.indexOf('Legacy Systems') !== -1,
+  'Network3D render missing NDR / IoT/OT zones or IoT & OT Devices / Legacy Systems markers');
+assert(net3dViewEl.querySelectorAll('[data-cam-preset]').length === 7,
+  'Network3D render expected 7 [data-cam-preset] buttons');
+assert(net3dViewEl.querySelectorAll('[data-story-step]').length === 6,
+  'Network3D render expected 6 [data-story-step] buttons');
+assert(net3dHtml.indexOf('data-net3d-action="replay-flows"') !== -1,
+  'Network3D render missing data-net3d-action="replay-flows"');
+assert(net3dHtml.indexOf('data-net3d-action="toggle-play"') !== -1,
+  'Network3D render missing data-net3d-action="toggle-play"');
+assert(net3dHtml.indexOf('data-net3d-action="reset-view"') !== -1,
+  'Network3D render missing data-net3d-action="reset-view"');
+assert(net3dViewEl.querySelectorAll('[data-layer-toggle]').length === 6,
+  'Network3D render expected 6 [data-layer-toggle] controls');
+assert(net3dViewEl.querySelectorAll('[data-visual-toggle]').length === 2,
+  'Network3D render expected 2 [data-visual-toggle] controls');
+var net3dSvgEl = net3dViewEl.querySelector('.sp-net3d-svg');
+assert(net3dSvgEl && net3dSvgEl.getAttribute('viewBox') === '0.00 0.00 1580.00 1005.00',
+  'Network3D initial Overview viewBox mismatch: got ' + (net3dSvgEl && net3dSvgEl.getAttribute('viewBox')));
+var net3dZoneEls = net3dViewEl.querySelectorAll('.sp-iso-zone');
+var zoneNdrEl = net3dZoneEls.filter(function (z) {
+  return z.getAttribute('data-zone-id') === 'zone-ndr';
+})[0];
+var zoneIotEl = net3dZoneEls.filter(function (z) {
+  return z.getAttribute('data-zone-id') === 'zone-iot';
+})[0];
+var zoneHybridEl = net3dZoneEls.filter(function (z) {
+  return z.getAttribute('data-zone-id') === 'zone-hybrid';
+})[0];
+var zoneDmzEl = net3dZoneEls.filter(function (z) {
+  return z.getAttribute('data-zone-id') === 'zone-dmz';
+})[0];
+var zoneDcEl = net3dZoneEls.filter(function (z) {
+  return z.getAttribute('data-zone-id') === 'zone-dc';
+})[0];
+var zoneDcFwEl = net3dZoneEls.filter(function (z) {
+  return z.getAttribute('data-zone-id') === 'zone-dc-fw';
+})[0];
+var zoneCoreEl = net3dZoneEls.filter(function (z) {
+  return z.getAttribute('data-zone-id') === 'zone-core';
+})[0];
+assert(!!zoneNdrEl && !!zoneIotEl && !!zoneHybridEl && !!zoneDmzEl && !!zoneDcEl && !!zoneDcFwEl && !!zoneCoreEl,
+  'Network3D render missing [data-zone-id] elements (zone-ndr, zone-iot, zone-hybrid, zone-dmz, zone-dc, zone-dc-fw, zone-core)');
+var net3dNodeEls = net3dViewEl.querySelectorAll('.sp-iso-node');
+var net3dNodeMap = {};
+net3dNodeEls.forEach(function (n) { net3dNodeMap[n.getAttribute('data-node-id')] = n; });
+assert(net3dZoneEls.length === 12 && net3dNodeEls.length === 17 &&
+       net3dViewEl.querySelectorAll('.sp-iso-conn').length === 16 &&
+       !!net3dNodeMap['internal-firewall'],
+  'Network3D Model 1 DOM expected 12 zones, 17 nodes (with internal-firewall), and 16 connections');
+var net3dInspector = net3dViewEl.querySelector('.sp-net3d-inspector');
+var net3dOverviewHtml = (net3dInspector && net3dInspector.innerHTML) || '';
+assert(net3dOverviewHtml.indexOf('KIẾN TRÚC SOPHOS FUSION') !== -1 &&
+       net3dOverviewHtml.indexOf('3 Điểm Cốt Lõi Khi Trình Bày') !== -1,
+  'Network3D Overview inspector missing expected Sophos Fusion overview content');
+assert(net3dHtml.indexOf('Mô hình Triển khai 3D') === -1 &&
+       net3dHtml.indexOf('Mô hình 3D') === -1 &&
+       net3dOverviewHtml.indexOf('Mô hình Triển khai 3D') === -1 &&
+       net3dOverviewHtml.indexOf('Mô hình 3D') === -1,
+  'Network3D Model 1 rendered HTML/titles must not contain "Mô hình Triển khai 3D" or "Mô hình 3D"');
+assertNoForbidden(net3dHtml + net3dOverviewHtml, 'Network3D overview');
+
+window.SP.Network3D.selectNode('internal-firewall');
+assert(net3dSvgEl && net3dSvgEl.getAttribute('viewBox') === '0.00 0.00 1580.00 1005.00',
+  'Network3D selectNode(internal-firewall) on Overview must keep viewBox at 0.00 0.00 1580.00 1005.00');
+var net3dIsfwHtml = (net3dInspector && net3dInspector.innerHTML) || '';
+assert(/(?:Đông–Tây|East[–-]West|DC Segmentation|ISFW)/i.test(net3dIsfwHtml) &&
+       net3dIsfwHtml.indexOf('data-open-product="sophos-firewall"') !== -1,
+  'Network3D selectNode(internal-firewall) missing East-West / DC Segmentation copy or data-open-product="sophos-firewall"');
+assert(zoneDcFwEl.classList.contains('is-protected') &&
+       zoneDcEl.classList.contains('is-protected') &&
+       zoneCoreEl.classList.contains('is-protected'),
+  'Network3D selectNode(internal-firewall) must mark zone-dc-fw, zone-dc, and zone-core with .is-protected');
+assertNoForbidden(net3dIsfwHtml, 'Network3D selected internal-firewall');
+window.SP.Network3D.clearSelection();
+assert(!zoneDcFwEl.classList.contains('is-protected') &&
+       !zoneDcEl.classList.contains('is-protected') &&
+       !zoneCoreEl.classList.contains('is-protected'),
+  'Network3D clearSelection() after internal-firewall did not clear .is-protected on Row 3 zones');
+
+window.SP.Network3D.setStoryStep('step-dc');
+assert(net3dNodeMap['core-switch'] && net3dNodeMap['core-switch'].classList.contains('is-connected') &&
+       net3dNodeMap['internal-firewall'] && net3dNodeMap['internal-firewall'].classList.contains('is-connected') &&
+       net3dNodeMap['server-zone'] && net3dNodeMap['server-zone'].classList.contains('is-connected') &&
+       zoneDcFwEl.classList.contains('is-protected') &&
+       zoneDcEl.classList.contains('is-protected') &&
+       zoneCoreEl.classList.contains('is-protected'),
+  'Network3D setStoryStep(step-dc) must highlight core-switch, internal-firewall, server-zone and Row 3 zones');
+window.SP.Network3D.setStoryStep('all');
+
+window.SP.Network3D.selectNode('dmz-web-server');
+var net3dWebHtml = (net3dInspector && net3dInspector.innerHTML) || '';
+assert((net3dWebHtml.indexOf('WAF') !== -1 || net3dWebHtml.indexOf('Webserver Protection') !== -1) &&
+       net3dWebHtml.indexOf('data-open-product="sophos-firewall"') !== -1,
+  'Network3D selectNode(dmz-web-server) missing WAF/Webserver Protection or data-open-product="sophos-firewall"');
+assertNoForbidden(net3dWebHtml, 'Network3D selected dmz-web-server');
+
+window.SP.Network3D.selectNode('dmz-email-server');
+assert(net3dSvgEl && net3dSvgEl.getAttribute('viewBox') === '0.00 0.00 1580.00 1005.00',
+  'Network3D selectNode(dmz-email-server) on Overview must keep viewBox unchanged at 0.00 0.00 1580.00 1005.00 (got ' + (net3dSvgEl && net3dSvgEl.getAttribute('viewBox')) + ')');
+var net3dEmailHtml = (net3dInspector && net3dInspector.innerHTML) || '';
+assert(net3dEmailHtml.indexOf('Email Protection') !== -1 &&
+       net3dEmailHtml.indexOf('data-open-product="sophos-firewall"') !== -1,
+  'Network3D selectNode(dmz-email-server) missing Email Protection or data-open-product="sophos-firewall"');
+assertNoForbidden(net3dEmailHtml, 'Network3D selected dmz-email-server');
+
+window.SP.Network3D.selectNode('iot-ot-devices');
+assert(net3dSvgEl && net3dSvgEl.getAttribute('viewBox') === '0.00 0.00 1580.00 1005.00',
+  'Network3D selectNode(iot-ot-devices) on Overview must keep viewBox unchanged at 0.00 0.00 1580.00 1005.00 (got ' + (net3dSvgEl && net3dSvgEl.getAttribute('viewBox')) + ')');
+var net3dIotHtml = (net3dInspector && net3dInspector.innerHTML) || '';
+assert(net3dIotHtml.indexOf('Sophos NDR') !== -1 &&
+       net3dIotHtml.indexOf('SPAN') !== -1 &&
+       /(?:agentless|không\s+(?:cài|cần)\s+agent)/i.test(net3dIotHtml) &&
+       net3dIotHtml.indexOf('data-open-product="sophos-ndr"') !== -1,
+  'Network3D selectNode(iot-ot-devices) missing Sophos NDR / SPAN agentless details or data-open-product="sophos-ndr"');
+assert(zoneIotEl && zoneIotEl.className.indexOf('is-monitored') !== -1 &&
+       zoneNdrEl && zoneNdrEl.className.indexOf('is-monitored') !== -1,
+  'Network3D selectNode(iot-ot-devices) must mark zone-iot and zone-ndr with .is-monitored');
+assertNoForbidden(net3dIotHtml, 'Network3D selected iot-ot-devices');
+
+window.SP.Network3D.selectNode('legacy-systems');
+assert(net3dSvgEl && net3dSvgEl.getAttribute('viewBox') === '0.00 0.00 1580.00 1005.00',
+  'Network3D selectNode(legacy-systems) on Overview must keep viewBox unchanged at 0.00 0.00 1580.00 1005.00 (got ' + (net3dSvgEl && net3dSvgEl.getAttribute('viewBox')) + ')');
+var net3dLegacyHtml = (net3dInspector && net3dInspector.innerHTML) || '';
+assert(net3dLegacyHtml.indexOf('Sophos NDR') !== -1 &&
+       net3dLegacyHtml.indexOf('SPAN') !== -1 &&
+       /(?:agentless|no\s+agent|không\s+(?:cài|cần)\s+agent)/i.test(net3dLegacyHtml) &&
+       net3dLegacyHtml.indexOf('data-open-product="sophos-ndr"') !== -1,
+  'Network3D selectNode(legacy-systems) missing Sophos NDR / SPAN copy or data-open-product="sophos-ndr"');
+assert(zoneIotEl && zoneIotEl.className.indexOf('is-monitored') !== -1 &&
+       zoneNdrEl && zoneNdrEl.className.indexOf('is-monitored') !== -1,
+  'Network3D selectNode(legacy-systems) must mark zone-iot and zone-ndr with .is-monitored');
+assertNoForbidden(net3dLegacyHtml, 'Network3D selected legacy-systems');
+
+window.SP.Network3D.clearSelection();
+assert(((net3dInspector && net3dInspector.innerHTML) || '').indexOf('KIẾN TRÚC SOPHOS FUSION') !== -1 &&
+       zoneIotEl.className.indexOf('is-monitored') === -1 &&
+       zoneNdrEl.className.indexOf('is-monitored') === -1,
+  'Network3D clearSelection() did not restore Overview inspector or clear zone-iot/zone-ndr .is-monitored');
+
+window.SP.Network3D.selectNode('sdwan-branches');
+assert(net3dSvgEl && net3dSvgEl.getAttribute('viewBox') === '0.00 0.00 1580.00 1005.00',
+  'Network3D selectNode(sdwan-branches) on Overview must keep viewBox unchanged at 0.00 0.00 1580.00 1005.00 (got ' + (net3dSvgEl && net3dSvgEl.getAttribute('viewBox')) + ')');
+var net3dSdwanHtml = (net3dInspector && net3dInspector.innerHTML) || '';
+assert(net3dSdwanHtml.indexOf('SD-WAN') !== -1 &&
+       net3dSdwanHtml.indexOf('data-open-product="sophos-firewall"') !== -1,
+  'Network3D selectNode(sdwan-branches) missing SD-WAN or data-open-product="sophos-firewall"');
+assertNoForbidden(net3dSdwanHtml, 'Network3D selected sdwan-branches');
+
+window.SP.Network3D.selectNode('remote-vpn');
+assert(net3dSvgEl && net3dSvgEl.getAttribute('viewBox') === '0.00 0.00 1580.00 1005.00',
+  'Network3D selectNode(remote-vpn) on Overview must keep viewBox unchanged at 0.00 0.00 1580.00 1005.00 (got ' + (net3dSvgEl && net3dSvgEl.getAttribute('viewBox')) + ')');
+var net3dVpnHtml = (net3dInspector && net3dInspector.innerHTML) || '';
+assert(net3dVpnHtml.indexOf('VPN') !== -1 &&
+       net3dVpnHtml.indexOf('data-open-product="sophos-firewall"') !== -1,
+  'Network3D selectNode(remote-vpn) missing VPN or data-open-product="sophos-firewall"');
+assertNoForbidden(net3dVpnHtml, 'Network3D selected remote-vpn');
+
+window.SP.Network3D.selectNode('ztna-access');
+assert(net3dSvgEl && net3dSvgEl.getAttribute('viewBox') === '0.00 0.00 1580.00 1005.00',
+  'Network3D selectNode(ztna-access) on Overview must keep viewBox unchanged at 0.00 0.00 1580.00 1005.00 (got ' + (net3dSvgEl && net3dSvgEl.getAttribute('viewBox')) + ')');
+var net3dZtnaHtml = (net3dInspector && net3dInspector.innerHTML) || '';
+assert(net3dZtnaHtml.indexOf('Workspace Protection') !== -1 &&
+       net3dZtnaHtml.indexOf('ZTNA') !== -1 &&
+       net3dZtnaHtml.indexOf('data-open-product="sophos-workspace-protection"') !== -1,
+  'Network3D selectNode(ztna-access) missing Workspace Protection / ZTNA or data-open-product="sophos-workspace-protection"');
+assert(zoneHybridEl && zoneHybridEl.className.indexOf('is-ztna') !== -1 &&
+       zoneDmzEl && zoneDmzEl.className.indexOf('is-ztna') !== -1 &&
+       zoneDcEl && zoneDcEl.className.indexOf('is-ztna') !== -1,
+  'Network3D selectNode(ztna-access) must mark zone-hybrid, zone-dmz, and zone-dc with .is-ztna');
+assertNoForbidden(net3dZtnaHtml, 'Network3D selected ztna-access');
+
+window.SP.Network3D.clearSelection();
+assert(((net3dInspector && net3dInspector.innerHTML) || '').indexOf('KIẾN TRÚC SOPHOS FUSION') !== -1 &&
+       zoneHybridEl.className.indexOf('is-ztna') === -1 &&
+       zoneDmzEl.className.indexOf('is-ztna') === -1 &&
+       zoneDcEl.className.indexOf('is-ztna') === -1,
+  'Network3D clearSelection() did not restore Overview inspector or clear zone-hybrid/zone-dmz/zone-dc .is-ztna');
+
+window.SP.Network3D.selectNode('ndr');
+var net3dNdrHtml = (net3dInspector && net3dInspector.innerHTML) || '';
+assert(net3dNdrHtml.indexOf('Sophos NDR') !== -1 && net3dNdrHtml.indexOf('SPAN') !== -1,
+  'Network3D selectNode(ndr) missing Sophos NDR or SPAN details');
+assert(net3dNdrHtml.indexOf('Yêu cầu gói nền tảng') === -1 &&
+       net3dNdrHtml.toLowerCase().indexOf('độc lập') !== -1,
+  'Network3D selectNode(ndr) must reflect standalone deployment (no "Yêu cầu gói nền tảng", includes "độc lập")');
+assert(net3dNdrHtml.indexOf('Thành phần kết nối') !== -1 && net3dNdrHtml.indexOf('Core Switch') !== -1,
+  'Network3D selectNode(ndr) missing connected components (Core Switch)');
+assert(net3dNdrHtml.indexOf('data-open-product="sophos-ndr"') !== -1,
+  'Network3D selectNode(ndr) missing data-open-product="sophos-ndr"');
+assertNoForbidden(net3dNdrHtml, 'Network3D selected ndr');
+
+window.SP.App.openProduct('sophos-ndr');
+assert(window.SP.Drawer.isOpen(), 'App.openProduct on network3d tab must open Drawer');
+window.SP.Drawer.close();
+assert(!window.SP.Drawer.isOpen() &&
+       ((net3dInspector && net3dInspector.innerHTML) || '').indexOf('Sophos NDR') !== -1,
+  'Closing product Drawer on network3d must preserve active 3D selection');
+
+// Model 2 (Multi-Site Deployment Architecture: secops-fusion) interactive JXA suite
+window.SP.Network3D.setModel('secops-fusion');
+assert(window.SP.Network3D.getActiveModelId() === 'secops-fusion',
+  'Network3D.setModel(secops-fusion) must switch getActiveModelId() to "secops-fusion"');
+
+var secopsModelBtns = net3dViewEl.querySelectorAll('.sp-net3d-model-btn');
+assert(secopsModelBtns.length === 2,
+  'SecOps model switcher expected 2 .sp-net3d-model-btn buttons, got ' + secopsModelBtns.length);
+var secopsModelAttrBtns = net3dViewEl.querySelectorAll('[data-net3d-model="secops-fusion"]');
+assert(secopsModelAttrBtns.length === 1 &&
+       secopsModelAttrBtns[0].classList.contains('is-active') &&
+       secopsModelAttrBtns[0].getAttribute('aria-pressed') === 'true',
+  'SecOps switcher missing active [data-net3d-model="secops-fusion"] button');
+var secopsLiveModelBtns = net3dViewEl.querySelectorAll('[data-net3d-model]');
+var secopsLiveBtnMap = {};
+secopsLiveModelBtns.forEach(function (b) { secopsLiveBtnMap[b.getAttribute('data-net3d-model')] = b; });
+assert(secopsLiveBtnMap['secops-fusion'] && secopsLiveBtnMap['secops-fusion'].classList.contains('is-active') &&
+       secopsLiveBtnMap.network && !secopsLiveBtnMap.network.classList.contains('is-active'),
+  'SecOps live [data-net3d-model] active class state mismatch');
+
+var secopsWsEl = net3dViewEl.querySelectorAll('.sp-net3d-workspace')[0];
+assert(!!secopsWsEl && secopsWsEl.classList.contains('is-hb-green') &&
+       secopsWsEl.classList.contains('is-sim-green') &&
+       window.SP.Network3D.getHeartbeatState() === 'green',
+  'SecOps initial workspace must start in green Heartbeat state (.is-hb-green & .is-sim-green)');
+
+var secopsSvgEl = net3dViewEl.querySelector('.sp-net3d-svg');
+assert(secopsSvgEl && secopsSvgEl.getAttribute('viewBox') === '0.00 0.00 1580.00 980.00',
+  'SecOps Overview viewBox mismatch: got ' + (secopsSvgEl && secopsSvgEl.getAttribute('viewBox')));
+assert(net3dViewEl.querySelectorAll('[data-cam-preset]').length === 5,
+  'SecOps render expected 5 [data-cam-preset] buttons');
+assert(net3dViewEl.querySelectorAll('[data-story-step]').length === 5,
+  'SecOps render expected 5 [data-story-step] flow filter buttons');
+assert(net3dViewEl.querySelectorAll('[data-layer-toggle]').length === 5,
+  'SecOps render expected 5 [data-layer-toggle] buttons');
+assert(net3dViewEl.querySelectorAll('[data-heartbeat-sim]').length >= 3,
+  'SecOps render expected >= 3 [data-heartbeat-sim] controls');
+
+var secopsZoneEls = net3dViewEl.querySelectorAll('.sp-iso-zone');
+var secopsZoneElMap = {};
+secopsZoneEls.forEach(function (z) { secopsZoneElMap[z.getAttribute('data-zone-id')] = z; });
+assert(secopsZoneEls.length === 5, 'SecOps render expected 5 .sp-iso-zone elements, got ' + secopsZoneEls.length);
+EXPECTED_SECOPS_ZONES.forEach(function (zid) {
+  assert(!!secopsZoneElMap[zid], 'SecOps render missing .sp-iso-zone for ' + zid);
+});
+
+var secopsNodeEls = net3dViewEl.querySelectorAll('.sp-iso-node');
+var secopsNodeElMap = {};
+secopsNodeEls.forEach(function (n) { secopsNodeElMap[n.getAttribute('data-node-id')] = n; });
+assert(secopsNodeEls.length === 8, 'SecOps render expected 8 .sp-iso-node elements, got ' + secopsNodeEls.length);
+EXPECTED_SECOPS_NODES.forEach(function (nid) {
+  assert(!!secopsNodeElMap[nid], 'SecOps render missing .sp-iso-node for ' + nid);
+});
+
+var secopsConnEls = net3dViewEl.querySelectorAll('.sp-iso-conn');
+var secopsConnElMap = {};
+secopsConnEls.forEach(function (c) { secopsConnElMap[c.getAttribute('data-conn-id')] = c; });
+assert(secopsConnEls.length === 11, 'SecOps render expected 11 .sp-iso-conn elements, got ' + secopsConnEls.length);
+assert(!!secopsConnElMap['conn-branch-hb'] &&
+       !!secopsConnElMap['conn-sdwan-tunnel'] &&
+       !!secopsConnElMap['conn-ho-user-hb'] &&
+       !!secopsConnElMap['conn-ho-server-hb'] &&
+       !!secopsConnElMap['conn-ho-lateral-guard'],
+  'SecOps render missing Multi-Site core connections (conn-branch-hb, conn-sdwan-tunnel, HO heartbeats/guard)');
+
+// Verify rendered badge widths (>= 272px conn-branch-hb, >= 268px conn-sdwan-tunnel) and bidirectional SD-WAN arrows
+var secopsBadgeEls = net3dViewEl.querySelectorAll('.sp-iso-conn-badge');
+var secopsBadgeBgs = net3dViewEl.querySelectorAll('.sp-iso-conn-badge-bg');
+var secopsBadgeTexts = net3dViewEl.querySelectorAll('.sp-iso-conn-badge-text');
+var branchHbBadgeIdx = -1;
+var sdwanBadgeIdx = -1;
+var hoServerHbBadgeIdx = -1;
+secopsBadgeEls.forEach(function (b, idx) {
+  var cid = b.getAttribute('data-badge-conn-id');
+  if (cid === 'conn-branch-hb') branchHbBadgeIdx = idx;
+  if (cid === 'conn-sdwan-tunnel') sdwanBadgeIdx = idx;
+  if (cid === 'conn-ho-server-hb') hoServerHbBadgeIdx = idx;
+});
+var branchHbAttrEl = net3dViewEl.querySelectorAll('[data-badge-conn-id="conn-branch-hb"]')[0];
+var sdwanAttrEl = net3dViewEl.querySelectorAll('[data-badge-conn-id="conn-sdwan-tunnel"]')[0];
+var hoServerHbAttrEl = net3dViewEl.querySelectorAll('[data-badge-conn-id="conn-ho-server-hb"]')[0];
+assert(branchHbBadgeIdx !== -1 && sdwanBadgeIdx !== -1 && hoServerHbBadgeIdx !== -1 &&
+       !!secopsBadgeTexts[branchHbBadgeIdx] && !!secopsBadgeTexts[sdwanBadgeIdx] && !!secopsBadgeTexts[hoServerHbBadgeIdx] &&
+       !!secopsBadgeBgs[branchHbBadgeIdx] && !!secopsBadgeBgs[sdwanBadgeIdx] &&
+       !!branchHbAttrEl && !!sdwanAttrEl && !!hoServerHbAttrEl,
+  'SecOps missing SVG conn-branch-hb / conn-sdwan-tunnel / conn-ho-server-hb badge elements');
+assert(Number(secopsBadgeBgs[branchHbBadgeIdx].getAttribute('width')) >= 272,
+  'SecOps conn-branch-hb rendered badge width expected >= 272px, got ' + secopsBadgeBgs[branchHbBadgeIdx].getAttribute('width'));
+assert(Number(secopsBadgeBgs[sdwanBadgeIdx].getAttribute('width')) >= 268,
+  'SecOps conn-sdwan-tunnel rendered badge width expected >= 268px, got ' + secopsBadgeBgs[sdwanBadgeIdx].getAttribute('width'));
+var sdwanChunk = (net3dViewEl.innerHTML.split('data-conn-id="conn-sdwan-tunnel"')[1] || '').split('data-conn-id="')[0];
+assert(sdwanChunk.indexOf('sp-iso-conn-arrow') !== -1 && sdwanChunk.indexOf('sp-iso-conn-arrow--start') !== -1,
+  'SecOps conn-sdwan-tunnel must render bidirectional arrows (.sp-iso-conn-arrow & .sp-iso-conn-arrow--start)');
+
+var secopsInspector = net3dViewEl.querySelector('.sp-net3d-inspector');
+var initHbCards = secopsInspector ? secopsInspector.querySelectorAll('.sp-net3d-hb-card') : [];
+var initMatrixCards = secopsInspector ? secopsInspector.querySelectorAll('.sp-net3d-matrix-card') : [];
+assert(!!secopsInspector &&
+       net3dViewEl.querySelectorAll('.sp-net3d-story-card').length === 0 &&
+       secopsInspector.querySelectorAll('.sp-net3d-story-card').length === 0 &&
+       initHbCards.length === 1 && initHbCards[0].classList.contains('is-hb-green') &&
+       initMatrixCards.length === 1 &&
+       secopsInspector.querySelectorAll('[data-heartbeat-sim]').length === 3 &&
+       net3dViewEl.innerHTML.indexOf('Sophos Fusion') !== -1 &&
+       (net3dViewEl.innerHTML.indexOf('Endpoint/EDR · Firewall · SD-WAN') !== -1) &&
+       secopsInspector.innerHTML.indexOf('Sophos Fusion') !== -1 &&
+       secopsInspector.innerHTML.indexOf('Branch Office (Không có Server)') !== -1 &&
+       hasVietnamese(secopsInspector.innerHTML),
+  'SecOps initial inspector must render 0 .sp-net3d-story-card, .sp-net3d-hb-card.is-hb-green, .sp-net3d-matrix-card, Sophos Fusion, and Branch Office (Không có Server)');
+assert(net3dViewEl.innerHTML.indexOf('Mô hình Triển khai 3D') === -1 &&
+       net3dViewEl.innerHTML.indexOf('Mô hình 3D') === -1 &&
+       secopsInspector.innerHTML.indexOf('Mô hình Triển khai 3D') === -1 &&
+       secopsInspector.innerHTML.indexOf('Mô hình 3D') === -1,
+  'SecOps Model 2 rendered HTML/titles must not contain "Mô hình Triển khai 3D" or "Mô hình 3D"');
+assertNoForbidden(net3dViewEl.innerHTML + secopsInspector.innerHTML, 'SecOps initial view');
+
+// Heartbeat 3-state simulator checks (green -> yellow -> red -> green)
+assert(net3dViewEl.innerHTML.indexOf('Security Heartbeat™ (Xanh · Healthy)') !== -1 &&
+       net3dViewEl.innerHTML.indexOf('Xstream SD-WAN · Branch ↔ HO') !== -1,
+  'SecOps initial green SVG badge labels mismatch');
+
+window.SP.Network3D.setHeartbeatState('yellow');
+var yellowHbCards = secopsInspector.querySelectorAll('.sp-net3d-hb-card');
+assert(window.SP.Network3D.getHeartbeatState() === 'yellow' &&
+       secopsWsEl.classList.contains('is-hb-yellow') &&
+       secopsWsEl.classList.contains('is-sim-amber') &&
+       !secopsWsEl.classList.contains('is-hb-green') &&
+       !secopsWsEl.classList.contains('is-hb-red') &&
+       secopsNodeElMap['branch-users'].classList.contains('is-warning') &&
+       !secopsNodeElMap['branch-users'].classList.contains('is-compromised') &&
+       branchHbAttrEl.getAttribute('data-hb-state') === 'yellow' &&
+       secopsBadgeTexts[branchHbBadgeIdx].textContent.indexOf('VÀNG') !== -1 &&
+       sdwanAttrEl.getAttribute('data-hb-state') === 'yellow' &&
+       secopsBadgeTexts[sdwanBadgeIdx].textContent.indexOf('Giám sát Chặt') !== -1 &&
+       yellowHbCards.length === 1 &&
+       yellowHbCards[0].classList.contains('is-hb-yellow') &&
+       yellowHbCards[0].classList.contains('is-sim-amber') &&
+       secopsInspector.querySelectorAll('.sp-net3d-matrix-card').length === 1 &&
+       secopsInspector.innerHTML.indexOf('VÀNG') !== -1,
+  'SecOps setHeartbeatState(yellow) failed workspace/node/badge/inspector assertions');
+
+window.SP.Network3D.setHeartbeatState('red');
+var redHbCards = secopsInspector.querySelectorAll('.sp-net3d-hb-card');
+assert(window.SP.Network3D.getHeartbeatState() === 'red' &&
+       secopsWsEl.classList.contains('is-hb-red') &&
+       secopsWsEl.classList.contains('is-sim-red') &&
+       !secopsWsEl.classList.contains('is-hb-yellow') &&
+       !secopsWsEl.classList.contains('is-hb-green') &&
+       secopsNodeElMap['branch-users'].classList.contains('is-compromised') &&
+       !secopsNodeElMap['branch-users'].classList.contains('is-warning') &&
+       secopsNodeElMap['branch-firewall'].classList.contains('is-protected') &&
+       secopsNodeElMap['ho-firewall'].classList.contains('is-protected') &&
+       secopsNodeElMap['ho-users'].classList.contains('is-protected') &&
+       secopsNodeElMap['ho-servers'].classList.contains('is-protected') &&
+       secopsZoneElMap['zone-ho'].classList.contains('is-protected') &&
+       branchHbAttrEl.getAttribute('data-hb-state') === 'red' &&
+       secopsBadgeTexts[branchHbBadgeIdx].textContent.indexOf('ĐỎ') !== -1 &&
+       sdwanAttrEl.getAttribute('data-hb-state') === 'red' &&
+       secopsBadgeTexts[sdwanBadgeIdx].textContent.indexOf('Chặn Di chuyển Ngang') !== -1 &&
+       hoServerHbAttrEl.getAttribute('data-hb-state') === 'red' &&
+       secopsBadgeTexts[hoServerHbBadgeIdx].textContent.indexOf('An Toàn') !== -1 &&
+       redHbCards.length === 1 &&
+       redHbCards[0].classList.contains('is-hb-red') &&
+       redHbCards[0].classList.contains('is-sim-red') &&
+       secopsInspector.querySelectorAll('.sp-net3d-matrix-card').length === 1 &&
+       secopsInspector.innerHTML.indexOf('ĐỎ') !== -1,
+  'SecOps setHeartbeatState(red) failed branch-users .is-compromised, zone-ho .is-protected, or .sp-net3d-hb-card.is-hb-red assertions');
+
+window.SP.Network3D.setHeartbeatState('green');
+var restoredHbCards = secopsInspector.querySelectorAll('.sp-net3d-hb-card');
+assert(window.SP.Network3D.getHeartbeatState() === 'green' &&
+       secopsWsEl.classList.contains('is-hb-green') &&
+       secopsWsEl.classList.contains('is-sim-green') &&
+       !secopsWsEl.classList.contains('is-hb-yellow') &&
+       !secopsWsEl.classList.contains('is-hb-red') &&
+       !secopsNodeElMap['branch-users'].classList.contains('is-compromised') &&
+       !secopsNodeElMap['branch-users'].classList.contains('is-warning') &&
+       !secopsZoneElMap['zone-ho'].classList.contains('is-protected') &&
+       branchHbAttrEl.getAttribute('data-hb-state') === 'green' &&
+       secopsBadgeTexts[branchHbBadgeIdx].textContent.indexOf('Xanh') !== -1 &&
+       sdwanAttrEl.getAttribute('data-hb-state') === 'green' &&
+       secopsBadgeTexts[sdwanBadgeIdx].textContent.indexOf('Branch') !== -1 &&
+       restoredHbCards.length === 1 &&
+       restoredHbCards[0].classList.contains('is-hb-green'),
+  'SecOps setHeartbeatState(green) failed clean restoration assertions');
+
+// Flow filter check ('branch-sdwan'): highlights Branch -> SD-WAN -> HO Server path without .sp-net3d-story-card
+var secopsStoryBtns = net3dViewEl.querySelectorAll('[data-story-step]');
+var secopsStoryBtnMap = {};
+secopsStoryBtns.forEach(function (b) { secopsStoryBtnMap[b.getAttribute('data-story-step')] = b; });
+assert(!!secopsStoryBtnMap['branch-sdwan'], 'SecOps missing [data-story-step="branch-sdwan"] button');
+secopsStoryBtnMap['branch-sdwan'].dispatchEvent({ type: 'click' });
+assert(secopsStoryBtnMap['branch-sdwan'].classList.contains('is-active') &&
+       secopsStoryBtnMap['branch-sdwan'].getAttribute('aria-pressed') === 'true' &&
+       secopsInspector.querySelectorAll('.sp-net3d-story-card').length === 0 &&
+       secopsInspector.querySelectorAll('.sp-net3d-hb-card').length === 1 &&
+       secopsInspector.querySelectorAll('.sp-net3d-matrix-card').length === 1,
+  'SecOps branch-sdwan filter must activate button and keep Overview inspector without .sp-net3d-story-card');
+['branch-users', 'branch-firewall', 'ho-firewall', 'ho-servers'].forEach(function (bid) {
+  assert(secopsNodeElMap[bid].classList.contains('is-connected') &&
+         !secopsNodeElMap[bid].classList.contains('is-dimmed'),
+    'SecOps branch-sdwan must highlight Branch -> SD-WAN -> HO Server node ' + bid);
+});
+['conn-branch-hb', 'conn-sdwan-tunnel', 'conn-ho-server-hb'].forEach(function (cid) {
+  assert(secopsConnElMap[cid].classList.contains('is-selected') &&
+         !secopsConnElMap[cid].classList.contains('is-dimmed'),
+    'SecOps branch-sdwan must highlight connection ' + cid);
+});
+assert(secopsZoneElMap['zone-branch'].classList.contains('is-protected') &&
+       secopsZoneElMap['zone-ho'].classList.contains('is-protected') &&
+       secopsNodeElMap['sophos-fusion'].classList.contains('is-dimmed') &&
+       secopsNodeElMap['wan-threats'].classList.contains('is-dimmed') &&
+       secopsNodeElMap['remote-users'].classList.contains('is-dimmed'),
+  'SecOps branch-sdwan must highlight zone-branch/zone-ho and dim non-matching nodes');
+window.SP.Network3D.setStoryStep('all');
+
+// Click sophos-fusion node: renders 3 Drawer CTA buttons (sophos-endpoint, sophos-edr, sophos-firewall) & opens Drawer cleanly
+secopsNodeElMap['sophos-fusion'].dispatchEvent({ type: 'click' });
+assert(secopsNodeElMap['sophos-fusion'].classList.contains('is-selected') &&
+       secopsInspector.querySelectorAll('.sp-net3d-node-title').length === 1 &&
+       secopsInspector.innerHTML.indexOf('Sophos Fusion') !== -1 &&
+       secopsInspector.querySelectorAll('.sp-net3d-story-card').length === 0 &&
+       secopsInspector.querySelectorAll('.sp-net3d-footer-multi').length === 1,
+  'SecOps clicking sophos-fusion must open Sophos Fusion inspector with .sp-net3d-footer-multi and 0 .sp-net3d-story-card');
+assertNoForbidden(secopsInspector.innerHTML, 'SecOps selected sophos-fusion');
+
+var fusionCtas = secopsInspector.querySelectorAll('[data-open-product]');
+assert(fusionCtas.length === 3,
+  'SecOps sophos-fusion expected 3 [data-open-product] CTA buttons, got ' + fusionCtas.length);
+var fusionCtaMap = {};
+fusionCtas.forEach(function (b) { fusionCtaMap[b.getAttribute('data-open-product')] = b; });
+[
+  ['sophos-endpoint', 'Sophos Endpoint'],
+  ['sophos-edr', 'Sophos EDR'],
+  ['sophos-firewall', 'Sophos Firewall']
+].forEach(function (pair) {
+  var pid = pair[0];
+  var expectedProdName = pair[1];
+  assert(!!fusionCtaMap[pid], 'SecOps sophos-fusion missing [data-open-product="' + pid + '"] CTA button');
+  fusionCtaMap[pid].dispatchEvent({ type: 'click' });
+  var drawerHtml = (__domById['sp-drawer-root'] && __domById['sp-drawer-root'].innerHTML) || '';
+  assert(window.SP.Drawer.isOpen() && drawerHtml.indexOf(expectedProdName) !== -1,
+    'Clicking sophos-fusion CTA ' + pid + ' must open Drawer for ' + expectedProdName);
+  window.SP.Drawer.close();
+  assert(!window.SP.Drawer.isOpen() &&
+         secopsInspector.querySelectorAll('.sp-net3d-node-title').length === 1 &&
+         secopsInspector.innerHTML.indexOf('Sophos Fusion') !== -1,
+    'Closing Drawer after ' + pid + ' must preserve sophos-fusion inspector selection');
+});
+
+// Click ho-servers and branch-firewall nodes and verify Drawer handoff
+secopsNodeElMap['ho-servers'].dispatchEvent({ type: 'click' });
+assert(secopsNodeElMap['ho-servers'].classList.contains('is-selected') &&
+       secopsZoneElMap['zone-ho'].classList.contains('is-protected') &&
+       secopsInspector.innerHTML.indexOf('HO Server Zone') !== -1 &&
+       secopsInspector.innerHTML.indexOf('Server Lockdown') !== -1 &&
+       secopsInspector.innerHTML.indexOf('data-open-product="sophos-endpoint"') !== -1,
+  'SecOps clicking ho-servers failed selection/Server Lockdown/CTA assertions');
+assertNoForbidden(secopsInspector.innerHTML, 'SecOps selected ho-servers');
+var hoSrvCtas = secopsInspector.querySelectorAll('[data-open-product]').filter(function (b) {
+  return b.getAttribute('data-open-product') === 'sophos-endpoint';
+});
+assert(hoSrvCtas.length === 1, 'SecOps ho-servers missing sophos-endpoint CTA button');
+hoSrvCtas[0].dispatchEvent({ type: 'click' });
+assert(window.SP.Drawer.isOpen() &&
+       ((__domById['sp-drawer-root'] && __domById['sp-drawer-root'].innerHTML) || '').indexOf('Sophos Endpoint') !== -1,
+  'Clicking ho-servers CTA did not open Sophos Endpoint Drawer');
+window.SP.Drawer.close();
+
+secopsNodeElMap['branch-firewall'].dispatchEvent({ type: 'click' });
+assert(secopsNodeElMap['branch-firewall'].classList.contains('is-selected') &&
+       secopsConnElMap['conn-branch-hb'].classList.contains('is-selected') &&
+       secopsConnElMap['conn-sdwan-tunnel'].classList.contains('is-selected') &&
+       secopsInspector.innerHTML.indexOf('Branch Firewall') !== -1 &&
+       secopsInspector.innerHTML.indexOf('SD-WAN') !== -1 &&
+       secopsInspector.innerHTML.indexOf('data-open-product="sophos-firewall"') !== -1,
+  'SecOps clicking branch-firewall failed selection/SD-WAN/CTA assertions');
+assertNoForbidden(secopsInspector.innerHTML, 'SecOps selected branch-firewall');
+var branchFwCtas = secopsInspector.querySelectorAll('[data-open-product]').filter(function (b) {
+  return b.getAttribute('data-open-product') === 'sophos-firewall';
+});
+assert(branchFwCtas.length === 1, 'SecOps branch-firewall missing sophos-firewall CTA button');
+branchFwCtas[0].dispatchEvent({ type: 'click' });
+assert(window.SP.Drawer.isOpen() &&
+       ((__domById['sp-drawer-root'] && __domById['sp-drawer-root'].innerHTML) || '').indexOf('Sophos Firewall') !== -1,
+  'Clicking branch-firewall CTA did not open Sophos Firewall Drawer');
+window.SP.Drawer.close();
+
+// Round-trip restoration back to Model 1 ('network')
+window.SP.Network3D.setModel('network');
+assert(window.SP.Network3D.getActiveModelId() === 'network',
+  'Network3D.setModel(network) must restore getActiveModelId() === "network"');
+var restoredWsEl = net3dViewEl.querySelectorAll('.sp-net3d-workspace')[0];
+assert(!!restoredWsEl &&
+       !restoredWsEl.classList.contains('is-hb-yellow') &&
+       !restoredWsEl.classList.contains('is-hb-red'),
+  'Round-trip setModel(network) workspace must not retain Model 2 heartbeat classes');
+var restoredSvgEl = net3dViewEl.querySelector('.sp-net3d-svg');
+assert(restoredSvgEl && restoredSvgEl.getAttribute('viewBox') === '0.00 0.00 1580.00 1005.00',
+  'Round-trip setModel(network) viewBox mismatch: got ' + (restoredSvgEl && restoredSvgEl.getAttribute('viewBox')));
+assert(net3dViewEl.querySelectorAll('.sp-iso-zone').length === 12 &&
+       net3dViewEl.querySelectorAll('.sp-iso-node').length === 17 &&
+       net3dViewEl.querySelectorAll('.sp-iso-conn').length === 16 &&
+       net3dViewEl.innerHTML.indexOf('internal-firewall') !== -1,
+  'Round-trip setModel(network) must restore 12 zones, 17 nodes (including internal-firewall), 16 connections');
+var restoredModelBtns = net3dViewEl.querySelectorAll('[data-net3d-model]');
+var restoredNetBtn = restoredModelBtns.filter(function (b) { return b.getAttribute('data-net3d-model') === 'network'; })[0];
+var restoredSecBtn = restoredModelBtns.filter(function (b) { return b.getAttribute('data-net3d-model') === 'secops-fusion'; })[0];
+assert(restoredNetBtn && restoredNetBtn.classList.contains('is-active') &&
+       restoredSecBtn && !restoredSecBtn.classList.contains('is-active'),
+  'Round-trip setModel(network) switcher active button state mismatch');
+var restoredInspector = net3dViewEl.querySelector('.sp-net3d-inspector');
+assert(restoredInspector && restoredInspector.innerHTML.indexOf('KIẾN TRÚC SOPHOS FUSION') !== -1,
+  'Round-trip setModel(network) did not restore Network Overview inspector');
+
+// ---------------------------------------------------------------------------
+// Universal Multi-Model Linter (iterates over SP.ModelRegistry.getAll())
+// ---------------------------------------------------------------------------
+var uSprites = window.SP.DiagramSprites;
+var uLayout = window.SP.DiagramLayout;
+var uEngine = window.SP.DiagramEngine;
+var uRegistry = window.SP.ModelRegistry;
+
+function uBoxOverlap(a, b) {
+  return a.minX < b.maxX && b.minX < a.maxX && a.minY < b.maxY && b.minY < a.maxY;
+}
+
+function uSegHitsRect(p1, p2, rect) {
+  var tl = [rect.minX, rect.minY];
+  var tr = [rect.maxX, rect.minY];
+  var br = [rect.maxX, rect.maxY];
+  var bl = [rect.minX, rect.maxY];
+  if (p1[0] >= rect.minX && p1[0] <= rect.maxX && p1[1] >= rect.minY && p1[1] <= rect.maxY) return true;
+  if (p2[0] >= rect.minX && p2[0] <= rect.maxX && p2[1] >= rect.minY && p2[1] <= rect.maxY) return true;
+  return secopsSegsIntersect(p1, p2, tl, tr) ||
+         secopsSegsIntersect(p1, p2, tr, br) ||
+         secopsSegsIntersect(p1, p2, br, bl) ||
+         secopsSegsIntersect(p1, p2, bl, tl);
+}
+
+function lintTopologyGeometry(modelId, rawTopo, opts) {
+  var o = opts || {};
+  var topo = uLayout.resolveTopology(rawTopo);
+  assert(!!topo && typeof topo === 'object', 'Universal Linter [' + modelId + ']: resolved topology missing');
+  if (o.expectParity) {
+    assert(JSON.stringify(rawTopo) === JSON.stringify(topo),
+      'Universal Linter [' + modelId + ']: DiagramLayout.resolveTopology parity mismatch on pre-laid-out topology');
+  }
+
+  var vb = uLayout.parseViewBox(topo.meta && topo.meta.stageViewBox, uSprites.STAGE_VIEWBOX);
+  assert(vb.w > 0 && vb.h > 0, 'Universal Linter [' + modelId + ']: invalid stageViewBox');
+
+  var zones = Array.isArray(topo.zones) ? topo.zones : [];
+  var nodes = Array.isArray(topo.nodes) ? topo.nodes : [];
+  var conns = Array.isArray(topo.connections) ? topo.connections : [];
+  var layersList = Array.isArray(topo.layers) ? topo.layers : [];
+  var presets = Array.isArray(topo.cameraPresets) ? topo.cameraPresets : [];
+
+  var zoneMap = {};
+  zones.forEach(function (z) {
+    assert(z && z.id && Array.isArray(z.svgRect) && z.svgRect.length >= 4,
+      'Universal Linter [' + modelId + ']: zone missing svgRect: ' + (z && z.id));
+    var r = z.svgRect;
+    assert(r[0] >= vb.x && r[1] >= vb.y && r[0] + r[2] <= vb.x + vb.w && r[1] + r[3] <= vb.y + vb.h,
+      'Universal Linter [' + modelId + ']: zone ' + z.id + ' out of stageViewBox bounds');
+    zoneMap[z.id] = z;
+  });
+
+  for (var zi = 0; zi < zones.length; zi++) {
+    for (var zj = zi + 1; zj < zones.length; zj++) {
+      var za = zones[zi].svgRect;
+      var zb = zones[zj].svgRect;
+      var zOvX = za[0] < zb[0] + zb[2] && zb[0] < za[0] + za[2];
+      var zOvY = za[1] < zb[1] + zb[3] && zb[1] < za[1] + za[3];
+      assert(!(zOvX && zOvY),
+        'Universal Linter [' + modelId + ']: zone-zone overlap ' + zones[zi].id + ' vs ' + zones[zj].id);
+    }
+  }
+
+  layersList.forEach(function (lyr) {
+    assert(lyr && lyr.id, 'Universal Linter [' + modelId + ']: layer missing id');
+    if (lyr.productId != null) {
+      assert(!!prodIdSet[lyr.productId],
+        'Universal Linter [' + modelId + ']: layer ' + lyr.id + ' invalid productId ' + lyr.productId);
+    }
+  });
+
+  presets.forEach(function (pr) {
+    if (!pr || pr.viewBox == null) return;
+    var pvb = uLayout.parseViewBox(pr.viewBox, vb);
+    assert(pvb.x >= vb.x && pvb.y >= vb.y && pvb.x + pvb.w <= vb.x + vb.w && pvb.y + pvb.h <= vb.y + vb.h,
+      'Universal Linter [' + modelId + ']: cameraPreset ' + pr.id + ' out of stageViewBox bounds');
+  });
+
+  var nodeMap = {};
+  var nodeShapes = [];
+  nodes.forEach(function (n) {
+    assert(n && n.id, 'Universal Linter [' + modelId + ']: node missing id');
+    nodeMap[n.id] = n;
+    var spriteKey = n.modelType || n.type;
+    assert(!!(spriteKey && uSprites.MODEL_RENDERERS[spriteKey]),
+      'Universal Linter [' + modelId + ']: node ' + n.id + ' invalid MODEL_RENDERERS sprite key "' + spriteKey + '"');
+    if (n.zoneId) {
+      assert(!!zoneMap[n.zoneId],
+        'Universal Linter [' + modelId + ']: node ' + n.id + ' references missing zone ' + n.zoneId);
+    }
+    if (n.productId != null) {
+      assert(!!prodIdSet[n.productId],
+        'Universal Linter [' + modelId + ']: node ' + n.id + ' invalid productId ' + n.productId);
+    }
+    if (Array.isArray(n.recommendedProducts)) {
+      n.recommendedProducts.forEach(function (rp) {
+        var rpid = typeof rp === 'string' ? rp : (rp && (rp.productId || rp.id));
+        assert(!!prodIdSet[rpid],
+          'Universal Linter [' + modelId + ']: node ' + n.id + ' invalid recommendedProduct ' + rpid);
+      });
+    }
+
+    var pos = uSprites.resolveSvgPos(n);
+    var hw = uSprites.getHardwareBounds(spriteKey);
+    var pq = uSprites.getPlaqueBounds(n);
+    var hwBox = { minX: pos[0] + hw.minX, maxX: pos[0] + hw.maxX, minY: pos[1] + hw.minY, maxY: pos[1] + hw.maxY };
+    var hwCoreBox = {
+      minX: pos[0] + Math.max(hw.minX, -44),
+      maxX: pos[0] + Math.min(hw.maxX, 44),
+      minY: pos[1] + hw.minY,
+      maxY: pos[1] + hw.maxY
+    };
+    var pqBox = { minX: pos[0] + pq.minX, maxX: pos[0] + pq.maxX, minY: pos[1] + pq.minY, maxY: pos[1] + pq.maxY };
+
+    assert(hwBox.minX >= vb.x && hwBox.maxX <= vb.x + vb.w && hwBox.minY >= vb.y && hwBox.maxY <= vb.y + vb.h &&
+           pqBox.minX >= vb.x && pqBox.maxX <= vb.x + vb.w && pqBox.minY >= vb.y && pqBox.maxY <= vb.y + vb.h,
+      'Universal Linter [' + modelId + ']: node ' + n.id + ' footprint out of stageViewBox bounds');
+
+    nodeShapes.push({ id: n.id, hw: hwBox, hwCore: hwCoreBox, pq: pqBox });
+  });
+
+  for (var ni = 0; ni < nodeShapes.length; ni++) {
+    for (var nj = ni + 1; nj < nodeShapes.length; nj++) {
+      var na = nodeShapes[ni];
+      var nb = nodeShapes[nj];
+      var overlap = uBoxOverlap(na.hw, nb.hw) ||
+                    uBoxOverlap(na.hw, nb.pq) ||
+                    uBoxOverlap(na.pq, nb.hw) ||
+                    uBoxOverlap(na.pq, nb.pq);
+      assert(!overlap,
+        'Universal Linter [' + modelId + ']: node-node footprint overlap ' + na.id + ' vs ' + nb.id);
+    }
+  }
+
+  conns.forEach(function (c) {
+    assert(c && c.id && nodeMap[c.from] && nodeMap[c.to],
+      'Universal Linter [' + modelId + ']: connection ' + (c && c.id) + ' invalid from/to');
+    var pts = Array.isArray(c.svgPoints) ? c.svgPoints : c.points;
+    assert(Array.isArray(pts) && pts.length >= 2,
+      'Universal Linter [' + modelId + ']: connection ' + c.id + ' missing svgPoints');
+    pts.forEach(function (pt) {
+      assert(Array.isArray(pt) && pt.length >= 2 &&
+             pt[0] >= vb.x && pt[0] <= vb.x + vb.w && pt[1] >= vb.y && pt[1] <= vb.y + vb.h,
+        'Universal Linter [' + modelId + ']: connection ' + c.id + ' point out of stageViewBox bounds');
+    });
+  });
+
+  for (var ci = 0; ci < conns.length; ci++) {
+    var ptsA = conns[ci].svgPoints || conns[ci].points || [];
+    for (var cj = ci + 1; cj < conns.length; cj++) {
+      var ptsB = conns[cj].svgPoints || conns[cj].points || [];
+      for (var ka = 0; ka < ptsA.length - 1; ka++) {
+        for (var kb = 0; kb < ptsB.length - 1; kb++) {
+          assert(!secopsSegsIntersect(ptsA[ka], ptsA[ka + 1], ptsB[kb], ptsB[kb + 1]),
+            'Universal Linter [' + modelId + ']: 2D connection crossing ' + conns[ci].id + ' vs ' + conns[cj].id);
+        }
+      }
+    }
+  }
+
+  zones.forEach(function (z) {
+    var hdr = uSprites.getZoneHeaderSafeRects(z);
+    var badges = Array.isArray(hdr.badges) ? hdr.badges : [];
+    var tags = Array.isArray(hdr.tags) ? hdr.tags : [];
+    var allHdr = badges.concat(tags);
+
+    badges.forEach(function (hr) {
+      nodeShapes.forEach(function (nb) {
+        assert(!uBoxOverlap(hr, nb.hw) && !uBoxOverlap(hr, nb.pq),
+          'Universal Linter [' + modelId + ']: zone ' + z.id + ' badge overlaps node ' + nb.id);
+      });
+    });
+
+    tags.forEach(function (hr) {
+      nodeShapes.forEach(function (nb) {
+        var hitHw = o.strictFullHwHeader ? uBoxOverlap(hr, nb.hw) : uBoxOverlap(hr, nb.hwCore);
+        assert(!hitHw && !uBoxOverlap(hr, nb.pq),
+          'Universal Linter [' + modelId + ']: zone ' + z.id + ' tag overlaps node ' + nb.id);
+      });
+    });
+
+    allHdr.forEach(function (hr) {
+      conns.forEach(function (c) {
+        var pts = c.svgPoints || c.points || [];
+        for (var k = 0; k < pts.length - 1; k++) {
+          assert(!uSegHitsRect(pts[k], pts[k + 1], hr),
+            'Universal Linter [' + modelId + ']: zone ' + z.id + ' header ' + hr.kind + ' crosses connection ' + c.id);
+        }
+      });
+    });
+  });
+
+  conns.forEach(function (c) {
+    var pillText = c.tag || c.midpointLabel;
+    if (!pillText) return;
+    var pInfo = uLayout.buildFilletedSvgPath(c.svgPoints || [], 14);
+    var tPos = Array.isArray(c.tagPos) && c.tagPos.length >= 2
+      ? c.tagPos
+      : [pInfo.midpoint.x, pInfo.midpoint.y - 26];
+    var isSpan = (c.kind || c.type) === 'span-mirror';
+    var bw = isSpan
+      ? Math.max(132, Math.min(204, Math.ceil(pillText.length * 5.65 + 32)))
+      : Math.max(120, Math.min(296, Math.ceil(pillText.length * 5.5 + 32)));
+    if (c.id === 'conn-heartbeat') bw = Math.max(bw, 280);
+    if (c.minBadgeWidth) bw = Math.max(bw, Number(c.minBadgeWidth) || 0);
+    if (bw % 2 !== 0) bw += 1;
+    var bRect = { minX: tPos[0] - bw / 2, maxX: tPos[0] + bw / 2 + 2.5, minY: tPos[1] - 13, maxY: tPos[1] + 14.5 };
+
+    nodeShapes.forEach(function (nb) {
+      assert(!uBoxOverlap(bRect, nb.hw) && !uBoxOverlap(bRect, nb.pq),
+        'Universal Linter [' + modelId + ']: connection badge ' + c.id + ' overlaps node ' + nb.id);
+    });
+    zones.forEach(function (z) {
+      var hdr = uSprites.getZoneHeaderSafeRects(z);
+      (hdr.badges || []).concat(hdr.tags || []).forEach(function (hr) {
+        assert(!uBoxOverlap(bRect, hr),
+          'Universal Linter [' + modelId + ']: connection badge ' + c.id + ' overlaps zone ' + z.id + ' header');
+      });
+    });
+  });
+
+  return topo;
+}
+
+var registeredModels = uRegistry.getAll();
+assert(Array.isArray(registeredModels) && registeredModels.length >= 2,
+  'Universal Linter: ModelRegistry.getAll() expected >= 2 models');
+report.counts.models = registeredModels.length;
+
+registeredModels.forEach(function (m) {
+  assert(m && m.id && m.label && m.topology && uRegistry.getById(m.id) === m,
+    'Universal Linter: invalid registry entry for ' + (m && m.id));
+  var resolvedTopo = lintTopologyGeometry(m.id, m.topology, { expectParity: true });
+
+  // Dynamic runtime check for every registered model
+  uEngine.setModel(m.id);
+  assert(uEngine.getActiveModelId() === m.id,
+    'Universal Linter: DiagramEngine.setModel(' + m.id + ') failed');
+
+  var mVb = uLayout.parseViewBox(resolvedTopo.meta && resolvedTopo.meta.stageViewBox, uSprites.STAGE_VIEWBOX);
+  var expectedVbStr = mVb.x.toFixed(2) + ' ' + mVb.y.toFixed(2) + ' ' + mVb.w.toFixed(2) + ' ' + mVb.h.toFixed(2);
+  var mSvgEl = net3dViewEl.querySelector('.sp-net3d-svg');
+  assert(mSvgEl && mSvgEl.getAttribute('viewBox') === expectedVbStr,
+    'Universal Linter [' + m.id + ']: SVG viewBox mismatch, got ' + (mSvgEl && mSvgEl.getAttribute('viewBox')));
+  assert(net3dViewEl.querySelectorAll('.sp-iso-zone').length === resolvedTopo.zones.length &&
+         net3dViewEl.querySelectorAll('.sp-iso-node').length === resolvedTopo.nodes.length &&
+         net3dViewEl.querySelectorAll('.sp-iso-conn').length === resolvedTopo.connections.length,
+    'Universal Linter [' + m.id + ']: DOM zone/node/conn counts mismatch');
+
+  var mInsp = net3dViewEl.querySelector('.sp-net3d-inspector');
+  assertNoForbidden(net3dViewEl.innerHTML + ((mInsp && mInsp.innerHTML) || ''), 'Universal model ' + m.id);
+
+  // Story steps / flow filter buttons
+  var mSteps = Array.isArray(resolvedTopo.storySteps) ? resolvedTopo.storySteps : [];
+  var mStepBtns = net3dViewEl.querySelectorAll('[data-story-step]');
+  assert(mStepBtns.length === mSteps.length,
+    'Universal Linter [' + m.id + ']: expected ' + mSteps.length + ' [data-story-step] buttons, got ' + mStepBtns.length);
+  var mStepBtnMap = {};
+  mStepBtns.forEach(function (b) { mStepBtnMap[b.getAttribute('data-story-step')] = b; });
+  mSteps.forEach(function (st) {
+    assert(!!mStepBtnMap[st.id], 'Universal Linter [' + m.id + ']: missing story button ' + st.id);
+    if (st.id !== 'all') {
+      mStepBtnMap[st.id].dispatchEvent({ type: 'click' });
+      assert(mStepBtnMap[st.id].classList.contains('is-active') &&
+             mStepBtnMap[st.id].getAttribute('aria-pressed') === 'true',
+        'Universal Linter [' + m.id + ']: clicking story step ' + st.id + ' did not activate button');
+      if (Array.isArray(st.nodeIds) && st.nodeIds.length) {
+        var curNodes = net3dViewEl.querySelectorAll('.sp-iso-node');
+        var curNodeMap = {};
+        curNodes.forEach(function (ne) { curNodeMap[ne.getAttribute('data-node-id')] = ne; });
+        st.nodeIds.forEach(function (nid) {
+          assert(curNodeMap[nid] && curNodeMap[nid].classList.contains('is-connected'),
+            'Universal Linter [' + m.id + ']: story step ' + st.id + ' did not highlight node ' + nid);
+        });
+      }
+    }
+  });
+  if (mStepBtnMap['all']) {
+    mStepBtnMap['all'].dispatchEvent({ type: 'click' });
+    assert(mStepBtnMap['all'].classList.contains('is-active'),
+      'Universal Linter [' + m.id + ']: failed restoring "all" flow filter');
+  }
+
+  // Declarative simulator cycling (buttons + API)
+  var simSpec = resolvedTopo.simulator || null;
+  if (simSpec && Array.isArray(simSpec.states) && simSpec.states.length) {
+    var mSimBtns = net3dViewEl.querySelectorAll('[data-sim-state]');
+    assert(mSimBtns.length >= simSpec.states.length,
+      'Universal Linter [' + m.id + ']: missing [data-sim-state] topbar controls');
+    var mSimBtnMap = {};
+    mSimBtns.forEach(function (b) { mSimBtnMap[b.getAttribute('data-sim-state')] = b; });
+    var mWsEl = net3dViewEl.querySelectorAll('.sp-net3d-workspace')[0];
+    simSpec.states.forEach(function (sObj) {
+      assert(!!mSimBtnMap[sObj.id], 'Universal Linter [' + m.id + ']: missing simulator button ' + sObj.id);
+      mSimBtnMap[sObj.id].dispatchEvent({ type: 'click' });
+      assert(uEngine.getSimulatorState() === sObj.id,
+        'Universal Linter [' + m.id + ']: clicking sim button ' + sObj.id + ' did not switch state');
+      assert(mWsEl && mWsEl.classList.contains('is-sim-' + (sObj.tone || 'green')),
+        'Universal Linter [' + m.id + ']: workspace missing .is-sim-' + (sObj.tone || 'green'));
+      assert(mInsp && mInsp.innerHTML.indexOf('sp-net3d-hb-card') !== -1,
+        'Universal Linter [' + m.id + ']: inspector missing .sp-net3d-hb-card');
+    });
+    uEngine.setSimulatorState(simSpec.defaultState || simSpec.states[0].id);
+    assert(uEngine.getSimulatorState() === (simSpec.defaultState || simSpec.states[0].id),
+      'Universal Linter [' + m.id + ']: API setSimulatorState reset failed');
+  }
+
+  // Node selection & Drawer CTA verification
+  var mNodeEls = net3dViewEl.querySelectorAll('.sp-iso-node');
+  var mNodeElMap = {};
+  mNodeEls.forEach(function (ne) { mNodeElMap[ne.getAttribute('data-node-id')] = ne; });
+  var ctaSamples = [];
+  var singleNode = resolvedTopo.nodes.filter(function (n) { return !!n.productId; })[0];
+  var multiNode = resolvedTopo.nodes.filter(function (n) {
+    return !n.productId && Array.isArray(n.recommendedProducts) && n.recommendedProducts.length > 0;
+  })[0];
+  if (singleNode) ctaSamples.push(singleNode);
+  if (multiNode) ctaSamples.push(multiNode);
+  ctaSamples.forEach(function (sampleNode) {
+    var el = mNodeElMap[sampleNode.id];
+    assert(!!el, 'Universal Linter [' + m.id + ']: missing DOM node ' + sampleNode.id);
+    el.dispatchEvent({ type: 'click' });
+    assert(el.classList.contains('is-selected') &&
+           mInsp && mInsp.innerHTML.indexOf('sp-net3d-node-title') !== -1,
+      'Universal Linter [' + m.id + ']: selecting node ' + sampleNode.id + ' failed');
+    var expectedPids = sampleNode.productId
+      ? [sampleNode.productId]
+      : sampleNode.recommendedProducts.map(function (rp) { return typeof rp === 'string' ? rp : rp.productId; });
+    var ctas = mInsp.querySelectorAll('[data-open-product]');
+    assert(ctas.length === expectedPids.length,
+      'Universal Linter [' + m.id + ']: node ' + sampleNode.id + ' expected ' + expectedPids.length + ' CTAs, got ' + ctas.length);
+    ctas[0].dispatchEvent({ type: 'click' });
+    assert(window.SP.Drawer.isOpen(),
+      'Universal Linter [' + m.id + ']: clicking CTA on ' + sampleNode.id + ' did not open Drawer');
+    window.SP.Drawer.close();
+    assert(!window.SP.Drawer.isOpen(), 'Universal Linter [' + m.id + ']: Drawer failed to close');
+    uEngine.clearSelection();
+  });
+});
+
+// Grouped Scenario Menu, Prev/Next Model Arrows & applyRouteParams Deep-Link Checks
+uEngine.setModel('network');
+var navActionBtns = net3dViewEl.querySelectorAll('[data-net3d-action]');
+var toggleMenuBtn = navActionBtns.filter(function (b) { return b.getAttribute('data-net3d-action') === 'toggle-scenario-menu'; })[0];
+var nextModelBtn = navActionBtns.filter(function (b) { return b.getAttribute('data-net3d-action') === 'next-model'; })[0];
+var scenarioMenuEl = net3dViewEl.querySelectorAll('.sp-net3d-scenario-menu')[0];
+var scenarioTriggerEl = net3dViewEl.querySelectorAll('.sp-net3d-scenario-trigger')[0];
+assert(!!toggleMenuBtn && !!nextModelBtn && !!scenarioMenuEl && !!scenarioTriggerEl,
+  'Scenario switcher missing toggle-scenario-menu, next-model, .sp-net3d-scenario-menu, or .sp-net3d-scenario-trigger');
+assert(net3dViewEl.querySelectorAll('.sp-net3d-scenario-group').length === uRegistry.getGroups().length &&
+       net3dViewEl.querySelectorAll('[data-scenario-pick]').length === uRegistry.getAll().length,
+  'Grouped scenario menu group/item counts mismatch');
+
+toggleMenuBtn.dispatchEvent({ type: 'click' });
+assert(scenarioMenuEl.classList.contains('is-open') &&
+       scenarioTriggerEl.getAttribute('aria-expanded') === 'true',
+  'Clicking toggle-scenario-menu must open .sp-net3d-scenario-menu and set aria-expanded="true"');
+
+var scenarioPickBtns = net3dViewEl.querySelectorAll('[data-scenario-pick]');
+var pickSecopsBtn = scenarioPickBtns.filter(function (b) { return b.getAttribute('data-scenario-pick') === 'secops-fusion'; })[0];
+assert(!!pickSecopsBtn, 'Scenario menu missing [data-scenario-pick="secops-fusion"]');
+pickSecopsBtn.dispatchEvent({ type: 'click' });
+assert(uEngine.getActiveModelId() === 'secops-fusion',
+  'Clicking [data-scenario-pick="secops-fusion"] did not switch active model to secops-fusion');
+
+var nextBtnsAfterPick = net3dViewEl.querySelectorAll('[data-net3d-action]');
+var nextBtnAfterPick = nextBtnsAfterPick.filter(function (b) { return b.getAttribute('data-net3d-action') === 'next-model'; })[0];
+assert(!!nextBtnAfterPick, 'Missing next-model button after switching to secops-fusion');
+nextBtnAfterPick.dispatchEvent({ type: 'click' });
+assert(uEngine.getActiveModelId() === 'network',
+  'Clicking next-model from secops-fusion did not cycle back to network');
+
+uEngine.applyRouteParams({ tab: 'network3d', model: 'secops-fusion', sim: 'red' });
+assert(uEngine.getActiveModelId() === 'secops-fusion' &&
+       uEngine.getSimulatorState() === 'red' &&
+       net3dViewEl.querySelectorAll('.sp-net3d-workspace')[0].classList.contains('is-hb-red') &&
+       uEngine.getRouteParams().model === 'secops-fusion' &&
+       uEngine.getRouteParams().sim === 'red',
+  'applyRouteParams({ tab: "network3d", model: "secops-fusion", sim: "red" }) failed');
+var parsedRoute = window.SP.App.parseLocationHash('#tab=network3d&model=secops-fusion&sim=red');
+assert(parsedRoute.tab === 'network3d' && parsedRoute.model === 'secops-fusion' && parsedRoute.sim === 'red',
+  'App.parseLocationHash failed parsing #tab=network3d&model=secops-fusion&sim=red');
+
+// ---------------------------------------------------------------------------
+// Grid + Auto-Fit Zone + Auto-Port Router Unit Tests (synthetic 'test-autolayout')
+// ---------------------------------------------------------------------------
+// 1. Direct Z-bend & shared-port symmetric auto-slotting unit checks
+var routerUnitRaw = {
+  meta: { stageViewBox: '0 0 1580 980' },
+  grid: { cols: 4, rows: 3, marginX: 90, marginY: 80 },
+  zones: [],
+  nodes: [
+    { id: 'u-a', zoneId: null, modelType: 'sophos-fusion', grid: { row: 0, col: 0 } },
+    { id: 'u-b', zoneId: null, modelType: 'secops-xdr', grid: { row: 1, col: 1 } },
+    { id: 'u-c', zoneId: null, modelType: 'secops-mdr', grid: { row: 1, col: 2 } }
+  ],
+  connections: [
+    { id: 'uc-zbend', from: 'u-a', to: 'u-b', fromPort: 'bottom', toPort: 'top' },
+    { id: 'uc-share-1', from: 'u-b', to: 'u-c', fromPort: 'right', toPort: 'left' },
+    { id: 'uc-share-2', from: 'u-b', to: 'u-c', fromPort: 'right', toPort: 'left' }
+  ]
+};
+var routerUnitResolved = uLayout.resolveTopology(routerUnitRaw);
+var zBendPts = routerUnitResolved.connections[0].svgPoints;
+var sh1Pts = routerUnitResolved.connections[1].svgPoints;
+var sh2Pts = routerUnitResolved.connections[2].svgPoints;
+assert(zBendPts.length === 4 && zBendPts[1][1] === zBendPts[2][1],
+  'Auto-Port Router must emit 4-pt Z-bend for offset bottom->top ports');
+assert(Math.abs(sh1Pts[0][1] - sh2Pts[0][1]) >= 20,
+  'Auto-Port Router must assign distinct non-overlapping port slots on shared right port');
+
+// 2. Register synthetic 3rd model 'test-autolayout' (0 hardcoded svgPos/svgRect/svgPoints)
+var testAutoModel = {
+  id: 'test-autolayout',
+  order: 3,
+  group: 'secops-future',
+  groupLabel: 'Kiến trúc Mở rộng XDR / MDR',
+  badge: 'Mô hình 3',
+  label: 'Test Auto-Layout XDR',
+  shortLabel: 'AutoLayout XDR',
+  description: 'Mô hình kiểm thử Grid + Auto-Fit Zone + Auto-Port Router',
+  topology: {
+    meta: {
+      id: 'test-autolayout',
+      title: 'Mô hình Kiểm thử Auto-Layout',
+      eyebrow: 'SOPHOS FUSION · TEST AUTO-LAYOUT',
+      stageViewBox: '0 0 1580 980',
+      badge: 'AUTO-LAYOUT TEST',
+      solutionsHud: 'Fusion · Firewall · XDR · MDR',
+      quickSteps: [
+        'Định vị thiết bị tự động bằng Grid (row/col) không cần tọa độ svgPos.',
+        'Khung vùng autoFit tự động ôm sát node và nhãn tiêu đề không chồng lấn.',
+        'Định tuyến Auto-Port nối thẳng/góc vuông giữ khoảng cách >= 14px quanh thiết bị.'
+      ]
+    },
+    grid: { cols: 4, rows: 3, marginX: 90, marginY: 80 },
+    layers: [
+      { id: 'fusion', label: 'Fusion', color: '#4F46E5', defaultVisible: true, productId: null },
+      { id: 'xdr', label: 'XDR', color: '#7C3AED', defaultVisible: true, productId: 'sophos-xdr' },
+      { id: 'fw', label: 'Firewall', color: '#005BC8', defaultVisible: true, productId: 'sophos-firewall' }
+    ],
+    simulator: {
+      id: 'incident',
+      label: 'Mô phỏng Sự cố:',
+      defaultState: 'normal',
+      states: [
+        {
+          id: 'normal',
+          tone: 'green',
+          buttonLabel: 'Bình thường',
+          cardBadge: 'HEALTHY',
+          title: 'Trạng thái Ổn định',
+          statusSummary: 'Hệ thống XDR & MDR giám sát bình thường.',
+          actions: [{ component: 'Sophos XDR', text: 'Thu thập telemetry đa nguồn trên Unified Context Lake.' }]
+        },
+        {
+          id: 'alert',
+          tone: 'red',
+          buttonLabel: 'Phát hiện Tấn công',
+          cardBadge: 'ALERT',
+          title: 'Cảnh báo Tương quan XDR',
+          statusSummary: 'Phát hiện tấn công chuỗi ngang và kích hoạt phản ứng đồng bộ.',
+          actions: [{ component: 'Sophos Firewall', text: 'Tự động cô lập phiên độc hại qua Active Threat Response.' }],
+          nodeStates: { 'auto-fw': 'protected', 'auto-xdr': 'warning' },
+          highlightNodeIds: ['auto-fusion', 'auto-xdr', 'auto-fw'],
+          highlightConnIds: ['ac-fusion-xdr', 'ac-xdr-fw']
+        }
+      ]
+    },
+    inspectorWidgets: [
+      {
+        type: 'kpi-grid',
+        title: 'Chỉ số Mở rộng XDR',
+        items: [
+          { value: '500+', label: 'Nguồn Tích hợp', tone: 'purple' },
+          { value: '~89 giây', label: 'AI Agent Xử lý', tone: 'blue' }
+        ]
+      }
+    ],
+    zones: [
+      {
+        id: 'az-cloud',
+        label: 'UNIFIED CLOUD',
+        badge: 'CONTROL PLANE',
+        borderColor: '#4F46E5',
+        accentBg: '#EEF2FF',
+        autoFit: { padX: 48, padYTop: 72, padYBottom: 32, rx: 24 }
+      },
+      {
+        id: 'az-core',
+        label: 'XDR ENGINE POD',
+        tagLabel: 'XDR & MDR POD',
+        borderColor: '#7C3AED',
+        accentBg: '#F5F3FF',
+        autoFit: { padX: 118, padYTop: 52, padYBottom: 32, rx: 24 }
+      },
+      {
+        id: 'az-edge',
+        label: 'PERIMETER & ASSETS',
+        badge: 'ENFORCEMENT',
+        headerPos: 'bottom',
+        borderColor: '#005BC8',
+        accentBg: '#EFF6FF',
+        autoFit: { padX: 48, padYTop: 52, padYBottom: 70, rx: 24 }
+      }
+    ],
+    nodes: [
+      {
+        id: 'auto-fusion',
+        zoneId: 'az-cloud',
+        layerId: 'fusion',
+        modelType: 'sophos-fusion',
+        iconKey: 'shield',
+        productId: null,
+        recommendedProducts: ['sophos-xdr', 'sophos-firewall'],
+        grid: { row: 0, col: 1, colSpan: 2 },
+        name: 'Sophos Fusion',
+        plaqueTitle: 'Sophos Fusion',
+        plaqueSub: 'Unified Console'
+      },
+      {
+        id: 'auto-xdr',
+        zoneId: 'az-core',
+        layerId: 'xdr',
+        modelType: 'secops-xdr',
+        iconKey: 'xdr',
+        productId: 'sophos-xdr',
+        grid: { row: 1, col: 0 },
+        name: 'Sophos XDR',
+        plaqueTitle: 'Sophos XDR',
+        plaqueSub: 'Context Lake'
+      },
+      {
+        id: 'auto-mdr',
+        zoneId: 'az-core',
+        layerId: 'xdr',
+        modelType: 'secops-mdr',
+        iconKey: 'mdr',
+        productId: 'sophos-mdr',
+        grid: { row: 1, col: 3 },
+        name: 'Sophos MDR',
+        plaqueTitle: 'Sophos MDR',
+        plaqueSub: '24/7 SOC'
+      },
+      {
+        id: 'auto-fw',
+        zoneId: 'az-edge',
+        layerId: 'fw',
+        modelType: 'firewall',
+        iconKey: 'firewall',
+        productId: 'sophos-firewall',
+        grid: { row: 2, col: 0 },
+        name: 'Sophos Firewall',
+        plaqueTitle: 'Sophos Firewall',
+        plaqueSub: 'Inline XGS'
+      },
+      {
+        id: 'auto-srv',
+        zoneId: 'az-edge',
+        layerId: 'fw',
+        modelType: 'server-rack',
+        iconKey: 'server',
+        productId: 'sophos-endpoint',
+        grid: { row: 2, col: 3 },
+        name: 'Core Servers',
+        plaqueTitle: 'Core Servers',
+        plaqueSub: 'Protected Assets'
+      }
+    ],
+    connections: [
+      {
+        id: 'ac-fusion-xdr',
+        from: 'auto-fusion',
+        to: 'auto-xdr',
+        kind: 'telemetry',
+        fromPort: 'left',
+        toPort: 'top'
+      },
+      {
+        id: 'ac-fusion-mdr',
+        from: 'auto-fusion',
+        to: 'auto-mdr',
+        kind: 'telemetry',
+        fromPort: 'right',
+        toPort: 'top'
+      },
+      {
+        id: 'ac-xdr-mdr',
+        from: 'auto-xdr',
+        to: 'auto-mdr',
+        kind: 'heartbeat',
+        fromPort: 'right',
+        toPort: 'left',
+        portOffset: 0,
+        tag: 'Unified XDR Telemetry'
+      },
+      {
+        id: 'ac-xdr-fw',
+        from: 'auto-xdr',
+        to: 'auto-fw',
+        kind: 'response'
+      },
+      {
+        id: 'ac-mdr-srv',
+        from: 'auto-mdr',
+        to: 'auto-srv',
+        kind: 'telemetry',
+        fromPort: 'bottom',
+        toPort: 'top',
+        portOffset: 12
+      },
+      {
+        id: 'ac-fw-srv',
+        from: 'auto-fw',
+        to: 'auto-srv',
+        kind: 'inline'
+      }
+    ]
+  }
+};
+
+uRegistry.register(testAutoModel);
+assert(uRegistry.getAll().length === 3, 'Registering test-autolayout expected 3 models in registry');
+
+var autoResolved = lintTopologyGeometry('test-autolayout', testAutoModel.topology, {
+  expectParity: false,
+  strictFullHwHeader: true
+});
+assert(!testAutoModel.topology.nodes[0].svgPos &&
+       !testAutoModel.topology.zones[0].svgRect &&
+       !testAutoModel.topology.connections[0].svgPoints,
+  'DiagramLayout.resolveTopology must NOT mutate raw auto-layout topology');
+
+var mdrToSrv = autoResolved.connections.filter(function (c) { return c.id === 'ac-mdr-srv'; })[0];
+var mdrNode = autoResolved.nodes.filter(function (n) { return n.id === 'auto-mdr'; })[0];
+assert(mdrToSrv && Math.abs(mdrToSrv.svgPoints[0][0] - (mdrNode.svgPos[0] + 12)) < 0.05,
+  'Auto-Port Router portOffset=12 did not offset X by 12px');
+var xdrToMdr = autoResolved.connections.filter(function (c) { return c.id === 'ac-xdr-mdr'; })[0];
+assert(xdrToMdr && Array.isArray(xdrToMdr.tagPos) && xdrToMdr.tagPos.length === 2,
+  'Auto-Port Router did not auto-place tagPos on ac-xdr-mdr');
+
+uEngine.setModel('test-autolayout');
+assert(uEngine.getActiveModelId() === 'test-autolayout' &&
+       net3dViewEl.querySelectorAll('.sp-iso-zone').length === 3 &&
+       net3dViewEl.querySelectorAll('.sp-iso-node').length === 5 &&
+       net3dViewEl.querySelectorAll('.sp-iso-conn').length === 6,
+  'DiagramEngine.setModel(test-autolayout) failed mounting plug-and-play 3rd model');
+var autoInsp = net3dViewEl.querySelector('.sp-net3d-inspector');
+assert(autoInsp && autoInsp.querySelectorAll('.sp-net3d-kpi-tile').length === 2,
+  'test-autolayout Inspector missing 2 .sp-net3d-kpi-tile widgets');
+
+var autoSimBtns = net3dViewEl.querySelectorAll('[data-sim-state]');
+var autoAlertBtn = autoSimBtns.filter(function (b) { return b.getAttribute('data-sim-state') === 'alert'; })[0];
+assert(!!autoAlertBtn, 'test-autolayout missing [data-sim-state] alert button');
+autoAlertBtn.dispatchEvent({ type: 'click' });
+var autoWsEl = net3dViewEl.querySelectorAll('.sp-net3d-workspace')[0];
+var autoNodesDom = net3dViewEl.querySelectorAll('.sp-iso-node');
+var autoXdrEl = autoNodesDom.filter(function (n) { return n.getAttribute('data-node-id') === 'auto-xdr'; })[0];
+var autoFwEl = autoNodesDom.filter(function (n) { return n.getAttribute('data-node-id') === 'auto-fw'; })[0];
+var autoFusionEl = autoNodesDom.filter(function (n) { return n.getAttribute('data-node-id') === 'auto-fusion'; })[0];
+assert(uEngine.getSimulatorState() === 'alert' &&
+       autoWsEl && autoWsEl.classList.contains('is-sim-red') &&
+       autoXdrEl && autoXdrEl.classList.contains('is-warning') &&
+       autoFwEl && autoFwEl.classList.contains('is-protected'),
+  'test-autolayout declarative simulator alert state failed');
+
+autoFusionEl.dispatchEvent({ type: 'click' });
+var autoCtas = autoInsp.querySelectorAll('[data-open-product]');
+assert(autoCtas.length === 2, 'test-autolayout auto-fusion expected 2 Drawer CTAs, got ' + autoCtas.length);
+autoCtas[0].dispatchEvent({ type: 'click' });
+assert(window.SP.Drawer.isOpen() &&
+       ((__domById['sp-drawer-root'] && __domById['sp-drawer-root'].innerHTML) || '').indexOf('Sophos XDR') !== -1,
+  'test-autolayout clicking Sophos XDR CTA did not open Drawer');
+window.SP.Drawer.close();
+
+assert(uRegistry.unregister('test-autolayout') === true &&
+       uRegistry.getAll().length === 2 &&
+       uRegistry.getById('test-autolayout') === null,
+  'ModelRegistry.unregister(test-autolayout) failed clean removal');
+uEngine.setModel('network');
+assert(uEngine.getActiveModelId() === 'network' &&
+       net3dViewEl.querySelectorAll('.sp-iso-zone').length === 12 &&
+       net3dViewEl.querySelectorAll('.sp-iso-node').length === 17,
+  'Restoring DiagramEngine.setModel(network) after test-autolayout failed');
+
+window.SP.App.setActiveTab('wheel');
+assert(window.SP.App.getState().activeTab === 'wheel' &&
+       __domById['sp-view-container'].className.indexOf('is-wheel-view') !== -1,
+  'App.setActiveTab(wheel) after network3d did not cleanly restore wheel view');
+
+// Board 1: 2-Mode Segmented Toggle (Chi tiết | Thuyết trình) & Kiểu A Centered Spotlight Modal
+window.SP.App.openProduct('sophos-endpoint');
+assert((__domById['sp-view-container'].innerHTML || '').indexOf('Đã ghim') !== -1,
+  'Pre-condition failed: sophos-endpoint did not pin in detail mode');
+window.SP.App.setWheelViewMode('presentation');
+assert(window.SP.App.getState().wheelViewMode === 'presentation',
+  'App.setWheelViewMode(presentation) failed to update wheelViewMode');
+var presIdleHtml = (__domById['sp-view-container'] && __domById['sp-view-container'].innerHTML) || '';
+assert(presIdleHtml.indexOf('sp-wheel-workspace is-presentation-view') !== -1 &&
+       presIdleHtml.indexOf('data-wheel-view="presentation" aria-pressed="true"') !== -1 &&
+       presIdleHtml.indexOf('sp-inspector-pane') === -1 &&
+       presIdleHtml.indexOf('sp-spotlight-modal') === -1,
+  'Presentation mode idle view must have .is-presentation-view, 0 .sp-inspector-pane, and 0 .sp-spotlight-modal');
+assertNoForbidden(presIdleHtml, 'Wheel presentation idle');
+
+// Hovering a node in presentation mode highlights SVG without opening Spotlight Modal
+var presWs = __domById['sp-view-container'].querySelector('.sp-wheel-workspace');
+var presMdrNode = presWs.querySelectorAll('.sp-node-group').filter(function (n) {
+  return n.getAttribute('data-product-id') === 'sophos-mdr';
+})[0];
+assert(!!presMdrNode, 'Missing sophos-mdr node in presentation mode');
+presMdrNode.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
+assert(presMdrNode.classList.contains('is-hovered') &&
+       (__domById['sp-view-container'].innerHTML || '').indexOf('sp-spotlight-modal') === -1,
+  'Hovering node in presentation mode must highlight SVG only without opening Spotlight modal');
+presMdrNode.dispatchEvent({ type: 'pointerleave', pointerType: 'mouse' });
+
+// Product Spotlight Modal: Standalone (sophos-mdr) vs Strict Add-on (sophos-managed-risk)
+window.SP.App.openProduct('sophos-mdr');
+var spotMdrHtml = (__domById['sp-view-container'] && __domById['sp-view-container'].innerHTML) || '';
+assert(spotMdrHtml.indexOf('sp-spotlight-backdrop') !== -1 &&
+       spotMdrHtml.indexOf('sp-spotlight-modal') !== -1 &&
+       spotMdrHtml.indexOf('sp-spotlight-headline') !== -1 &&
+       spotMdrHtml.indexOf('sp-spotlight-summary') !== -1 &&
+       spotMdrHtml.indexOf('sp-spotlight-points') !== -1 &&
+       spotMdrHtml.indexOf('sp-spotlight-lic is-standalone') !== -1 &&
+       spotMdrHtml.indexOf('sp-spotlight-lic is-prereq') === -1 &&
+       spotMdrHtml.indexOf('data-spotlight-action="prev"') !== -1 &&
+       spotMdrHtml.indexOf('data-spotlight-action="next"') !== -1 &&
+       spotMdrHtml.indexOf('data-spotlight-action="full-detail"') !== -1,
+  'Standalone sophos-mdr Spotlight modal missing expected sections or controls');
+assertNoForbidden(spotMdrHtml, 'Spotlight sophos-mdr');
+
+window.SP.App.openProduct('sophos-managed-risk');
+var spotRiskHtml = (__domById['sp-view-container'] && __domById['sp-view-container'].innerHTML) || '';
+assert(spotRiskHtml.indexOf('sp-spotlight-backdrop') !== -1 &&
+       spotRiskHtml.indexOf('sp-spotlight-modal') !== -1 &&
+       spotRiskHtml.indexOf('sp-spotlight-headline') !== -1 &&
+       spotRiskHtml.indexOf('sp-spotlight-summary') !== -1 &&
+       spotRiskHtml.indexOf('sp-spotlight-points') !== -1 &&
+       spotRiskHtml.indexOf('sp-spotlight-lic is-prereq') !== -1 &&
+       spotRiskHtml.indexOf('data-spotlight-jump="sophos-mdr"') !== -1 &&
+       spotRiskHtml.indexOf('data-spotlight-action="prev"') !== -1 &&
+       spotRiskHtml.indexOf('data-spotlight-action="next"') !== -1 &&
+       spotRiskHtml.indexOf('data-spotlight-action="full-detail"') !== -1,
+  'Add-on sophos-managed-risk Spotlight modal missing Amber .is-prereq strip or jump chip');
+assertNoForbidden(spotRiskHtml, 'Spotlight sophos-managed-risk');
+
+// Spotlight Next / Prev cycling
+var riskSpotWs = __domById['sp-view-container'].querySelector('.sp-wheel-workspace');
+riskSpotWs.querySelector('[data-spotlight-action="next"]').dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().selectedId === 'sophos-edr' &&
+       (__domById['sp-view-container'].innerHTML || '').indexOf('Sophos EDR') !== -1,
+  'Spotlight Next from sophos-managed-risk did not cycle to sophos-edr');
+__domById['sp-view-container'].querySelector('.sp-wheel-workspace')
+  .querySelector('[data-spotlight-action="prev"]').dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().selectedId === 'sophos-managed-risk',
+  'Spotlight Prev from sophos-edr did not cycle back to sophos-managed-risk');
+
+// Core Layer Spotlight Modal (unified-context-lake)
+window.SP.App.openCoreLayer('unified-context-lake');
+var spotLayerHtml = (__domById['sp-view-container'] && __domById['sp-view-container'].innerHTML) || '';
+assert(spotLayerHtml.indexOf('sp-spotlight-modal') !== -1 &&
+       spotLayerHtml.indexOf('sp-spotlight-metrics') !== -1 &&
+       (spotLayerHtml.match(/class="sp-spotlight-metric-chip"/g) || []).length === 4 &&
+       spotLayerHtml.indexOf('data-spotlight-action="prev"') !== -1 &&
+       spotLayerHtml.indexOf('data-spotlight-action="next"') !== -1 &&
+       spotLayerHtml.indexOf('data-spotlight-action="full-detail"') !== -1,
+  'Core Layer unified-context-lake Spotlight modal missing 4 metric chips or navigation controls');
+assertNoForbidden(spotLayerHtml, 'Spotlight unified-context-lake');
+
+// Full-detail handoff from Spotlight Modal: clears modal underneath and opens Drawer cleanly
+window.SP.App.openProduct('sophos-managed-risk');
+__domById['sp-view-container'].querySelector('.sp-wheel-workspace')
+  .querySelector('[data-spotlight-action="full-detail"]').dispatchEvent({ type: 'click' });
+assert((__domById['sp-view-container'].innerHTML || '').indexOf('sp-spotlight-modal') === -1 &&
+       window.SP.Drawer.isOpen() === true &&
+       ((__domById['sp-drawer-root'] && __domById['sp-drawer-root'].innerHTML) || '').indexOf('Sophos Managed Risk') !== -1,
+  'Spotlight full-detail handoff must clear Spotlight modal underneath and open Drawer');
+window.SP.Drawer.close();
+assert(window.SP.Drawer.isOpen() === false &&
+       (__domById['sp-view-container'].innerHTML || '').indexOf('sp-spotlight-modal') === -1,
+  'Closing Drawer after Spotlight full-detail handoff must NOT reopen Spotlight modal');
+
+// Header Fullscreen toggle must remain 100% independent of Board 1 wheelViewMode
+var fsBtnEl = document.getElementById('sp-toggle-fullscreen-btn');
+assert(!!fsBtnEl, 'Header #sp-toggle-fullscreen-btn missing for independence check');
+fsBtnEl.dispatchEvent({ type: 'click' });
+assert(document.body.classList.contains('sp-presentation-mode') &&
+       window.SP.App.getState().wheelViewMode === 'presentation',
+  'Turning ON Header Fullscreen must NOT flip wheelViewMode');
+window.SP.App.setWheelViewMode('detail');
+var restoredDetailHtml = (__domById['sp-view-container'] && __domById['sp-view-container'].innerHTML) || '';
+assert(window.SP.App.getState().wheelViewMode === 'detail' &&
+       document.body.classList.contains('sp-presentation-mode') &&
+       restoredDetailHtml.indexOf('sp-inspector-pane') !== -1 &&
+       restoredDetailHtml.indexOf('sp-wheel-workspace is-presentation-view') === -1,
+  'App.setWheelViewMode(detail) must restore Split-Screen .sp-inspector-pane without altering Header Fullscreen');
+document.getElementById('sp-toggle-fullscreen-btn').dispatchEvent({ type: 'click' });
+assert(!document.body.classList.contains('sp-presentation-mode') &&
+       window.SP.App.getState().wheelViewMode === 'detail',
+  'Turning OFF Header Fullscreen must preserve wheelViewMode=detail');
+
+report.wheel17StepDeg = Number(expectedStep17.toFixed(4));
+report.isStandalone = !!window.SP_IS_STANDALONE;
+report.errors = errors;
+JSON.stringify(report);
+"""
+    checks_js = checks_js.replace("__EXPECTED_IDS__", json.dumps(EXPECTED_PRODUCT_IDS)).replace(
+        "__EXPECTED_EXTRA_ICONS__", json.dumps(EXPECTED_EXTRA_ICONS)
+    ).replace("__FORBIDDEN_TOKENS__", json.dumps(FORBIDDEN_MODE_TOKENS)).replace(
+        "__FORBIDDEN_HEXES__", json.dumps(FORBIDDEN_DARK_HEXES)
+    )
+
+    return mock_dom_js + "\n" + "\n".join(eval_lines) + "\n" + checks_js
+
+
+def run_jxa_check(label: str, jxa_source: str, failures: list[str]) -> dict:
+    with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
+        tf.write(jxa_source)
+        temp_path = Path(tf.name)
+    try:
+        proc = subprocess.run(
+            [OSASCRIPT_BIN, "-l", "JavaScript", str(temp_path)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    finally:
+        temp_path.unlink(missing_ok=True)
+
+    if proc.returncode != 0:
+        failures.append(f"{label} osascript execution failed (rc={proc.returncode}): {proc.stderr.strip()}")
+        return {}
+
+    raw_out = proc.stdout.strip()
+    try:
+        data = json.loads(raw_out)
+    except json.JSONDecodeError as exc:
+        failures.append(f"{label} invalid JSON from osascript: {exc}; output={raw_out[:300]}")
+        return {}
+
+    if data.get("errors"):
+        for err in data["errors"]:
+            failures.append(f"{label}: {err}")
+    return data
+
+
+def check_js_and_bundle_runtime(failures: list[str]) -> list[str]:
+    summaries = []
+    js_paths = [ROOT_DIR / rel for rel in EXPECTED_JS_ORDER]
+    src_report = run_jxa_check("Source JS suite", build_jxa_runner(js_paths=js_paths), failures)
+    if src_report:
+        counts = src_report.get("counts", {})
+        summaries.append(
+            "Source JS + DOM Runtime (osascript): "
+            f"{counts.get('productsTotal')}/16 products (0..15 clockwise exact), "
+            f"{counts.get('categories')} cats, {counts.get('useCases')} useCases, "
+            f"{counts.get('coreLayers')} coreLayers, {counts.get('iconsTotal')} icons, "
+            f"{counts.get('matrices')} matrices, {counts.get('bundles')} bundles, "
+            f"{counts.get('models')} registered models + synthetic test-autolayout, "
+            f"N=17 wheel step={src_report.get('wheel17StepDeg')}°"
+        )
+
+    offline_html = OFFLINE_PATH.read_text(encoding="utf-8")
+    inline_scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", offline_html, flags=re.IGNORECASE | re.DOTALL)
+    inline_scripts = [s for s in inline_scripts if s.strip()]
+    bundle_report = run_jxa_check("Offline bundle suite", build_jxa_runner(inline_scripts=inline_scripts), failures)
+    if bundle_report:
+        if not bundle_report.get("isStandalone"):
+            failures.append("Offline bundle did not set window.SP_IS_STANDALONE = true")
+        summaries.append(
+            f"Offline Bundle Runtime (osascript): {len(inline_scripts)} script blocks evaluated, "
+            f"isStandalone={bundle_report.get('isStandalone')}, N=16 & N=17 verified"
+        )
+    return summaries
+
+
+def check_live_http(failures: list[str]) -> list[str]:
+    handler = functools.partial(QuietHandler, directory=str(ROOT_DIR))
+    server = ReusableTCPServer(("127.0.0.1", 0), handler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    checked_paths = ["/", "/index.html", "/dist/Sophos-Portfolio-VN-Offline.html"] + [
+        "/" + p for p in EXPECTED_CSS_ORDER + EXPECTED_JS_ORDER
+    ]
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    ok_count = 0
+    try:
+        for path in checked_paths:
+            url = f"http://127.0.0.1:{port}{path}"
+            req = urllib.request.Request(url, method="GET")
+            with opener.open(req, timeout=5) as resp:
+                status = resp.status
+                body = resp.read().decode("utf-8")
+                if status != 200 or not body:
+                    failures.append(f"HTTP GET {path} returned status={status}, len={len(body)}")
+                    continue
+                if path in ("/", "/index.html") and 'id="app"' not in body:
+                    failures.append(f"HTTP GET {path} missing id='app'")
+                    continue
+                if path == "/dist/Sophos-Portfolio-VN-Offline.html" and "window.SP_IS_STANDALONE = true;" not in body:
+                    failures.append("HTTP GET offline bundle missing window.SP_IS_STANDALONE")
+                    continue
+                ok_count += 1
+    finally:
+        server.shutdown()
+        server.server_close()
+
+    return [f"Live HTTP Check (127.0.0.1:{port}): {ok_count}/{len(checked_paths)} endpoints returned 200 OK"]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Validate Sophos Portfolio VN")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--no-http", action="store_true", help="Skip live HTTP server check")
+    group.add_argument("--http-only", action="store_true", help="Run only live HTTP server check")
+    args = parser.parse_args()
+
+    failures: list[str] = []
+    summaries: list[str] = []
+
+    if not args.http_only:
+        summaries.extend(check_files(failures))
+        if not failures:
+            summaries.extend(check_html_and_ids(failures))
+            summaries.extend(check_offline_purity(failures))
+            summaries.extend(check_js_and_bundle_runtime(failures))
+
+    if not args.no_http and not failures:
+        summaries.extend(check_live_http(failures))
+
+    print("=== Sophos Portfolio VN Validation Report ===")
+    for line in summaries:
+        print(f"[PASS] {line}")
+
+    if failures:
+        for err in failures:
+            print(f"[FAIL] {err}", file=sys.stderr)
+        return 1
+
+    print("[PASS] ALL CHECKS PASSED 100%")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

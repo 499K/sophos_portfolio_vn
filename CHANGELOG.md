@@ -1,0 +1,121 @@
+# Changelog — Sophos Portfolio VN
+
+Mọi thay đổi đáng chú ý của dự án **Sophos Portfolio VN** được ghi nhận theo chuẩn [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) và quy ước đánh số phiên bản [Semantic Versioning](https://semver.org/).
+
+Tệp phân phối độc lập chạy Offline: `dist/Sophos-Portfolio-VN-Offline.html`.
+
+---
+
+## [2.1.0] - 2026-11-20
+
+*(Bản hiện tại — phát triển tiếp sau tag `v2.0-modular-engine`)*
+
+### Tính năng mới (Added)
+- **Công tắc 2 chế độ cho Board 1 (`Sơ đồ Hệ sinh thái`)**: Thêm công tắc phân đoạn `Chi tiết` | `Thuyết trình` (hỗ trợ phím tắt `M`, lưu trạng thái trong `localStorage` qua khóa `sp_portfolio_wheel_view_v1`, mặc định `Chi tiết`) ngay trên thanh công cụ bên phải sơ đồ.
+- **Chế độ `Thuyết trình` & Pop-up Spotlight giữa màn hình (Kiểu A)**:
+  - Khi chuyển sang `Thuyết trình`, bảng thông tin nhiều chữ bên phải được ẩn đi để mở rộng và căn giữa vòng tròn hệ sinh thái (`max-width: 1180px`).
+  - Rê chuột chỉ làm nổi bật giải pháp hoặc vòng lõi (không tự bật pop-up gây nhiễu); nhấn chuột vào nút giải pháp hoặc vòng lõi sẽ mở **Pop-up Spotlight giữa màn hình** (`max-width: 680px`) hiển thị tóm tắt ngắn gọn và 3 điểm nổi bật (hoặc 4 chỉ số + 2 lợi ích đối với vòng lõi).
+  - Hỗ trợ dải cấp phép / yêu cầu gói nền tảng kèm nút nhảy nhanh tới sản phẩm điều kiện, điều hướng slide `← Trước` / `Tiếp →` (`ArrowLeft` / `ArrowRight`) và nút **`Xem chi tiết đầy đủ`** để đóng Spotlight gọn gàng và chuyển thẳng sang ngăn chi tiết `SP.Drawer`.
+
+### Thay đổi & Cải tiến (Changed)
+- **Tách biệt 2 cơ chế trình chiếu**: Giữ độc lập hoàn toàn giữa chế độ `Thuyết trình` của Board 1 và nút **`Thuyết trình (Fullscreen)`** toàn trang trên thanh tiêu đề chính.
+- **Chuẩn hóa thứ tự thoát phím `Esc`**: Xử lý tuần tự theo thứ tự ưu tiên `Studio → Drawer → Spotlight → Fullscreen → Bỏ ghim chi tiết`.
+- **Đóng gói & Kiểm thử**: Build lại `dist/Sophos-Portfolio-VN-Offline.html` (`~950.4 KB`, gồm `4 CSS + 17 JS`, `0` CDN bên ngoài), cập nhật `README.md` và bổ sung các bài kiểm thử cho 2 chế độ Board 1 trong `scripts/validate.py`.
+
+---
+
+## [2.0.0] - 2026-11-20
+
+*(Gắn tag `v2.0-modular-engine`, commit `84c5613`)*
+
+### Tính năng mới (Added)
+- **Kiến trúc Đa mô hình Plug-and-Play (Option B) cho Tab 4 (`Mô hình Triển khai`)**:
+  - `src/data/models/registry.js`: Sổ đăng ký `SP.ModelRegistry` và `SP.registerDeploymentModel` hỗ trợ phân nhóm, sắp xếp thứ tự và gỡ đăng ký mô hình.
+  - `src/components/diagram/diagram-sprites.js`: Bộ vẽ thiết bị 2.5D isometric (`MODEL_RENDERERS`), `registerSprite()` và các hàm chuẩn hóa biên hình học.
+  - `src/components/diagram/diagram-layout.js`: Bộ phân giải bố cục không đột biến `resolveTopology()` hỗ trợ định vị lưới **Grid**, khung vùng tự co giãn **Auto-Fit Zone** và bộ định tuyến **Auto-Port Orthogonal Router**.
+  - `src/components/diagram/diagram-inspector.js`: Bảng điều khiển bên phải dựng hoàn toàn theo dữ liệu (`simulator` đa trạng thái và `inspectorWidgets`: `comparison-matrix`, `kpi-grid`, `callout-note`).
+  - `src/components/diagram/diagram-engine.js`: Động cơ SVG tương tác hỗ trợ Pan/Zoom, `Replay`/`Pause`, `Reset View`, menu chọn Kịch bản phân nhóm (`Alt + 1..9`), và **URL Hash Deep-Linking** (`#tab=network3d&model=...&sim=...`) kèm nút **`Copy Link`**.
+- **2 mô hình kiến trúc chuẩn hóa theo hệ mô-đun mới**:
+  - **Mô hình 1 (`src/data/models/01-network-infra.js` — Hạ tầng Bảo mật Mạng)**: `12` vùng, `17` thành phần, `16` kết nối, `11` luồng lưu lượng (bao gồm Internal Firewall / ISFW, Sophos NDR giám sát thụ động qua SPAN/Port Mirror, Access Point `AP6` và vùng IoT/OT & Legacy).
+  - **Mô hình 2 (`src/data/models/02-sync-ep-edr-fw.js` — Phòng thủ Đồng bộ: Firewall · Endpoint & EDR)**: `6` vùng, `9` thành phần, `13` kết nối, `13` luồng, minh họa **Same Single Agent** và bộ mô phỏng 3 trạng thái `Security Heartbeat™`.
+- **Universal Multi-Model Linter & Tài liệu mở rộng**: Bổ sung bộ kiểm thử đa mô hình tự động trong `scripts/validate.py` và hướng dẫn thêm Mô hình `#3+` trong `README.md`.
+
+### Loại bỏ (Removed)
+- Gỡ bỏ 4 tệp nguyên khối cũ sau khi tách kiến trúc mô-đun: `src/data/network-3d.js`, `src/data/secops-3d.js`, `src/components/network3d-models.js`, `src/components/network3d.js`.
+
+---
+
+## [1.4.0] - 2026-11-19
+
+*(Checkpoint trước tách mô-đun — tag `v1.0-pre-refactor`, commit `518870b`)*
+
+### Thay đổi & Cải tiến (Changed)
+- **Sophos NDR vận hành độc lập (Standalone)**: Cập nhật `requiresBefore: []` cho `sophos-ndr` (không còn bắt buộc triển khai trước XDR/MDR; toàn hệ sinh thái còn đúng 3 gói Add-on có điều kiện nền tảng bắt buộc là *Managed Risk*, *AI Defense* và *Next-Gen SIEM*).
+- **Cân chỉnh hình học nhãn 360° quanh vòng tròn**: Chuẩn hóa vị trí nhãn hướng tâm đối xứng cho `FIREWALL`, `XDR`, `SWITCH` và `CISO ADVANTAGE`, đảm bảo khoảng hở đồng đều `37.2–41.5 px` quanh quỹ đạo và không chồng lấn khi mở rộng lên `N=17+` sản phẩm.
+- **Tinh gọn thanh lọc Tab 2 (`Danh mục & Tư vấn`)**: Chuyển nút **`Xóa bộ lọc`** sang căn thẳng hàng bên phải cùng dòng `Danh mục:`, đồng thời giữ nguyên thẻ phân khúc đại diện (`SMB`, `Mid-Market`, `Enterprise`, `MSP`) trên thẻ giải pháp, Drawer, So sánh và Studio.
+
+### Loại bỏ (Removed)
+- Bỏ logo Sophos ở góc phải dưới của sơ đồ vòng tròn để giao diện thoáng hơn.
+- Bỏ bộ lọc `Bài toán khách hàng` và bộ lọc `Phân khúc` trên Tab 2.
+- Bỏ hàng nút lọc 4 vòng lõi (`1. Context Lake` đến `4. Control Points`) bên dưới dòng `NHÓM:` trên Tab 1.
+
+---
+
+## [1.3.0] - 2026-11-19
+
+### Thay đổi & Cải tiến (Changed)
+- **Chuẩn hóa danh mục & chỉ số Sophos Fusion 2026**:
+  - Nâng chỉ số tích hợp từ mức cũ lên **`500+` nguồn tích hợp**.
+  - Chuẩn hóa tên nền tảng quản trị hợp nhất sang **Sophos Fusion (trước đây là Sophos Central)**.
+  - Gỡ bỏ tên gọi cũ *Intercept X*, chuyển đồng bộ sang **Sophos Endpoint** (`User`, `Server`, `Sophos Endpoint 100`, `Sophos Endpoint Plus Workspace Protection`), **Sophos EDR** và **Sophos XDR**.
+  - Cập nhật phân cấp **Sophos MDR** vs. **Sophos MDR Plus** (không giới hạn giờ ứng cứu IR, IR Lead chuyên trách, SLT, cam kết bảo vệ *Breach Protection Warranty* lên tới 1 triệu USD / 1.000 USD mỗi thiết bị, lưu trữ dữ liệu mặc định 90 ngày).
+  - Cập nhật **Sophos Email** vs. **Sophos Email Plus** (tích hợp DMARC Manager, lưu trữ lịch sử/cách ly 90 ngày, Message Replay, Outbound DKIM, BATV, không tính phí alias/distribution list).
+  - Cập nhật **Sophos Mobile** theo 3 gói mô-đun (*Sophos Mobile Threat Defense*, *Sophos Mobile Device Management*, *Sophos Mobile*).
+  - Cập nhật **Sophos Firewall** (`XGS Series Gen 2`, các gói *Standard Protection*, *Xstream Protection*, *Xstream Protection Plus*), **Sophos ITDR** (`160+` kiểm tra trạng thái định danh mỗi `2 giờ` ánh xạ MITRE ATT&CK) và **Sophos Next-Gen SIEM** (lưu trữ tiêu chuẩn `13 tháng`, tùy chọn mở rộng `3, 5, 7 hoặc 10 năm`).
+  - Nâng cấp lưới chỉ số Tổng quan bên phải thành bố cục **2×2**: `625.000+` tổ chức, `500+` tích hợp, `~89 giây` AI phân tích, `16 giải pháp`.
+
+---
+
+## [1.2.0] - 2026-11-19
+
+### Tính năng mới (Added)
+- **53 Use Cases thực tế riêng biệt**: Xây dựng kịch bản ứng dụng thực tế đặc thù cho từng giải pháp thay cho mô tả trùng lặp.
+- **Tách riêng Mục 05 & Mục 06 trong bảng chi tiết**:
+  - **Mục 05 (`Mô hình Cấp phép & Điều kiện`)**: Hiển thị cấu trúc gói, điều kiện tiên quyết và đơn vị tính phí.
+  - **Mục 06 (`Tư vấn Mở rộng & Câu hỏi Khai thác`)**: Đóng gói trong khối `<details>` có thể thu gọn hoặc mở rộng chỉ với 1 lần nhấn.
+- **Hiệu ứng đồng bộ 4 vòng lõi**: Khi rê chuột hoặc chọn bất kỳ vòng nào trong 4 vòng lõi (*Unified Context Lake*, *Synchronized Security™*, *Agentic Autonomy + Human Judgment*, *Control Points*), các vòng liên kết và toàn bộ nút giải pháp xung quanh đều sáng đồng bộ.
+
+### Thay đổi & Cải tiến (Changed)
+- Chuẩn hóa văn phong kỹ thuật khách quan, chính xác, loại bỏ các cụm từ cường điệu tiếp thị.
+- Chuyển **Sophos CISO Advantage** sang mô hình Độc lập (Standalone).
+- Khi chọn hoặc rê chuột vào một giải pháp, chỉ làm nổi bật nút đang chọn và nhóm **Cần đầu tư trước (màu vàng cam)** đối với Add-on; đặt mặc định `synchronizedWith: []` cho 16 giải pháp gốc (người dùng tự cấu hình thêm trong Studio nếu cần).
+
+### Loại bỏ (Removed)
+- Gỡ bỏ các đường cung nối (`.sp-sync-arcs`) trên sơ đồ hệ sinh thái.
+- Gỡ bỏ toàn bộ tham chiếu văn bản pháp quy chưa kiểm chứng khỏi nội dung giải pháp và tài liệu.
+
+---
+
+## [1.1.0] - 2026-11-19
+
+### Thay đổi & Cải tiến (Changed)
+- **Chuyển đổi sang giao diện Executive Light-Mode & Split-Screen Master-Detail**: Thay thế nền tối và hiệu ứng neon bằng bảng màu sáng doanh nghiệp (`#FFFFFF`, `#F6F8FC`, `#0A1633`, `#005BC8`), đặt sơ đồ vòng tròn và bảng chi tiết song song.
+- **Cập nhật bộ nhận diện Sophos 2025/2026**: Áp dụng Logo & Shield chính thức (`viewBox="0 0 336 36"`), bỏ hiệu ứng phát sáng tĩnh trên nút `ENDPOINT` và các vòng nhấp nháy.
+- **Tối ưu HTML5 & HTTP/2**: Bổ sung thẻ ngữ nghĩa HTML5 và thẻ `<link rel="preload">` cho các tài nguyên cốt lõi.
+
+### Loại bỏ (Removed)
+- Gỡ bỏ bộ chuyển đổi chế độ Khách hàng / Đối tác (Customer/Partner toggle và banner đi kèm).
+
+---
+
+## [1.0.0] - 2026-11-19
+
+### Tính năng mới (Added)
+- **Ra mắt Sophos Portfolio VN**: Ứng dụng web tương tác thuần HTML5/CSS/JS vận hành hoàn toàn Offline (không phụ thuộc Node.js hay thư viện CDN ngoài) với 4 phân hệ chính:
+  1. **Sơ đồ Hệ sinh thái**: Trực quan hóa 16 giải pháp Sophos xung quanh 4 vòng lõi đồng tâm.
+  2. **Danh mục & Tư vấn**: Tìm kiếm tiếng Việt có/không dấu, lọc nhanh và mở Ngăn chi tiết sản phẩm (`SP.Drawer`).
+  3. **So sánh Giải pháp**: Các bảng đối chiếu giải pháp tiêu biểu, công cụ chọn so sánh tùy biến 2–4 sản phẩm và 4 gói đề xuất theo quy mô doanh nghiệp.
+  4. **Mô hình Triển khai**: Trình diễn kiến trúc bảo mật dạng vector 2.5D trực quan.
+- **Công cụ Quản lý Sản phẩm (Studio)**: Hỗ trợ thêm mới giải pháp `#17+`, chỉnh sửa thông tin, xuất/nhập cấu hình JSON và **xuất 1-click file HTML Offline cập nhật**.
+- **Chế độ Thuyết trình Toàn màn hình (`Fullscreen`)**: Ẩn thanh điều hướng chính khi trình chiếu trực tiếp.
+- **Hệ thống Build & Kiểm thử tự động**: Tích hợp trình đóng gói `scripts/build_offline.py` tạo `dist/Sophos-Portfolio-VN-Offline.html` và bộ kiểm thử `scripts/validate.py`.
