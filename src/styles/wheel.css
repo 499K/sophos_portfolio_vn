@@ -1385,13 +1385,26 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
   flex-shrink: 0;
 }
 
+.sp-spotlight-progress {
+  height: 3px;
+  width: 100%;
+  background: rgba(203, 213, 225, 0.35);
+  flex-shrink: 0;
+}
+
+.sp-spotlight-progress-fill {
+  height: 100%;
+  border-radius: 0 999px 999px 0;
+  transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .sp-spotlight-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
   padding: 18px 22px 14px;
-  background: rgba(248, 250, 252, 0.56);
+  background: radial-gradient(circle at 12% 20%, rgba(219, 234, 254, 0.55) 0%, rgba(248, 250, 252, 0.58) 65%);
   border-bottom: 1px solid rgba(226, 232, 240, 0.8);
 }
 
@@ -1519,6 +1532,7 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
   margin: 0;
   padding: 0;
   list-style: none;
+  counter-reset: sp-spot-pt;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -1526,7 +1540,8 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
 
 .sp-spotlight-points li {
   position: relative;
-  padding: 8px 12px 8px 28px;
+  counter-increment: sp-spot-pt;
+  padding: 8px 12px 8px 34px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.68);
   border: 1px solid rgba(226, 232, 240, 0.85);
@@ -1537,14 +1552,21 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
 }
 
 .sp-spotlight-points li::before {
-  content: "";
+  content: counter(sp-spot-pt);
   position: absolute;
-  left: 11px;
-  top: 14px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #005bc8;
+  left: 10px;
+  top: 9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(219, 234, 254, 0.92);
+  color: #005bc8;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 
 .sp-spotlight-metrics {

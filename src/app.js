@@ -4,7 +4,7 @@ window.SP = window.SP || {};
   'use strict';
 
   var STORAGE_WHEEL_VIEW_KEY = 'sp_portfolio_wheel_view_v1';
-  var DEFAULT_APP_VERSION = 'v2.5.1';
+  var DEFAULT_APP_VERSION = 'v2.5.2';
 
   function escapeHtml(str) {
     return String(str == null ? '' : str)

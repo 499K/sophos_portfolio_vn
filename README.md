@@ -2,7 +2,7 @@
 
 > Ứng dụng web tương tác giới thiệu **Hệ sinh thái Bảo mật Sophos Fusion (2026)** dành cho đội ngũ **Sales / Pre-Sales / Partner Sophos tại Việt Nam** — hỗ trợ trình chiếu trực tiếp online hoặc chạy hoàn toàn offline trong 1 tệp HTML duy nhất.
 
-**Truy cập ngay:** [https://499k.github.io/sophos_portfolio_vn/](https://499k.github.io/sophos_portfolio_vn/) · **Phiên bản:** `v2.5.1` · **Lịch sử thay đổi:** [CHANGELOG.md](CHANGELOG.md)
+**Truy cập ngay:** [https://499k.github.io/sophos_portfolio_vn/](https://499k.github.io/sophos_portfolio_vn/) · **Phiên bản:** `v2.5.2` · **Lịch sử thay đổi:** [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
@@ -19,9 +19,9 @@
 
 | Phím | Phân hệ | Mục đích sử dụng | Điểm nổi bật |
 | :---: | :--- | :--- | :--- |
-| `1` | **Sơ đồ Hệ sinh thái** | Giới thiệu tổng quan **Sophos Fusion** (16 giải pháp & 4 vòng lõi đồng tâm) | Chuyển nhanh **`Chi tiết`** \| **`Thuyết trình`** (`M`); rê chuột xem **Thẻ kính mờ (Liquid Glass)**; bấm chọn mở **Spotlight** nổi song song; bảng 5 mục gồm Định vị & Tổng quan, Điểm mạnh, Phối hợp, Use Cases thực tế & Cấp phép (Licensing) gọn |
-| `2` | **Danh mục & Tư vấn** | Tra cứu nhanh giải pháp theo bài toán khách hàng | Tìm kiếm tiếng Việt có/không dấu, lọc theo nhóm, hiển thị phân khúc (`SMB` / `Mid-Market` / `Enterprise` / `MSP`) & loại cấp phép (`Độc lập` / `Add-on`), chọn 2–4 giải pháp để so sánh |
-| `3` | **So sánh & Gói đề xuất** | Làm rõ khác biệt giữa các cấp gói & đề xuất combo | 4 bảng đối chiếu tiêu biểu (*Endpoint/EDR/XDR/MDR*, *Managed Risk vs CISO Advantage*, *Firewall vs Workspace Protection*, *Next-Gen SIEM*), công cụ tự chọn so sánh 2–4 sản phẩm và 4 gói đề xuất theo quy mô |
+| `1` | **Sơ đồ Hệ sinh thái** | Giới thiệu tổng quan **Sophos Fusion** (16 giải pháp & 4 vòng lõi đồng tâm) | Chuyển nhanh **`Chi tiết`** \| **`Thuyết trình`** (`M`); chấm hổ phách nhận diện nhanh Add-on; dock **4 Lớp lõi** & **chỉ số Fusion** góc sân khấu; rê chuột xem **Thẻ kính mờ (Liquid Glass)** đánh số trực quan; bấm chọn mở **Spotlight** nổi song song kèm thanh tiến trình slide; bảng 5 mục gọn |
+| `2` | **Danh mục & Tư vấn** | Tra cứu nhanh giải pháp theo bài toán khách hàng | Tìm kiếm tiếng Việt có/không dấu, lọc theo nhóm, thẻ sản phẩm phân màu theo nhóm (`SMB` / `Mid-Market` / `Enterprise` / `MSP`), thanh so sánh kính mờ chọn 2–4 giải pháp |
+| `3` | **So sánh & Gói đề xuất** | Làm rõ khác biệt giữa các cấp gói & đề xuất combo | 4 bảng đối chiếu tiêu biểu sọc zebra dễ quét (*Endpoint/EDR/XDR/MDR*, *Managed Risk vs CISO Advantage*, *Firewall vs Workspace Protection*, *Next-Gen SIEM*), công cụ tự chọn so sánh 2–4 sản phẩm và 4 gói đề xuất theo quy mô |
 | `4` | **Mô hình Triển khai** | Demo kiến trúc bảo mật 2.5D trực quan | 3 mô hình tương tác (*Hạ tầng Bảo mật Mạng*, *Synchronized Security 5 kịch bản Heartbeat™ cho Branch, VPN Remote & HO*, *ZTNA với Entra ID & Active Directory*), Pan/Zoom, kịch bản lưu lượng, nút **`⤢ Toàn bề ngang`** ẩn/hiện mô tả và **`Copy Link`** chia sẻ đúng góc nhìn |
 
 ---

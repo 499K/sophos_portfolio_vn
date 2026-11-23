@@ -6,9 +6,26 @@ Tệp phân phối độc lập chạy Offline: `dist/Sophos-Portfolio-VN-Offlin
 
 ---
 
+## [2.5.2] - 2026-11-23
+
+*(Bản hiện tại — gắn tag `v2.5.2`, phát triển tiếp sau tag `v2.5.1`)*
+
+### Tính năng mới (Added)
+- **Nâng cấp UI/UX toàn diện chuẩn Thiết kế Trình chiếu (`src/components/wheel.js`, `src/styles/*.css`)**:
+  - **Nhận diện trực quan tức thì trên Vòng tròn (`sp-node-addon-dot` & Gradient đa tầng)**: Gắn chấm hổ phách nhận diện nhanh 3 gói Add-on cần nền tảng (kèm chú giải `.sp-addon-legend-pill`), nâng cấp 4 vòng lõi sang gradient bán xuyên sáng có chiều sâu và hào quang trung tâm dịu (`spCoreAura`).
+  - **Cụm điều hướng nhanh 4 Lớp lõi & Thanh chỉ số Fusion nổi trên sân khấu (`Thuyết trình`)**: Neo gọn bảng kính mờ chọn nhanh 4 lớp lõi (`.sp-stage-layer-dock`) và dải KPI `625K+` / `500+` / `~89s` (`.sp-stage-kpi-bar`) ở góc trái sân khấu, tự làm mờ thông minh khi thẻ hover mở sang trái.
+  - **Thanh tiến trình slide Spotlight & Đánh số trực quan**: Bổ sung thanh tiến trình (`.sp-spotlight-progress`), hào quang đầu thẻ Spotlight và đánh số thứ tự tự động (`1 · 2 · 3`) trong danh sách nổi bật.
+
+### Thay đổi & Cải tiến (Changed)
+- **Đồng bộ ngôn ngữ Executive Light & Liquid Glass cho Shell, Tab 2, Tab 3, Drawer & Tab 4**:
+  - Nâng cấp nền trang chuyển sắc hướng tâm dịu (`src/styles/base.css`), hiệu ứng xuất hiện tab mượt (`spViewFadeIn`), Header/Tabs/Nút chính dùng gradient xanh Sophos chuẩn và hiệu ứng chuyển động có hỗ trợ `prefers-reduced-motion`.
+  - Gắn thanh nhấn màu theo nhóm (`.sp-prod-card::before`) và nâng chiều sâu thẻ sản phẩm, kính mờ cho thanh so sánh nổi (`.sp-compare-dock`), bảng đối chiếu sọc zebra + hover hàng (Tab 3), thẻ gói đề xuất phong cách proposal (`.sp-bundle-card::before`), huy hiệu chỉ mục Drawer (`src/styles/catalog.css`) và bo góc/tương tác đồng bộ cho Tab 4 (`src/styles/network3d.css`).
+
+---
+
 ## [2.5.1] - 2026-11-23
 
-*(Bản hiện tại — gắn tag `v2.5.1`, phát triển tiếp sau tag `v2.5.0`)*
+*(Gắn tag `v2.5.1`, phát triển tiếp sau tag `v2.5.0`)*
 
 ### Tính năng mới (Added)
 - **Thẻ phiên bản gọn trên Header & Tự động đồng bộ theo môi trường (`src/app.js`, `src/styles/base.css`, `scripts/build_offline.py`, `.github/workflows/deploy-pages.yml`)**:

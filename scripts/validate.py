@@ -400,11 +400,16 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
         ".sp-wheel-workspace.is-presentation-view",
         ".sp-hover-popover",
         ".sp-hover-popover.is-visible",
+        ".sp-stage-layer-dock",
+        ".sp-stage-kpi-bar",
         ".sp-spotlight-backdrop",
         ".sp-spotlight-modal",
         ".sp-spotlight-accent",
+        ".sp-spotlight-progress",
         ".sp-spotlight-headline",
         ".sp-spotlight-lic.is-prereq",
+        ".sp-node-addon-dot",
+        ".sp-core-center-aura",
     ):
         if w_tok not in wheel_css:
             failures.append(f"src/styles/wheel.css: missing {w_tok} styling")
@@ -1048,6 +1053,8 @@ assert(html16.indexOf('M 512,402 A 108,108 0 0,1 728,402') !== -1, 'Wheel rText2
 assert(html16.indexOf('M 447,402 A 173,173 0 0,1 793,402') !== -1, 'Wheel rText3=173 upright arc path missing');
 assert(html16.indexOf('M 382,402 A 238,238 0 0,1 858,402') !== -1, 'Wheel rText4=238 upright arc path missing');
 assert((html16.match(/class="sp-node-name"[^>]*text-anchor="start"/g) || []).length >= 16, 'Wheel N=16 node names must use text-anchor="start"');
+assert((html16.match(/class="sp-node-addon-dot"/g) || []).length === 3,
+  'Wheel N=16 must render exactly 3 amber .sp-node-addon-dot indicators for strict Add-ons');
 
 function assertWheelLabelsWithinBounds(svgHtml, labelTag, enforceRadialSymmetry) {
   var brandRe = /class="sp-node-brand" transform="translate\(([0-9.-]+),([0-9.-]+)\)/g;
@@ -3677,6 +3684,30 @@ assert(presRing1.classList.contains('is-hovered') &&
 presRing1.dispatchEvent({ type: 'pointerleave', pointerType: 'mouse' });
 assert(!presPopover.classList.contains('is-visible'),
   'Pointerleave on Core Ring 1 must hide .sp-hover-popover');
+
+// Floating Stage Quick Layer Dock & KPI Bar in Presentation mode
+var stageLayerBtns = presWs.querySelectorAll('[data-stage-layer]');
+var stageKpiBar = presWs.querySelector('.sp-stage-kpi-bar');
+assert(stageLayerBtns.length === 4 &&
+       stageKpiBar && stageKpiBar.innerHTML.indexOf('625K+') !== -1 && stageKpiBar.innerHTML.indexOf('500+') !== -1,
+  'Presentation mode must render 4 [data-stage-layer] quick dock buttons and .sp-stage-kpi-bar');
+var stageLayer2Btn = stageLayerBtns.filter(function (b) { return b.getAttribute('data-stage-layer') === '2'; })[0];
+stageLayer2Btn.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
+var presRing2 = presWs.querySelectorAll('.sp-core-ring').filter(function (r) {
+  return Number(r.getAttribute('data-ring-index')) === 2;
+})[0];
+assert(presRing2 && presRing2.classList.contains('is-hovered') &&
+       presPopover.classList.contains('is-visible') &&
+       presPopover.innerHTML.indexOf('Synchronized Security') !== -1,
+  'Hovering Stage Dock [data-stage-layer="2"] must light Ring 2 and show Synchronized Security popover');
+stageLayer2Btn.dispatchEvent({ type: 'pointerleave', pointerType: 'mouse' });
+assert(!presPopover.classList.contains('is-visible'),
+  'Pointerleave on Stage Dock button must hide .sp-hover-popover');
+stageLayer2Btn.dispatchEvent({ type: 'click' });
+assert((__domById['sp-view-container'].innerHTML || '').indexOf('sp-spotlight-progress') !== -1,
+  'Clicking Stage Dock [data-stage-layer="2"] must open Spotlight with .sp-spotlight-progress bar');
+__domById['sp-view-container'].querySelector('.sp-wheel-workspace')
+  .querySelector('[data-spotlight-action="close"]').dispatchEvent({ type: 'click' });
 
 // Product Spotlight Modal: Standalone (sophos-mdr) vs Strict Add-on (sophos-managed-risk)
 window.SP.App.openProduct('sophos-mdr');
