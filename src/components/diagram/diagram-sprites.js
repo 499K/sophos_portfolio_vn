@@ -46,7 +46,12 @@ window.SP = window.SP || {};
     'ho-users-ep': '#2563EB',
     'ho-servers-ep': '#4F46E5',
     'branch-users-ep': '#0284C7',
-    'remote-users-ep': '#7C3AED'
+    'remote-users-ep': '#7C3AED',
+    'idp-entra': '#2563EB',
+    'ad-directory': '#0F766E',
+    'ztna-broker': '#7C3AED',
+    'ztna-gateway': '#6D28D9',
+    'protected-browser': '#0284C7'
   };
 
   var DEFAULT_HARDWARE_BOUNDS = { minX: -58, maxX: 58, minY: -34, maxY: 24 };
@@ -82,7 +87,12 @@ window.SP = window.SP || {};
     'ho-users-ep': { minX: -68, maxX: 68, minY: -39, maxY: 25 },
     'ho-servers-ep': { minX: -72, maxX: 72, minY: -44, maxY: 27 },
     'branch-users-ep': { minX: -63, maxX: 63, minY: -37, maxY: 24 },
-    'remote-users-ep': { minX: -60, maxX: 60, minY: -31, maxY: 23 }
+    'remote-users-ep': { minX: -60, maxX: 60, minY: -31, maxY: 23 },
+    'idp-entra': { minX: -62, maxX: 62, minY: -34, maxY: 24 },
+    'ad-directory': { minX: -60, maxX: 60, minY: -38, maxY: 24 },
+    'ztna-broker': { minX: -62, maxX: 62, minY: -36, maxY: 24 },
+    'ztna-gateway': { minX: -60, maxX: 60, minY: -36, maxY: 24 },
+    'protected-browser': { minX: -60, maxX: 60, minY: -34, maxY: 24 }
   };
 
   // ---------------------------------------------------------------------------
@@ -954,7 +964,7 @@ window.SP = window.SP || {};
   }
 
   // ---------------------------------------------------------------------------
-  // 3. Bespoke 3/4 Isometric Hardware Vector Art (29 Base + 2 Aliases = 31)
+  // 3. Bespoke 3/4 Isometric Hardware Vector Art (34 Base + 2 Aliases = 36)
   // ---------------------------------------------------------------------------
   var HW_RENDERERS = {
     firewall: function () {
@@ -2882,6 +2892,220 @@ window.SP = window.SP || {};
       html.push('<rect x="10" y="3" width="32" height="11.5" rx="5.75" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.2"/>');
       html.push('<text x="23.0" y="10.8" text-anchor="middle" font-size="4.8" font-weight="800" letter-spacing="0.03em" fill="#5B21B6">VPN/ZTNA</text>');
       html.push(renderMiniPadlockSeal(44, 7.5, '#7C3AED', '#7C3AED'));
+
+      return html.join('');
+    },
+
+    'idp-entra': function () {
+      var ox = 0;
+      var oy = 1;
+      var html = [];
+
+      // Azure/Entra sky-blue isometric platform tray (bounded within x:[-62..62], y:[-34..24])
+      html.push(renderIsoBox(44, 21, 6, ox, oy, {
+        topFill: '#EFF6FF',
+        frontFill: '#BFDBFE',
+        rightFill: '#93C5FD'
+      }));
+
+      // Cloud silhouette on left-center
+      html.push(
+        '<path d="M -44 3 C -50 3 -53 -3 -50 -9 C -47 -14 -40 -15 -35 -12 ' +
+        'C -31 -24 -18 -29 -7 -24 C 0 -28 10 -25 13 -16 ' +
+        'C 20 -16 25 -10 24 -3 C 23 2 18 4 12 4 Z" ' +
+        'fill="#FFFFFF" stroke="#1F1E1B" stroke-width="1.6" stroke-linejoin="round"/>'
+      );
+      // Entra diamond identity emblem inside cloud
+      html.push(
+        '<polygon points="-15,-20 -5,-8 -15,-1 -25,-8" fill="#2563EB" stroke="#1F1E1B" stroke-width="1.2" stroke-linejoin="round"/>' +
+        '<polygon points="-15,-20 -5,-8 -15,-6" fill="#60A5FA" stroke="none"/>'
+      );
+
+      // Right-front SSO & MFA policy token card (x:[+8..+46], y:[-23..+3])
+      html.push('<rect x="9.5" y="-21.5" width="38" height="25.5" rx="3.5" fill="#1F1E1B" opacity="0.16"/>');
+      html.push('<rect x="8" y="-23" width="38" height="25.5" rx="3.5" fill="#FFFFFF" stroke="none"/>');
+      html.push('<path d="M 8 -19.5 A 3.5 3.5 0 0 1 11.5 -23 H 42.5 A 3.5 3.5 0 0 1 46 -19.5 V -16 H 8 Z" fill="#2563EB" stroke="none"/>');
+      html.push('<line x1="8" y1="-16" x2="46" y2="-16" stroke="#1F1E1B" stroke-width="1.15"/>');
+      html.push('<circle cx="12" cy="-19.5" r="0.95" fill="#FFFFFF"/>');
+      html.push('<circle cx="15.2" cy="-19.5" r="0.95" fill="#10B981"/>');
+      html.push('<rect x="19" y="-21.1" width="24" height="3.2" rx="1.6" fill="#DBEAFE" opacity="0.9"/>');
+      // Key/token lines + SSO/MFA badge
+      html.push('<circle cx="16.5" cy="-8" r="3.2" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.15"/>');
+      html.push('<line x1="19.8" y1="-8" x2="27" y2="-8" stroke="#2563EB" stroke-width="1.4" stroke-linecap="round"/>');
+      html.push('<line x1="25" y1="-8" x2="25" y2="-5.5" stroke="#2563EB" stroke-width="1.3" stroke-linecap="round"/>');
+      html.push('<rect x="12" y="-2" width="21" height="2.2" rx="1.1" fill="#94A3B8"/>');
+      html.push('<rect x="8" y="-23" width="38" height="25.5" rx="3.5" fill="none" stroke="#1F1E1B" stroke-width="1.4"/>');
+      html.push(renderMiniPadlockSeal(41, 4.5, '#2563EB', '#1D4ED8'));
+
+      return html.join('');
+    },
+
+    'ad-directory': function () {
+      var ox = 0;
+      var oy = 2;
+      var html = [];
+
+      // On-Premises Teal/Slate Directory tray (bounded within x:[-60..60], y:[-38..24])
+      html.push(renderIsoBox(44, 20, 6, ox, oy, {
+        topFill: '#F0FDFA',
+        frontFill: '#99F6E4',
+        rightFill: '#5EEAD4'
+      }));
+
+      // Left-rear On-Prem Domain Controller Server Tower
+      var dcBase = iso(-19, -2, 6, ox, oy);
+      html.push(renderCompactServerRack(dcBase, 14.5, 9.5, 22));
+
+      // Right-front Active Directory Org-Tree Hierarchy Card (x:[+4..+42], y:[-23..+3])
+      html.push('<rect x="5.5" y="-21.5" width="38" height="25.5" rx="3.5" fill="#1F1E1B" opacity="0.16"/>');
+      html.push('<rect x="4" y="-23" width="38" height="25.5" rx="3.5" fill="#FFFFFF" stroke="none"/>');
+      html.push('<path d="M 4 -19.5 A 3.5 3.5 0 0 1 7.5 -23 H 38.5 A 3.5 3.5 0 0 1 42 -19.5 V -16 H 4 Z" fill="#0F766E" stroke="none"/>');
+      html.push('<line x1="4" y1="-16" x2="42" y2="-16" stroke="#1F1E1B" stroke-width="1.15"/>');
+      html.push('<circle cx="8" cy="-19.5" r="0.95" fill="#FFFFFF"/>');
+      html.push('<circle cx="11.2" cy="-19.5" r="0.95" fill="#10B981"/>');
+      html.push('<rect x="15" y="-21.1" width="23" height="3.2" rx="1.6" fill="#CCFBF1" opacity="0.9"/>');
+      // Org-tree diagram: root node branching to 3 child AD group boxes
+      html.push('<line x1="23" y1="-10.5" x2="23" y2="-6.5" stroke="#0F766E" stroke-width="1.2"/>');
+      html.push('<line x1="12.5" y1="-6.5" x2="33.5" y2="-6.5" stroke="#0F766E" stroke-width="1.2"/>');
+      html.push('<line x1="12.5" y1="-6.5" x2="12.5" y2="-2.5" stroke="#0F766E" stroke-width="1.2"/>');
+      html.push('<line x1="23" y1="-6.5" x2="23" y2="-2.5" stroke="#0F766E" stroke-width="1.2"/>');
+      html.push('<line x1="33.5" y1="-6.5" x2="33.5" y2="-2.5" stroke="#0F766E" stroke-width="1.2"/>');
+      html.push('<rect x="17.5" y="-14" width="11" height="4.2" rx="1.2" fill="#0F766E"/>');
+      html.push('<rect x="9.5" y="-3" width="6" height="3.8" rx="1" fill="#14B8A6"/>');
+      html.push('<rect x="20" y="-3" width="6" height="3.8" rx="1" fill="#14B8A6"/>');
+      html.push('<rect x="30.5" y="-3" width="6" height="3.8" rx="1" fill="#14B8A6"/>');
+      html.push('<rect x="4" y="-23" width="38" height="25.5" rx="3.5" fill="none" stroke="#1F1E1B" stroke-width="1.4"/>');
+
+      // AD Sync / Domain badge pill bottom-right
+      html.push('<rect x="9.5" y="4.5" width="33" height="11" rx="5.5" fill="#1F1E1B"/>');
+      html.push('<rect x="8" y="3" width="33" height="11" rx="5.5" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.2"/>');
+      html.push('<text x="24.5" y="10.5" text-anchor="middle" font-size="4.9" font-weight="800" letter-spacing="0.03em" fill="#0F766E">AD · LDAP</text>');
+
+      return html.join('');
+    },
+
+    'ztna-broker': function () {
+      var ox = 0;
+      var oy = 1;
+      var html = [];
+
+      // Violet Cloud PoP tray (bounded within x:[-62..62], y:[-36..24])
+      html.push(renderIsoBox(45, 22, 6, ox, oy, {
+        topFill: '#F5F3FF',
+        frontFill: '#DDD6FE',
+        rightFill: '#C4B5FD'
+      }));
+
+      // Central Cloud Broker Dome
+      html.push(
+        '<path d="M -38 2 C -45 2 -48 -4 -45 -10 C -42 -15 -34 -16 -29 -13 ' +
+        'C -25 -26 -10 -33 3 -27 C 11 -32 23 -28 27 -18 ' +
+        'C 35 -18 41 -11 40 -3 C 39 2 33 4 25 4 Z" ' +
+        'fill="#FFFFFF" stroke="#1F1E1B" stroke-width="1.65" stroke-linejoin="round"/>'
+      );
+      html.push(
+        '<path d="M -35 0.5 C -16 0.5 8 0.5 26 0.5 C 32 0.5 34 -2 33 -5 C 18 -2 -18 -2 -35 0.5 Z" ' +
+        'fill="#EDE9FE" stroke="none"/>'
+      );
+
+      // Upright Zero Trust Shield centered on Cloud PoP
+      html.push(renderUprightMiniShield(0, -10, 18.5, '#7C3AED', '#1F1E1B'));
+
+      // Dual verification badges: left ID✓ and right HLTH✓
+      html.push('<rect x="-43" y="-23" width="22" height="10.5" rx="5.25" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.15"/>');
+      html.push('<text x="-32" y="-15.8" text-anchor="middle" font-size="5.1" font-weight="800" fill="#1D4ED8">ID ✓</text>');
+
+      html.push('<rect x="19" y="-23" width="27" height="10.5" rx="5.25" fill="#ECFDF5" stroke="#059669" stroke-width="1.15"/>');
+      html.push('<text x="32.5" y="-15.8" text-anchor="middle" font-size="5.0" font-weight="800" fill="#047857">HLTH ✓</text>');
+
+      // Bottom PoP pill
+      html.push('<rect x="-21" y="4.5" width="44" height="11" rx="5.5" fill="#1F1E1B"/>');
+      html.push('<rect x="-22.5" y="3" width="44" height="11" rx="5.5" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.2"/>');
+      html.push('<text x="-0.5" y="10.4" text-anchor="middle" font-size="4.8" font-weight="800" letter-spacing="0.04em" fill="#5B21B6">CLOUD PoP</text>');
+
+      return html.join('');
+    },
+
+    'ztna-gateway': function () {
+      var ox = 0;
+      var oy = 1;
+      var w = 39;
+      var d = 17;
+      var h = 13;
+      var html = [];
+
+      // ZTNA Gateway / Outbound Connector 1U Chassis (bounded within x:[-60..60], y:[-36..24])
+      html.push(renderIsoBox(w, d, h, ox, oy, {
+        topFill: '#EDE9FE',
+        frontFill: 'url(#sp-grad-slate)',
+        rightFill: '#DDD6FE',
+        rackEars: true
+      }));
+
+      // Top purple accent band + Zero Trust Sophos shield + outward 443 arrow strip
+      html.push(poly(topRect(-w + 4, -d + 2.5, w - 4, -d + 5.8, h + 0.1, ox, oy), '#6D28D9', null, 0));
+      html.push(renderIsoShieldOnTop(-6, 1, 0.38, h + 0.12, ox, oy, '#6D28D9'));
+
+      var outA = iso(10, 0, h + 0.12, ox, oy);
+      var outB = iso(25, -4, h + 0.12, ox, oy);
+      html.push(lineSeg(outA, outB, '#059669', 1.8));
+      html.push('<circle cx="' + outB[0] + '" cy="' + outB[1] + '" r="2.2" fill="#10B981" stroke="#1F1E1B" stroke-width="0.9"/>');
+
+      // Front Ethernet ports + LED strip
+      html.push(renderIsoPorts(-30, -2, d, 3.2, 6.4, 5, 4.4, ox, oy));
+      html.push(renderSideVents(w, -8, 8, h - 2.8, 3, 2.5, ox, oy, '#64748B'));
+
+      // 0-Inbound Outbound-443 pill + Zero Trust lock seal
+      html.push('<rect x="-25" y="6.5" width="46" height="11" rx="5.5" fill="#1F1E1B"/>');
+      html.push('<rect x="-26.5" y="5" width="46" height="11" rx="5.5" fill="#ECFDF5" stroke="#059669" stroke-width="1.2"/>');
+      html.push('<text x="-3.5" y="12.4" text-anchor="middle" font-size="4.8" font-weight="800" fill="#065F46">OUT 443 ↗</text>');
+      html.push(renderMiniPadlockSeal(36, 4.5, '#6D28D9', '#7C3AED'));
+
+      return html.join('');
+    },
+
+    'protected-browser': function () {
+      var ox = 0;
+      var oy = 2;
+      var html = [];
+
+      // BYOD Ice-Blue Workspace Tray (bounded within x:[-60..60], y:[-34..24])
+      html.push(renderIsoBox(43, 21, 6, ox, oy, {
+        topFill: '#F0F9FF',
+        frontFill: '#BAE6FD',
+        rightFill: '#7DD3FC'
+      }));
+
+      // Left BYOD laptop + Contractor figure
+      html.push(renderUserFigure(-30, 3, '#BAE6FD', 1.0));
+      html.push(renderCompactLaptop(iso(-15, 2, 6, ox, oy), '#0284C7', '#E0F2FE'));
+
+      // Right Sophos Protected Browser Isolated Window Card (x:[+8..+45], y:[-23..+3])
+      html.push('<rect x="9.5" y="-21.5" width="37" height="25.5" rx="3.5" fill="#1F1E1B" opacity="0.16"/>');
+      html.push('<rect x="8" y="-23" width="37" height="25.5" rx="3.5" fill="#FFFFFF" stroke="none"/>');
+      html.push('<path d="M 8 -19.5 A 3.5 3.5 0 0 1 11.5 -23 H 41.5 A 3.5 3.5 0 0 1 45 -19.5 V -16 H 8 Z" fill="#0284C7" stroke="none"/>');
+      html.push('<line x1="8" y1="-16" x2="45" y2="-16" stroke="#1F1E1B" stroke-width="1.15"/>');
+      html.push('<circle cx="11.8" cy="-19.5" r="0.95" fill="#FFFFFF"/>');
+      html.push('<circle cx="14.8" cy="-19.5" r="0.95" fill="#10B981"/>');
+      html.push('<rect x="18" y="-21.1" width="24" height="3.2" rx="1.6" fill="#E0F2FE" opacity="0.9"/>');
+      // Protected page + DLP no-copy bars inside browser card
+      html.push('<rect x="11.5" y="-12.5" width="16" height="2.4" rx="1.2" fill="#0284C7"/>');
+      html.push('<rect x="11.5" y="-8.2" width="22" height="2.0" rx="1.0" fill="#94A3B8"/>');
+      html.push('<rect x="11.5" y="-4.0" width="14" height="2.0" rx="1.0" fill="#CBD5E1"/>');
+      html.push('<rect x="8" y="-23" width="37" height="25.5" rx="3.5" fill="none" stroke="#1F1E1B" stroke-width="1.4"/>');
+
+      // Right Shield Halo + Island pill
+      html.push(renderEndpointShieldHalo(39, -2.5, {
+        haloR: 7.4,
+        ringStroke: '#0284C7',
+        shieldFill: '#0284C7',
+        shieldH: 10.8,
+        pulse: false,
+        hbDot: true
+      }));
+      html.push('<rect x="9.5" y="5.5" width="32" height="11" rx="5.5" fill="#1F1E1B"/>');
+      html.push('<rect x="8" y="4" width="32" height="11" rx="5.5" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.2"/>');
+      html.push('<text x="24" y="11.4" text-anchor="middle" font-size="4.6" font-weight="800" fill="#0369A1">PROTECTED</text>');
 
       return html.join('');
     }

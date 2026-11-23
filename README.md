@@ -22,7 +22,7 @@
 | `1` | **Sơ đồ Hệ sinh thái** | Giới thiệu tổng quan **Sophos Fusion** (16 giải pháp & 4 vòng lõi đồng tâm) | Chuyển nhanh **`Chi tiết`** \| **`Thuyết trình`** (`M`); rê chuột xem **Thẻ kính mờ (Liquid Glass)**; bấm chọn mở **Spotlight** nổi song song; bảng 6 mục gồm Use Cases thực tế, Licensing 2026 & câu hỏi khai thác |
 | `2` | **Danh mục & Tư vấn** | Tra cứu nhanh giải pháp theo bài toán khách hàng | Tìm kiếm tiếng Việt có/không dấu, lọc theo nhóm, hiển thị phân khúc (`SMB` / `Mid-Market` / `Enterprise` / `MSP`) & loại cấp phép (`Độc lập` / `Add-on`), chọn 2–4 giải pháp để so sánh |
 | `3` | **So sánh & Gói đề xuất** | Làm rõ khác biệt giữa các cấp gói & đề xuất combo | 4 bảng đối chiếu tiêu biểu (*Endpoint/EDR/XDR/MDR*, *Managed Risk vs CISO Advantage*, *Firewall vs Workspace Protection*, *Next-Gen SIEM*), công cụ tự chọn so sánh 2–4 sản phẩm và 4 gói đề xuất theo quy mô |
-| `4` | **Mô hình Triển khai** | Demo kiến trúc bảo mật 2.5D trực quan | 2 mô hình tương tác (*Hạ tầng Bảo mật Mạng* & *Multi-Site Enterprise + Security Heartbeat™*), Pan/Zoom, kịch bản lưu lượng, nút **`⤢ Toàn bề ngang`** ẩn/hiện mô tả và **`Copy Link`** chia sẻ đúng góc nhìn |
+| `4` | **Mô hình Triển khai** | Demo kiến trúc bảo mật 2.5D trực quan | 3 mô hình tương tác (*Hạ tầng Bảo mật Mạng*, *Multi-Site Enterprise + Security Heartbeat™*, *ZTNA với Entra ID & Active Directory*), Pan/Zoom, kịch bản lưu lượng, nút **`⤢ Toàn bề ngang`** ẩn/hiện mô tả và **`Copy Link`** chia sẻ đúng góc nhìn |
 
 ---
 
@@ -61,7 +61,7 @@ python3 scripts/build_offline.py
 python3 scripts/validate.py
 ```
 - `build_offline.py` đóng gói toàn bộ CSS/JS nội bộ vào `dist/Sophos-Portfolio-VN-Offline.html` (`0` phụ thuộc CDN ngoài).
-- `validate.py` kiểm tra toàn vẹn 25 tệp dự án, Offline Purity, runtime JS/DOM, Multi-Model Linter và 24 endpoint HTTP (`200 OK`).
+- `validate.py` kiểm tra toàn vẹn 26 tệp dự án, Offline Purity, runtime JS/DOM, Multi-Model Linter (3 mô hình) và 25 endpoint HTTP (`200 OK`).
 
 ### Deploy web mới cho team (GitHub Pages CI/CD)
 Workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) tự động xuất bản `index.html` và `src/` lên GitHub Pages mỗi khi push tag `v*` (hoặc bấm **Run workflow** trong tab **Actions**):

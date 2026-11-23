@@ -9,10 +9,15 @@ Tệp phân phối độc lập chạy Offline: `dist/Sophos-Portfolio-VN-Offlin
 ## [Unreleased]
 
 ### Tính năng mới (Added)
+- **Mô hình 3 (`ztna-identity` — Triển khai Sophos ZTNA với Microsoft Entra ID & Active Directory)** trong `src/data/models/03-ztna-identity.js` (`1580 × 980`):
+  - Minh họa **quy trình 6 bước kết nối External Users** cho cả **ZTNA Agent + Sophos Endpoint** (Web/ERP, RDP, SSH, DB) và **Agentless qua Sophos Protected Browser** (BYOD / Nhà thầu), kiểm tra **Device Health (`Security Heartbeat™`)** trên **Sophos Fusion**, ghép luồng qua **Sophos Cloud PoP** và **ZTNA Gateway Outbound 443** (0 cổng mở Inbound).
+  - Hỗ trợ cả **Microsoft Entra ID** (Cloud SSO + MFA + Hybrid Entra Connect) lẫn **Active Directory tại chỗ** (AD Sync & Direct AD IdP từ ZTNA 2.1+ kèm Email OTP) qua bộ mô phỏng 3 kịch bản trực tiếp, thanh lọc 6 bước flow, bảng đối chiếu 4 tiêu chí ZTNA và 5 sprite 2.5D mới (`idp-entra`, `ad-directory`, `ztna-broker`, `ztna-gateway`, `protected-browser` — nâng tổng sprite lên 36).
 - **Tự động deploy GitHub Pages khi push tag `v*` (`.github/workflows/deploy-pages.yml`)**: Bổ sung workflow tối giản trên `ubuntu-latest` xuất bản trực tiếp `index.html` và `src/` lên GitHub Pages (`https://499k.github.io/sophos_portfolio_vn/`) khi push tag `v*` hoặc kích hoạt thủ công (`workflow_dispatch`).
 
 ### Thay đổi & Cải tiến (Changed)
+- **Tái cấu trúc Mô hình 1 (`network` — Lưới Đối xứng 4 Tầng chuẩn Sophos Fusion)**: Xóa khoảng trống góc trên-trái bằng cánh DMZ xếp dọc, căn chính tâm trục `x = 790`, đồng bộ 3 khối truy cập tầng đáy (`484 × 230`), bật pill header hiện đại cho cả `12` vùng và bổ sung bảng tóm tắt 4 tầng bảo vệ.
 - **Rút gọn và chuẩn hóa `README.md` theo chuẩn GitHub cho Sophos Team**: Tối giản bố cục hướng dẫn sử dụng nhanh (Online/Offline, bảng 4 phân hệ, phím tắt thuyết trình) và thu gọn phần kỹ thuật/CI-CD vào mục mở rộng `<details>`.
+- **Đóng gói & Kiểm thử**: Cập nhật `index.html` (`18` JS), `scripts/validate.py` (`26` tệp / `25` endpoint HTTP, kiểm thử cả 3 mô hình) và build lại `dist/Sophos-Portfolio-VN-Offline.html`.
 
 ---
 

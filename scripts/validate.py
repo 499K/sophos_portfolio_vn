@@ -38,6 +38,7 @@ EXPECTED_FILES = [
     "src/data/models/registry.js",
     "src/data/models/01-network-infra.js",
     "src/data/models/02-sync-ep-edr-fw.js",
+    "src/data/models/03-ztna-identity.js",
     "src/components/icons.js",
     "src/components/wheel.js",
     "src/components/drawer.js",
@@ -72,6 +73,7 @@ EXPECTED_JS_ORDER = [
     "src/data/models/registry.js",
     "src/data/models/01-network-infra.js",
     "src/data/models/02-sync-ep-edr-fw.js",
+    "src/data/models/03-ztna-identity.js",
     "src/components/icons.js",
     "src/components/wheel.js",
     "src/components/drawer.js",
@@ -1722,8 +1724,8 @@ assert(!!window.SP.DiagramEngine && window.SP.Network3D === window.SP.DiagramEng
   'SP.DiagramEngine / SP.Network3D alias mismatch');
 
 var depModels = window.SP.DEPLOYMENT_MODELS || [];
-assert(Array.isArray(depModels) && depModels.length === 2,
-  'SP.DEPLOYMENT_MODELS expected 2 entries, got ' + (depModels && depModels.length));
+assert(Array.isArray(depModels) && depModels.length === 3,
+  'SP.DEPLOYMENT_MODELS expected 3 entries, got ' + (depModels && depModels.length));
 assert(depModels[0] && depModels[0].id === 'network' &&
        (depModels[0].legacyGlobalKey === 'NETWORK_3D' || depModels[0].topologyKey === 'NETWORK_3D') &&
        depModels[0].topology === window.SP.NETWORK_3D &&
@@ -1738,6 +1740,32 @@ assert(depModels[1] && depModels[1].id === 'secops-fusion' &&
        depModels[1].label.indexOf('Mô hình Triển khai 3D') === -1 &&
        depModels[1].label.indexOf('Mô hình 3D') === -1,
   'SP.DEPLOYMENT_MODELS[1] must be secops-fusion -> SECOPS_3D with label "Endpoint/EDR · Firewall · SD-WAN"');
+assert(depModels[2] && depModels[2].id === 'ztna-identity' &&
+       (depModels[2].legacyGlobalKey === 'ZTNA_3D' || depModels[2].topologyKey === 'ZTNA_3D') &&
+       depModels[2].topology === window.SP.ZTNA_3D &&
+       depModels[2].label === 'ZTNA · Entra ID & Active Directory' &&
+       depModels[2].label.indexOf('Mô hình Triển khai 3D') === -1 &&
+       depModels[2].label.indexOf('Mô hình 3D') === -1,
+  'SP.DEPLOYMENT_MODELS[2] must be ztna-identity -> ZTNA_3D with label "ZTNA · Entra ID & Active Directory"');
+
+var ztna3d = window.SP.ZTNA_3D || {};
+assert(ztna3d.meta && ztna3d.meta.id === 'ztna-identity' && ztna3d.meta.stageViewBox === '0 0 1580 980' &&
+       typeof ztna3d.meta.title === 'string' &&
+       ztna3d.meta.title.indexOf('Sophos ZTNA') !== -1 &&
+       ztna3d.meta.title.indexOf('Entra ID') !== -1 &&
+       ztna3d.meta.title.indexOf('Active Directory') !== -1,
+  'ZTNA_3D.meta must specify id=ztna-identity, stageViewBox="0 0 1580 980", and ZTNA/Entra ID/AD title');
+assert(JSON.stringify(ztna3d).toLowerCase().indexOf('itdr') === -1,
+  'ZTNA_3D Model 3 must NOT reference Sophos ITDR');
+assert(Array.isArray(ztna3d.zones) && ztna3d.zones.length === 5 &&
+       Array.isArray(ztna3d.nodes) && ztna3d.nodes.length === 9 &&
+       Array.isArray(ztna3d.connections) && ztna3d.connections.length === 11 &&
+       Array.isArray(ztna3d.flows) && ztna3d.flows.length === 11 &&
+       Array.isArray(ztna3d.storySteps) && ztna3d.storySteps.length === 6 &&
+       Array.isArray(ztna3d.cameraPresets) && ztna3d.cameraPresets.length === 5 &&
+       Array.isArray(ztna3d.inspectorWidgets) && ztna3d.inspectorWidgets.length === 1 &&
+       ztna3d.simulator && Array.isArray(ztna3d.simulator.states) && ztna3d.simulator.states.length === 3,
+  'ZTNA_3D counts mismatch (expected 5 zones, 9 nodes, 11 conns, 11 flows, 6 steps, 5 presets, 1 matrix, 3 sim states)');
 
 var secops3d = window.SP.SECOPS_3D || {};
 assert(secops3d.meta && secops3d.meta.id === 'secops-fusion' && secops3d.meta.stageViewBox === '0 0 1580 980' &&
@@ -2245,8 +2273,8 @@ assert(window.SP.Network3D.getActiveModelId() === 'secops-fusion',
   'Network3D.setModel(secops-fusion) must switch getActiveModelId() to "secops-fusion"');
 
 var secopsModelBtns = net3dViewEl.querySelectorAll('.sp-net3d-model-btn');
-assert(secopsModelBtns.length === 2,
-  'SecOps model switcher expected 2 .sp-net3d-model-btn buttons, got ' + secopsModelBtns.length);
+assert(secopsModelBtns.length === 3,
+  'SecOps model switcher expected 3 .sp-net3d-model-btn buttons, got ' + secopsModelBtns.length);
 var secopsModelAttrBtns = net3dViewEl.querySelectorAll('[data-net3d-model="secops-fusion"]');
 assert(secopsModelAttrBtns.length === 1 &&
        secopsModelAttrBtns[0].classList.contains('is-active') &&
@@ -2965,8 +2993,32 @@ var nextBtnsAfterPick = net3dViewEl.querySelectorAll('[data-net3d-action]');
 var nextBtnAfterPick = nextBtnsAfterPick.filter(function (b) { return b.getAttribute('data-net3d-action') === 'next-model'; })[0];
 assert(!!nextBtnAfterPick, 'Missing next-model button after switching to secops-fusion');
 nextBtnAfterPick.dispatchEvent({ type: 'click' });
+assert(uEngine.getActiveModelId() === 'ztna-identity',
+  'Clicking next-model from secops-fusion did not advance to ztna-identity');
+var nextBtnsAfterZtna = net3dViewEl.querySelectorAll('[data-net3d-action]');
+var nextBtnAfterZtna = nextBtnsAfterZtna.filter(function (b) { return b.getAttribute('data-net3d-action') === 'next-model'; })[0];
+nextBtnAfterZtna.dispatchEvent({ type: 'click' });
 assert(uEngine.getActiveModelId() === 'network',
-  'Clicking next-model from secops-fusion did not cycle back to network');
+  'Clicking next-model from ztna-identity did not cycle back to network');
+
+// Model 3 (ztna-identity) deep-link, 3-state simulator & External User flow assertions
+uEngine.applyRouteParams({ tab: 'network3d', model: 'ztna-identity', sim: 'ad-onprem' });
+var ztnaInsp = net3dViewEl.querySelector('.sp-net3d-inspector');
+assert(uEngine.getActiveModelId() === 'ztna-identity' &&
+       uEngine.getSimulatorState() === 'ad-onprem' &&
+       net3dViewEl.querySelectorAll('.sp-net3d-workspace')[0].classList.contains('is-sim-blue') &&
+       net3dViewEl.querySelectorAll('.sp-iso-zone').length === 5 &&
+       net3dViewEl.querySelectorAll('.sp-iso-node').length === 9 &&
+       net3dViewEl.querySelectorAll('.sp-iso-conn').length === 11 &&
+       ztnaInsp && ztnaInsp.innerHTML.indexOf('Microsoft Entra ID') !== -1 &&
+       ztnaInsp.innerHTML.indexOf('Active Directory tại chỗ') !== -1 &&
+       ztnaInsp.innerHTML.toLowerCase().indexOf('itdr') === -1,
+  'Model 3 ztna-identity ad-onprem deep-link or inspector assertions failed');
+uEngine.setSimulatorState('health-red');
+assert(uEngine.getSimulatorState() === 'health-red' &&
+       net3dViewEl.querySelectorAll('.sp-net3d-workspace')[0].classList.contains('is-sim-red') &&
+       ztnaInsp.innerHTML.indexOf('Thu hồi Đường hầm ZTNA Tức thì') !== -1,
+  'Model 3 health-red simulator state failed');
 
 uEngine.applyRouteParams({ tab: 'network3d', model: 'secops-fusion', sim: 'red' });
 assert(uEngine.getActiveModelId() === 'secops-fusion' &&
@@ -3007,13 +3059,13 @@ assert(zBendPts.length === 4 && zBendPts[1][1] === zBendPts[2][1],
 assert(Math.abs(sh1Pts[0][1] - sh2Pts[0][1]) >= 20,
   'Auto-Port Router must assign distinct non-overlapping port slots on shared right port');
 
-// 2. Register synthetic 3rd model 'test-autolayout' (0 hardcoded svgPos/svgRect/svgPoints)
+// 2. Register synthetic 4th model 'test-autolayout' (0 hardcoded svgPos/svgRect/svgPoints)
 var testAutoModel = {
   id: 'test-autolayout',
-  order: 3,
+  order: 4,
   group: 'secops-future',
   groupLabel: 'Kiến trúc Mở rộng XDR / MDR',
-  badge: 'Mô hình 3',
+  badge: 'Mô hình 4',
   label: 'Test Auto-Layout XDR',
   shortLabel: 'AutoLayout XDR',
   description: 'Mô hình kiểm thử Grid + Auto-Fit Zone + Auto-Port Router',
@@ -3218,7 +3270,7 @@ var testAutoModel = {
 };
 
 uRegistry.register(testAutoModel);
-assert(uRegistry.getAll().length === 3, 'Registering test-autolayout expected 3 models in registry');
+assert(uRegistry.getAll().length === 4, 'Registering test-autolayout expected 4 models in registry');
 
 var autoResolved = lintTopologyGeometry('test-autolayout', testAutoModel.topology, {
   expectParity: false,
@@ -3272,7 +3324,7 @@ assert(window.SP.Drawer.isOpen() &&
 window.SP.Drawer.close();
 
 assert(uRegistry.unregister('test-autolayout') === true &&
-       uRegistry.getAll().length === 2 &&
+       uRegistry.getAll().length === 3 &&
        uRegistry.getById('test-autolayout') === null,
   'ModelRegistry.unregister(test-autolayout) failed clean removal');
 uEngine.setModel('network');
