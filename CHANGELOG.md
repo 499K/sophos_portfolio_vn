@@ -11,6 +11,9 @@ Tệp phân phối độc lập chạy Offline: `dist/Sophos-Portfolio-VN-Offlin
 ### Tính năng mới (Added)
 - **Tự động deploy GitHub Pages khi push tag `v*` (`.github/workflows/deploy-pages.yml`)**: Bổ sung workflow tối giản trên `ubuntu-latest` xuất bản trực tiếp `index.html` và `src/` lên GitHub Pages (`https://499k.github.io/sophos_portfolio_vn/`) khi push tag `v*` hoặc kích hoạt thủ công (`workflow_dispatch`).
 
+### Thay đổi & Cải tiến (Changed)
+- **Rút gọn và chuẩn hóa `README.md` theo chuẩn GitHub cho Sophos Team**: Tối giản bố cục hướng dẫn sử dụng nhanh (Online/Offline, bảng 4 phân hệ, phím tắt thuyết trình) và thu gọn phần kỹ thuật/CI-CD vào mục mở rộng `<details>`.
+
 ---
 
 ## [2.3.0] - 2026-11-23
