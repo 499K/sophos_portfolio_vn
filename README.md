@@ -19,7 +19,8 @@
 
 ### Cách C: Triển khai Web tĩnh chuẩn HTML5 / HTTP/2 (Static Hosting)
 Dự án sử dụng kiến trúc HTML5 thuần không phụ thuộc runtime server (`index.html` tích hợp `<link rel="preload">` hỗ trợ HTTP/2 multiplexing cho `base.css` và `app.js`):
-- **Cloudflare Pages / Vercel / Netlify / GitHub Pages**: Trỏ thư mục gốc chứa `index.html` và `src/` lên bất kỳ dịch vụ static hosting nào; HTTPS + HTTP/2 được kích hoạt tự động.
+- **GitHub Pages tự động qua Tag (`v*`)**: Workflow `.github/workflows/deploy-pages.yml` tự động xuất bản `index.html` và `src/` lên `https://499k.github.io/sophos_portfolio_vn/` mỗi khi push tag `v*` (hoặc chạy tay qua `workflow_dispatch`).
+- **Cloudflare Pages / Vercel / Netlify**: Trỏ thư mục gốc chứa `index.html` và `src/` lên bất kỳ dịch vụ static hosting nào; HTTPS + HTTP/2 được kích hoạt tự động.
 - **Nginx (`http2`) nội bộ**: Cấu hình `listen 443 ssl http2;` trỏ `root` vào thư mục dự án, bật `gzip`/`brotli` cho `.html`, `.css`, `.js`.
 
 ---
