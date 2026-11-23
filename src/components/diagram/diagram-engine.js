@@ -23,6 +23,7 @@ window.SP = window.SP || {};
     inspectorEl: null,
     hudZoomEl: null,
     playBtnEl: null,
+    wideBtnEl: null,
     scenarioMenuEl: null,
     scenarioTriggerEl: null,
     scenarioPickerEl: null,
@@ -58,6 +59,7 @@ window.SP = window.SP || {};
     connectionsVisible: true,
     trafficVisible: true,
     isFlowPaused: false,
+    isInspectorCollapsed: false,
     activeStoryStep: 'all',
     selectedNodeId: null,
     hoveredNodeId: null,
@@ -851,6 +853,33 @@ window.SP = window.SP || {};
     }
   }
 
+  function syncInspectorCollapseUi() {
+    var collapsed = Boolean(runtime.isInspectorCollapsed);
+    if (runtime.workspaceEl) {
+      setClass(runtime.workspaceEl, 'is-inspector-collapsed', collapsed);
+    }
+    if (runtime.wideBtnEl) {
+      setClass(runtime.wideBtnEl, 'is-active', collapsed);
+      runtime.wideBtnEl.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
+      runtime.wideBtnEl.textContent = collapsed ? '◧ Hiện mô tả' : '⤢ Toàn bề ngang';
+    }
+    syncZoomHudLabel();
+  }
+
+  function setInspectorCollapsed(collapsed) {
+    runtime.isInspectorCollapsed = Boolean(collapsed);
+    if (!runtime.mounted) return;
+    syncInspectorCollapseUi();
+  }
+
+  function toggleInspector() {
+    setInspectorCollapsed(!runtime.isInspectorCollapsed);
+  }
+
+  function isInspectorCollapsed() {
+    return Boolean(runtime.isInspectorCollapsed);
+  }
+
   function syncToggleButtonsUi() {
     var layerId;
     for (layerId in runtime.layerBtnsById) {
@@ -916,6 +945,9 @@ window.SP = window.SP || {};
         },
         onSetSimState: function (nextState) {
           setSimulatorState(nextState);
+        },
+        onToggleInspector: function () {
+          toggleInspector();
         }
       }
     };
@@ -1267,9 +1299,10 @@ window.SP = window.SP || {};
     var simWorkspaceCls = (runtime.simulator && activeSimObj)
       ? (' is-sim-' + escapeHtml(simTone) + ' is-hb-' + escapeHtml(simId))
       : '';
+    var collapsedCls = runtime.isInspectorCollapsed ? ' is-inspector-collapsed' : '';
 
     return (
-      '<div class="sp-net3d-workspace is-model-' + escapeHtml(activeModelId) + simWorkspaceCls + '">' +
+      '<div class="sp-net3d-workspace is-model-' + escapeHtml(activeModelId) + simWorkspaceCls + collapsedCls + '">' +
       '<section class="sp-net3d-stage-card" aria-label="' + escapeHtml(svgAriaLabel) + '">' +
       '<div class="sp-net3d-model-bar" role="group" aria-label="Chuyển đổi mô hình triển khai">' +
       '<div class="sp-net3d-model-switcher">' +
@@ -1298,6 +1331,9 @@ window.SP = window.SP || {};
       '<button type="button" class="sp-net3d-action-btn sp-net3d-zoom-btn" data-net3d-action="zoom-in" title="Phóng to" aria-label="Phóng to">+</button>' +
       '</div>' +
       '<button type="button" class="sp-net3d-reset-btn" data-net3d-action="reset-view">↺ Reset View</button>' +
+      '<button type="button" class="sp-net3d-action-btn sp-net3d-wide-btn' + (runtime.isInspectorCollapsed ? ' is-active' : '') + '" data-net3d-action="toggle-inspector" aria-pressed="' + (runtime.isInspectorCollapsed ? 'true' : 'false') + '" title="Ẩn/hiện bảng mô tả để mở rộng sơ đồ hết bề ngang">' +
+      (runtime.isInspectorCollapsed ? '◧ Hiện mô tả' : '⤢ Toàn bề ngang') +
+      '</button>' +
       '</div>' +
       '</div>' +
       '<div class="sp-net3d-hud-strip" aria-label="Bối cảnh và kịch bản luồng mạng">' +
@@ -2338,6 +2374,11 @@ window.SP = window.SP || {};
         aBtn.addEventListener('click', function () {
           copyDemoLink();
         });
+      } else if (action === 'toggle-inspector') {
+        runtime.wideBtnEl = aBtn;
+        aBtn.addEventListener('click', function () {
+          toggleInspector();
+        });
       }
     }
 
@@ -2700,6 +2741,7 @@ window.SP = window.SP || {};
     runtime.inspectorEl = null;
     runtime.hudZoomEl = null;
     runtime.playBtnEl = null;
+    runtime.wideBtnEl = null;
     runtime.scenarioMenuEl = null;
     runtime.scenarioTriggerEl = null;
     runtime.scenarioPickerEl = null;
@@ -2733,6 +2775,7 @@ window.SP = window.SP || {};
     runtime.mounted = false;
     runtime.containerEl = null;
     runtime.isFlowPaused = false;
+    runtime.isInspectorCollapsed = false;
     runtime.activeSimState = null;
     runtime.activeStoryStep = 'all';
     runtime.flowClockSec = 0;
@@ -2796,6 +2839,7 @@ window.SP = window.SP || {};
     syncPresetButtonsUi();
     syncStoryButtonsUi();
     syncPlayButtonUi();
+    syncInspectorCollapseUi();
     syncSceneVisualStates();
     updateFlowPacketPositions();
     startLoop();
@@ -2941,7 +2985,10 @@ window.SP = window.SP || {};
     applyRouteParams: applyRouteParams,
     getRouteParams: getRouteParams,
     copyDemoLink: copyDemoLink,
-    resetView: resetView
+    resetView: resetView,
+    toggleInspector: toggleInspector,
+    setInspectorCollapsed: setInspectorCollapsed,
+    isInspectorCollapsed: isInspectorCollapsed
   };
 
   SP.Network3D = SP.DiagramEngine;

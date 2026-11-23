@@ -313,11 +313,20 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
     base_css = (ROOT_DIR / "src/styles/base.css").read_text(encoding="utf-8")
     catalog_css = (ROOT_DIR / "src/styles/catalog.css").read_text(encoding="utf-8")
     wheel_css = (ROOT_DIR / "src/styles/wheel.css").read_text(encoding="utf-8")
+    network3d_css = (ROOT_DIR / "src/styles/network3d.css").read_text(encoding="utf-8")
 
     if "overflow-x: clip;" not in base_css:
         failures.append("src/styles/base.css: html, body must use overflow-x: clip; (not overflow-x: hidden) for sticky")
     if ".sp-btn:disabled" not in base_css:
         failures.append("src/styles/base.css: missing .sp-btn:disabled styling")
+    if not re.search(
+        r'\.sp-view-container\.is-wheel-view,\s*\.sp-view-container\.is-network3d-view\s*\{[^}]*max-width:\s*100%;',
+        base_css,
+        flags=re.DOTALL,
+    ):
+        failures.append("src/styles/base.css: .sp-view-container.is-network3d-view must allow full width (max-width: 100%;)")
+    if ".sp-net3d-workspace.is-inspector-collapsed" not in network3d_css:
+        failures.append("src/styles/network3d.css: missing .sp-net3d-workspace.is-inspector-collapsed styling")
     if "border-bottom: none;" in wheel_css:
         failures.append("src/styles/wheel.css: found border-bottom: none; (must not clip Inspector Section 05 border)")
     if not re.search(r'@media\s*\(\s*max-width:\s*1240px\s*\)\s*\{\s*\.sp-inspector-pane\s*\{', wheel_css):
@@ -2076,10 +2085,11 @@ assert(net3dZoneEls.length === 12 && net3dNodeEls.length === 17 &&
 var net3dInspector = net3dViewEl.querySelector('.sp-net3d-inspector');
 var net3dOverviewHtml = (net3dInspector && net3dInspector.innerHTML) || '';
 assert(net3dOverviewHtml.indexOf('KIẾN TRÚC SOPHOS FUSION') !== -1 &&
+       net3dOverviewHtml.indexOf('sp-net3d-overview-bullets') !== -1 &&
        net3dOverviewHtml.indexOf('3 Điểm Cốt Lõi Khi Trình Bày') !== -1 &&
        net3dOverviewHtml.indexOf('Tóm tắt 4 Tầng Bảo vệ Hạ tầng Mạng') !== -1 &&
        net3dOverviewHtml.indexOf('Biên mạng &amp; DMZ') !== -1,
-  'Network3D Overview inspector missing expected Sophos Fusion overview content or rendered 4-tier matrix');
+  'Network3D Overview inspector missing expected Sophos Fusion overview content, bullet summary, or rendered 4-tier matrix');
 assert(net3dHtml.indexOf('Mô hình Triển khai 3D') === -1 &&
        net3dHtml.indexOf('Mô hình 3D') === -1 &&
        net3dOverviewHtml.indexOf('Mô hình Triển khai 3D') === -1 &&
@@ -2329,10 +2339,11 @@ assert(!!secopsInspector &&
        secopsInspector.querySelectorAll('[data-heartbeat-sim]').length === 3 &&
        net3dViewEl.innerHTML.indexOf('Sophos Fusion') !== -1 &&
        (net3dViewEl.innerHTML.indexOf('Endpoint/EDR · Firewall · SD-WAN') !== -1) &&
+       secopsInspector.innerHTML.indexOf('sp-net3d-overview-bullets') !== -1 &&
        secopsInspector.innerHTML.indexOf('Sophos Fusion') !== -1 &&
        secopsInspector.innerHTML.indexOf('Branch Office (Không có Server)') !== -1 &&
        hasVietnamese(secopsInspector.innerHTML),
-  'SecOps initial inspector must render 0 .sp-net3d-story-card, .sp-net3d-hb-card.is-hb-green, .sp-net3d-matrix-card, Sophos Fusion, and Branch Office (Không có Server)');
+  'SecOps initial inspector must render 0 .sp-net3d-story-card, .sp-net3d-hb-card.is-hb-green, .sp-net3d-matrix-card, .sp-net3d-overview-bullets, Sophos Fusion, and Branch Office (Không có Server)');
 assert(net3dViewEl.innerHTML.indexOf('Mô hình Triển khai 3D') === -1 &&
        net3dViewEl.innerHTML.indexOf('Mô hình 3D') === -1 &&
        secopsInspector.innerHTML.indexOf('Mô hình Triển khai 3D') === -1 &&
@@ -2538,6 +2549,46 @@ assert(restoredNetBtn && restoredNetBtn.classList.contains('is-active') &&
 var restoredInspector = net3dViewEl.querySelector('.sp-net3d-inspector');
 assert(restoredInspector && restoredInspector.innerHTML.indexOf('KIẾN TRÚC SOPHOS FUSION') !== -1,
   'Round-trip setModel(network) did not restore Network Overview inspector');
+
+// Full-width diagram toggle (.is-inspector-collapsed) check
+var wideActionBtns = net3dViewEl.querySelectorAll('[data-net3d-action]');
+var wideToggleBtn = wideActionBtns.filter(function (b) { return b.getAttribute('data-net3d-action') === 'toggle-inspector'; })[0];
+assert(!!wideToggleBtn &&
+       !restoredWsEl.classList.contains('is-inspector-collapsed') &&
+       window.SP.DiagramEngine.isInspectorCollapsed() === false,
+  'Initial diagram workspace must render toggle-inspector button in expanded state');
+wideToggleBtn.dispatchEvent({ type: 'click' });
+assert(restoredWsEl.classList.contains('is-inspector-collapsed') &&
+       window.SP.DiagramEngine.isInspectorCollapsed() === true &&
+       wideToggleBtn.getAttribute('aria-pressed') === 'true',
+  'Clicking [data-net3d-action="toggle-inspector"] did not collapse inspector');
+wideToggleBtn.dispatchEvent({ type: 'click' });
+assert(!restoredWsEl.classList.contains('is-inspector-collapsed') &&
+       window.SP.DiagramEngine.isInspectorCollapsed() === false &&
+       wideToggleBtn.getAttribute('aria-pressed') === 'false',
+  'Clicking [data-net3d-action="toggle-inspector"] a second time did not restore inspector');
+var inspCollapseBtn = restoredInspector.querySelectorAll('[data-net3d-action]').filter(function (b) {
+  return b.getAttribute('data-net3d-action') === 'toggle-inspector';
+})[0];
+assert(!!inspCollapseBtn, 'Overview inspector header missing [data-net3d-action="toggle-inspector"] collapse button');
+inspCollapseBtn.dispatchEvent({ type: 'click' });
+assert(restoredWsEl.classList.contains('is-inspector-collapsed') &&
+       window.SP.DiagramEngine.isInspectorCollapsed() === true &&
+       wideToggleBtn.getAttribute('aria-pressed') === 'true',
+  'Clicking overview inspector collapse button did not collapse inspector');
+wideToggleBtn.dispatchEvent({ type: 'click' });
+assert(!restoredWsEl.classList.contains('is-inspector-collapsed') &&
+       window.SP.DiagramEngine.isInspectorCollapsed() === false,
+  'Restoring inspector from topbar after header collapse failed');
+
+// Selected node talking-points bullet check
+window.SP.Network3D.selectNode('firewall');
+var fwInspHtml = (restoredInspector && restoredInspector.innerHTML) || '';
+assert(fwInspHtml.indexOf('sp-net3d-talking-points') !== -1 &&
+       fwInspHtml.indexOf('Tóm tắt trình bày') !== -1 &&
+       fwInspHtml.indexOf('Điểm nổi bật') !== -1,
+  'Selected node inspector missing bullet-first talking points or highlights section');
+window.SP.Network3D.clearSelection();
 
 // ---------------------------------------------------------------------------
 // Universal Multi-Model Linter (iterates over SP.ModelRegistry.getAll())

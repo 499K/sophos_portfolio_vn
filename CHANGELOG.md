@@ -6,6 +6,17 @@ Tệp phân phối độc lập chạy Offline: `dist/Sophos-Portfolio-VN-Offlin
 
 ---
 
+## [Unreleased]
+
+### Tính năng mới (Added)
+- **Mở rộng sơ đồ hết bề ngang & Nút ẩn/hiện bảng mô tả**: Gỡ giới hạn `1560px` trên khung xem sơ đồ (`max-width: 100%` trong `src/styles/base.css`) và bổ sung nút **`⤢ Toàn bề ngang`** / **`◧ Hiện mô tả`** (cùng nút **`⇥ Ẩn`** ở đầu bảng tổng quan) để ẩn/hiện panel bên phải chỉ bằng 1 chạm khi trình chiếu.
+
+### Thay đổi & Cải tiến (Changed)
+- **Mô tả mô hình dạng gạch đầu dòng phục vụ trình chiếu & thuyết minh**: Rút gọn văn bản dài trong `01-network-infra.js`, `02-sync-ep-edr-fw.js` và `SP.DiagramInspector` thành bố cục gạch đầu dòng súc tích (`summaryBullets`, `Tóm tắt trình bày`, `Điểm nổi bật`, ma trận & mô phỏng Heartbeat™ ngắn gọn).
+- **Cố định chiều cao Flexbox cho khung sơ đồ (`.sp-net3d-stage-card`)**: Chuyển `.sp-net3d-stage` sang co giãn `flex: 1 1 0%` bên trong khung chuẩn `100vh`, đảm bảo thanh chú giải và hàng công tắc lớp phía dưới luôn hiển thị trọn vẹn không bị thụt khỏi mép dưới màn hình.
+
+---
+
 ## [2.1.0] - 2026-11-20
 
 *(Bản hiện tại — phát triển tiếp sau tag `v2.0-modular-engine`)*

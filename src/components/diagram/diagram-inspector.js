@@ -4,9 +4,9 @@ window.SP = window.SP || {};
   'use strict';
 
   var DEFAULT_QUICK_STEPS = [
-    'Triển khai ở đâu: Sophos Firewall đặt tại biên mạng (Inline) tách vùng DMZ (Web Server & Email Server); Sophos Firewall (Internal) phân đoạn Đông–Tây giữa Core Switch và Server Zone; Core Switch kết nối Access Switch, Wireless AP và vùng IoT/OT & Legacy; Sophos NDR gắn thụ động qua cổng SPAN/Port Mirror.',
-    'Kết nối thế nào: Lưu lượng Internet ↔ LAN/Wi-Fi, vùng DMZ (Web Server được bảo vệ bởi WAF, Email Server được bảo vệ bởi Email Protection trên Sophos Firewall), lưu lượng vào Server Zone qua Sophos Firewall (Internal) và vùng IoT/OT & Legacy đi qua tuyến chính, trong khi bản sao lưu lượng (Read-Only) được nhân bản về Sophos NDR qua SPAN Core Switch với độ trễ bằng 0 để giám sát thiết bị không cài agent.',
-    'Bảo vệ & giám sát vùng nào: Firewall biên và Internal Firewall bảo vệ biên và phân đoạn Đông–Tây; Sophos NDR giám sát lưu lượng nội bộ (East-West), thiết bị không cài agent (IoT/OT) và lưu lượng mã hóa.'
+    'Vị trí đặt: Firewall biên lọc WAN/DMZ; Internal FW chắn trước Data Center; NDR gắn SPAN cạnh Core Switch.',
+    'Luồng kết nối: Chi nhánh chạy SD-WAN, từ xa dùng VPN/ZTNA; Core Switch nhân bản SPAN 1 chiều sang NDR.',
+    'Phạm vi bảo vệ: Firewall & ISFW chặn chủ động Bắc–Nam / Đông–Tây; NDR soi thụ động IoT/OT & Legacy.'
   ];
 
   var DEFAULT_PHASE2_LAYERS = [
@@ -129,6 +129,23 @@ window.SP = window.SP || {};
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function formatLeadLabelHtml(item) {
+    if (item && typeof item === 'object') {
+      var lbl = item.label || item.title || '';
+      var txt = item.text || item.value || item.summary || '';
+      if (lbl && txt) {
+        return '<strong>' + escapeHtml(lbl) + ':</strong> ' + escapeHtml(txt);
+      }
+      return escapeHtml(lbl || txt);
+    }
+    var raw = String(item == null ? '' : item);
+    var colonIdx = raw.indexOf(': ');
+    if (colonIdx > 0 && colonIdx <= 36) {
+      return '<strong>' + escapeHtml(raw.slice(0, colonIdx)) + ':</strong> ' + escapeHtml(raw.slice(colonIdx + 2));
+    }
+    return escapeHtml(raw);
   }
 
   function renderIconSafe(iconKey, size) {
@@ -578,12 +595,24 @@ window.SP = window.SP || {};
 
     var simHtml = ctx.simulator ? buildSimulatorCardHtml(ctx.simulator, ctx.activeSimState) : '';
     var widgetsHtml = buildInspectorWidgetsHtml(topology);
+    var summaryBullets = Array.isArray(meta.summaryBullets) ? meta.summaryBullets : [];
+    var summaryBulletsHtml = summaryBullets.length
+      ? '<ul class="sp-net3d-overview-bullets">' +
+        summaryBullets.map(function (b) {
+          return '<li>' + formatLeadLabelHtml(b) + '</li>';
+        }).join('') +
+        '</ul>'
+      : '';
 
     return (
       '<div class="sp-net3d-inspector-header">' +
+      '<div class="sp-net3d-inspector-header-top">' +
       '<span class="sp-net3d-eyebrow">' + escapeHtml(eyebrow) + '</span>' +
+      '<button type="button" class="sp-net3d-collapse-btn" data-net3d-action="toggle-inspector" title="Ẩn bảng mô tả để mở rộng sơ đồ hết bề ngang">⇥ Ẩn</button>' +
+      '</div>' +
       '<h2 class="sp-net3d-inspector-title">' + escapeHtml(title) + '</h2>' +
-      '<p class="sp-net3d-inspector-subtitle">' + escapeHtml(subtitle) + '</p>' +
+      (subtitle ? '<p class="sp-net3d-inspector-subtitle">' + escapeHtml(subtitle) + '</p>' : '') +
+      summaryBulletsHtml +
       '</div>' +
       '<div class="sp-net3d-inspector-body">' +
       simHtml +
@@ -595,7 +624,7 @@ window.SP = window.SP || {};
         return (
           '<li class="sp-net3d-step-item">' +
           '<span class="sp-net3d-step-num">' + (idx + 1) + '</span>' +
-          '<span>' + escapeHtml(step) + '</span>' +
+          '<span>' + formatLeadLabelHtml(step) + '</span>' +
           '</li>'
         );
       }).join('') +
@@ -751,9 +780,20 @@ window.SP = window.SP || {};
     var highlightsHtml = highlights.length
       ? '<ul class="sp-net3d-highlights">' +
         highlights.map(function (item) {
-          return '<li>' + escapeHtml(item) + '</li>';
+          return '<li>' + formatLeadLabelHtml(item) + '</li>';
         }).join('') +
         '</ul>'
+      : '';
+
+    var talkingPoints = [];
+    if (node.deploymentLocation) {
+      talkingPoints.push('<li><strong>Vị trí:</strong> ' + escapeHtml(node.deploymentLocation) + '</li>');
+    }
+    if (node.role) {
+      talkingPoints.push('<li><strong>Vai trò:</strong> ' + escapeHtml(node.role) + '</li>');
+    }
+    var talkingPointsHtml = talkingPoints.length
+      ? '<ul class="sp-net3d-talking-points">' + talkingPoints.join('') + '</ul>'
       : '';
 
     var footerHtml = '';
@@ -806,16 +846,10 @@ window.SP = window.SP || {};
       '</div>' +
       '</div>' +
       '<div class="sp-net3d-inspector-body">' +
-      (node.deploymentLocation
+      ((talkingPointsHtml || node.protectsOrMonitors)
         ? '<section class="sp-net3d-section">' +
-          '<h3 class="sp-net3d-section-title">Vị trí triển khai</h3>' +
-          '<p class="sp-net3d-detail-text">' + escapeHtml(node.deploymentLocation) + '</p>' +
-          '</section>'
-        : '') +
-      ((node.role || node.protectsOrMonitors)
-        ? '<section class="sp-net3d-section">' +
-          '<h3 class="sp-net3d-section-title">Vai trò &amp; Vùng bảo vệ / giám sát</h3>' +
-          (node.role ? '<p class="sp-net3d-detail-text">' + escapeHtml(node.role) + '</p>' : '') +
+          '<h3 class="sp-net3d-section-title">Tóm tắt trình bày</h3>' +
+          talkingPointsHtml +
           (node.protectsOrMonitors
             ? '<div class="sp-net3d-callout ' + calloutCls + '">' +
               (isNdr ? '<span class="sp-net3d-callout-tag">PASSIVE SPAN · READ-ONLY</span><br>' : '') +
@@ -829,11 +863,10 @@ window.SP = window.SP || {};
       '<h3 class="sp-net3d-section-title">Thành phần kết nối</h3>' +
       connHtml +
       '</section>' +
-      ((node.shortDescription || highlightsHtml)
+      ((highlightsHtml || node.shortDescription)
         ? '<section class="sp-net3d-section">' +
-          '<h3 class="sp-net3d-section-title">Mô tả chi tiết</h3>' +
-          (node.shortDescription ? '<p class="sp-net3d-detail-text">' + escapeHtml(node.shortDescription) + '</p>' : '') +
-          highlightsHtml +
+          '<h3 class="sp-net3d-section-title">Điểm nổi bật</h3>' +
+          (highlightsHtml || ('<p class="sp-net3d-detail-text">' + escapeHtml(node.shortDescription) + '</p>')) +
           '</section>'
         : '') +
       bundleHtml +
@@ -876,11 +909,14 @@ window.SP = window.SP || {};
       });
     }
 
-    var clearBtns = inspectorEl.querySelectorAll('[data-net3d-action]');
-    for (var j = 0; j < clearBtns.length; j++) {
-      clearBtns[j].addEventListener('click', function () {
-        if (this.getAttribute('data-net3d-action') === 'clear-selection' && typeof callbacks.onClearSelection === 'function') {
+    var actionBtns = inspectorEl.querySelectorAll('[data-net3d-action]');
+    for (var j = 0; j < actionBtns.length; j++) {
+      actionBtns[j].addEventListener('click', function () {
+        var act = this.getAttribute('data-net3d-action');
+        if (act === 'clear-selection' && typeof callbacks.onClearSelection === 'function') {
           callbacks.onClearSelection();
+        } else if (act === 'toggle-inspector' && typeof callbacks.onToggleInspector === 'function') {
+          callbacks.onToggleInspector();
         }
       });
     }

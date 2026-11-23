@@ -331,15 +331,15 @@ a {
 
 .sp-view-container.is-wheel-view,
 .sp-view-container.is-network3d-view {
-  max-width: 1560px;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 16px 22px 28px;
+  padding: 10px 16px 12px;
 }
 
 .sp-view-container.is-padded-view {
-  max-width: 1440px;
+  max-width: 1760px;
   margin: 0 auto;
-  padding: 24px 28px 56px;
+  padding: 22px 24px 48px;
 }
 
 /* ---------- Presentation Fullscreen Mode ---------- */
@@ -355,7 +355,7 @@ body.sp-presentation-mode .sp-header {
 body.sp-presentation-mode .sp-view-container.is-wheel-view,
 body.sp-presentation-mode .sp-view-container.is-network3d-view {
   max-width: 100%;
-  padding: 12px 18px 20px;
+  padding: 10px 14px 12px;
 }
 
 body.sp-presentation-mode .sp-view-container.is-padded-view {
@@ -579,9 +579,9 @@ body.sp-presentation-mode .sp-btn-pres-exit {
 }
 
 @media (min-width: 1181px) and (max-width: 1620px) {
-  .sp-shell .sp-net3d-inspector {
+  body:not(.sp-presentation-mode) .sp-shell .sp-net3d-inspector {
     top: 122px;
-    max-height: calc(100vh - 138px);
+    max-height: calc(100vh - 142px);
   }
 }
 
@@ -4115,14 +4115,22 @@ body.sp-studio-open {
 
 .sp-net3d-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1.68fr) minmax(350px, 405px);
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 370px);
+  gap: 16px;
   align-items: start;
   width: 100%;
 }
 
+.sp-net3d-workspace.is-inspector-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sp-net3d-workspace.is-inspector-collapsed .sp-net3d-inspector {
+  display: none;
+}
+
 body.sp-presentation-mode .sp-net3d-workspace {
-  padding-top: 56px;
+  padding-top: 52px;
 }
 
 /* ---------- Left 2.5D Isometric Vector Stage Card ---------- */
@@ -4132,11 +4140,18 @@ body.sp-presentation-mode .sp-net3d-workspace {
   flex-direction: column;
   width: 100%;
   min-width: 0;
+  height: calc(100vh - 94px);
+  min-height: 480px;
   background: #FAF8F2;
   border: 1px solid #DDD6C7;
   border-radius: 16px;
   box-shadow: 0 4px 20px rgba(31, 30, 27, 0.06);
   overflow: visible;
+}
+
+body.sp-presentation-mode .sp-net3d-stage-card {
+  height: calc(100vh - 78px);
+  min-height: 480px;
 }
 
 /* Model Switcher Bar */
@@ -4146,8 +4161,9 @@ body.sp-presentation-mode .sp-net3d-workspace {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 14px;
-  padding: 9px 16px;
+  flex-shrink: 0;
+  gap: 6px 10px;
+  padding: 7px 14px;
   background: linear-gradient(180deg, #F5F1E6 0%, #FAF8F2 100%);
   border-bottom: 1px solid #E6E1D6;
   border-radius: 15px 15px 0 0;
@@ -4246,8 +4262,9 @@ body.sp-presentation-mode .sp-net3d-workspace {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 14px;
-  padding: 11px 16px;
+  flex-shrink: 0;
+  gap: 8px 10px;
+  padding: 8px 14px;
   background: #FAF9F5;
   border-bottom: 1px solid #E6E1D6;
 }
@@ -4330,6 +4347,18 @@ body.sp-presentation-mode .sp-net3d-workspace {
   color: #005BC8;
 }
 
+.sp-net3d-action-btn.is-active {
+  background: #005BC8;
+  border-color: #005BC8;
+  color: #FFFFFF;
+}
+
+.sp-net3d-action-btn.is-active:hover {
+  background: #0046A0;
+  border-color: #0046A0;
+  color: #FFFFFF;
+}
+
 .sp-net3d-action-btn.is-paused {
   background: #FEF3C7;
   border-color: #D97706;
@@ -4371,15 +4400,13 @@ body.sp-presentation-mode .sp-net3d-workspace {
 .sp-net3d-stage {
   position: relative;
   width: 100%;
-  height: clamp(430px, calc(100vh - 350px), 620px);
+  flex: 1 1 0%;
+  min-height: 260px;
+  height: auto;
   background: #F7F5EE;
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
-}
-
-body.sp-presentation-mode .sp-net3d-stage {
-  height: clamp(480px, calc(100vh - 280px), 700px);
 }
 
 .sp-net3d-svg {
@@ -4689,8 +4716,9 @@ body.sp-presentation-mode .sp-net3d-stage {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 14px;
-  padding: 7px 14px;
+  flex-shrink: 0;
+  gap: 6px 12px;
+  padding: 6px 14px;
   border-radius: 0;
   background: #FAF9F5;
   border: none;
@@ -4829,6 +4857,7 @@ body.sp-presentation-mode .sp-net3d-stage {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
   gap: 8px 14px;
   padding: 7px 14px;
   background: #F7F5EE;
@@ -4921,8 +4950,9 @@ body.sp-presentation-mode .sp-net3d-stage {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 14px;
-  padding: 11px 16px;
+  flex-shrink: 0;
+  gap: 8px 12px;
+  padding: 8px 14px;
   background: #FAF9F5;
   border-top: 1px solid #E6E1D6;
   border-radius: 0 0 15px 15px;
@@ -5023,8 +5053,8 @@ body.sp-presentation-mode .sp-net3d-stage {
 
 .sp-net3d-inspector {
   position: sticky;
-  top: 84px;
-  max-height: calc(100vh - 102px);
+  top: 78px;
+  max-height: calc(100vh - 94px);
   overflow-y: auto;
   background: #FFFFFF;
   border: 1px solid #E2E8F0;
@@ -5034,14 +5064,51 @@ body.sp-presentation-mode .sp-net3d-stage {
 }
 
 body.sp-presentation-mode .sp-net3d-inspector {
-  top: 72px;
-  max-height: calc(100vh - 90px);
+  top: 64px;
+  max-height: calc(100vh - 78px);
 }
 
 .sp-net3d-inspector-header {
-  padding: 18px 20px 14px;
+  padding: 14px 16px 12px;
   border-bottom: 1px solid #E2E8F0;
   background: #F8FAFC;
+}
+
+.sp-net3d-inspector-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.sp-net3d-inspector-header-top .sp-net3d-eyebrow {
+  margin-bottom: 0;
+}
+
+.sp-net3d-collapse-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.sp-net3d-collapse-btn:hover {
+  background: #EFF6FF;
+  border-color: #93C5FD;
+  color: #005BC8;
 }
 
 .sp-net3d-eyebrow {
@@ -5061,17 +5128,54 @@ body.sp-presentation-mode .sp-net3d-inspector {
 
 .sp-net3d-inspector-title {
   margin: 0;
-  font-size: 18px;
+  font-size: 16.5px;
   font-weight: 700;
   color: #0A1633;
-  line-height: 1.28;
+  line-height: 1.25;
 }
 
 .sp-net3d-inspector-subtitle {
-  margin: 6px 0 0;
-  font-size: 12.5px;
-  color: #64748B;
-  line-height: 1.45;
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.4;
+}
+
+.sp-net3d-overview-bullets,
+.sp-net3d-talking-points {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4.5px;
+}
+
+.sp-net3d-overview-bullets li,
+.sp-net3d-talking-points li {
+  position: relative;
+  padding-left: 13px;
+  font-size: 12px;
+  line-height: 1.42;
+  color: #334155;
+}
+
+.sp-net3d-overview-bullets li::before,
+.sp-net3d-talking-points li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #005BC8;
+}
+
+.sp-net3d-overview-bullets strong,
+.sp-net3d-talking-points strong {
+  color: #0A1633;
+  font-weight: 700;
 }
 
 .sp-net3d-selected-top {
@@ -5171,10 +5275,10 @@ body.sp-presentation-mode .sp-net3d-inspector {
 }
 
 .sp-net3d-inspector-body {
-  padding: 16px 20px 20px;
+  padding: 14px 16px 16px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .sp-net3d-section-title {
@@ -5198,14 +5302,19 @@ body.sp-presentation-mode .sp-net3d-inspector {
 .sp-net3d-step-item {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
-  padding: 9px 11px;
+  gap: 8px;
+  padding: 7px 10px;
   border-radius: 10px;
   background: #F8FAFC;
   border: 1px solid #E2E8F0;
-  font-size: 12.5px;
-  line-height: 1.45;
+  font-size: 12px;
+  line-height: 1.4;
   color: #334155;
+}
+
+.sp-net3d-step-item strong {
+  color: #0A1633;
+  font-weight: 700;
 }
 
 .sp-net3d-step-num {
@@ -5236,7 +5345,7 @@ body.sp-presentation-mode .sp-net3d-inspector {
   justify-content: space-between;
   gap: 10px;
   width: 100%;
-  padding: 9px 11px;
+  padding: 7px 10px;
   border-radius: 10px;
   border: 1px solid #E2E8F0;
   background: #F8FAFC;
@@ -5372,10 +5481,10 @@ body.sp-presentation-mode .sp-net3d-inspector {
 
 .sp-net3d-callout {
   margin-top: 8px;
-  padding: 10px 12px;
+  padding: 8px 10px;
   border-radius: 10px;
-  font-size: 12.5px;
-  line-height: 1.48;
+  font-size: 12px;
+  line-height: 1.42;
 }
 
 .sp-net3d-callout--blue {
@@ -5415,7 +5524,7 @@ body.sp-presentation-mode .sp-net3d-inspector {
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  padding: 9px 11px;
+  padding: 7px 10px;
   border-radius: 10px;
   border: 1px solid #E2E8F0;
   background: #F8FAFC;
@@ -5468,14 +5577,19 @@ body.sp-presentation-mode .sp-net3d-inspector {
 }
 
 .sp-net3d-highlights {
-  margin: 8px 0 0;
-  padding: 0 0 0 18px;
+  margin: 0;
+  padding: 0 0 0 16px;
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: #334155;
-  line-height: 1.45;
+  line-height: 1.42;
+}
+
+.sp-net3d-highlights strong {
+  color: #0A1633;
+  font-weight: 700;
 }
 
 .sp-net3d-footer {
@@ -6061,6 +6175,16 @@ body.sp-presentation-mode .sp-net3d-inspector {
   width: 24%;
 }
 
+.sp-net3d-matrix-table thead th:nth-child(2),
+.sp-net3d-matrix-table tbody td:nth-child(2) {
+  width: 28%;
+}
+
+.sp-net3d-matrix-table thead th:nth-child(3),
+.sp-net3d-matrix-table tbody td:nth-child(3) {
+  width: 48%;
+}
+
 .sp-net3d-matrix-table tbody th {
   background: #FAF8F2;
   color: #1F1E1B;
@@ -6204,16 +6328,24 @@ body.sp-presentation-mode .sp-net3d-hb-sim {
   padding: 2.5px 5px;
 }
 
-body.sp-presentation-mode .sp-net3d-stage {
-  height: clamp(460px, calc(100vh - 320px), 680px);
-}
-
 /* ---------- Responsive Breakpoints ---------- */
 
-@media (max-width: 1240px) {
-  .sp-net3d-inspector {
+@media (min-width: 1181px) and (max-width: 1620px) {
+  body:not(.sp-presentation-mode) .sp-net3d-stage-card {
+    height: calc(100vh - 142px);
+    min-height: 460px;
+  }
+
+  body:not(.sp-presentation-mode) .sp-net3d-inspector {
     top: 122px;
-    max-height: calc(100vh - 138px);
+    max-height: calc(100vh - 142px);
+  }
+}
+
+@media (max-width: 1240px) {
+  body:not(.sp-presentation-mode) .sp-net3d-inspector {
+    top: 122px;
+    max-height: calc(100vh - 142px);
   }
 }
 
@@ -6221,6 +6353,16 @@ body.sp-presentation-mode .sp-net3d-stage {
   .sp-net3d-workspace {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
+  }
+
+  .sp-net3d-stage-card {
+    height: auto;
+    min-height: 0;
+  }
+
+  .sp-net3d-stage {
+    flex: none;
+    height: clamp(420px, 58vh, 620px);
   }
 
   .sp-net3d-inspector {
@@ -8931,7 +9073,13 @@ window.SP = window.SP || {};
       quickListTitle: 'Thành phần Mạng & Bảo mật Phase 1',
       phase2Title: 'Lộ trình mở rộng Phase 2+ (Kiến trúc mô-đun)',
       subtitle:
-        'Sơ đồ kiến trúc mạng doanh nghiệp tương tác trên Sophos Fusion: kết nối đa chi nhánh qua Xstream SD-WAN, truy cập từ xa qua Remote VPN & Zero Trust ZTNA (Sophos Workspace Protection), bảo vệ biên mạng & vùng DMZ (WAF cho Web Server, Email Protection cho Email Server) bằng Sophos Firewall, phân đoạn Đông–Tây bảo vệ Data Center bằng Sophos Firewall (Internal), phân đoạn LAN/Wi-Fi qua Switch & AP6, cùng giám sát thụ động qua SPAN của Sophos NDR bao phủ Server Zone và vùng IoT/OT & Legacy (thiết bị không cài được Agent).',
+        'Kiến trúc mạng doanh nghiệp 4 tầng quản trị tập trung trên Sophos Fusion.',
+      summaryBullets: [
+        'Biên mạng & DMZ: Sophos Firewall (Inline) lọc WAN, WAF & Email MTA.',
+        'Chi nhánh & Từ xa: Xstream SD-WAN (Dual-ISP), Remote VPN & Zero Trust ZTNA.',
+        'Data Center: Internal Firewall (ISFW) phân đoạn Đông–Tây, chặn lây lan ngang.',
+        'LAN, Wi-Fi & IoT/OT: Switch, AP6 và Sophos NDR soi thụ động qua SPAN (0 độ trễ).'
+      ],
       quickComponentOrder: [
         'firewall',
         'internal-firewall',
@@ -8948,9 +9096,9 @@ window.SP = window.SP || {};
         'wireless-ap'
       ],
       quickSteps: [
-        'Triển khai ở đâu: Sophos Firewall đặt trực tiếp (inline) tại biên mạng (kết nối SD-WAN, Remote VPN / ZTNA, cô lập DMZ) và Sophos Firewall (Internal) đặt inline giữa Core Switch và Server Zone để phân đoạn Đông–Tây cho Data Center; Core Switch, Access Switch và Wireless AP6 phân phối hạ tầng nội bộ xuống Office LAN, Wireless và vùng IoT/OT & Legacy; Sophos NDR đặt cạnh Core Switch ở chế độ thụ động qua SPAN.',
-        'Kết nối thế nào: Chi nhánh 1 & 2 kết nối đa đường truyền qua Xstream SD-WAN về trụ sở; người dùng từ xa đi qua Remote VPN hoặc vi-đường hầm Sophos ZTNA; lưu lượng từ Core Switch vào Server Zone (Data Center) đi qua đường trunk inline được kiểm tra bởi Sophos Firewall (Internal); đồng thời toàn bộ lưu lượng nội bộ qua Core Switch được sao chép một chiều (SPAN / Port Mirror) sang Sophos NDR với độ trễ bằng 0.',
-        'Bảo vệ & giám sát gì: Sophos Firewall tại biên kiểm soát luồng Bắc–Nam, SD-WAN, WAF và Email Protection; Sophos Firewall (Internal) thực thi vi-phân đoạn Đông–Tây, IPS/App Control, FastPath tốc độ cao và Security Heartbeat™ ngăn mã độc/ransomware từ LAN/Wi-Fi/VPN/IoT lan vào Data Center App & DB; Sophos NDR giám sát thụ động qua SPAN toàn bộ lưu lượng nội bộ, phiên mã hóa TLS và thiết bị không cài được Agent (IoT/OT & Legacy).'
+        'Vị trí đặt: Firewall biên lọc WAN/DMZ; Internal FW chắn trước Data Center; NDR gắn SPAN cạnh Core Switch.',
+        'Luồng kết nối: Chi nhánh chạy SD-WAN, từ xa dùng VPN/ZTNA; Core Switch nhân bản SPAN 1 chiều sang NDR.',
+        'Phạm vi bảo vệ: Firewall & ISFW chặn chủ động Bắc–Nam / Đông–Tây; NDR soi thụ động IoT/OT & Legacy.'
       ],
       trafficLegend: {
         normalLabel: 'Lưu lượng mạng chính (Inline / ISFW / SD-WAN / VPN / ZTNA / LAN / Wi-Fi)',
@@ -9076,35 +9224,35 @@ window.SP = window.SP || {};
       {
         type: 'comparison-matrix',
         title: 'Tóm tắt 4 Tầng Bảo vệ Hạ tầng Mạng',
-        subtitle: 'Phân vai bảo vệ chủ động (Inline) và giám sát thụ động (SPAN) xuyên suốt kiến trúc',
-        columns: ['Tầng kiến trúc', 'Giải pháp Sophos', 'Vai trò & Giá trị cốt lõi'],
+        subtitle: 'Bảo vệ chủ động (Inline) kết hợp giám sát thụ động (SPAN)',
+        columns: ['Tầng', 'Giải pháp', 'Giá trị chính'],
         rows: [
           {
             cells: [
               'Biên mạng & DMZ',
-              'Sophos Firewall (XGS Inline)',
-              'Lọc TLS 1.3 / IPS, bảo vệ Web Server (WAF) & Email Server (MTA) tách biệt khỏi mạng lõi.'
+              'Firewall (XGS)',
+              'Lọc TLS 1.3/IPS; WAF cho Web & MTA cho Email.'
             ]
           },
           {
             cells: [
-              'Đa chi nhánh & Remote',
-              'Xstream SD-WAN · VPN · ZTNA',
-              'Kết nối Dual-ISP theo SLA cho Chi nhánh 1 & 2; truy cập ứng dụng Zero Trust theo danh tính & sức khỏe thiết bị.'
+              'Chi nhánh & Remote',
+              'SD-WAN · VPN · ZTNA',
+              'Dual-ISP theo SLA; truy cập Zero Trust theo thiết bị.'
             ]
           },
           {
             cells: [
-              'Phân đoạn Data Center',
-              'Sophos Firewall (Internal / ISFW)',
-              'Vi-phân đoạn Đông–Tây tốc độ cao (FastPath) trước Server Zone, chặn lây lan ngang vào App & DB.'
+              'Data Center',
+              'Internal FW (ISFW)',
+              'Phân đoạn Đông–Tây (FastPath), chặn lây lan ngang.'
             ]
           },
           {
             cells: [
-              'LAN, Wi-Fi & IoT/OT',
-              'Switch · AP6 · Sophos NDR (SPAN)',
-              'Tách VLAN/SSID tại lớp truy cập; NDR soi thụ động qua SPAN (0 độ trễ) cho cả IoT/OT & Legacy không cài Agent.'
+              'LAN · Wi-Fi · IoT',
+              'Switch · AP6 · NDR',
+              'Tách VLAN/SSID; NDR soi SPAN (0 độ trễ, không Agent).'
             ]
           }
         ]
@@ -9324,33 +9472,33 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-wan'],
         deviceType: 'Kết nối Internet, Cloud & Chi nhánh (External WAN)',
         deploymentLocation:
-          'Vùng mạng công cộng bên ngoài biên doanh nghiệp (kết nối các đường truyền ISP, ứng dụng SaaS, Public Cloud và lưu lượng truy cập từ xa).',
+          'Vùng WAN công cộng bên ngoài biên doanh nghiệp (ISP, SaaS, Public Cloud).',
         role:
-          'Nguồn phát sinh lưu lượng truy cập vào/ra doanh nghiệp (North–South) và là bề mặt tiếp xúc đầu tiên với các nguy cơ quét cổng, khai thác từ xa, phishing hay kết nối C2.',
+          'Điểm giao lưu lượng Bắc–Nam và bề mặt tiếp xúc đầu tiên với quét cổng, khai thác, C2.',
         protectsOrMonitors:
-          'Toàn bộ lưu lượng từ vùng Internet / Cloud trước khi chạm vào hạ tầng nội bộ đều phải đi qua kiểm tra định tuyến và chính sách bảo vệ của Sophos Firewall tại biên mạng.',
+          'Mọi lưu lượng WAN đi vào nội bộ đều phải qua chính sách lọc của Sophos Firewall tại biên.',
         connectedComponents: [
           {
             nodeId: 'firewall',
             linkType: 'WAN Link (Inline)',
             direction: 'Hai chiều (North–South)',
             description:
-              'Đường truyền WAN trực tiếp đi qua Sophos Firewall để lọc IPS, TLS inspection, web/DNS filtering và VPN/SD-WAN.'
+              'Đường truyền WAN đi thẳng qua Firewall để lọc IPS, TLS 1.3 và Web/DNS.'
           },
           {
             nodeId: 'sdwan-branches',
             linkType: 'Xstream SD-WAN (Dual-ISP)',
             direction: 'Hai chiều Site-to-Site',
             description:
-              'Kết nối đa đường truyền WAN từ Chi nhánh 1 & 2 qua Internet/MPLS về trụ sở chính.'
+              'Kết nối đa đường truyền WAN từ Chi nhánh 1 & 2 về trụ sở chính.'
           }
         ],
         shortDescription:
-          'Đại diện cho hạ tầng Internet, dịch vụ đám mây và kết nối liên chi nhánh bên ngoài vòng kiểm soát nội bộ, yêu cầu kiểm soát chặt chẽ tại điểm giao biên mạng.',
+          'Hạ tầng Internet, Cloud và kết nối liên chi nhánh bên ngoài biên bảo mật.',
         highlights: [
-          'Cung cấp kết nối đa đường truyền WAN cho truy cập SaaS, Web và kết nối VPN / SD-WAN chi nhánh.',
-          'Là điểm xuất phát của các mối đe dọa từ bên ngoài cũng như đích đến của kênh điều khiển C2 và rò rỉ dữ liệu.',
-          'Sẵn sàng mở rộng ở Phase 2 cho Sophos Email và ZTNA / Workspace Protection bảo vệ truy cập từ xa.'
+          'Kênh kết nối WAN: Đưa lưu lượng SaaS, Web, VPN và SD-WAN qua điểm kiểm soát biên.',
+          'Bề mặt đe dọa ngoài: Nguồn quét lỗ hổng, phishing và kênh điều khiển C2.',
+          'Mở rộng Phase 2: Sẵn sàng bổ sung Sophos Email và ZTNA / Workspace Protection.'
         ],
         extensionSlots: ['ztna', 'email-security']
       },
@@ -9375,42 +9523,42 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-sdwan', 'zone-wan', 'zone-edge', 'zone-core'],
         relatedNodeIds: ['internet-cloud', 'firewall', 'core-switch'],
         relatedConnectionIds: ['conn-wan-fw', 'conn-fw-core'],
-        deviceType: 'Hệ thống Chi nhánh Đa điểm Kết nối Xstream SD-WAN (Branch 1 & Branch 2)',
+        deviceType: 'Chi nhánh Đa điểm Kết nối Xstream SD-WAN (Branch 1 & 2)',
         deploymentLocation:
-          'Vùng SD-WAN Branches (Multi-Site) tại Chi nhánh 1 & Chi nhánh 2 (văn phòng đại diện, nhà máy, cửa hàng), kết nối qua hai đường truyền WAN độc lập (Dual-ISP / Fiber + 4G/5G hoặc MPLS) về Sophos Firewall tại trụ sở chính.',
+          'Chi nhánh 1 & 2 chạy Dual-ISP (Fiber + 4G/5G hoặc MPLS) nối về Firewall trụ sở.',
         role:
-          'Duy trì kết nối liên chi nhánh ổn định, tự động đo lường độ trễ, jitter và packet-loss theo SLA để điều hướng ứng dụng quan trọng (ERP, VoIP, Video) qua đường truyền tối ưu nhất và thiết lập đường hầm mã hóa RED / IPsec Site-to-Site về HQ.',
+          'Đo độ trễ/packet-loss theo SLA để điều hướng ERP, VoIP qua đường truyền tối ưu nhất.',
         protectsOrMonitors:
-          'Điều phối tập trung (Zero-Touch SD-WAN Orchestration) trên nền tảng Sophos Fusion, áp dụng chung chính sách bảo mật biên của Sophos Firewall cho cả Chi nhánh 1 & 2 mà không cần nhân sự IT cấu hình thủ công tại từng điểm.',
+          'Điều phối tập trung (Zero-Touch SD-WAN) trên Sophos Fusion với chính sách đồng bộ từ HQ.',
         connectedComponents: [
           {
             nodeId: 'internet-cloud',
             linkType: 'Xstream SD-WAN (Dual-ISP)',
             direction: 'Hai chiều Site-to-Site',
             description:
-              'Kết nối đồng thời trên nhiều đường truyền Internet/MPLS với cơ chế tự động chuyển đổi dự phòng (SLA Failover) khi một đường truyền suy giảm chất lượng.'
+              'Chạy đồng thời nhiều đường WAN, tự động failover theo SLA khi suy giảm chất lượng.'
           },
           {
             nodeId: 'firewall',
             linkType: 'RED / IPsec Tunnel → HQ Firewall',
             direction: 'Hai chiều (Branch ↔ HQ)',
             description:
-              'Thiết lập đường hầm mã hóa Site-to-Site qua lớp mạng WAN và thực thi lọc IPS, Web/DNS và Security Heartbeat đồng bộ tại Sophos Firewall trụ sở.'
+              'Đường hầm mã hóa Site-to-Site áp dụng IPS, Web/DNS và Heartbeat tại Firewall HQ.'
           },
           {
             nodeId: 'core-switch',
             linkType: 'Routing tới Tài nguyên Trụ sở',
             direction: 'Hai chiều (qua HQ Firewall)',
             description:
-              'Lưu lượng chi nhánh sau khi giải mã và kiểm tra tại Firewall được định tuyến tới Server Zone và Core Switch trụ sở.'
+              'Lưu lượng chi nhánh sau kiểm tra được định tuyến tới Server Zone trụ sở.'
           }
         ],
         shortDescription:
-          'Mô hình SD-WAN đa chi nhánh (Chi nhánh 1 & 2) giúp doanh nghiệp thay thế dần đường truyền MPLS đắt đỏ bằng Dual-ISP chủ động, vận hành đồng bộ qua Xstream SD-WAN Orchestration trên Sophos Fusion.',
+          'Kết nối đa chi nhánh Dual-ISP bằng Xstream SD-WAN đồng bộ trên Sophos Fusion.',
         highlights: [
-          'Zero-Touch SD-WAN Orchestration trên Sophos Fusion: triển khai nhanh Chi nhánh 1 & 2 theo mô hình Hub-and-Spoke hoặc Full-Mesh chỉ với vài thao tác chọn cấu hình.',
-          'Định tuyến thông minh theo SLA đa đường truyền (Dual-ISP / MPLS / LTE): tự động chuyển luồng thoại, ERP và dữ liệu sang đường dự phòng khi mất gói hoặc trễ cao.',
-          'Kết hợp đường hầm RED (Layer 2/3) và IPsec VPN hiệu năng cao trên kiến trúc Xstream, đảm bảo toàn bộ lưu lượng liên chi nhánh được kiểm tra bảo mật đồng nhất.'
+          'Zero-Touch Orchestration: Triển khai nhanh Branch 1 & 2 qua Sophos Fusion.',
+          'Định tuyến SLA thông minh: Tự chuyển luồng ERP, thoại khi một đường ISP gián đoạn.',
+          'Bảo mật đường hầm RED/IPsec: Kiểm tra gói tin đồng nhất tại Firewall trụ sở.'
         ],
         extensionSlots: ['xdr-mdr', 'siem']
       },
@@ -9435,69 +9583,68 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-edge', 'zone-dmz', 'zone-sdwan', 'zone-hybrid', 'zone-core', 'zone-dc-fw', 'zone-dc', 'zone-office', 'zone-wireless', 'zone-iot'],
         deviceType: 'Tường lửa Thế hệ mới NGFW (XGS Series / Virtual / Cloud)',
         deploymentLocation:
-          'Đặt trực tiếp trên đường truyền chính (Inline Gateway) tại vùng Network Edge, chắn giữa Internet / Cloud, các chi nhánh SD-WAN, truy cập Remote VPN / ZTNA, vùng DMZ Zone (Web Server & Email Server) và Core Switch của toàn doanh nghiệp.',
+          'Chốt chặn inline tại Network Edge giữa WAN, SD-WAN, VPN/ZTNA, DMZ và Core Switch.',
         role:
-          'Kiểm soát và lọc toàn bộ lưu lượng Bắc–Nam (North–South) cùng lưu lượng công khai vào DMZ Zone; điều phối Xstream SD-WAN đa đường truyền cho các chi nhánh (Branch 1 & 2), tiếp nhận kết nối Remote VPN (Sophos Connect IPsec/SSL) và phối hợp định tuyến truy cập ứng dụng qua ZTNA; thực thi giải mã TLS 1.3 tốc độ cao (Xstream Flow Processor), IPS, Webserver Protection (WAF / Reverse Proxy) cho Web Server, Email Protection (SMTP/MTA) cho Email Server, Zero-Day Protection và tự động chặn IP/domain độc hại qua Active Threat Response.',
+          'Lọc Bắc–Nam (TLS 1.3, IPS, Zero-Day), chạy WAF/MTA cho DMZ và làm Hub SD-WAN/VPN/ZTNA.',
         protectsOrMonitors:
-          'Bảo vệ toàn diện biên mạng, kết nối liên chi nhánh SD-WAN & Remote VPN có kiểm soát, cô lập an toàn vùng DMZ Zone (Web Server qua WAF & Email Server qua Email Protection) và điều phối chính sách liên phân mạng cho Core Network, Server Zone, Office LAN và Wireless Zone; đồng bộ phản ứng với Sophos Switch và Sophos NDR.',
+          'Bảo vệ biên mạng, cô lập DMZ và điều phối Active Threat Response toàn hệ thống.',
         connectedComponents: [
           {
             nodeId: 'internet-cloud',
             linkType: 'WAN Link (Inline)',
             direction: 'Hai chiều (North–South)',
             description:
-              'Tiếp nhận và kiểm tra toàn bộ gói tin ra/vào đường truyền Internet, VPN và SD-WAN.'
+              'Kiểm tra toàn bộ gói tin ra/vào Internet, VPN và SD-WAN.'
           },
           {
             nodeId: 'core-switch',
             linkType: 'Inline Security Trunk',
             direction: 'Hai chiều (North–South)',
             description:
-              'Định tuyến lưu lượng sạch sau kiểm tra xuống Core Switch và áp dụng chính sách giữa các VLAN.'
+              'Chuyển lưu lượng sạch xuống Core Switch và phân tách chính sách VLAN.'
           },
           {
             nodeId: 'dmz-web-server',
             linkType: 'DMZ WAF / Reverse Proxy',
             direction: 'Hai chiều (HTTPS Inspection → DMZ)',
             description:
-              'Bảo vệ máy chủ Web/Portal/API công khai trong DMZ bằng Webserver Protection (WAF), chặn SQLi, XSS và OWASP Top 10.'
+              'Bảo vệ Web/API trong DMZ bằng WAF, chặn SQLi, XSS và OWASP Top 10.'
           },
           {
             nodeId: 'dmz-email-server',
             linkType: 'DMZ Email Protection (MTA)',
             direction: 'Hai chiều (SMTP/TLS Relay → DMZ)',
             description:
-              'Lọc thư rác, phishing và mã độc qua module Email Protection trước khi chuyển tiếp vào Email Server trong DMZ.'
+              'Lọc spam, phishing và mã độc trước khi chuyển tiếp vào Email Server.'
           },
           {
             nodeId: 'sdwan-branches',
             linkType: 'Xstream SD-WAN Orchestration',
             direction: 'Hai chiều Site-to-Site (Branch 1 & 2)',
             description:
-              'Điều phối đường hầm RED / IPsec và định tuyến theo SLA đa đường truyền giữa Chi nhánh 1 & 2 với trụ sở chính trên Sophos Fusion.'
+              'Điều phối đường hầm RED/IPsec và định tuyến SLA cho Chi nhánh 1 & 2.'
           },
           {
             nodeId: 'remote-vpn',
             linkType: 'Sophos Connect (IPsec / SSL VPN)',
             direction: 'Hai chiều (Remote Client → HQ)',
             description:
-              'Tiếp nhận đường hầm Remote Access VPN có xác thực MFA, áp dụng chính sách tường lửa và giới hạn ACL trước khi vào mạng nội bộ.'
+              'Tiếp nhận Remote VPN có xác thực MFA và kiểm soát ACL theo người dùng.'
           },
           {
             nodeId: 'ztna-access',
             linkType: 'Zero Trust App Micro-Tunnel (ZTNA)',
             direction: 'Theo ứng dụng (Identity + Device Health)',
             description:
-              'Phối hợp với Sophos Workspace Protection để cung cấp kết nối ứng dụng không mở cổng WAN trực tiếp và không cấp quyền LAN phẳng.'
+              'Kết nối cấp ứng dụng không mở cổng WAN trực tiếp.'
           }
         ],
         shortDescription:
-          'Sophos Firewall (kiến trúc Xstream Dual-Processor) đóng vai trò chốt chặn biên mạng chủ lực, điều phối Xstream SD-WAN đa chi nhánh & Remote VPN, cô lập vùng DMZ với Webserver Protection (WAF) & Email Protection (MTA), quản trị tập trung trên Sophos Fusion và tự động cô lập thiết bị rủi ro theo tín hiệu Security Heartbeat™.',
+          'Chốt chặn biên XGS Dual-Processor lọc DPI/TLS 1.3, bảo vệ DMZ và điều phối SD-WAN/VPN.',
         highlights: [
-          'Kiểm tra gói tin sâu (DPI) và giải mã HTTPS / TLS 1.3 tốc độ cao mà không gây nghẽn băng thông biên.',
-          'Điều phối Xstream SD-WAN (Zero-Touch trên Sophos Fusion) cho Chi nhánh 1 & 2 với chuyển đổi dự phòng theo SLA đa ISP và hỗ trợ Remote Access VPN (Sophos Connect IPsec/SSL + MFA).',
-          'Cô lập DMZ Zone và bảo vệ dịch vụ công khai: Webserver Protection (WAF / Reverse Proxy) cho Web Server và Email Protection (SMTP/MTA) lọc spam, phishing, mã độc cho Email Server.',
-          'Tích hợp IPS, Web/DNS Filtering, Zero-Day Protection và phối hợp Active Threat Response với Sophos NDR / Workspace Protection / XDR / MDR.'
+          'Xstream Flow Processor: Giải mã TLS 1.3 & DPI tốc độ cao không nghẽn băng thông.',
+          'Hợp nhất SD-WAN & VPN: Điều phối Chi nhánh 1 & 2 và Sophos Connect IPsec/SSL + MFA.',
+          'Bảo vệ DMZ & Active Defense: Tích hợp WAF, Email MTA và Security Heartbeat™.'
         ],
         extensionSlots: ['xdr-mdr', 'siem']
       },
@@ -9522,35 +9669,35 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-hybrid', 'zone-edge', 'zone-core', 'zone-dc', 'zone-office'],
         relatedNodeIds: ['firewall', 'core-switch'],
         relatedConnectionIds: ['conn-fw-core'],
-        deviceType: 'Kết nối Remote Access VPN cho Nhân sự Di động & Quản trị Hệ thống (Sophos Connect)',
+        deviceType: 'Kết nối Remote Access VPN (Sophos Connect)',
         deploymentLocation:
-          'Vùng Hybrid & Remote Access — thiết bị laptop của nhân sự làm việc từ xa hoặc đội ngũ IT sử dụng ứng dụng Sophos Connect client kết nối đường hầm mã hóa IPsec / SSL VPN trực tiếp về Sophos Firewall tại trụ sở.',
+          'Laptop nhân sự di động & IT quản trị kết nối IPsec/SSL VPN về Sophos Firewall.',
         role:
-          'Cung cấp kênh truy cập mạng từ xa truyền thống khi cần cấp quyền tầng mạng (L3 network access) cho tác vụ quản trị hệ thống, phần mềm client-server cũ hoặc thiết bị sử dụng giao thức phi-web.',
+          'Cấp quyền truy cập tầng mạng (L3) cho tác vụ quản trị và phần mềm phi-web.',
         protectsOrMonitors:
-          'Kết nối kết thúc (terminate) trực tiếp tại Sophos Firewall kèm xác thực đa yếu tố (MFA / RADIUS / Entra ID), kiểm soát ACL theo từng dải IP/VLAN đích và kết hợp giám sát lưu lượng nội bộ qua Core Switch & Sophos NDR.',
+          'Kết thúc tại Firewall kèm xác thực MFA, giới hạn ACL theo IP/VLAN và giám sát qua NDR.',
         connectedComponents: [
           {
             nodeId: 'firewall',
             linkType: 'IPsec / SSL VPN Tunnel',
             direction: 'Hai chiều (Remote Client → HQ)',
             description:
-              'Sophos Connect thiết lập đường hầm IPsec (IKEv2) hoặc SSL VPN có MFA vào Sophos Firewall tại biên mạng để kiểm tra chính sách tường lửa và IPS.'
+              'Đường hầm IPsec/SSL có MFA vào Firewall để lọc chính sách và IPS.'
           },
           {
             nodeId: 'core-switch',
             linkType: 'Truy cập VLAN Nội bộ có Kiểm soát',
             direction: 'Hai chiều (qua HQ Firewall)',
             description:
-              'Lưu lượng VPN sau khi xác thực được định tuyến qua Core Switch tới dải máy chủ hoặc tài nguyên được phép theo ACL.'
+              'Định tuyến lưu lượng VPN hợp lệ qua Core Switch theo ACL quy định.'
           }
         ],
         shortDescription:
-          'Remote Access VPN (Sophos Connect) đáp ứng nhu cầu kết nối tầng mạng linh hoạt với chi phí tối ưu trên Sophos Firewall, đồng thời làm bước đệm chuyển dịch dần sang kiến trúc Zero Trust (Sophos ZTNA) cho ứng dụng doanh nghiệp.',
+          'Remote Access VPN (Sophos Connect) linh hoạt cho quản trị và bước đệm lên ZTNA.',
         highlights: [
-          'Sophos Connect client miễn phí bản quyền trên Windows/macOS, hỗ trợ triển khai hồ sơ tự động (auto-provisioning) và xác thực MFA tích hợp sẵn.',
-          'Hỗ trợ đồng thời IPsec (IKEv2 hiệu năng cao) và SSL VPN (vượt qua mạng Wi-Fi công cộng/NAT hạn chế cổng) kết thúc trực tiếp trên Sophos Firewall.',
-          'Kiểm soát phân quyền truy cập theo nhóm người dùng (AD / Entra ID) và khuyến nghị nâng cấp sang Sophos ZTNA cho các ứng dụng cần cách ly bề mặt cổng WAN.'
+          'Sophos Connect miễn phí: Tự cấp hồ sơ kết nối kèm MFA tích hợp trên Windows/macOS.',
+          'Hỗ trợ IPsec & SSL VPN: Vượt NAT linh hoạt qua Wi-Fi công cộng.',
+          'Phân quyền theo nhóm: Tích hợp AD/Entra ID và sẵn sàng nâng cấp lên Sophos ZTNA.'
         ],
         extensionSlots: ['endpoint-security', 'ztna']
       },
@@ -9576,42 +9723,42 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-hybrid', 'zone-dmz', 'zone-dc-fw', 'zone-dc'],
         relatedNodeIds: ['firewall', 'dmz-web-server', 'internal-firewall', 'server-zone'],
         relatedConnectionIds: ['conn-fw-web', 'conn-fw-core', 'conn-core-isfw', 'conn-isfw-server'],
-        deviceType: 'Truy cập Ứng dụng Không Tin cậy Mặc định (Sophos Workspace Protection · ZTNA)',
+        deviceType: 'Truy cập Ứng dụng Zero Trust (Sophos Workspace Protection · ZTNA)',
         deploymentLocation:
-          'Vùng Hybrid & Remote Access — phục vụ nhân sự Hybrid, quản trị viên và nhà thầu/BYOD truy cập ứng dụng Web, SSH, RDP nội bộ thông qua Sophos ZTNA kết hợp Sophos Protected Browser và DNS Protection trên nền tảng Sophos Fusion.',
+          'Nhân sự Hybrid, IT và nhà thầu/BYOD dùng ZTNA + Protected Browser trên Sophos Fusion.',
         role:
-          'Thay thế Remote VPN truyền thống bằng nguyên tắc không tin cậy mặc định, xác minh liên tục: chỉ cấp vi-đường hầm (micro-tunnel) tới đúng từng ứng dụng được phép sau khi kiểm tra cả danh tính người dùng (IdP + MFA) lẫn trạng thái sức khỏe thiết bị (Device Health).',
+          'Thay thế VPN bằng vi-đường hầm cấp ứng dụng (Web, SSH, RDP) theo danh tính & sức khỏe máy.',
         protectsOrMonitors:
-          'Ẩn hoàn toàn cổng dịch vụ trên Internet (không cần mở port WAN trên Firewall), ngăn người dùng từ xa hoặc thiết bị nhiễm mã độc di chuyển ngang vào toàn bộ dải LAN như VPN cũ; đồng thời bảo vệ phiên làm việc trình duyệt qua Sophos Protected Browser (chống sao chép, chụp màn hình, tải tệp trái phép) và lọc tên miền độc hại với DNS Protection.',
+          'Ẩn hoàn toàn port WAN, chặn di chuyển ngang và bảo vệ phiên trình duyệt trước rò rỉ dữ liệu.',
         connectedComponents: [
           {
             nodeId: 'firewall',
             linkType: 'Zero Trust App Micro-Tunnel (ZTNA)',
             direction: 'Theo từng Ứng dụng (Out-bound Broker)',
             description:
-              'Không mở cổng lắng nghe trực tiếp trên WAN; kết nối được xác thực danh tính và sức khỏe thiết bị trước khi chuyển tiếp an toàn qua hạ tầng biên về ứng dụng đích.'
+              'Xác thực danh tính và Device Health trước khi mở truy cập, không lộ port WAN.'
           },
           {
             nodeId: 'dmz-web-server',
             linkType: 'Truy cập Ứng dụng Web / Portal (App-Level)',
             direction: 'Chỉ cấp quyền đúng Ứng dụng Web',
             description:
-              'Nhân viên và nhà thầu truy cập ứng dụng Web nội bộ hoặc DMZ Portal qua Sophos Protected Browser kèm chính sách kiểm soát tải xuống và đóng watermark.'
+              'Truy cập Web/Portal qua Protected Browser kèm kiểm soát tải file & watermark.'
           },
           {
             nodeId: 'server-zone',
             linkType: 'Truy cập ERP / SSH / RDP không mở LAN',
             direction: 'Micro-Segmentation tới Server Zone',
             description:
-              'Cấp quyền chính xác tới từng máy chủ ERP, CRM, SSH/RDP trong Server Zone dựa trên Device Health — tự động cắt quyền ngay lập tức nếu thiết bị chuyển trạng thái Đỏ.'
+              'Chỉ cấp quyền đúng máy chủ ERP/SSH/RDP, tự cắt ngay nếu thiết bị báo Đỏ.'
           }
         ],
         shortDescription:
-          'Thuộc bộ giải pháp Sophos Workspace Protection (SASE gọn nhẹ gồm Sophos ZTNA, Sophos Protected Browser, DNS Protection và Email Monitoring System), giúp bảo vệ truy cập ứng dụng doanh nghiệp từ bất kỳ đâu mà không cấp quyền truy cập phẳng vào mạng LAN.',
+          'Bộ Sophos Workspace Protection (ZTNA, Protected Browser, DNS Protection) cho truy cập từ xa.',
         highlights: [
-          'Xác thực Danh tính + Sức khỏe Thiết bị (Identity + Device Health): tích hợp Entra ID/Okta và đồng bộ tín hiệu Sophos Endpoint để từ chối truy cập ngay khi thiết bị rủi ro.',
-          'Truy cập cấp Ứng dụng (App-Level) thay vì mở toàn bộ dải mạng LAN như VPN cũ: không lộ IP/port trên Internet, loại bỏ nguy cơ lây lan ngang qua đường hầm VPN.',
-          'Kết hợp Sophos Protected Browser (công nghệ Island) và DNS Protection for Endpoints trong gói Sophos Workspace Protection: bảo vệ nhà thầu/BYOD, ngăn rò rỉ dữ liệu trình duyệt và lọc DNS over HTTPS mọi lúc mọi nơi.'
+          'Identity + Device Health: Tích hợp Entra ID/Okta và cắt quyền ngay khi máy rủi ro.',
+          'Truy cập cấp Ứng dụng: Không cấp LAN phẳng như VPN, ẩn IP/port khỏi Internet.',
+          'Sophos Protected Browser & DNS: Bảo vệ BYOD/nhà thầu và lọc DNS over HTTPS mọi nơi.'
         ],
         extensionSlots: ['endpoint-security', 'ztna']
       },
@@ -9634,28 +9781,28 @@ window.SP = window.SP || {};
         labelOffset: [0, 0.25, 1.95],
         blockColor: '#BAE6FD',
         coverageZoneIds: ['zone-dmz'],
-        deviceType: 'Máy chủ Web / Portal / API Công khai trong Vùng DMZ',
+        deviceType: 'Máy chủ Web / Portal / API Công khai trong DMZ',
         deploymentLocation:
-          'Phân vùng DMZ Zone tách biệt hoàn toàn với mạng nội bộ, kết nối trực tiếp vào cổng DMZ của Sophos Firewall để phục vụ truy cập từ Internet.',
+          'Phân vùng DMZ cô lập hoàn toàn với mạng lõi, nối trực tiếp cổng DMZ của Sophos Firewall.',
         role:
-          'Cung cấp website doanh nghiệp, cổng khách hàng (Portal) và ứng dụng API công khai. Toàn bộ phiên HTTPS từ Internet đều đi qua lớp kiểm tra Webserver Protection (WAF / Reverse Proxy) trên Sophos Firewall trước khi chạm tới máy chủ.',
+          'Vận hành website, Portal và API công khai sau lớp Webserver Protection (WAF / Reverse Proxy).',
         protectsOrMonitors:
-          'Được bảo vệ trực tiếp bởi module Webserver Protection (WAF) trên Sophos Firewall nhằm giải mã/offload TLS, lọc truy vấn bất thường và ngăn chặn khai thác ứng dụng Web mà không cho phép kết nối trực tiếp từ DMZ vào Server Zone nội bộ.',
+          'Firewall giải mã HTTPS và lọc tấn công ứng dụng Web (WAF), chặn kết nối thẳng từ DMZ vào Server Zone.',
         connectedComponents: [
           {
             nodeId: 'firewall',
             linkType: 'DMZ WAF / Reverse Proxy',
             direction: 'Hai chiều (HTTPS Inspection → DMZ)',
             description:
-              'Nhận lưu lượng Web/API đã được Sophos Firewall kiểm tra qua Webserver Protection (WAF), chặn SQLi, XSS và các lỗ hổng OWASP Top 10.'
+              'Lọc lưu lượng Web/API qua WAF trên Firewall, chặn SQLi, XSS và OWASP Top 10.'
           }
         ],
         shortDescription:
-          'Máy chủ Web đặt trong vùng đệm DMZ giúp cô lập bề mặt tấn công công khai khỏi mạng lõi nội bộ, được bảo vệ chuyên sâu ở tầng ứng dụng bởi Webserver Protection (WAF) tích hợp sẵn trên Sophos Firewall.',
+          'Máy chủ Web trong vùng đệm DMZ được bảo vệ tầng ứng dụng bởi WAF trên Sophos Firewall.',
         highlights: [
-          'Reverse Proxy & HTTPS Offloading: che giấu cấu trúc máy chủ thật trong DMZ và chuẩn hóa kiểm tra chứng chỉ TLS tập trung tại Firewall.',
-          'Bảo vệ ứng dụng Web (WAF): lọc SQL Injection (SQLi), Cross-Site Scripting (XSS), CSRF, tải tệp độc hại và nhóm lỗ hổng OWASP Top 10.',
-          'Cô lập chặt chẽ phân vùng DMZ khỏi Server Zone và sẵn sàng mở rộng Phase 2 với Server Protection (Sophos Endpoint + Lockdown) và Next-Gen SIEM.'
+          'Reverse Proxy & TLS Offload: Ẩn cấu trúc máy chủ thật và kiểm tra chứng chỉ tại Firewall.',
+          'Webserver Protection (WAF): Chặn SQL Injection, XSS, CSRF và lỗ hổng OWASP Top 10.',
+          'Cô lập vùng DMZ: Tách biệt Server Zone; sẵn sàng mở rộng Server Protection & SIEM.'
         ],
         extensionSlots: ['server-security', 'siem']
       },
@@ -9678,28 +9825,28 @@ window.SP = window.SP || {};
         labelOffset: [0, 0.25, 1.95],
         blockColor: '#C7D2FE',
         coverageZoneIds: ['zone-dmz'],
-        deviceType: 'Máy chủ Thư điện tử Doanh nghiệp trong Vùng DMZ (SMTP / Mail Server)',
+        deviceType: 'Máy chủ Email Doanh nghiệp trong Vùng DMZ (SMTP / Mail Relay)',
         deploymentLocation:
-          'Phân vùng DMZ Zone cô lập, tiếp nhận và gửi thư qua cổng SMTP/MTA được kiểm soát bởi Sophos Firewall trước khi đồng bộ hộp thư cho người dùng nội bộ.',
+          'Vùng DMZ cô lập, nhận/gửi thư qua cổng SMTP/MTA trên Sophos Firewall.',
         role:
-          'Vận hành hệ thống thư điện tử tại chỗ (On-Premises Mail Server / Exchange Relay) trong vùng DMZ, đảm bảo mọi luồng SMTP vào/ra đều phải đi qua lớp lọc Email Protection trên Sophos Firewall.',
+          'Vận hành Mail Server tại chỗ, mọi luồng SMTP đều đi qua module Email Protection tại Firewall.',
         protectsOrMonitors:
-          'Được bảo vệ qua module Email Protection (MTA Mode) trên Sophos Firewall để quét mã độc đính kèm, chống thư rác, chống giả mạo và mã hóa truyền tải, đồng thời sẵn sàng bổ sung Sophos Email trên nền tảng Sophos Fusion.',
+          'Lọc spam, phishing, quét mã độc đính kèm (MTA) tại biên và sẵn sàng bổ sung Sophos Email.',
         connectedComponents: [
           {
             nodeId: 'firewall',
             linkType: 'DMZ Email Protection (MTA)',
             direction: 'Hai chiều (SMTP/TLS Relay → DMZ)',
             description:
-              'Lưu lượng SMTP được Sophos Firewall kiểm tra qua module Email Protection (Anti-Spam, Anti-Phishing, Dual-AV & SPX/TLS) trước khi chuyển tiếp tới Email Server.'
+              'Quét Anti-Spam, Anti-Phishing, Dual-AV và mã hóa TLS trước khi vào Mail Server.'
           }
         ],
         shortDescription:
-          'Máy chủ Email đặt trong DMZ tách biệt hoàn toàn với vùng dữ liệu lõi, kết hợp bảo vệ tầng cổng SMTP bởi Email Protection trên Sophos Firewall và khả năng nâng cấp lớp phòng thủ chống BEC/Phishing chuyên sâu với Sophos Email.',
+          'Mail Server đặt trong DMZ, lọc SMTP tại Firewall và sẵn sàng nâng cấp Sophos Email.',
         highlights: [
-          'Email Protection (MTA / SMTP Proxy): lọc thư rác (Anti-Spam), phát hiện liên kết phishing và quét tệp đính kèm bằng Dual-AV ngay tại biên Firewall.',
-          'Mã hóa truyền tải TLS và cơ chế bảo vệ dữ liệu gửi ra (SPX Email Encryption / DLP) giúp ngăn rò rỉ thông tin nhạy cảm qua email.',
-          'Sẵn sàng mở rộng Phase 2 trên Sophos Fusion với Sophos Email (chống BEC, mã QR độc hại, thu hồi thư tự động) và Server Protection.'
+          'Email Protection (MTA): Chặn spam, liên kết phishing và mã độc đính kèm ngay tại biên.',
+          'Mã hóa TLS & SPX: Bảo vệ dữ liệu email gửi ra, ngăn rò rỉ thông tin nhạy cảm.',
+          'Mở rộng Phase 2: Tích hợp Sophos Email chống BEC, mã QR độc hại và thu hồi thư.'
         ],
         extensionSlots: ['email-security', 'server-security']
       },
@@ -9724,64 +9871,64 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-core'],
         deviceType: 'Thiết bị Chuyển mạch Lõi Layer 3 (Core Switch + Cổng SPAN/Mirror)',
         deploymentLocation:
-          'Trung tâm vùng Core Network, kết nối trực tiếp phía sau Sophos Firewall và làm trục chuyển mạch xương sống tới Server Zone, Access Switch và Wireless AP.',
+          'Trung tâm Core Network, nối Firewall biên, Internal FW (ISFW), Access/Wi-Fi và NDR.',
         role:
-          'Định tuyến nội bộ tốc độ cao (VLAN routing) giữa các phân vùng mạng và cấu hình cổng SPAN / Port Mirror sao chép toàn bộ bản sao lưu lượng nội bộ sang Sophos NDR để phân tích thụ động.',
+          'Định tuyến VLAN tốc độ cao và nhân bản toàn bộ lưu lượng nội bộ qua SPAN sang Sophos NDR.',
         protectsOrMonitors:
-          'Điều phối trục lưu lượng lõi trong vùng Core Network và cung cấp tầm nhìn toàn bộ luồng Đông–Tây giữa Server Zone, Office LAN và Wireless cho hệ thống giám sát NDR.',
+          'Điều phối trục lưu lượng lõi và cung cấp tầm nhìn Đông–Tây (0 độ trễ) cho Sophos NDR.',
         connectedComponents: [
           {
             nodeId: 'firewall',
             linkType: 'Inline Security Trunk',
             direction: 'Hai chiều (North–South)',
-            description: 'Kết nối uplink lên Sophos Firewall để ra Internet và kiểm soát chính sách liên vùng.'
+            description: 'Uplink lên Firewall biên để ra Internet và áp dụng chính sách liên vùng.'
           },
           {
             nodeId: 'ndr',
             linkType: 'SPAN / Port Mirror (Thụ động)',
             direction: 'Một chiều (Read-Only → NDR)',
             description:
-              'Sao chép bản sao gói tin nội bộ sang Sophos NDR với zero latency và không làm gián đoạn đường truyền.'
+              'Sao chép lưu lượng nội bộ sang Sophos NDR với zero latency, không cản đường truyền.'
           },
           {
             nodeId: 'internal-firewall',
             linkType: 'East-West Trunk → Internal FW',
             direction: 'Hai chiều (Core → ISFW → DC)',
-            description: 'Chuyển lưu lượng từ Core Switch qua Sophos Firewall (Internal) để kiểm tra phân đoạn Đông–Tây trước khi truy cập Server Zone.'
+            description: 'Đẩy lưu lượng vào Server Zone qua ISFW để kiểm tra phân đoạn Đông–Tây.'
           },
           {
             nodeId: 'access-switch',
             linkType: 'LAN Distribution',
             direction: 'Hai chiều (Office LAN)',
-            description: 'Phân phối kết nối VLAN xuống tầng Access Switch khu vực văn phòng.'
+            description: 'Phân phối kết nối VLAN xuống tầng Access Switch văn phòng.'
           },
           {
             nodeId: 'wireless-ap',
             linkType: 'PoE+ Trunk',
             direction: 'Hai chiều + Cấp nguồn PoE+',
-            description: 'Cấp đường truyền dữ liệu và kết nối mạng cho cụm phát sóng Wireless AP.'
+            description: 'Cấp đường truyền dữ liệu và kết nối mạng cho cụm Wireless AP.'
           },
           {
             nodeId: 'iot-ot-devices',
             linkType: 'OT / IoT Isolated VLAN',
             direction: 'Hai chiều + Nhân bản SPAN → NDR',
             description:
-              'Phân tách VLAN riêng cho thiết bị IoT, cảm biến OT và bộ điều khiển PLC/SCADA; sao chép toàn bộ lưu lượng qua cổng SPAN sang Sophos NDR.'
+              'Tách VLAN riêng cho IoT/OT và sao chép lưu lượng qua SPAN sang Sophos NDR.'
           },
           {
             nodeId: 'legacy-systems',
             linkType: 'Legacy & OT VLAN',
             direction: 'Hai chiều + Nhân bản SPAN → NDR',
             description:
-              'Phân tách VLAN riêng cho máy chủ và hệ thống Legacy không cài Agent; sao chép toàn bộ lưu lượng qua cổng SPAN sang Sophos NDR.'
+              'Tách VLAN máy chủ Legacy không cài agent và nhân bản SPAN sang Sophos NDR.'
           }
         ],
         shortDescription:
-          'Core Switch là nút giao lưu lượng trung tâm của toàn bộ mạng nội bộ, định tuyến qua Sophos Firewall (Internal) bảo vệ Server Zone và đóng vai trò điểm trích xuất SPAN / Port Mirror chiến lược cho Sophos NDR.',
+          'Trục chuyển mạch trung tâm nối Firewall, ISFW, Access/Wi-Fi và cấp SPAN cho NDR.',
         highlights: [
-          'Kết nối xương sống giữa Firewall biên, Sophos Firewall (Internal) vào Server Zone, Access Switch và Wireless AP.',
-          'Cấu hình SPAN / Port Mirror sao chép lưu lượng nội bộ (East–West) sang Sophos NDR theo cơ chế chỉ đọc.',
-          'Hỗ trợ phân tách VLAN, QoS và đồng bộ quản trị cùng hạ tầng Sophos trên Sophos Fusion.'
+          'Trục xương sống L3: Kết nối Firewall biên, Internal FW, Access Switch và AP6.',
+          'SPAN / Port Mirror: Sao chép một chiều (Read-Only) toàn bộ luồng Đông–Tây sang NDR.',
+          'Quản trị hợp nhất: Cấu hình VLAN, QoS và đồng bộ trên Sophos Fusion.'
         ],
         extensionSlots: ['xdr-mdr', 'siem']
       },
@@ -9806,42 +9953,42 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-dc-fw', 'zone-dc', 'zone-core', 'zone-ndr'],
         relatedNodeIds: ['core-switch', 'server-zone', 'ndr'],
         relatedConnectionIds: ['conn-core-isfw', 'conn-isfw-server', 'conn-core-ndr'],
-        deviceType: 'Tường lửa Phân đoạn Nội bộ (Internal Segmentation Firewall — ISFW · XGS Series)',
+        deviceType: 'Tường lửa Phân đoạn Nội bộ (ISFW · XGS Series)',
         deploymentLocation:
-          'Đặt trực tiếp (inline) tại vùng Internal Segmentation Firewall (ISFW) giữa Core Switch và Server Zone (Data Center) để kiểm soát toàn bộ kết nối nội bộ vào cụm máy chủ lõi.',
+          'Đặt inline giữa Core Switch và Server Zone (Data Center) để bảo vệ vùng máy chủ lõi.',
         role:
-          'Thực thi vi-phân đoạn Đông–Tây (East–West micro-segmentation) giữa mạng người dùng văn phòng, Wi-Fi, VPN/ZTNA, IoT/OT với Data Center; áp dụng IPS, Application Control, tăng tốc Xstream FastPath tốc độ cao và đồng bộ Security Heartbeat™ nhằm chặn đứng hành vi di chuyển ngang và ransomware trước khi chạm tới máy chủ App & DB.',
+          'Vi-phân đoạn Đông–Tây (IPS, App Control, FastPath) chặn di chuyển ngang vào App & DB.',
         protectsOrMonitors:
-          'Bảo vệ tuyến đầu cho Server Zone (ERP, CRM, Active Directory, cơ sở dữ liệu trọng yếu), kiểm soát chặt chẽ mọi phiên SMB, RDP, SSH, SQL liên phân vùng và tự động cô lập truy cập từ thiết bị báo trạng thái Heartbeat Đỏ hoặc cảnh báo Active Threat Response.',
+          'Kiểm soát SMB/RDP/SSH/SQL vào Server Zone và tự cô lập phiên từ máy báo Heartbeat Đỏ.',
         connectedComponents: [
           {
             nodeId: 'core-switch',
             linkType: 'East-West Trunk → Internal FW',
             direction: 'Hai chiều (Core → ISFW)',
             description:
-              'Tiếp nhận lưu lượng nội bộ từ Office LAN, Wireless, Remote VPN, ZTNA và các phân mạng khác qua Core Switch để kiểm tra chính sách phân đoạn.'
+              'Nhận lưu lượng từ LAN, Wi-Fi, VPN/ZTNA qua Core Switch để kiểm tra phân đoạn.'
           },
           {
             nodeId: 'server-zone',
             linkType: 'Protected DC Trunk (ISFW)',
             direction: 'Hai chiều (ISFW → Data Center)',
             description:
-              'Chỉ cho phép kết nối sạch đã qua kiểm tra IPS, Application Control và Heartbeat™ đi vào cụm máy chủ ứng dụng và cơ sở dữ liệu.'
+              'Chỉ cho phép kết nối sạch qua IPS, App Control và Heartbeat vào Server Zone.'
           },
           {
             nodeId: 'ndr',
             linkType: 'Phối hợp Giám sát & Phản ứng Đông–Tây',
             direction: 'Bổ trợ lẫn nhau (Inline ISFW + Passive SPAN NDR)',
             description:
-              'Kết hợp giữa lớp chặn chủ động (inline) trước Data Center của ISFW với tầm nhìn thụ động qua SPAN trên toàn bộ Core Network của Sophos NDR.'
+              'Kết hợp chặn chủ động inline của ISFW với giám sát SPAN toàn mạng của NDR.'
           }
         ],
         shortDescription:
-          'Sophos Firewall (Internal / ISFW) bổ sung lớp tường lửa phân đoạn Đông–Tây ngay trước Data Center, kết hợp hiệu năng Xstream FastPath, IPS, Application Control và Security Heartbeat™ để chặn đứng di chuyển ngang và ransomware từ LAN/Wi-Fi/VPN/IoT vào máy chủ lõi.',
+          'Internal Firewall (ISFW) phân đoạn Đông–Tây trước Data Center bằng Xstream FastPath.',
         highlights: [
-          'Vi-phân đoạn Đông–Tây (East–West Micro-Segmentation) giữa Core Switch và Server Zone: kiểm soát chi tiết từng cổng/ứng dụng (SMB, RDP, SQL, API) vào Data Center.',
-          'Kiến trúc Xstream FastPath + Flow Processor duy trì thông lượng 10G độ trễ thấp cho lưu lượng máy chủ hợp lệ trong khi vẫn soi sâu IPS & Zero-Day cho kết nối rủi ro.',
-          'Tích hợp Security Heartbeat™ & Active Threat Response: tự động cắt truy cập tới Server Zone ngay lập tức nếu máy trạm LAN, thiết bị Wi-Fi hoặc phiên VPN có dấu hiệu nhiễm mã độc.'
+          'Vi-phân đoạn Đông–Tây: Kiểm soát chặt luồng SMB, RDP, SQL từ LAN/Wi-Fi vào Data Center.',
+          'Xstream FastPath: Đảm bảo thông lượng 10G độ trễ thấp mà vẫn lọc sâu IPS & Zero-Day.',
+          'Security Heartbeat™: Tự động cắt truy cập vào Server Zone khi máy trạm có dấu hiệu nhiễm.'
         ],
         extensionSlots: ['xdr-mdr', 'siem']
       },
@@ -9867,42 +10014,42 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-ndr', 'zone-core', 'zone-dc-fw', 'zone-dc', 'zone-office', 'zone-wireless', 'zone-iot'],
         relatedNodeIds: ['iot-ot-devices', 'legacy-systems'],
         relatedConnectionIds: ['conn-core-iot', 'conn-core-legacy'],
-        deviceType: 'Cảm biến Phát hiện & Phản ứng Mối đe dọa Mạng (Passive NDR Sensor)',
+        deviceType: 'Cảm biến Phát hiện Mối đe dọa Mạng (Passive NDR Sensor)',
         deploymentLocation:
-          'Vùng Out-of-Band NDR Pod (cạnh Core Network) — triển khai thụ động ngoài luồng chính (Out-of-band) cạnh Core Switch qua cổng SPAN / Port Mirror (cảm biến máy ảo VMware/Hyper-V/KVM/AWS hoặc thiết bị chuyên dụng).',
+          'Cạnh Core Switch qua cổng SPAN/Port Mirror (cảm biến VM hoặc thiết bị chuyên dụng).',
         role:
-          'Tiếp nhận bản sao lưu lượng một chiều (Read-Only) từ Core Switch nên không chèn vào đường truyền sản xuất và không gây độ trễ (zero latency). Có thể vận hành độc lập trên Sophos Fusion (không bắt buộc có XDR/MDR trước) hoặc kết hợp Sophos XDR / MDR / MDR Plus trên Unified Context Lake và phối hợp với Sophos Firewall / Sophos Switch qua Active Threat Response & Security Heartbeat.',
+          'Phân tích thụ động lưu lượng nội bộ (0 độ trễ), hoạt động độc lập trên Sophos Fusion.',
         protectsOrMonitors:
-          'Giám sát sâu lưu lượng Đông–Tây (East–West) xuyên suốt Core Network, Server Zone, Office LAN, Wireless Zone và vùng IoT / OT & Legacy; phân tích đặc trưng phiên mã hóa TLS/HTTPS bằng Deep Learning và tạo tầm nhìn an ninh cho các thiết bị không cài agent (camera IP, máy in, cảm biến OT/PLC, hệ thống Legacy OS cũ).',
+          'Giám sát luồng Đông–Tây, phiên mã hóa TLS và thiết bị không cài agent (IoT/OT, Legacy).',
         connectedComponents: [
           {
             nodeId: 'core-switch',
             linkType: 'SPAN / Port Mirror (Thụ động)',
             direction: 'Nhận bản sao một chiều từ Core Switch',
             description:
-              'Nhận dữ liệu lưu lượng sao chép để phân tích hành vi mạng nội bộ mà không ảnh hưởng băng thông hay tính sẵn sàng.'
+              'Phân tích bản sao gói tin một chiều mà không ảnh hưởng băng thông vận hành.'
           },
           {
             nodeId: 'iot-ot-devices',
             linkType: 'Giám sát thụ động qua SPAN (Agentless)',
             direction: 'Phân tích lưu lượng IoT / OT từ Core Switch',
             description:
-              'Phát hiện thiết bị IoT/OT bị chiếm quyền, giao thức công nghiệp bất thường, quét mạng và kết nối C2 mã hóa mà không cần cài agent.'
+              'Phát hiện botnet IoT, giao thức OT bất thường và C2 mã hóa không cần cài agent.'
           },
           {
             nodeId: 'legacy-systems',
             linkType: 'Giám sát thụ động qua SPAN (Agentless)',
             direction: 'Phân tích lưu lượng hệ thống Legacy từ Core Switch',
             description:
-              'Lấp đầy điểm mù cho máy chủ/hệ điều hành cũ không thể cài Endpoint Agent hoặc chưa thể vá lỗ hổng ngay.'
+              'Bù đắp điểm mù cho máy chủ OS cũ không cài được Endpoint Agent.'
           }
         ],
         shortDescription:
-          'Sophos NDR lấp đầy điểm mù của tường lửa biên bằng cách quan sát toàn bộ giao tiếp nội bộ và lưu lượng mã hóa, vận hành độc lập trên Sophos Fusion (không cần XDR/MDR trước) hoặc gửi telemetry trực tiếp về Unified Context Lake cho Sophos XDR / MDR / MDR Plus.',
+          'Sophos NDR soi lưu lượng Đông–Tây qua SPAN, vận hành độc lập hoặc kết nối XDR/MDR.',
         highlights: [
-          'Triển khai thụ động (Out-of-band) qua SPAN / Port Mirror từ Core Switch: zero latency, không ảnh hưởng vận hành đường truyền.',
-          'Phát hiện di chuyển ngang (SMB/RDP, quét cổng), kênh C2 trong lưu lượng mã hóa TLS và bất thường từ thiết bị không cài agent (IoT/OT).',
-          'Hỗ trợ triển khai độc lập không cần XDR/MDR trước, đồng thời phối hợp linh hoạt với Sophos XDR/MDR, Sophos Firewall và Sophos Switch qua Active Threat Response / Security Heartbeat để cô lập mối đe dọa.'
+          'Out-of-band qua SPAN: Độ trễ bằng 0, hoàn toàn không ảnh hưởng hiệu năng đường truyền.',
+          'Soi lưu lượng mã hóa & IoT/OT: Phát hiện di chuyển ngang SMB/RDP, C2 TLS và botnet.',
+          'Triển khai độc lập: Không cần XDR/MDR trước; phối hợp Firewall/Switch cô lập tự động.'
         ],
         extensionSlots: ['xdr-mdr', 'siem']
       },
@@ -9925,28 +10072,28 @@ window.SP = window.SP || {};
         labelOffset: [0, 0.25, 2.25],
         blockColor: '#D5CAF2',
         coverageZoneIds: ['zone-dc'],
-        deviceType: 'Cụm Máy chủ Trung tâm Dữ liệu & Ứng dụng Nội bộ (Data Center)',
+        deviceType: 'Cụm Máy chủ Trung tâm Dữ liệu & Ứng dụng (Data Center)',
         deploymentLocation:
-          'Phân vùng Server Zone (Data Center) tách biệt, nằm phía sau lớp bảo vệ inline của Sophos Firewall (Internal / ISFW) kết nối từ Core Switch.',
+          'Vùng Data Center tách biệt phía sau Sophos Firewall (Internal / ISFW).',
         role:
-          'Lưu trữ cơ sở dữ liệu, hệ thống ERP/CRM, Active Directory và ứng dụng nghiệp vụ trọng yếu — mục tiêu ưu tiên cao nhất của ransomware và hành vi leo thang đặc quyền trong mạng nội bộ.',
+          'Chạy ERP, CRM, Active Directory và Database — mục tiêu trọng yếu của ransomware.',
         protectsOrMonitors:
-          'Được bảo vệ inline ở lớp phân đoạn Đông–Tây bởi Sophos Firewall (Internal / ISFW) chống xâm nhập & di chuyển ngang từ LAN/Wi-Fi/VPN/IoT, bảo vệ biên Bắc–Nam qua Firewall biên và giám sát giao tiếp Đông–Tây qua bản sao SPAN trên Sophos NDR.',
+          'Được bảo vệ inline bởi ISFW chống di chuyển ngang và giám sát qua SPAN bởi Sophos NDR.',
         connectedComponents: [
           {
             nodeId: 'internal-firewall',
             linkType: 'Protected DC Trunk (ISFW)',
             direction: 'Hai chiều (ISFW → Data Center)',
             description:
-              'Kết nối qua Sophos Firewall (Internal) thực thi kiểm soát IPS, Application Control, Security Heartbeat™ và vi-phân đoạn Đông–Tây trước khi chạm tới máy chủ.'
+              'Mọi kết nối vào máy chủ đều qua kiểm soát IPS, App Control và Heartbeat™ của ISFW.'
           }
         ],
         shortDescription:
-          'Vùng hạ tầng máy chủ lõi chứa tài sản dữ liệu quan trọng nhất của doanh nghiệp, được cách ly bởi Sophos Firewall (Internal) để chặn đứng ransomware/di chuyển ngang và kết hợp giám sát thụ động qua SPAN bởi Sophos NDR.',
+          'Vùng máy chủ lõi được cách ly bởi ISFW và giám sát thụ động qua SPAN bởi Sophos NDR.',
         highlights: [
-          'Được bảo vệ trực tiếp bởi Sophos Firewall (Internal / ISFW): chỉ cho phép lưu lượng hợp lệ qua IPS, App Control và Security Heartbeat™ vào Data Center.',
-          'Mọi phiên truy cập RDP, SMB, cơ sở dữ liệu tới Server Zone đều được ISFW kiểm soát inline và Sophos NDR soi chiếu dấu hiệu bất thường qua SPAN.',
-          'Sẵn sàng mở rộng Phase 2 với Server Protection (Sophos Endpoint + Lockdown), ZTNA và lưu log kiểm toán Next-Gen SIEM.'
+          'Chốt chặn ISFW trước DC: Chỉ cho phép luồng sạch qua IPS, App Control và Heartbeat™.',
+          'Giám sát hai tầng: ISFW lọc phiên SMB/RDP/DB inline, Sophos NDR theo dõi qua SPAN.',
+          'Mở rộng Phase 2: Bổ sung Server Protection (Lockdown), ZTNA và lưu log Next-Gen SIEM.'
         ],
         extensionSlots: ['server-security', 'ztna', 'siem']
       },
@@ -9969,33 +10116,33 @@ window.SP = window.SP || {};
         labelOffset: [0, 1.45, 0],
         blockColor: '#C5D1F7',
         coverageZoneIds: ['zone-office'],
-        deviceType: 'Thiết bị Chuyển mạch Lớp Truy cập Quản lý Cloud (Sophos Switch)',
+        deviceType: 'Switch Lớp Truy cập Quản lý Cloud (Sophos Switch)',
         deploymentLocation:
-          'Tủ mạng khu vực văn phòng (Office Network / LAN), kết nối uplink lên Core Switch và phân phối cổng mạng trực tiếp xuống bàn làm việc người dùng.',
+          'Tủ mạng văn phòng (Office LAN), nhận uplink từ Core Switch và cấp cổng PoE+.',
         role:
-          'Cung cấp kết nối Ethernet tốc độ cao, tách VLAN phòng ban, xác thực cổng 802.1X / DHCP Snooping và thực thi cô lập cổng LAN tự động khi nhận tín hiệu Security Heartbeat hoặc phản ứng từ hệ thống bảo mật.',
+          'Tách VLAN phòng ban, xác thực 802.1X và tự động cách ly cổng LAN khi có rủi ro.',
         protectsOrMonitors:
-          'Kiểm soát và bảo vệ điểm truy cập vật lý (Layer 2) trong vùng Office Network, ngăn thiết bị nhiễm mã độc tự ý lây lan ngang trong cùng dải mạng văn phòng.',
+          'Kiểm soát truy cập vật lý Layer 2, ngăn lây lan ngang trong dải mạng văn phòng.',
         connectedComponents: [
           {
             nodeId: 'core-switch',
             linkType: 'LAN Distribution',
             direction: 'Hai chiều (Uplink)',
-            description: 'Nhận kết nối phân phối từ Core Switch và chuyển lưu lượng qua kiểm soát VLAN.'
+            description: 'Nhận đường phân phối từ Core Switch theo chính sách tách VLAN.'
           },
           {
             nodeId: 'wired-users',
             linkType: 'Access VLAN',
             direction: 'Hai chiều (User Endpoints)',
-            description: 'Kết nối trực tiếp tới máy trạm nhân viên, điện thoại IP và thiết bị văn phòng.'
+            description: 'Cấp kết nối mạng dây cho máy trạm nhân viên và thiết bị văn phòng.'
           }
         ],
         shortDescription:
-          'Sophos Switch ở lớp truy cập giúp chuẩn hóa quản trị đa chi nhánh từ xa trên Sophos Fusion, đồng thời đưa năng lực phòng thủ đồng bộ (Synchronized Security) xuống tận từng cổng mạng vật lý.',
+          'Sophos Switch quản trị tập trung trên Sophos Fusion và cô lập đến từng cổng mạng.',
         highlights: [
-          'Quản trị tập trung VLAN, cấu hình cổng và giám sát trạng thái thiết bị từ xa qua Sophos Fusion.',
-          'Hỗ trợ các phiên bản 8 / 24 / 48 cổng với PoE/PoE+ cấp nguồn cho thiết bị văn phòng và camera/AP.',
-          'Phối hợp cùng Sophos Firewall và Sophos Endpoint để tự động chuyển cổng thiết bị rủi ro sang VLAN cách ly.'
+          'Quản trị Cloud tập trung: Cấu hình VLAN và giám sát cổng từ xa trên Sophos Fusion.',
+          'Đa dạng 8/24/48 cổng: Tích hợp PoE/PoE+ cấp nguồn gọn cho IP Phone, Camera, AP.',
+          'Synchronized Security: Tự động đẩy thiết bị báo Đỏ sang VLAN cách ly.'
         ],
         extensionSlots: ['endpoint-security']
       },
@@ -10018,27 +10165,27 @@ window.SP = window.SP || {};
         labelOffset: [0, 0.15, 1.95],
         blockColor: '#ECE8DF',
         coverageZoneIds: ['zone-office'],
-        deviceType: 'Máy trạm Nhân viên & Thiết bị Văn phòng Có dây (Wired LAN)',
+        deviceType: 'Máy trạm Nhân viên Kết nối Mạng Dây (Wired LAN)',
         deploymentLocation:
-          'Khu vực làm việc văn phòng (Office Network), đấu nối trực tiếp vào cổng mạng của Access Switch theo từng VLAN phòng ban.',
+          'Khu vực văn phòng, đấu nối cổng Access Switch theo từng VLAN phòng ban.',
         role:
-          'Nhóm người dùng và máy trạm vận hành hằng ngày (kế toán, hành chính, kỹ thuật) truy cập ứng dụng tại Server Zone và dịch vụ Internet / SaaS.',
+          'Nhóm máy trạm vận hành hằng ngày truy cập ứng dụng Server Zone và Internet/SaaS.',
         protectsOrMonitors:
-          'Lưu lượng ra ngoài của nhóm người dùng được Sophos Firewall kiểm soát tại biên; mọi kết nối nội bộ vào Server Zone hoặc quét ngang LAN được Access Switch phân tách và Sophos NDR giám sát qua SPAN.',
+          'Access Switch tách VLAN, Firewall biên lọc Internet và Sophos NDR soi lưu lượng nội bộ.',
         connectedComponents: [
           {
             nodeId: 'access-switch',
             linkType: 'Access VLAN',
             direction: 'Hai chiều (Wired LAN)',
-            description: 'Kết nối dây Ethernet vào Access Switch để truy cập mạng nội bộ và Internet.'
+            description: 'Kết nối Ethernet vào Access Switch để truy cập nội bộ và Internet.'
           }
         ],
         shortDescription:
-          'Nhóm máy tính để bàn và thiết bị văn phòng kết nối có dây là điểm tiếp xúc thường xuyên với email, tệp tin và ứng dụng nội bộ, đóng vai trò mắt xích quan trọng trong chuỗi bảo vệ đa lớp.',
+          'Máy trạm văn phòng có dây — mắt xích tiếp xúc thường xuyên với email và ứng dụng.',
         highlights: [
-          'Truy cập tài nguyên Data Center và Internet qua lớp kiểm soát VLAN của Access Switch và Sophos Firewall.',
-          'Hành vi kết nối bất thường từ máy trạm (như dò quét SMB/RDP sang Server Zone) được Sophos NDR phát hiện thụ động.',
-          'Sẵn sàng nâng cấp Phase 2 với Sophos Endpoint (Security Heartbeat), Sophos Email và Workspace Protection (ZTNA).'
+          'Phân tách truy cập: Đi qua VLAN Access Switch và chính sách lọc tại Firewall.',
+          'Phát hiện bất thường: Hành vi dò quét SMB/RDP bị Sophos NDR ghi nhận qua SPAN.',
+          'Mở rộng Phase 2: Nâng cấp Sophos Endpoint (Heartbeat™), Sophos Email và ZTNA.'
         ],
         extensionSlots: ['endpoint-security', 'ztna', 'email-security']
       },
@@ -10061,33 +10208,33 @@ window.SP = window.SP || {};
         labelOffset: [0, 1.45, 0],
         blockColor: '#BCE3B8',
         coverageZoneIds: ['zone-wireless'],
-        deviceType: 'Điểm Phát sóng Wi-Fi 6 / 6E Quản lý Cloud (Sophos AP6 Series)',
+        deviceType: 'Điểm Phát sóng Wi-Fi 6/6E Quản lý Cloud (Sophos AP6)',
         deploymentLocation:
-          'Vùng Wireless Zone phủ sóng cho không gian làm việc linh hoạt, phòng họp và khu vực khách; nhận dữ liệu và nguồn PoE+ từ Core Switch.',
+          'Phủ sóng không gian làm việc, phòng họp; nhận dữ liệu và nguồn PoE+ từ Core Switch.',
         role:
-          'Cung cấp kết nối không dây băng thông cao chuẩn Wi-Fi 6/6E, phân tách SSID/VLAN riêng biệt cho nhân viên (WPA3-Enterprise / 802.1X), khách vãng lai (Captive Portal) và thiết bị IoT, đồng thời cảnh báo điểm phát sóng giả mạo (Rogue AP).',
+          'Phát Wi-Fi 6/6E, tách SSID/VLAN nhân viên (WPA3/802.1X), khách và phát hiện Rogue AP.',
         protectsOrMonitors:
-          'Bảo vệ lớp truy cập không dây trong Wireless Zone, ngăn thiết bị khách đi lạc vào mạng nội bộ và chuyển toàn bộ lưu lượng về Core Switch để Firewall / NDR kiểm tra.',
+          'Cô lập mạng khách tại lớp truy cập không dây và đẩy lưu lượng qua Core Switch kiểm tra.',
         connectedComponents: [
           {
             nodeId: 'core-switch',
             linkType: 'PoE+ Trunk',
             direction: 'Hai chiều + Cấp nguồn PoE+',
-            description: 'Nhận nguồn PoE+ và truyền tải các VLAN SSID về trục chuyển mạch lõi.'
+            description: 'Nhận nguồn PoE+ và chuyển lưu lượng các VLAN SSID về Core Switch.'
           },
           {
             nodeId: 'wireless-clients',
             linkType: 'Wi-Fi 6 / 6E',
             direction: 'Hai chiều (Wireless)',
-            description: 'Phát sóng và xác thực kết nối không dây cho laptop, tablet và smartphone.'
+            description: 'Phát sóng và xác thực kết nối không dây cho laptop, smartphone.'
           }
         ],
         shortDescription:
-          'Sophos AP6 Series giúp doanh nghiệp triển khai Wi-Fi 6/6E không cần controller vật lý tại chỗ, quản trị đồng nhất trên Sophos Fusion cùng Sophos Firewall và Sophos Switch.',
+          'Sophos AP6 triển khai Wi-Fi 6/6E không cần controller vật lý, quản trị trên Sophos Fusion.',
         highlights: [
-          'Quản lý cấu hình SSID, phân tách VLAN khách – nội bộ – IoT và theo dõi nhiễu sóng tập trung trên Sophos Fusion.',
-          'Hỗ trợ xác thực WPA3-Enterprise / RADIUS / Entra ID cho nhân viên và Captive Portal cô lập cho khách.',
-          'Cấp nguồn gọn nhẹ qua PoE+ từ Switch và cảnh báo phát hiện Rogue AP lân cận văn phòng.'
+          'Quản trị Cloud đồng nhất: Quản lý SSID, VLAN và nhiễu sóng ngay trên Sophos Fusion.',
+          'Xác thực & Cô lập: WPA3-Enterprise/802.1X cho nhân viên, Captive Portal cho khách.',
+          'PoE+ & Rogue AP: Cấp nguồn gọn qua cáp mạng và cảnh báo điểm phát giả mạo.'
         ],
         extensionSlots: ['endpoint-security']
       },
@@ -10110,27 +10257,27 @@ window.SP = window.SP || {};
         labelOffset: [0, 0.15, 1.95],
         blockColor: '#ECE8DF',
         coverageZoneIds: ['zone-wireless'],
-        deviceType: 'Thiết bị Di động, Laptop Hybrid & Khách (Wireless Clients)',
+        deviceType: 'Laptop Hybrid, Di động & Thiết bị Khách (Wireless Clients)',
         deploymentLocation:
-          'Không gian Wireless Zone (laptop nhân viên di chuyển giữa văn phòng và bên ngoài, điện thoại thông minh, máy tính bảng và thiết bị không cài agent).',
+          'Vùng Wireless Zone cho laptop di chuyển, smartphone, tablet và thiết bị BYOD.',
         role:
-          'Nhóm thiết bị có tính di động cao, thường xuyên kết nối đa mạng bên ngoài trước khi quay lại Wi-Fi doanh nghiệp — dễ mang theo rủi ro mã độc, phishing hoặc thiết bị BYOD chưa tuân thủ.',
+          'Thiết bị kết nối đa mạng bên ngoài trước khi vào Wi-Fi công ty, dễ mang rủi ro BYOD.',
         protectsOrMonitors:
-          'Được kiểm soát phân tách SSID/VLAN qua Wireless AP6, lọc truy cập Internet tại Sophos Firewall và giám sát bất thường giao tiếp nội bộ bởi Sophos NDR ngay cả với thiết bị di động không cài agent.',
+          'Tách SSID/VLAN tại AP6, lọc Internet qua Firewall và giám sát qua SPAN bởi Sophos NDR.',
         connectedComponents: [
           {
             nodeId: 'wireless-ap',
             linkType: 'Wi-Fi 6 / 6E',
             direction: 'Hai chiều (Wireless)',
-            description: 'Kết nối không dây qua Sophos AP6 theo đúng phân vùng SSID và chính sách xác thực.'
+            description: 'Xác thực vào đúng SSID nhân viên hoặc khách qua Sophos AP6.'
           }
         ],
         shortDescription:
-          'Đại diện cho lực lượng làm việc di động và thiết bị BYOD trong doanh nghiệp hiện đại, đòi hỏi cơ chế tách mạng thông minh tại Wi-Fi và giám sát lưu lượng liên tục.',
+          'Laptop hybrid và thiết bị BYOD được phân luồng SSID tại AP6 và giám sát qua SPAN.',
         highlights: [
-          'Phân luồng tự động vào SSID nhân viên (802.1X) hoặc SSID khách cô lập ngay tại điểm phát sóng AP6.',
-          'Lưu lượng mã hóa và hành vi kết nối bất thường từ thiết bị di động/BYOD được Sophos NDR theo dõi qua SPAN.',
-          'Sẵn sàng mở rộng Phase 2 với Sophos Endpoint cho laptop và ZTNA / Workspace Protection cho truy cập ứng dụng.'
+          'Phân luồng tự động: Đưa vào SSID nhân viên (802.1X) hoặc SSID khách cô lập.',
+          'Giám sát BYOD: Sophos NDR phát hiện phiên mã hóa & kết nối bất thường qua SPAN.',
+          'Mở rộng Phase 2: Trang bị Sophos Endpoint cho laptop và ZTNA / Workspace Protection.'
         ],
         extensionSlots: ['endpoint-security', 'ztna']
       },
@@ -10156,35 +10303,35 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-iot', 'zone-ndr', 'zone-core'],
         relatedNodeIds: ['core-switch', 'ndr'],
         relatedConnectionIds: ['conn-core-ndr'],
-        deviceType: 'Thiết bị IoT Văn phòng & Cảm biến / Bộ điều khiển OT (Không cài Agent)',
+        deviceType: 'Thiết bị IoT & Bộ điều khiển OT (Không cài Agent)',
         deploymentLocation:
-          'Vùng IoT / OT & Legacy Zone (tách VLAN riêng phía dưới Core Switch, đặt cạnh Legacy Systems) — gồm Camera IP giám sát, máy in mạng, cảm biến thông minh và bộ điều khiển PLC / SCADA công nghiệp.',
+          'Vùng IoT/OT & Legacy tách VLAN dưới Core Switch (Camera IP, Printer, PLC/SCADA).',
         role:
-          'Vận hành hạ tầng vật lý, giám sát an ninh tòa nhà, thiết bị in ấn và dây chuyền sản xuất 24/7. Nhóm thiết bị này sử dụng firmware nhúng đóng và phần cứng chuyên dụng nên không thể cài đặt Endpoint Agent bảo mật.',
+          'Vận hành tòa nhà, sản xuất 24/7 bằng firmware đóng — không thể cài Endpoint Agent.',
         protectsOrMonitors:
-          'Được phân tách VLAN cô lập tại Core Switch và giám sát thụ động qua SPAN bởi Sophos NDR — quan sát mọi lưu lượng ra/vào mà không cần agent và không gây gián đoạn dây chuyền vận hành (zero downtime).',
+          'Cô lập VLAN tại Core Switch và giám sát thụ động qua SPAN bởi Sophos NDR (0 downtime).',
         connectedComponents: [
           {
             nodeId: 'core-switch',
             linkType: 'OT / IoT Isolated VLAN',
             direction: 'Hai chiều + Nhân bản SPAN → NDR',
             description:
-              'Tách VLAN riêng tại Core Switch để cô lập thiết bị IoT/OT khỏi vùng Office LAN và Server Zone, đồng thời sao chép lưu lượng qua cổng SPAN.'
+              'Tách VLAN IoT/OT khỏi Office LAN & Server Zone, đồng thời sao chép qua SPAN.'
           },
           {
             nodeId: 'ndr',
             linkType: 'Giám sát thụ động qua SPAN (Agentless)',
             direction: 'Nhận bản sao một chiều từ Core Switch',
             description:
-              'Sophos NDR phân tích hành vi mạng của Camera IP, Printer, Smart Sensors & PLC/SCADA qua bản sao SPAN với độ trễ bằng 0 và không cần cài phần mềm lên thiết bị.'
+              'Sophos NDR phân tích hành vi IoT/OT qua SPAN với độ trễ 0, không cài phần mềm.'
           }
         ],
         shortDescription:
-          'Camera IP, máy in mạng, cảm biến thông minh (Smart Sensors) và bộ điều khiển PLC/SCADA là nhóm tài sản dễ trở thành bàn đạp tấn công nội bộ vì không thể cài Endpoint Agent. Sophos NDR lấp đầy điểm mù này bằng phân tích thụ động qua SPAN.',
+          'Thiết bị IoT/OT không cài agent được cô lập VLAN và giám sát thụ động qua SPAN bởi Sophos NDR.',
         highlights: [
-          'Vì sao không cài được Agent: Camera IP, máy in, cảm biến IoT và PLC/SCADA chạy firmware đóng, giới hạn CPU/RAM và yêu cầu vận hành liên tục không cho phép cài phần mềm ngoài hay khởi động lại.',
-          'Giám sát thụ động không downtime: Core Switch nhân bản lưu lượng VLAN IoT/OT qua cổng SPAN sang Sophos NDR (Out-of-band), hoàn toàn không chèn vào đường truyền sản xuất.',
-          'Phát hiện sớm thiết bị IoT bị chiếm quyền làm botnet, truy vấn giao thức công nghiệp bất thường (Modbus/OPC-UA), quét ngang sang Server Zone và kết nối C2 mã hóa.'
+          'Không cài được Agent: Firmware đóng và yêu cầu chạy 24/7 không cho phép cài phần mềm.',
+          'Giám sát không downtime: Core Switch sao chép SPAN sang Sophos NDR ngoài luồng chính.',
+          'Phát hiện botnet & OT lạ: Cảnh báo quét ngang, giao thức Modbus/OPC-UA bất thường và C2.'
         ],
         extensionSlots: ['xdr-mdr']
       },
@@ -10210,35 +10357,35 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-iot', 'zone-ndr', 'zone-core'],
         relatedNodeIds: ['core-switch', 'ndr'],
         relatedConnectionIds: ['conn-core-ndr'],
-        deviceType: 'Hệ thống & Máy chủ Legacy (HĐH Cũ / Thiết bị Chuyên dụng Không cài Agent)',
+        deviceType: 'Hệ thống & Máy chủ Legacy (OS Cũ Không cài Agent)',
         deploymentLocation:
-          'Vùng IoT / OT & Legacy Zone — tách VLAN kiểm soát chặt chẽ trực tiếp từ Core Switch (đặt cạnh IoT & OT Devices), chứa các máy chủ hệ điều hành cũ (End-of-Life) hoặc trạm điều khiển thiết bị y tế, sản xuất đặc thù.',
+          'Vùng IoT/OT & Legacy tách VLAN trực tiếp từ Core Switch (máy chủ EOL, y tế, nhà máy).',
         role:
-          'Duy trì phần mềm nghiệp vụ kế thừa, hệ thống chẩn đoán y tế hoặc trạm vận hành nhà máy gắn chặt với hệ điều hành đời cũ — không tương thích Endpoint Agent hiện đại và chưa thể tạm dừng để nâng cấp hoặc vá lỗ hổng ngay.',
+          'Duy trì phần mềm nghiệp vụ cũ — không tương thích Agent mới và chưa thể dừng vá lỗi.',
         protectsOrMonitors:
-          'Được Sophos NDR giám sát thụ động qua SPAN từ Core Switch nhằm phát hiện sớm hành vi khai thác SMB/RDP, leo thang đặc quyền và phát tán ransomware mà không chạm vào hệ điều hành gốc.',
+          'Sophos NDR giám sát thụ động qua SPAN phát hiện khai thác SMB/RDP mà không chạm vào OS gốc.',
         connectedComponents: [
           {
             nodeId: 'core-switch',
             linkType: 'Legacy & OT VLAN',
             direction: 'Hai chiều + Nhân bản SPAN → NDR',
             description:
-              'Core Switch kết nối trực tiếp Legacy Systems trên VLAN riêng biệt khỏi mạng văn phòng và nhân bản toàn bộ gói tin qua cổng SPAN sang Sophos NDR.'
+              'Tách VLAN riêng cho Legacy khỏi mạng văn phòng và nhân bản lưu lượng sang NDR.'
           },
           {
             nodeId: 'ndr',
             linkType: 'Giám sát thụ động qua SPAN',
             direction: 'Nhận bản sao một chiều từ Core Switch',
             description:
-              'Sophos NDR phát hiện lưu lượng SMB/RDP bất thường, dò quét lỗ hổng cũ và dấu hiệu ransomware trên máy chủ Legacy mà không cần cài agent.'
+              'Sophos NDR phát hiện brute-force RDP, khai thác SMB cũ mà không cài agent.'
           }
         ],
         shortDescription:
-          'Các máy chủ hệ điều hành cũ và hệ thống chuyên dụng y tế/sản xuất thường là mục tiêu ưa thích của ransomware vì không thể cài Endpoint Agent và tồn tại lỗ hổng chưa thể vá ngay. Sophos NDR bảo vệ từ lớp mạng thông qua giám sát SPAN.',
+          'Máy chủ Legacy OS cũ không cài agent được bảo vệ từ lớp mạng qua Sophos NDR (SPAN).',
         highlights: [
-          'Thách thức thực tế: Máy chủ OS cũ (hết vòng đời hỗ trợ) hoặc máy trạm chuyên dụng y tế/sản xuất không thể cài agent mới do xung đột phần mềm/driver và không thể vá lỗi lập tức vì ràng buộc vận hành.',
-          'Giám sát hành vi SMB/RDP & Ransomware thụ động qua SPAN: Sophos NDR phát hiện dò quét cổng, brute-force RDP, khai thác SMB cũ và mã hóa từ xa ngay trên bản sao lưu lượng mạng.',
-          'Kết hợp cô lập VLAN trên Core Switch & Sophos Firewall giúp giảm thiểu bề mặt tấn công, đồng thời sẵn sàng đưa telemetry về XDR / MDR 24/7 và Next-Gen SIEM.'
+          'Ràng buộc vận hành: OS hết vòng đời hỗ trợ hoặc trạm chuyên dụng không cài được Agent.',
+          'Soi hành vi SMB/RDP qua SPAN: Sophos NDR bắt sớm dò quét cổng, brute-force và mã hóa.',
+          'Giảm bề mặt tấn công: Kết hợp tách VLAN Switch/Firewall và đẩy log lên XDR/MDR.'
         ],
         extensionSlots: ['xdr-mdr', 'siem']
       }
@@ -10796,40 +10943,40 @@ window.SP = window.SP || {};
     type: 'comparison-matrix',
     title: 'Ma trận Bảo vệ Đa điểm (Multi-Site: Endpoint/EDR + Firewall)',
     subtitle:
-      'Quản trị đồng bộ từ Sophos Fusion cho Trụ sở chính (HO), Chi nhánh không có Server cục bộ và Nhân sự làm việc từ xa (WFH).',
+      'Đồng bộ từ Sophos Fusion cho HO, Chi nhánh và Remote (WFH).',
     columns: [
-      'Phân vùng / Site',
-      'Sophos Endpoint & EDR (Same Single Agent)',
-      'Sophos Firewall · SD-WAN · Heartbeat™'
+      'Site',
+      'Endpoint & EDR',
+      'Firewall · SD-WAN'
     ],
     rows: [
       {
         pillar: 'Head Office Users',
         user:
-          'Deep Learning AI, CryptoGuard rollback tệp mã hóa, Exploit Prevention, kiểm soát Web/USB/App & Adaptive Attack Protection trên Windows/macOS; điều tra RCA & Live Discover.',
+          'Deep Learning AI, CryptoGuard rollback & điều tra EDR trên Windows/macOS.',
         server:
-          'Giao tiếp Security Heartbeat™ (Xanh/Vàng/Đỏ) trực tiếp với HO XGS Firewall; tự động chặn truy cập mạng và ngăn di chuyển ngang sang HO Server Zone.'
+          'Heartbeat™ (Xanh/Vàng/Đỏ) kết nối HO Firewall chặn di chuyển ngang.'
       },
       {
         pillar: 'Head Office Servers',
         user:
-          'Server Lockdown (whitelist ứng dụng sản xuất), Remote CryptoGuard, File Integrity Monitoring (FIM), ngăn leo thang đặc quyền & truy vết EDR trên Windows/Linux Server.',
+          'Server Lockdown, Remote CryptoGuard, FIM & EDR trên Windows/Linux.',
         server:
-          'Được bảo vệ hai tầng sau HO Firewall (ISFW & Heartbeat™); chỉ cho phép lưu lượng hợp lệ từ HO Users hoặc qua Xstream SD-WAN từ Branch Office.'
+          'Đặt sau HO Firewall (ISFW), chỉ mở lưu lượng sạch từ HO & SD-WAN.'
       },
       {
         pillar: 'Branch Office (Không có Server)',
         user:
-          'Chi nhánh không đặt máy chủ tại chỗ: triển khai Endpoint + EDR gọn nhẹ cho toàn bộ người dùng chi nhánh, tự động ngăn ransomware và thu thập telemetry về Sophos Fusion.',
+          'Endpoint + EDR gọn nhẹ không cần Server cục bộ, đẩy log về Sophos Fusion.',
         server:
-          'Branch Firewall thiết lập Xstream SD-WAN bảo mật về HO để truy cập ứng dụng HO Servers; khi Branch User báo Đỏ, Branch Firewall cô lập cục bộ và chặn lây lan qua SD-WAN sang HO.'
+          'Branch Firewall nối SD-WAN về HO; máy Đỏ bị khóa tại chỗ, chặn sang HO.'
       },
       {
         pillar: 'Remote Users (WFH / Di động)',
         user:
-          'Laptop ngoài văn phòng duy trì Same Single Agent (Endpoint + EDR) liên thông trực tiếp đám mây Sophos Fusion; xử lý sự cố từ xa qua Live Response không cần VPN.',
+          'Single Agent quản trị trực tiếp qua Sophos Fusion; xử lý từ xa Live Response.',
         server:
-          'Kết nối về HO XGS Firewall qua VPN hoặc Sophos ZTNA có kiểm tra trạng thái sức khỏe thiết bị (Heartbeat™), cấp quyền tối thiểu theo từng ứng dụng.'
+          'Nối về HO qua VPN/ZTNA có kiểm tra sức khỏe thiết bị (Heartbeat™).'
       }
     ]
   };
@@ -10838,84 +10985,84 @@ window.SP = window.SP || {};
     green: {
       id: 'green',
       badge: 'XANH · HEALTHY',
-      title: 'Trạng thái Bình thường — Multi-Site Thông suốt & An toàn',
+      title: 'Bình thường — Multi-Site Thông suốt & An toàn',
       statusSummary:
-        'Toàn bộ người dùng tại HO, Chi nhánh (không có Server cục bộ) và Remote Users đang ở trạng thái Security Heartbeat™ Xanh; luồng công việc từ Branch đi qua Xstream SD-WAN tới HO Servers thông suốt dưới sự giám sát của Sophos Fusion.',
+        'Toàn bộ thiết bị tại HO, Branch và Remote ở trạng thái Xanh; lưu lượng Xstream SD-WAN về HO thông suốt.',
       pillText: 'Security Heartbeat™ (Xanh · Healthy)',
       sdwanPillText: 'Xstream SD-WAN · Branch ↔ HO',
       hoServerPillText: 'Heartbeat™ · HO Servers',
       actions: [
         {
           component: 'Sophos Fusion',
-          text: 'Hiển thị tập trung sức khỏe 100% Firewall (HO + Branch) và toàn bộ Endpoint/EDR (HO Users, HO Servers, Branch Users, Remote Users) trên một màn hình duy nhất.'
+          text: 'Hiển thị đồng nhất sức khỏe 100% Firewall (HO + Branch) và Endpoint/EDR.'
         },
         {
           component: 'Branch Office (Không Server)',
-          text: 'Branch Users gửi Heartbeat™ Xanh về Branch Firewall để mở tuyến Xstream SD-WAN truy cập tài nguyên tại HO Server Zone.'
+          text: 'Branch Users báo Heartbeat™ Xanh để mở tuyến SD-WAN tới HO Servers.'
         },
         {
           component: 'Head Office (HO)',
-          text: 'HO XGS Firewall kiểm tra lưu lượng WAN, VPN/ZTNA và điều phối Heartbeat™ cho cả HO Users lẫn HO Servers được khóa chặt bằng Server Lockdown.'
+          text: 'HO XGS Firewall lọc WAN, VPN/ZTNA và điều phối Heartbeat™ cho HO.'
         },
         {
           component: 'Remote Users (WFH)',
-          text: 'Thiết bị làm việc từ xa duy trì kết nối VPN/ZTNA an toàn về HO và đồng bộ chính sách Endpoint/EDR trực tiếp từ Sophos Fusion.'
+          text: 'Laptop WFH kết nối VPN/ZTNA an toàn và nhận policy từ Sophos Fusion.'
         }
       ]
     },
     yellow: {
       id: 'yellow',
       badge: 'VÀNG · NGHI NGỜ EDR',
-      title: 'Trạng thái Nghi ngờ — Cảnh báo EDR tại Chi nhánh & Giám sát SD-WAN',
+      title: 'Nghi ngờ — Cảnh báo EDR & Siết Kiểm soát SD-WAN',
       statusSummary:
-        'Máy trạm tại Branch Office xuất hiện chuỗi tiến trình Living-off-the-Land bất thường (PowerShell/script lạ). Heartbeat™ chuyển VÀNG: đội IT điều tra Root Cause Analysis trên Sophos Fusion và siết kiểm soát đường hầm Xstream SD-WAN sang HO.',
+        'Máy trạm Branch chạy script lạ làm Heartbeat™ chuyển VÀNG; IT điều tra RCA và siết kiểm soát SD-WAN.',
       pillText: 'Security Heartbeat™: VÀNG (Điều tra EDR)',
       sdwanPillText: 'Xstream SD-WAN · Giám sát Chặt',
       hoServerPillText: 'Heartbeat™ · HO Servers',
       actions: [
         {
           component: 'Sophos Fusion',
-          text: 'Đẩy cảnh báo EDR VÀNG từ Branch Users lên bảng điều khiển trung tâm, liên kết tức thời ngữ cảnh thiết bị với Branch Firewall và HO Firewall.'
+          text: 'Đẩy cảnh báo EDR VÀNG từ Branch lên Console, liên kết ngữ cảnh Firewall.'
         },
         {
           component: 'Sophos Endpoint',
-          text: 'Kích hoạt Adaptive Attack Protection trên thiết bị nghi ngờ tại Branch, khóa thay đổi cấu hình Agent và siết kiểm soát thực thi.'
+          text: 'Bật Adaptive Attack Protection, khóa chống gỡ Agent trên máy nghi ngờ.'
         },
         {
           component: 'Sophos EDR',
-          text: 'Dựng cây Root Cause Analysis xác định nguồn gốc tiến trình và chạy Live Discover rà soát toàn bộ HO Users, HO Servers và Remote Users.'
+          text: 'Dựng cây Root Cause Analysis & chạy Live Discover rà soát toàn mạng.'
         },
         {
           component: 'Sophos Firewall (Branch & HO)',
-          text: 'Branch Firewall áp dụng chính sách cảnh giác với thiết bị VÀNG; đường hầm Xstream SD-WAN hạn chế truy cập nhạy cảm vào HO Server Zone trong khi chờ xử lý.'
+          text: 'Siết chính sách đường hầm SD-WAN với thiết bị VÀNG trước khi vào HO.'
         }
       ]
     },
     red: {
       id: 'red',
       badge: 'ĐỎ · CÔ LẬP TỰ ĐỘNG',
-      title: 'Trạng thái Nguy hiểm — Cô lập Branch & Bảo vệ Trọn vẹn HO Server Zone',
+      title: 'Nguy hiểm — Cô lập Branch & Bảo vệ HO Server Zone',
       statusSummary:
-        'Phát hiện mã hóa ransomware trên máy trạm Branch Office (máy trạm tại Branch chuyển ĐỎ). Branch Firewall lập tức cô lập thiết bị nhiễm và chặn đường truyền lây lan qua Xstream SD-WAN sang Head Office — giữ toàn bộ Head Office (HO Users & HO Servers) ở trạng thái An Toàn.',
+        'Phát hiện mã hóa tại Branch (máy chuyển ĐỎ): Branch Firewall cô lập tại chỗ, chặn lây lan qua SD-WAN, giữ HO an toàn.',
       pillText: 'Heartbeat™: ĐỎ → Đã Cô lập Branch',
       sdwanPillText: 'SD-WAN: Chặn Di chuyển Ngang → HO',
       hoServerPillText: 'HO & Server Zone An Toàn',
       actions: [
         {
           component: 'Sophos Fusion',
-          text: 'Ghi nhận trọn vẹn hồ sơ sự cố Đỏ hợp nhất telemetry EDR + Firewall (Branch & HO), đồng thời giữ kênh Live Response để kỹ sư IT xử lý tận gốc.'
+          text: 'Ghi nhận hồ sơ sự cố Đỏ EDR + Firewall và mở kênh Live Response.'
         },
         {
           component: 'Sophos Endpoint (Branch)',
-          text: 'CryptoGuard chặn tiến trình mã hóa trên máy trạm Branch, tự động rollback tệp sạch và đưa máy trạm vào chế độ tự cô lập mạng (Network Isolation).'
+          text: 'CryptoGuard chặn mã hóa, rollback tệp sạch và tự cô lập máy trạm.'
         },
         {
           component: 'Branch Firewall & SD-WAN',
-          text: 'Branch Firewall nhận Heartbeat™ ĐỎ, cắt toàn bộ lưu lượng từ máy trạm Branch bị nhiễm và chặn triệt để kịch bản lây lan ngang qua Xstream SD-WAN về Head Office.'
+          text: 'Cắt ngay lưu lượng từ máy ĐỎ và khóa đường di chuyển ngang sang HO.'
         },
         {
           component: 'HO Firewall & HO Server Zone',
-          text: 'HO XGS Firewall từ chối mọi phiên bất thường từ chi nhánh bị nhiễm; cụm HO Users và HO Servers tiếp tục vận hành an toàn không bị gián đoạn.'
+          text: 'Từ chối mọi phiên bất thường từ Branch; HO Users & Servers vẫn an toàn.'
         }
       ]
     }
@@ -10981,7 +11128,13 @@ window.SP = window.SP || {};
       eyebrow: 'SOPHOS FUSION · MULTI-SITE SYNCHRONIZED SECURITY',
       inspectorTitle: 'Multi-Site: Endpoint/EDR · Firewall · SD-WAN',
       subtitle:
-        'Kiến trúc triển khai doanh nghiệp đa điểm quản trị tập trung trên Sophos Fusion (Single Pane of Glass): Trụ sở chính (HO) vận hành Firewall Gateway, HO Users và HO Server Zone; Chi nhánh (Branch Office không có Server cục bộ) kết nối Xstream SD-WAN an toàn về HO; Nhân sự từ xa (Remote/WFH) dùng Endpoint/EDR + VPN/ZTNA, liên thông hai chiều qua Security Heartbeat™ (Xanh / Vàng / Đỏ).',
+        'Bảo vệ đồng bộ đa điểm trên một bảng điều khiển Sophos Fusion.',
+      summaryBullets: [
+        'Trụ sở chính (HO): XGS Firewall Gateway, HO Users & HO Server Zone.',
+        'Chi nhánh (Không Server): Branch Firewall + Endpoint/EDR nối Xstream SD-WAN về HO.',
+        'Làm việc từ xa (WFH): Endpoint/EDR quản trị Cloud + truy cập VPN/ZTNA.',
+        'Security Heartbeat™: Tự động cô lập thiết bị Đỏ, giữ an toàn HO Server Zone.'
+      ],
       badge: 'SOPHOS FUSION · MULTI-SITE SYNC',
       stageViewBox: '0 0 1580 980',
       solutionsHud: 'Sophos Fusion · Endpoint / EDR · Firewall · Xstream SD-WAN · ZTNA',
@@ -10999,9 +11152,9 @@ window.SP = window.SP || {};
         'wan-threats'
       ],
       quickSteps: [
-        'Quản trị hợp nhất trên Sophos Fusion: Một bảng điều khiển đám mây duy nhất đồng bộ chính sách và telemetry EDR + Firewall cho cả Trụ sở chính (HO), các Chi nhánh (Branch) lẫn thiết bị làm việc từ xa (Remote Users).',
-        'Chi nhánh tinh gọn Không có Server cục bộ: Chỉ cần Branch XGS Firewall + Endpoint/EDR cho nhân viên chi nhánh; toàn bộ truy cập dữ liệu về HO Server Zone đi qua đường hầm Xstream SD-WAN được kiểm soát sức khỏe thiết bị.',
-        'Security Heartbeat™ cô lập tại chỗ & chặn lây lan qua SD-WAN: Khi máy trạm ở Branch chuyển ĐỎ, Branch Firewall cô lập thiết bị và khóa luồng di chuyển ngang qua SD-WAN — giữ trọn vẹn Head Office (HO Users & HO Servers) an toàn.'
+        'Quản trị hợp nhất: Một bảng điều khiển Sophos Fusion cho Firewall & Endpoint/EDR toàn hệ thống.',
+        'Chi nhánh tinh gọn: Không cần Server cục bộ — nhân viên nối Xstream SD-WAN an toàn về HO.',
+        'Cô lập tức thời: Máy Branch báo Đỏ bị chặn tại chỗ qua Heartbeat™, giữ HO Server Zone an toàn.'
       ],
       userServerMatrix: MULTISITE_MATRIX,
       heartbeatScenarios: HEARTBEAT_SCENARIOS,
@@ -11383,17 +11536,17 @@ window.SP = window.SP || {};
           'conn-fusion-ho',
           'conn-fusion-remote'
         ],
-        deviceType: 'Bảng điều khiển Quản trị Đám mây Hợp nhất (Cloud Central Console — Single Pane of Glass)',
+        deviceType: 'Bảng điều khiển Quản trị Đám mây Hợp nhất (Cloud Central Console)',
         deploymentLocation:
-          'Vận hành SaaS Cloud-native tại đỉnh kiến trúc Multi-Site, quản trị tập trung toàn bộ Sophos Firewall (HO + Branch) và tất cả Endpoint/EDR Agent (HO Users, HO Servers, Branch Users, Remote Users).',
+          'Vận hành SaaS Cloud-native quản trị toàn bộ Firewall (HO + Branch) và Endpoint/EDR.',
         role:
-          'Phân phối chính sách nhất quán xuống đa chi nhánh không cần cấu hình rời rạc, tổng hợp telemetry EDR & Firewall theo thời gian thực, hỗ trợ điều tra Root Cause Analysis, Live Discover, Live Response và Sophos AI Assistant.',
+          'Đẩy chính sách đồng bộ đa chi nhánh, tổng hợp telemetry EDR & Firewall và chạy Live Response.',
         protectsOrMonitors:
-          'Điều phối xuyên suốt từ Head Office đến Branch Office và Remote Users; thực thi Account Health Check phát hiện cấu hình sai lệch và giữ đồng bộ trạng thái Security Heartbeat™ toàn hệ thống.',
+          'Điều phối từ HO đến Branch và WFH; kiểm tra Account Health Check và giữ đồng bộ Heartbeat™.',
         summary:
-          'Trung tâm chỉ huy đám mây (Single Pane of Glass) hợp nhất quản trị Firewall, Endpoint/EDR và Xstream SD-WAN cho toàn bộ doanh nghiệp đa chi nhánh.',
+          'Trung tâm chỉ huy đám mây hợp nhất Firewall, Endpoint/EDR và Xstream SD-WAN.',
         shortDescription:
-          'Trung tâm chỉ huy đám mây (Single Pane of Glass) hợp nhất quản trị Firewall, Endpoint/EDR và Xstream SD-WAN cho toàn bộ doanh nghiệp đa chi nhánh.',
+          'Trung tâm chỉ huy đám mây hợp nhất Firewall, Endpoint/EDR và Xstream SD-WAN.',
         specs: {
           architecture: 'Cloud-native Single Pane of Glass (Multi-Site Control Plane)',
           agentModel: 'Same Single Agent (Endpoint + EDR) cho HO Users, HO Servers, Branch & Remote',
@@ -11406,43 +11559,43 @@ window.SP = window.SP || {};
             linkType: 'Central Firewall Hub',
             direction: 'Sophos Fusion ↔ HO XGS Firewall',
             description:
-              'Đồng bộ chính sách gateway, cấu hình SD-WAN/VPN/ZTNA, ISFW và nhận log cảnh báo Active Threat Response.'
+              'Đồng bộ chính sách gateway, SD-WAN/VPN/ZTNA, ISFW và nhận log Active Threat Response.'
           },
           {
             nodeId: 'branch-firewall',
             linkType: 'Zero-Touch SD-WAN & FW Policy',
             direction: 'Sophos Fusion ↔ Branch Firewall',
             description:
-              'Triển khai Zero-Touch thiết bị XGS chi nhánh từ xa, giám sát trạng thái đường truyền SD-WAN và chính sách cô lập Heartbeat™.'
+              'Cấp cấu hình Zero-Touch cho XGS chi nhánh, giám sát SD-WAN và chính sách Heartbeat™.'
           },
           {
             nodeId: 'branch-users',
             linkType: 'Cloud EDR & Telemetry',
             direction: 'Sophos Fusion ↔ Branch Users',
             description:
-              'Đẩy chính sách CryptoGuard/EDR xuống chi nhánh không có Server và cho phép chạy Live Response từ xa.'
+              'Đẩy policy CryptoGuard/EDR xuống chi nhánh và điều tra từ xa qua Live Response.'
           },
           {
             nodeId: 'remote-users',
             linkType: 'Cloud EDR & ZTNA Policy',
             direction: 'Sophos Fusion ↔ Remote Users',
             description:
-              'Quản trị thiết bị nhân sự WFH mọi nơi qua Internet mà không phụ thuộc VPN doanh nghiệp.'
+              'Quản trị thiết bị WFH qua Internet không cần phụ thuộc kết nối VPN.'
           }
         ],
         highlights: [
-          'Quản trị trọn vẹn Head Office, nhiều Branch Office và nhân sự Remote trên một giao diện đám mây thống nhất.',
-          'Triển khai Zero-Touch SD-WAN và kích hoạt tính năng EDR trên Same Single Agent chỉ bằng một thao tác cấp phép.',
-          'Hỗ trợ Sophos AI Assistant tóm tắt sự cố đa điểm và Account Health Check phát hiện lệch chuẩn bảo mật.'
+          'Quản trị tập trung: Điều hành HO, Branch và WFH trên một màn hình đám mây.',
+          'Zero-Touch & Single Agent: Kích hoạt EDR hoặc SD-WAN nhanh chóng không cài lại Agent.',
+          'AI Assistant & Health Check: Tóm tắt sự cố đa điểm và cảnh báo cấu hình lệch chuẩn.'
         ],
         benefits: [
-          'Giảm mạnh thời gian vận hành IT khi không phải đăng nhập từng Firewall hay từng console Endpoint ở mỗi chi nhánh.',
-          'Chuẩn hóa chính sách chống ransomware và quy tắc phản ứng đồng nhất từ trụ sở tới chi nhánh và nhân sự WFH.',
-          'Sẵn sàng mở rộng lên Sophos XDR / MDR 24/7 mà không cần triển khai lại hạ tầng Agent.'
+          'Giảm thời gian vận hành IT khi không phải quản trị rời rạc từng chi nhánh.',
+          'Chuẩn hóa chính sách chống ransomware đồng nhất từ HO tới WFH.',
+          'Sẵn sàng nâng cấp lên Sophos XDR / MDR 24/7 trên cùng nền tảng.'
         ],
         useCases: [
-          'Doanh nghiệp có trụ sở chính và nhiều chi nhánh/cửa hàng/nhà máy cần điều hành bảo mật tập trung.',
-          'Đội IT tinh gọn cần một màn hình quản lý chung cả tường lửa biên, SD-WAN và Endpoint/EDR.'
+          'Doanh nghiệp đa chi nhánh/cửa hàng cần điều hành bảo mật tập trung.',
+          'Đội IT tinh gọn quản lý chung Firewall, SD-WAN và Endpoint/EDR.'
         ],
         recommendedBundle: 'Sophos Fusion: Sophos Firewall (HO + Branch) + Sophos EDR (User & Server)',
         extensionSlots: ['xdr', 'mdr', 'ai-defense', 'itdr', 'next-gen-siem']
@@ -11472,17 +11625,17 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-branch', 'zone-ho', 'zone-fusion'],
         relatedNodeIds: ['sophos-fusion', 'branch-users', 'ho-firewall'],
         relatedConnectionIds: ['conn-fusion-branch-fw', 'conn-branch-hb', 'conn-sdwan-tunnel'],
-        deviceType: 'Tường lửa Chi nhánh Sophos XGS Series (Branch Gateway & Xstream SD-WAN Peer)',
+        deviceType: 'Tường lửa Chi nhánh Sophos XGS Series (Branch Gateway & SD-WAN)',
         deploymentLocation:
-          'Triển khai tại biên mạng Chi nhánh (Branch Office — Không có Server cục bộ), đóng vai trò gateway Internet cục bộ và đầu cuối đường hầm Xstream SD-WAN về Head Office.',
+          'Tại biên Chi nhánh (không có Server cục bộ), làm gateway Internet & đầu cuối SD-WAN về HO.',
         role:
-          'Thiết lập kết nối SD-WAN đa đường truyền ổn định về HO Server Zone, kiểm tra lưu lượng nhánh và tiếp nhận tín hiệu Security Heartbeat™ từ toàn bộ Branch Users.',
+          'Duy trì Xstream SD-WAN đa đường truyền về HO Server Zone và nhận Heartbeat™ từ Branch Users.',
         protectsOrMonitors:
-          'Khi một máy trạm tại Branch báo Heartbeat™ ĐỎ, Branch Firewall lập tức cô lập thiết bị vi phạm ngay tại chi nhánh và khóa chặt đường truyền SD-WAN không cho mã độc di chuyển ngang sang Head Office.',
+          'Khi máy trạm Branch báo ĐỎ, Branch Firewall cô lập tại chỗ và khóa SD-WAN sang Head Office.',
         summary:
-          'Cổng bảo mật chi nhánh tinh gọn (khi chi nhánh không đặt Server tại chỗ): kết nối Xstream SD-WAN về HO và chặn lây lan tức thời theo Security Heartbeat™.',
+          'Cổng bảo mật chi nhánh tinh gọn nối Xstream SD-WAN về HO và cô lập theo Heartbeat™.',
         shortDescription:
-          'Cổng bảo mật chi nhánh tinh gọn (khi chi nhánh không đặt Server tại chỗ): kết nối Xstream SD-WAN về HO và chặn lây lan tức thời theo Security Heartbeat™.',
+          'Cổng bảo mật chi nhánh tinh gọn nối Xstream SD-WAN về HO và cô lập theo Heartbeat™.',
         specs: {
           architecture: 'Sophos XGS Series Branch Appliance (Dual-Processor Xstream)',
           syncSecurity: 'Security Heartbeat™ + Cô lập cục bộ & Chặn lây lan qua SD-WAN',
@@ -11495,36 +11648,36 @@ window.SP = window.SP || {};
             linkType: 'Security Heartbeat™ (Xanh/Vàng/Đỏ)',
             direction: 'Branch Firewall ↔ Branch Users',
             description:
-              'Nhận trạng thái sức khỏe thiết bị theo thời gian thực để cho phép truy cập SD-WAN hoặc cô lập tức thời khi báo Đỏ.'
+              'Nhận trạng thái thiết bị để cấp tuyến SD-WAN hoặc cô lập ngay khi báo Đỏ.'
           },
           {
             nodeId: 'ho-firewall',
             linkType: 'Xstream SD-WAN Tunnel',
             direction: 'Branch Firewall ↔ HO XGS Firewall',
             description:
-              'Đường hầm mã hóa đa đường truyền đưa nhân sự chi nhánh truy cập ứng dụng tại HO Server Zone.'
+              'Đường hầm mã hóa đa đường truyền đưa nhân sự chi nhánh truy cập HO Server Zone.'
           },
           {
             nodeId: 'sophos-fusion',
             linkType: 'Zero-Touch Management',
             direction: 'Sophos Fusion → Branch Firewall',
             description:
-              'Đẩy cấu hình SD-WAN, rule bảo mật và cập nhật firmware tự động từ đám mây.'
+              'Nhận cấu hình SD-WAN, rule bảo mật và cập nhật firmware tự động từ Cloud.'
           }
         ],
         highlights: [
-          'Thiết kế tối ưu cho mô hình chi nhánh không có máy chủ tại chỗ: truy cập ứng dụng tập trung ở HO qua Xstream SD-WAN.',
-          'Triển khai Zero-Touch chỉ cần cắm điện và kết nối mạng tại chi nhánh, cấu hình được đồng bộ sẵn từ Sophos Fusion.',
-          'Ngăn chặn triệt để kịch bản ransomware từ một chi nhánh lan ngược qua đường hầm VPN/SD-WAN về trụ sở chính.'
+          'Tối ưu chi nhánh không Server: Truy cập ứng dụng tập trung tại HO qua Xstream SD-WAN.',
+          'Triển khai Zero-Touch: Cắm điện nối mạng tại chi nhánh, cấu hình tự tải từ Sophos Fusion.',
+          'Chặn lây lan qua SD-WAN: Ngăn ransomware từ chi nhánh lan ngược về trụ sở chính.'
         ],
         benefits: [
-          'Loại bỏ nhu cầu cử kỹ sư IT trực tiếp tới chi nhánh khi cấu hình hoặc xử lý sự cố mạng.',
-          'Đảm bảo băng thông ổn định nhờ định tuyến thông minh theo ứng dụng và tự động chuyển dự phòng multi-WAN.',
-          'Cô lập sự cố ngay tại biên chi nhánh trước khi chạm tới tài sản lõi ở Head Office.'
+          'Không cần cử kỹ sư IT trực tiếp tới chi nhánh để cài đặt hay xử lý mạng.',
+          'Định tuyến thông minh theo ứng dụng và tự chuyển dự phòng multi-WAN.',
+          'Cô lập sự cố ngay tại biên chi nhánh trước khi chạm tới tài sản HO.'
         ],
         useCases: [
-          'Chuỗi cửa hàng bán lẻ, phòng giao dịch, văn phòng đại diện hoặc chi nhánh vệ tinh không có Server cục bộ.',
-          'Kết nối an toàn đa đường truyền WAN về trung tâm dữ liệu tại trụ sở chính.'
+          'Chuỗi cửa hàng, phòng giao dịch, chi nhánh vệ tinh không có Server cục bộ.',
+          'Kết nối đa đường truyền WAN ổn định về trung tâm dữ liệu trụ sở.'
         ],
         recommendedBundle: 'Sophos XGS Branch (Xstream Protection) + Sophos Endpoint/EDR',
         extensionSlots: ['xdr', 'mdr']
@@ -11554,17 +11707,17 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-branch', 'zone-fusion'],
         relatedNodeIds: ['sophos-fusion', 'branch-firewall'],
         relatedConnectionIds: ['conn-fusion-branch-ep', 'conn-branch-hb'],
-        deviceType: 'Thiết bị Người dùng Chi nhánh (Windows / macOS — Endpoint + EDR Single Agent)',
+        deviceType: 'Thiết bị Người dùng Chi nhánh (Endpoint + EDR Single Agent)',
         deploymentLocation:
-          'Văn phòng Chi nhánh không đặt máy chủ nội bộ; nhân sự làm việc hằng ngày kết nối tới HO Servers thông qua Branch Firewall & Xstream SD-WAN.',
+          'Chi nhánh không đặt máy chủ nội bộ; người dùng kết nối HO qua Branch Firewall & SD-WAN.',
         role:
-          'Phòng thủ tuyến đầu chống ransomware (CryptoGuard rollback), khai thác lỗ hổng, phishing và USB lạ; đồng thời phát tín hiệu Security Heartbeat™ liên thông Branch Firewall.',
+          'Chặn ransomware (CryptoGuard), exploit, phishing và phát Security Heartbeat™ về Branch Firewall.',
         protectsOrMonitors:
-          'Khi phát hiện mã độc hoặc hành vi Living-off-the-Land, Endpoint/EDR lập tức tự động cô lập máy trạm, báo trạng thái ĐỎ cho Branch Firewall khóa lưu lượng SD-WAN và gửi cây Root Cause Analysis lên Sophos Fusion.',
+          'Khi phát hiện mã độc, máy trạm tự cô lập, báo ĐỎ cho Branch Firewall khóa SD-WAN và đẩy RCA lên Cloud.',
         summary:
-          'Máy trạm & laptop tại chi nhánh không có Server cục bộ — bảo vệ toàn diện bởi Same Single Agent (Endpoint + EDR) và tự động cô lập qua Heartbeat™.',
+          'Máy trạm tại chi nhánh không Server, bảo vệ bởi Endpoint + EDR và tự cô lập qua Heartbeat™.',
         shortDescription:
-          'Máy trạm & laptop tại chi nhánh không có Server cục bộ — bảo vệ toàn diện bởi Same Single Agent (Endpoint + EDR) và tự động cô lập qua Heartbeat™.',
+          'Máy trạm tại chi nhánh không Server, bảo vệ bởi Endpoint + EDR và tự cô lập qua Heartbeat™.',
         specs: {
           platforms: 'Windows, macOS, Linux (User-based licensing)',
           sameSingleAgent: 'Endpoint (CryptoGuard, Deep Learning AI) + EDR (RCA, Live Response)',
@@ -11577,28 +11730,28 @@ window.SP = window.SP || {};
             linkType: 'Security Heartbeat™',
             direction: 'Branch Users ↔ Branch Firewall',
             description:
-              'Trao đổi trạng thái sức khỏe thiết bị hai chiều để điều phối quyền đi qua đường hầm Xstream SD-WAN.'
+              'Trao đổi trạng thái thiết bị hai chiều để điều phối quyền đi qua Xstream SD-WAN.'
           },
           {
             nodeId: 'sophos-fusion',
             linkType: 'Cloud Policy & EDR Telemetry',
             direction: 'Sophos Fusion ↔ Branch Users',
             description:
-              'Nhận chính sách tập trung từ đám mây và truyền dữ liệu điều tra sự cố phục vụ Live Discover / Live Response.'
+              'Nhận policy từ đám mây và truyền dữ liệu phục vụ Live Discover / Live Response.'
           }
         ],
         highlights: [
-          'Không cần đặt Server quản trị hay AV tại chi nhánh — mọi chính sách và cập nhật nhận trực tiếp từ Sophos Fusion.',
-          'CryptoGuard tự động khôi phục các tệp tin bị mã hóa trái phép ngay trên máy trạm chi nhánh.',
-          'Phối hợp tức thời với Branch Firewall để ngăn cuộc tấn công chi nhánh lan về dữ liệu lõi tại trụ sở chính.'
+          'Không cần Server cục bộ: Nhận chính sách và cập nhật trực tiếp từ Sophos Fusion.',
+          'CryptoGuard rollback: Tự khôi phục tệp bị mã hóa ngay trên máy trạm chi nhánh.',
+          'Ngăn lây lan về HO: Phối hợp Branch Firewall khóa đường tấn công qua SD-WAN.'
         ],
         benefits: [
-          'Tiết kiệm chi phí hạ tầng máy chủ tại chi nhánh nhưng vẫn đạt chuẩn bảo mật tương đương trụ sở chính.',
-          'IT tại HO có thể điều tra và xử lý sự cố máy trạm chi nhánh từ xa qua Live Response trong vài phút.'
+          'Tiết kiệm hạ tầng máy chủ chi nhánh nhưng vẫn giữ chuẩn bảo mật như trụ sở.',
+          'IT tại HO điều tra và xử lý sự cố từ xa qua Live Response trong vài phút.'
         ],
         useCases: [
-          'Máy tính nhân viên bán hàng, giao dịch viên, kế toán tại chi nhánh truy cập ERP/CRM ở trụ sở qua SD-WAN.',
-          'Kịch bản demo Heartbeat™ Đỏ: lây nhiễm tại chi nhánh được khóa gọn tại chỗ, không chạm tới HO Server Zone.'
+          'Máy tính nhân viên tại chi nhánh truy cập ERP/CRM ở trụ sở qua SD-WAN.',
+          'Demo Heartbeat™ Đỏ: lây nhiễm khóa gọn tại Branch, không chạm tới HO Server Zone.'
         ],
         recommendedBundle: 'Sophos Endpoint / Sophos EDR (User) + Sophos Firewall Branch',
         extensionSlots: ['ai-defense', 'xdr', 'mdr']
@@ -11635,17 +11788,17 @@ window.SP = window.SP || {};
           'conn-ho-user-hb',
           'conn-ho-server-hb'
         ],
-        deviceType: 'Tường lửa Trung tâm Head Office (Sophos XGS Series Gateway, SD-WAN Hub, VPN/ZTNA & ISFW)',
+        deviceType: 'Tường lửa Trung tâm HO (XGS Gateway, SD-WAN Hub, VPN/ZTNA & ISFW)',
         deploymentLocation:
-          'Trấn giữ tại trung tâm mạng Head Office (HO): vừa là Gateway biên chặn mối đe dọa Internet/WAN, vừa làm SD-WAN Hub tiếp nhận Chi nhánh, vừa chấm dứt VPN/ZTNA cho Remote Users và phân đoạn nội bộ (ISFW) bảo vệ HO Server Zone.',
+          'Tại trung tâm Head Office: vừa lọc WAN, vừa làm SD-WAN Hub, VPN/ZTNA và ISFW bảo vệ Server.',
         role:
-          'Kiểm tra DPI/TLS 1.3 tốc độ cao nhờ Xstream Flow Processor, thực thi Active Threat Response theo Sophos X-Ops, và điều phối Security Heartbeat™ toàn diện cho HO Users, HO Servers và luồng từ Branch/Remote.',
+          'Kiểm tra DPI/TLS 1.3 tốc độ cao, chạy Active Threat Response và điều phối Heartbeat™ toàn HO.',
         protectsOrMonitors:
-          'Chặn tấn công WAN từ ngoài vào, lọc lưu lượng từ Branch SD-WAN và Remote VPN/ZTNA, đồng thời thực thi phân đoạn Đông–Tây giữa HO Users và HO Server Zone.',
+          'Chặn tấn công WAN, lọc luồng Branch SD-WAN / Remote và phân đoạn Đông–Tây bảo vệ HO Server Zone.',
         summary:
-          'Trái tim bảo mật mạng tại Head Office: hợp nhất Perimeter Gateway, Xstream SD-WAN Hub, VPN/ZTNA Gateway và Internal Segmentation Firewall (ISFW).',
+          'Chốt chặn trung tâm Head Office: hợp nhất Gateway biên, SD-WAN Hub, VPN/ZTNA và ISFW.',
         shortDescription:
-          'Trái tim bảo mật mạng tại Head Office: hợp nhất Perimeter Gateway, Xstream SD-WAN Hub, VPN/ZTNA Gateway và Internal Segmentation Firewall (ISFW).',
+          'Chốt chặn trung tâm Head Office: hợp nhất Gateway biên, SD-WAN Hub, VPN/ZTNA và ISFW.',
         specs: {
           architecture: 'XGS Dual-Processor Xstream Flow Processor (DPI & TLS 1.3)',
           synchronizedSecurity: 'Security Heartbeat™ + Synchronized Application Control',
@@ -11658,49 +11811,49 @@ window.SP = window.SP || {};
             linkType: 'Xstream SD-WAN Hub',
             direction: 'Branch Firewall ↔ HO XGS Firewall',
             description:
-              'Tiếp nhận đường hầm SD-WAN từ các chi nhánh, kiểm tra và từ chối phiên từ thiết bị Heartbeat™ Đỏ.'
+              'Tiếp nhận đường hầm SD-WAN từ chi nhánh và từ chối phiên từ thiết bị Heartbeat™ Đỏ.'
           },
           {
             nodeId: 'wan-threats',
             linkType: 'WAN Inspection & IPS',
             direction: 'Internet & Đe dọa → HO XGS Firewall',
             description:
-              'Giải mã TLS 1.3, lọc IPS, Web/DNS Protection và Active Threat Response chặn IP/domain C2.'
+              'Giải mã TLS 1.3, lọc IPS, Web/DNS và chặn IP/domain C2 theo Sophos X-Ops.'
           },
           {
             nodeId: 'remote-users',
             linkType: 'VPN / ZTNA + Heartbeat™',
             direction: 'Remote Users → HO XGS Firewall',
             description:
-              'Xác thực danh tính và kiểm tra sức khỏe thiết bị từ xa trước khi cấp quyền vào ứng dụng HO.'
+              'Kiểm tra danh tính và sức khỏe thiết bị từ xa trước khi cho vào ứng dụng HO.'
           },
           {
             nodeId: 'ho-users',
             linkType: 'HO User Heartbeat™',
             direction: 'HO XGS Firewall ↔ HO Users',
             description:
-              'Giám sát trạng thái máy trạm tại trụ sở và tự động hạn chế kết nối khi phát hiện bất thường.'
+              'Giám sát trạng thái máy trạm HO và giới hạn kết nối khi phát hiện bất thường.'
           },
           {
             nodeId: 'ho-servers',
             linkType: 'ISFW & Server Heartbeat™',
             direction: 'HO XGS Firewall ↔ HO Server Zone',
             description:
-              'Phân đoạn bảo vệ vùng máy chủ cốt lõi, ngăn truy cập trái phép từ bất kỳ phân mạng nào.'
+              'Phân đoạn bảo vệ vùng máy chủ cốt lõi, chặn truy cập trái phép từ mọi phân mạng.'
           }
         ],
         highlights: [
-          'Kiến trúc Dual-Processor Xstream tăng tốc kiểm tra gói tin sâu (DPI) và TLS 1.3 mà không làm nghẽn kết nối SD-WAN/VPN.',
-          'Đóng vai trò chốt chặn cuối cùng bảo vệ HO Server Zone trước mọi luồng từ WAN, Remote Users, Branch SD-WAN và HO Users.',
-          'Đồng bộ hoàn chỉnh cấu hình và log bảo mật lên Sophos Fusion.'
+          'Xstream DPI & TLS 1.3: Kiểm tra gói tin sâu tốc độ cao không nghẽn SD-WAN/VPN.',
+          'Chốt chặn HO Server Zone: Bảo vệ máy chủ lõi trước luồng WAN, Branch, Remote và HO Users.',
+          'Đồng bộ Sophos Fusion: Quản lý cấu hình và log bảo mật tập trung.'
         ],
         benefits: [
-          'Hợp nhất nhiều chức năng biên mạng, SD-WAN Hub và phân đoạn nội bộ vào một nền tảng hiệu năng cao.',
-          'Loại bỏ điểm mù giữa kết nối chi nhánh/từ xa và dữ liệu lõi trong Data Center.'
+          'Hợp nhất Gateway biên, SD-WAN Hub và ISFW trên một nền tảng hiệu năng cao.',
+          'Loại bỏ điểm mù giữa chi nhánh/từ xa và dữ liệu lõi trong Data Center.'
         ],
         useCases: [
-          'Làm Gateway chính tại trụ sở doanh nghiệp kết nối nhiều chi nhánh SD-WAN và lực lượng làm việc hybrid.',
-          'Phân đoạn an toàn vùng người dùng văn phòng với cụm máy chủ ERP/CRM/Database trung tâm.'
+          'Gateway chính tại trụ sở kết nối đa chi nhánh SD-WAN và nhân sự hybrid.',
+          'Phân đoạn an toàn vùng người dùng với cụm ERP/CRM/Database trung tâm.'
         ],
         recommendedBundle: 'Sophos Firewall (Xstream Protection Plus) + Sophos EDR',
         extensionSlots: ['xdr', 'mdr', 'next-gen-siem']
@@ -11730,17 +11883,17 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-ho'],
         relatedNodeIds: ['ho-firewall', 'ho-servers'],
         relatedConnectionIds: ['conn-ho-user-hb', 'conn-ho-lateral-guard'],
-        deviceType: 'Máy trạm & Laptop tại Trụ sở chính (Windows / macOS — Endpoint + EDR Single Agent)',
+        deviceType: 'Máy trạm & Laptop tại HO (Endpoint + EDR Single Agent)',
         deploymentLocation:
-          'Vùng Người dùng tại Head Office (phòng ban nghiệp vụ, IT, tài chính, điều hành), vận hành Same Single Agent kết hợp Sophos Endpoint và Sophos EDR.',
+          'Các phòng ban tại Head Office, chạy Same Single Agent (Endpoint + EDR).',
         role:
-          'Ngăn chặn ransomware (CryptoGuard), khai thác lỗ hổng, phishing và thiết bị USB trái phép; đồng thời cung cấp năng lực truy vết Root Cause Analysis, Live Discover & Live Response.',
+          'Chống ransomware (CryptoGuard), exploit, phishing và truy vết RCA, Live Discover/Response.',
         protectsOrMonitors:
-          'Phát tín hiệu Security Heartbeat™ liên tục tới HO XGS Firewall; nếu một máy trạm HO nhiễm mã độc, kết nối sang HO Server Zone lập tức bị chặn đứng theo cơ chế kiểm soát di chuyển ngang.',
+          'Gửi Heartbeat™ liên tục tới HO Firewall; khi nhiễm mã độc sẽ tự chặn di chuyển ngang sang Servers.',
         summary:
-          'Nhóm máy trạm tại Trụ sở chính được bảo vệ bằng Same Single Agent (Endpoint + EDR) và gắn chặt cơ chế Heartbeat™ ngăn lây lan sang HO Servers.',
+          'Máy trạm HO bảo vệ bởi Single Agent (Endpoint + EDR) gắn Heartbeat™ chặn lây lan sang Servers.',
         shortDescription:
-          'Nhóm máy trạm tại Trụ sở chính được bảo vệ bằng Same Single Agent (Endpoint + EDR) và gắn chặt cơ chế Heartbeat™ ngăn lây lan sang HO Servers.',
+          'Máy trạm HO bảo vệ bởi Single Agent (Endpoint + EDR) gắn Heartbeat™ chặn lây lan sang Servers.',
         specs: {
           platforms: 'Windows, macOS, Linux (User-based licensing)',
           sameSingleAgent: 'Endpoint (CryptoGuard, Deep Learning AI, Web/USB) + EDR (RCA & AI)',
@@ -11753,27 +11906,27 @@ window.SP = window.SP || {};
             linkType: 'Security Heartbeat™',
             direction: 'HO Users ↔ HO XGS Firewall',
             description:
-              'Đồng bộ trạng thái Xanh/Vàng/Đỏ theo thời gian thực để điều tiết quyền truy cập mạng.'
+              'Đồng bộ trạng thái Xanh/Vàng/Đỏ để điều tiết quyền truy cập mạng.'
           },
           {
             nodeId: 'ho-servers',
             linkType: 'Kiểm soát Di chuyển Ngang',
             direction: 'HO Users ✕→ HO Server Zone',
             description:
-              'Ngăn chặn các kỹ thuật tấn công SMB/RDP/PsExec từ máy trạm người dùng sang máy chủ sản xuất.'
+              'Chặn kỹ thuật tấn công SMB/RDP/PsExec từ máy trạm người dùng sang máy chủ.'
           }
         ],
         highlights: [
-          'Cấp phép theo User bảo vệ linh hoạt máy tính để bàn và laptop của nhân viên tại HO.',
-          'Adaptive Attack Protection tự động siết chặt quy tắc bảo vệ khi phát hiện kẻ tấn công thao tác thủ công.',
-          'Nâng cấp từ Sophos Endpoint lên Sophos EDR không cần cài lại phần mềm.'
+          'Cấp phép theo User: Bảo vệ linh hoạt máy bàn và laptop nhân viên tại HO.',
+          'Adaptive Attack Protection: Tự động siết chính sách khi phát hiện thao tác tấn công thủ công.',
+          'Same Single Agent: Nâng cấp từ Endpoint lên EDR không cần cài lại phần mềm.'
         ],
         benefits: [
-          'Khắc phục sự cố ransomware trong vài giây nhờ CryptoGuard rollback tự động.',
-          'Ngăn vùng người dùng trở thành bàn đạp tấn công vào máy chủ trọng yếu của doanh nghiệp.'
+          'Khôi phục ransomware trong vài giây nhờ CryptoGuard rollback.',
+          'Ngăn máy trạm văn phòng thành bàn đạp tấn công vào máy chủ lõi.'
         ],
         useCases: [
-          'Bảo vệ toàn bộ nhân sự văn phòng trụ sở chính trước phishing và mã độc không tập tin.',
+          'Bảo vệ toàn bộ nhân sự HO trước phishing và mã độc không tập tin.',
           'Truy vấn kiểm toán phần mềm/lỗ hổng hàng loạt qua Live Discover.'
         ],
         recommendedBundle: 'Sophos EDR (User) + Sophos Firewall',
@@ -11804,17 +11957,17 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-ho'],
         relatedNodeIds: ['ho-firewall', 'ho-users'],
         relatedConnectionIds: ['conn-ho-server-hb', 'conn-ho-lateral-guard'],
-        deviceType: 'Cụm Máy chủ Trung tâm tại Head Office (Windows Server / Linux / Virtualization)',
+        deviceType: 'Cụm Máy chủ Trung tâm tại HO (Windows / Linux Server)',
         deploymentLocation:
-          'Vùng Máy chủ cốt lõi tại Head Office (ERP, Kế toán, Active Directory, File Server, Database), phục vụ cả HO Users, Branch Users (qua Xstream SD-WAN) và Remote Users (qua VPN/ZTNA).',
+          'Vùng Máy chủ cốt lõi tại Head Office (ERP, AD, File Server, DB) phục vụ cả HO, Branch & WFH.',
         role:
-          'Khóa cứng môi trường thực thi với Server Lockdown (Application Whitelisting), chống mã hóa dữ liệu từ xa (Remote CryptoGuard), giám sát toàn vẹn tệp (FIM) và truy vết EDR chuyên sâu.',
+          'Bảo vệ bằng Server Lockdown (whitelist ứng dụng), Remote CryptoGuard, FIM và EDR.',
         protectsOrMonitors:
-          'Đặt sau chốt chặn HO XGS Firewall & Security Heartbeat™: trong kịch bản Branch Office bị tấn công (ĐỎ), HO Server Zone vẫn được giữ nguyên trạng thái an toàn và không bị gián đoạn hoạt động.',
+          'Đặt sau HO XGS Firewall & Heartbeat™: kể cả khi Branch báo ĐỎ, HO Server Zone vẫn an toàn.',
         summary:
-          'Vùng máy chủ trọng yếu của toàn doanh nghiệp tại HO — bảo vệ đa tầng bằng Server Lockdown, Remote CryptoGuard, FIM, EDR và phân đoạn ISFW từ HO Firewall.',
+          'Vùng máy chủ lõi HO bảo vệ đa tầng bởi Server Lockdown, Remote CryptoGuard, FIM & ISFW.',
         shortDescription:
-          'Vùng máy chủ trọng yếu của toàn doanh nghiệp tại HO — bảo vệ đa tầng bằng Server Lockdown, Remote CryptoGuard, FIM, EDR và phân đoạn ISFW từ HO Firewall.',
+          'Vùng máy chủ lõi HO bảo vệ đa tầng bởi Server Lockdown, Remote CryptoGuard, FIM & ISFW.',
         specs: {
           platforms: 'Windows Server & Linux Server (Server-based licensing)',
           serverHardening: 'Server Lockdown (Whitelist ứng dụng), Remote CryptoGuard & FIM',
@@ -11827,28 +11980,28 @@ window.SP = window.SP || {};
             linkType: 'ISFW & Heartbeat™',
             direction: 'HO XGS Firewall ↔ HO Server Zone',
             description:
-              'Bảo vệ vùng máy chủ bằng kiểm soát phân đoạn Đông–Tây và trạng thái Heartbeat™ theo thời gian thực.'
+              'Bảo vệ vùng máy chủ bằng phân đoạn Đông–Tây và trạng thái Heartbeat™.'
           },
           {
             nodeId: 'ho-users',
             linkType: 'Ranh giới Chống Di chuyển Ngang',
             direction: 'HO Users ✕→ HO Server Zone',
             description:
-              'Khóa luồng tấn công từ máy trạm nội bộ bằng cả Server Lockdown lẫn chính sách tường lửa.'
+              'Khóa luồng tấn công từ máy trạm bằng Server Lockdown và chính sách Firewall.'
           }
         ],
         highlights: [
-          'Server Lockdown chỉ cho phép ứng dụng đã duyệt chạy trên máy chủ, vô hiệu hóa công cụ xâm nhập lạ.',
-          'Remote CryptoGuard bảo vệ dữ liệu chia sẻ SMB ngay cả khi lệnh mã hóa phát đi từ máy trạm hoặc chi nhánh khác.',
-          'File Integrity Monitoring (FIM) cảnh báo tức thời mọi thay đổi trái phép trên tệp hệ thống quan trọng.'
+          'Server Lockdown: Chỉ cho phép ứng dụng đã duyệt chạy, vô hiệu hóa công cụ lạ.',
+          'Remote CryptoGuard: Bảo vệ file share SMB trước lệnh mã hóa từ máy trạm hoặc chi nhánh.',
+          'File Integrity Monitoring: Cảnh báo tức thời mọi thay đổi trái phép trên tệp hệ thống.'
         ],
         benefits: [
-          'Đảm bảo tính liên tục kinh doanh cho các ứng dụng lõi phục vụ cả trụ sở và toàn bộ chi nhánh.',
-          'Trong kịch bản mô phỏng Heartbeat™ Đỏ tại Branch, HO Server Zone luôn giữ trạng thái An Toàn.'
+          'Đảm bảo vận hành liên tục cho ứng dụng lõi phục vụ toàn doanh nghiệp.',
+          'Trong kịch bản Branch báo Đỏ, HO Server Zone luôn giữ trạng thái An Toàn.'
         ],
         useCases: [
-          'Máy chủ ERP, Database, Domain Controller và File Server đặt tập trung tại Head Office.',
-          'Phục vụ người dùng chi nhánh không có Server cục bộ truy cập qua Xstream SD-WAN.'
+          'Máy chủ ERP, Database, Domain Controller tập trung tại Head Office.',
+          'Phục vụ chi nhánh không có Server cục bộ truy cập qua Xstream SD-WAN.'
         ],
         recommendedBundle: 'Sophos Endpoint / EDR – Server + Sophos Firewall (ISFW)',
         extensionSlots: ['itdr', 'next-gen-siem', 'mdr']
@@ -11878,17 +12031,17 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-wan', 'zone-ho'],
         relatedNodeIds: ['ho-firewall'],
         relatedConnectionIds: ['conn-wan-ho'],
-        deviceType: 'Lưu lượng Internet & Mối đe dọa Bên ngoài (Ransomware, Botnet C2, Zero-Day, Phishing)',
+        deviceType: 'Lưu lượng Internet & Mối đe dọa Ngoài (Ransomware, C2, Exploit)',
         deploymentLocation:
-          'Môi trường Internet công cộng ngoài biên mạng doanh nghiệp — nguồn phát sinh lưu lượng rà quét lỗ hổng, mã độc tải về, khai thác VPN và kênh điều khiển C2.',
+          'Môi trường Internet công cộng ngoài biên — nguồn quét lỗ hổng, phishing và botnet C2.',
         role:
-          'Kiểm chứng khả năng phòng thủ đa lớp đồng bộ: lưu lượng vào/ra đều phải đi qua kiểm tra DPI/TLS 1.3 trên HO XGS Firewall và chịu giám sát hành vi trên Endpoint/EDR khi chạm thiết bị.',
+          'Kiểm chứng phòng thủ đa lớp: lọc DPI/TLS 1.3 tại HO Firewall và giám sát hành vi trên Endpoint.',
         protectsOrMonitors:
-          'Các cuộc tấn công biên và kết nối C2 bị HO XGS Firewall chặn đứng qua IPS, Zero-Day Protection và Active Threat Response từ Sophos X-Ops.',
+          'Tấn công biên và kết nối C2 bị HO Firewall chặn bằng IPS, Zero-Day và Active Threat Response.',
         summary:
-          'Nguồn phát sinh tấn công từ Internet (Ransomware, Botnet C2, Exploit) bị chặn đứng tại HO XGS Firewall và giám sát sâu bởi Endpoint/EDR.',
+          'Mối đe dọa từ Internet bị chặn tại HO XGS Firewall và giám sát sâu bởi Endpoint/EDR.',
         shortDescription:
-          'Nguồn phát sinh tấn công từ Internet (Ransomware, Botnet C2, Exploit) bị chặn đứng tại HO XGS Firewall và giám sát sâu bởi Endpoint/EDR.',
+          'Mối đe dọa từ Internet bị chặn tại HO XGS Firewall và giám sát sâu bởi Endpoint/EDR.',
         specs: {
           attackVectors: 'Ransomware, Botnet C2, Zero-Day Exploit, Phishing Payload',
           firstLineDefense: 'HO XGS Firewall (Xstream DPI, TLS 1.3, IPS, DNS & Web Protection)',
@@ -11900,20 +12053,20 @@ window.SP = window.SP || {};
             linkType: 'Kiểm tra Lưu lượng WAN (Inline)',
             direction: 'Internet & Đe dọa → HO XGS Firewall',
             description:
-              'Lọc lưu lượng biên tốc độ cao, giải mã TLS 1.3 và tự động chặn IP/domain độc hại từ Sophos X-Ops.'
+              'Lọc lưu lượng biên, giải mã TLS 1.3 và chặn IP/domain độc hại từ Sophos X-Ops.'
           }
         ],
         highlights: [
-          'Ngăn chặn rà quét lỗ hổng biên, tấn công brute-force và kết nối ra máy chủ điều khiển C2.',
-          'Tích hợp nguồn tin tình báo mối đe dọa Sophos X-Ops cập nhật tự động vào Active Threat Response.'
+          'Chặn tấn công biên: Ngăn rà quét lỗ hổng, brute-force và kết nối máy chủ điều khiển C2.',
+          'Tình báo Sophos X-Ops: Tự động cập nhật danh sách chặn vào Active Threat Response.'
         ],
         benefits: [
-          'Giảm thiểu đáng kể bề mặt phơi nhiễm trước các chiến dịch ransomware tự động từ Internet.',
-          'Phối hợp tín hiệu biên mạng với Endpoint để xử lý cả mối đe dọa đi qua kênh email hoặc laptop từ xa.'
+          'Giảm bề mặt phơi nhiễm trước các chiến dịch ransomware tự động.',
+          'Phối hợp tín hiệu Firewall với Endpoint xử lý mối đe dọa từ email hay laptop từ xa.'
         ],
         useCases: [
-          'Bảo vệ đường truyền Internet tốc độ cao tại Head Office có bật giải mã TLS 1.3.',
-          'Ngăn thiết bị nội bộ gọi ra tên miền độc hại hoặc tải payload ransomware.'
+          'Bảo vệ đường truyền Internet tại HO có bật giải mã TLS 1.3.',
+          'Ngăn thiết bị nội bộ gọi ra tên miền độc hại hoặc tải payload mã độc.'
         ],
         recommendedBundle: 'Sophos Firewall (Xstream Protection) + Sophos EDR',
         extensionSlots: ['xdr', 'mdr']
@@ -11943,17 +12096,17 @@ window.SP = window.SP || {};
         coverageZoneIds: ['zone-remote', 'zone-ho', 'zone-fusion'],
         relatedNodeIds: ['sophos-fusion', 'ho-firewall'],
         relatedConnectionIds: ['conn-fusion-remote', 'conn-remote-ho'],
-        deviceType: 'Nhân sự Làm việc Từ xa & Di động (WFH Laptops — Endpoint/EDR + VPN/ZTNA)',
+        deviceType: 'Nhân sự Làm việc Từ xa (WFH — Endpoint/EDR + VPN/ZTNA)',
         deploymentLocation:
-          'Thiết bị nhân sự di chuyển ngoài văn phòng (làm việc tại nhà WFH, Wi-Fi công cộng, công tác), kết nối quản trị trực tiếp lên Sophos Fusion và truy cập ứng dụng nội bộ qua HO XGS Firewall (VPN / ZTNA).',
+          'Thiết bị WFH/di động quản trị trực tiếp từ Sophos Fusion, vào HO qua VPN/ZTNA.',
         role:
-          'Duy trì bảo vệ Endpoint/EDR liên tục dù không ở trong mạng công ty; kiểm tra trạng thái sức khỏe thiết bị (Device Health) trước khi cho phép truy cập ứng dụng tại Head Office qua VPN/ZTNA.',
+          'Bảo vệ Endpoint/EDR mọi lúc ngoài văn phòng; kiểm tra Device Health trước khi vào ứng dụng HO.',
         protectsOrMonitors:
-          'Bảo vệ trước phishing, mã độc, DNS độc hại ngoài văn phòng; hỗ trợ kỹ sư IT chạy Live Discover & Live Response từ xa không cần người dùng bật VPN, và chặn truy cập về HO ngay nếu máy báo Heartbeat™ Đỏ.',
+          'Chống phishing/DNS độc hại, hỗ trợ Live Response không cần VPN và chặn vào HO nếu máy báo Đỏ.',
         summary:
-          'Bảo vệ trọn vẹn nhân sự WFH & di động bằng Endpoint/EDR quản trị từ Sophos Fusion kết hợp truy cập có kiểm soát VPN/ZTNA về HO Firewall.',
+          'Bảo vệ nhân sự WFH bằng Endpoint/EDR từ Sophos Fusion kết hợp truy cập VPN/ZTNA.',
         shortDescription:
-          'Bảo vệ trọn vẹn nhân sự WFH & di động bằng Endpoint/EDR quản trị từ Sophos Fusion kết hợp truy cập có kiểm soát VPN/ZTNA về HO Firewall.',
+          'Bảo vệ nhân sự WFH bằng Endpoint/EDR từ Sophos Fusion kết hợp truy cập VPN/ZTNA.',
         specs: {
           platforms: 'Windows & macOS Laptops (Remote / WFH / Hybrid Users)',
           sameSingleAgent: 'Endpoint (CryptoGuard, Web/DNS) + EDR (RCA & Live Response không cần VPN)',
@@ -11966,28 +12119,28 @@ window.SP = window.SP || {};
             linkType: 'VPN / ZTNA + Heartbeat™',
             direction: 'Remote Users → HO XGS Firewall',
             description:
-              'Thiết lập kết nối mã hóa về trụ sở chính kèm kiểm tra điều kiện sức khỏe Endpoint trước khi vào HO Servers.'
+              'Kết nối mã hóa về trụ sở kèm kiểm tra sức khỏe Endpoint trước khi vào HO Servers.'
           },
           {
             nodeId: 'sophos-fusion',
             linkType: 'Cloud EDR & ZTNA Policy',
             direction: 'Sophos Fusion ↔ Remote Users',
             description:
-              'Nhận chính sách bảo vệ, truy vấn Live Discover và xử lý sự cố từ xa qua Live Response mọi lúc.'
+              'Nhận chính sách, chạy Live Discover và xử lý sự cố từ xa qua Live Response.'
           }
         ],
         highlights: [
-          'Nhân viên WFH vẫn được bảo vệ đầy đủ bởi CryptoGuard, Deep Learning AI và lọc web/DNS dù không bật VPN.',
-          'Kết hợp Sophos Workspace Protection (ZTNA & Protected Browser) thay thế VPN truyền thống nặng nề cho nhân sự hybrid.',
-          'Không để laptop mang mã độc từ Wi-Fi công cộng lây ngược về hệ thống máy chủ tại trụ sở.'
+          'Bảo vệ ngoài văn phòng: CryptoGuard, AI và lọc web/DNS hoạt động ngay cả khi tắt VPN.',
+          'Sophos Workspace Protection: ZTNA & Protected Browser thay thế VPN nặng nề cho hybrid.',
+          'Kiểm tra sức khỏe thiết bị: Không để laptop nhiễm mã độc từ Wi-Fi công cộng lây về HO.'
         ],
         benefits: [
-          'Trải nghiệm truy cập từ xa mượt mà, an toàn theo nguyên tắc Zero Trust (đúng người, đúng thiết bị sạch, đúng ứng dụng).',
-          'Đội IT xử lý sự cố thiết bị từ xa nhanh chóng ngay trên Sophos Fusion.'
+          'Truy cập từ xa mượt mà theo chuẩn Zero Trust (đúng người, thiết bị sạch, đúng ứng dụng).',
+          'Đội IT xử lý sự cố từ xa ngay trên Sophos Fusion.'
         ],
         useCases: [
-          'Nhân sự WFH, đội ngũ kinh doanh di chuyển thường xuyên hoặc chuyên gia truy cập ứng dụng nội bộ HO.',
-          'Kiểm soát thiết bị BYOD / nhà thầu thông qua Sophos Protected Browser & ZTNA.'
+          'Nhân sự WFH, sales di động hoặc chuyên gia truy cập ứng dụng nội bộ HO.',
+          'Kiểm soát thiết bị BYOD / nhà thầu qua Protected Browser & ZTNA.'
         ],
         recommendedBundle: 'Sophos Endpoint / EDR + Sophos Workspace Protection (ZTNA)',
         extensionSlots: ['ai-defense', 'xdr', 'mdr']
@@ -21235,9 +21388,9 @@ window.SP = window.SP || {};
   'use strict';
 
   var DEFAULT_QUICK_STEPS = [
-    'Triển khai ở đâu: Sophos Firewall đặt tại biên mạng (Inline) tách vùng DMZ (Web Server & Email Server); Sophos Firewall (Internal) phân đoạn Đông–Tây giữa Core Switch và Server Zone; Core Switch kết nối Access Switch, Wireless AP và vùng IoT/OT & Legacy; Sophos NDR gắn thụ động qua cổng SPAN/Port Mirror.',
-    'Kết nối thế nào: Lưu lượng Internet ↔ LAN/Wi-Fi, vùng DMZ (Web Server được bảo vệ bởi WAF, Email Server được bảo vệ bởi Email Protection trên Sophos Firewall), lưu lượng vào Server Zone qua Sophos Firewall (Internal) và vùng IoT/OT & Legacy đi qua tuyến chính, trong khi bản sao lưu lượng (Read-Only) được nhân bản về Sophos NDR qua SPAN Core Switch với độ trễ bằng 0 để giám sát thiết bị không cài agent.',
-    'Bảo vệ & giám sát vùng nào: Firewall biên và Internal Firewall bảo vệ biên và phân đoạn Đông–Tây; Sophos NDR giám sát lưu lượng nội bộ (East-West), thiết bị không cài agent (IoT/OT) và lưu lượng mã hóa.'
+    'Vị trí đặt: Firewall biên lọc WAN/DMZ; Internal FW chắn trước Data Center; NDR gắn SPAN cạnh Core Switch.',
+    'Luồng kết nối: Chi nhánh chạy SD-WAN, từ xa dùng VPN/ZTNA; Core Switch nhân bản SPAN 1 chiều sang NDR.',
+    'Phạm vi bảo vệ: Firewall & ISFW chặn chủ động Bắc–Nam / Đông–Tây; NDR soi thụ động IoT/OT & Legacy.'
   ];
 
   var DEFAULT_PHASE2_LAYERS = [
@@ -21360,6 +21513,23 @@ window.SP = window.SP || {};
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function formatLeadLabelHtml(item) {
+    if (item && typeof item === 'object') {
+      var lbl = item.label || item.title || '';
+      var txt = item.text || item.value || item.summary || '';
+      if (lbl && txt) {
+        return '<strong>' + escapeHtml(lbl) + ':</strong> ' + escapeHtml(txt);
+      }
+      return escapeHtml(lbl || txt);
+    }
+    var raw = String(item == null ? '' : item);
+    var colonIdx = raw.indexOf(': ');
+    if (colonIdx > 0 && colonIdx <= 36) {
+      return '<strong>' + escapeHtml(raw.slice(0, colonIdx)) + ':</strong> ' + escapeHtml(raw.slice(colonIdx + 2));
+    }
+    return escapeHtml(raw);
   }
 
   function renderIconSafe(iconKey, size) {
@@ -21809,12 +21979,24 @@ window.SP = window.SP || {};
 
     var simHtml = ctx.simulator ? buildSimulatorCardHtml(ctx.simulator, ctx.activeSimState) : '';
     var widgetsHtml = buildInspectorWidgetsHtml(topology);
+    var summaryBullets = Array.isArray(meta.summaryBullets) ? meta.summaryBullets : [];
+    var summaryBulletsHtml = summaryBullets.length
+      ? '<ul class="sp-net3d-overview-bullets">' +
+        summaryBullets.map(function (b) {
+          return '<li>' + formatLeadLabelHtml(b) + '</li>';
+        }).join('') +
+        '</ul>'
+      : '';
 
     return (
       '<div class="sp-net3d-inspector-header">' +
+      '<div class="sp-net3d-inspector-header-top">' +
       '<span class="sp-net3d-eyebrow">' + escapeHtml(eyebrow) + '</span>' +
+      '<button type="button" class="sp-net3d-collapse-btn" data-net3d-action="toggle-inspector" title="Ẩn bảng mô tả để mở rộng sơ đồ hết bề ngang">⇥ Ẩn</button>' +
+      '</div>' +
       '<h2 class="sp-net3d-inspector-title">' + escapeHtml(title) + '</h2>' +
-      '<p class="sp-net3d-inspector-subtitle">' + escapeHtml(subtitle) + '</p>' +
+      (subtitle ? '<p class="sp-net3d-inspector-subtitle">' + escapeHtml(subtitle) + '</p>' : '') +
+      summaryBulletsHtml +
       '</div>' +
       '<div class="sp-net3d-inspector-body">' +
       simHtml +
@@ -21826,7 +22008,7 @@ window.SP = window.SP || {};
         return (
           '<li class="sp-net3d-step-item">' +
           '<span class="sp-net3d-step-num">' + (idx + 1) + '</span>' +
-          '<span>' + escapeHtml(step) + '</span>' +
+          '<span>' + formatLeadLabelHtml(step) + '</span>' +
           '</li>'
         );
       }).join('') +
@@ -21982,9 +22164,20 @@ window.SP = window.SP || {};
     var highlightsHtml = highlights.length
       ? '<ul class="sp-net3d-highlights">' +
         highlights.map(function (item) {
-          return '<li>' + escapeHtml(item) + '</li>';
+          return '<li>' + formatLeadLabelHtml(item) + '</li>';
         }).join('') +
         '</ul>'
+      : '';
+
+    var talkingPoints = [];
+    if (node.deploymentLocation) {
+      talkingPoints.push('<li><strong>Vị trí:</strong> ' + escapeHtml(node.deploymentLocation) + '</li>');
+    }
+    if (node.role) {
+      talkingPoints.push('<li><strong>Vai trò:</strong> ' + escapeHtml(node.role) + '</li>');
+    }
+    var talkingPointsHtml = talkingPoints.length
+      ? '<ul class="sp-net3d-talking-points">' + talkingPoints.join('') + '</ul>'
       : '';
 
     var footerHtml = '';
@@ -22037,16 +22230,10 @@ window.SP = window.SP || {};
       '</div>' +
       '</div>' +
       '<div class="sp-net3d-inspector-body">' +
-      (node.deploymentLocation
+      ((talkingPointsHtml || node.protectsOrMonitors)
         ? '<section class="sp-net3d-section">' +
-          '<h3 class="sp-net3d-section-title">Vị trí triển khai</h3>' +
-          '<p class="sp-net3d-detail-text">' + escapeHtml(node.deploymentLocation) + '</p>' +
-          '</section>'
-        : '') +
-      ((node.role || node.protectsOrMonitors)
-        ? '<section class="sp-net3d-section">' +
-          '<h3 class="sp-net3d-section-title">Vai trò &amp; Vùng bảo vệ / giám sát</h3>' +
-          (node.role ? '<p class="sp-net3d-detail-text">' + escapeHtml(node.role) + '</p>' : '') +
+          '<h3 class="sp-net3d-section-title">Tóm tắt trình bày</h3>' +
+          talkingPointsHtml +
           (node.protectsOrMonitors
             ? '<div class="sp-net3d-callout ' + calloutCls + '">' +
               (isNdr ? '<span class="sp-net3d-callout-tag">PASSIVE SPAN · READ-ONLY</span><br>' : '') +
@@ -22060,11 +22247,10 @@ window.SP = window.SP || {};
       '<h3 class="sp-net3d-section-title">Thành phần kết nối</h3>' +
       connHtml +
       '</section>' +
-      ((node.shortDescription || highlightsHtml)
+      ((highlightsHtml || node.shortDescription)
         ? '<section class="sp-net3d-section">' +
-          '<h3 class="sp-net3d-section-title">Mô tả chi tiết</h3>' +
-          (node.shortDescription ? '<p class="sp-net3d-detail-text">' + escapeHtml(node.shortDescription) + '</p>' : '') +
-          highlightsHtml +
+          '<h3 class="sp-net3d-section-title">Điểm nổi bật</h3>' +
+          (highlightsHtml || ('<p class="sp-net3d-detail-text">' + escapeHtml(node.shortDescription) + '</p>')) +
           '</section>'
         : '') +
       bundleHtml +
@@ -22107,11 +22293,14 @@ window.SP = window.SP || {};
       });
     }
 
-    var clearBtns = inspectorEl.querySelectorAll('[data-net3d-action]');
-    for (var j = 0; j < clearBtns.length; j++) {
-      clearBtns[j].addEventListener('click', function () {
-        if (this.getAttribute('data-net3d-action') === 'clear-selection' && typeof callbacks.onClearSelection === 'function') {
+    var actionBtns = inspectorEl.querySelectorAll('[data-net3d-action]');
+    for (var j = 0; j < actionBtns.length; j++) {
+      actionBtns[j].addEventListener('click', function () {
+        var act = this.getAttribute('data-net3d-action');
+        if (act === 'clear-selection' && typeof callbacks.onClearSelection === 'function') {
           callbacks.onClearSelection();
+        } else if (act === 'toggle-inspector' && typeof callbacks.onToggleInspector === 'function') {
+          callbacks.onToggleInspector();
         }
       });
     }
@@ -22180,6 +22369,7 @@ window.SP = window.SP || {};
     inspectorEl: null,
     hudZoomEl: null,
     playBtnEl: null,
+    wideBtnEl: null,
     scenarioMenuEl: null,
     scenarioTriggerEl: null,
     scenarioPickerEl: null,
@@ -22215,6 +22405,7 @@ window.SP = window.SP || {};
     connectionsVisible: true,
     trafficVisible: true,
     isFlowPaused: false,
+    isInspectorCollapsed: false,
     activeStoryStep: 'all',
     selectedNodeId: null,
     hoveredNodeId: null,
@@ -23008,6 +23199,33 @@ window.SP = window.SP || {};
     }
   }
 
+  function syncInspectorCollapseUi() {
+    var collapsed = Boolean(runtime.isInspectorCollapsed);
+    if (runtime.workspaceEl) {
+      setClass(runtime.workspaceEl, 'is-inspector-collapsed', collapsed);
+    }
+    if (runtime.wideBtnEl) {
+      setClass(runtime.wideBtnEl, 'is-active', collapsed);
+      runtime.wideBtnEl.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
+      runtime.wideBtnEl.textContent = collapsed ? '◧ Hiện mô tả' : '⤢ Toàn bề ngang';
+    }
+    syncZoomHudLabel();
+  }
+
+  function setInspectorCollapsed(collapsed) {
+    runtime.isInspectorCollapsed = Boolean(collapsed);
+    if (!runtime.mounted) return;
+    syncInspectorCollapseUi();
+  }
+
+  function toggleInspector() {
+    setInspectorCollapsed(!runtime.isInspectorCollapsed);
+  }
+
+  function isInspectorCollapsed() {
+    return Boolean(runtime.isInspectorCollapsed);
+  }
+
   function syncToggleButtonsUi() {
     var layerId;
     for (layerId in runtime.layerBtnsById) {
@@ -23073,6 +23291,9 @@ window.SP = window.SP || {};
         },
         onSetSimState: function (nextState) {
           setSimulatorState(nextState);
+        },
+        onToggleInspector: function () {
+          toggleInspector();
         }
       }
     };
@@ -23424,9 +23645,10 @@ window.SP = window.SP || {};
     var simWorkspaceCls = (runtime.simulator && activeSimObj)
       ? (' is-sim-' + escapeHtml(simTone) + ' is-hb-' + escapeHtml(simId))
       : '';
+    var collapsedCls = runtime.isInspectorCollapsed ? ' is-inspector-collapsed' : '';
 
     return (
-      '<div class="sp-net3d-workspace is-model-' + escapeHtml(activeModelId) + simWorkspaceCls + '">' +
+      '<div class="sp-net3d-workspace is-model-' + escapeHtml(activeModelId) + simWorkspaceCls + collapsedCls + '">' +
       '<section class="sp-net3d-stage-card" aria-label="' + escapeHtml(svgAriaLabel) + '">' +
       '<div class="sp-net3d-model-bar" role="group" aria-label="Chuyển đổi mô hình triển khai">' +
       '<div class="sp-net3d-model-switcher">' +
@@ -23455,6 +23677,9 @@ window.SP = window.SP || {};
       '<button type="button" class="sp-net3d-action-btn sp-net3d-zoom-btn" data-net3d-action="zoom-in" title="Phóng to" aria-label="Phóng to">+</button>' +
       '</div>' +
       '<button type="button" class="sp-net3d-reset-btn" data-net3d-action="reset-view">↺ Reset View</button>' +
+      '<button type="button" class="sp-net3d-action-btn sp-net3d-wide-btn' + (runtime.isInspectorCollapsed ? ' is-active' : '') + '" data-net3d-action="toggle-inspector" aria-pressed="' + (runtime.isInspectorCollapsed ? 'true' : 'false') + '" title="Ẩn/hiện bảng mô tả để mở rộng sơ đồ hết bề ngang">' +
+      (runtime.isInspectorCollapsed ? '◧ Hiện mô tả' : '⤢ Toàn bề ngang') +
+      '</button>' +
       '</div>' +
       '</div>' +
       '<div class="sp-net3d-hud-strip" aria-label="Bối cảnh và kịch bản luồng mạng">' +
@@ -24495,6 +24720,11 @@ window.SP = window.SP || {};
         aBtn.addEventListener('click', function () {
           copyDemoLink();
         });
+      } else if (action === 'toggle-inspector') {
+        runtime.wideBtnEl = aBtn;
+        aBtn.addEventListener('click', function () {
+          toggleInspector();
+        });
       }
     }
 
@@ -24857,6 +25087,7 @@ window.SP = window.SP || {};
     runtime.inspectorEl = null;
     runtime.hudZoomEl = null;
     runtime.playBtnEl = null;
+    runtime.wideBtnEl = null;
     runtime.scenarioMenuEl = null;
     runtime.scenarioTriggerEl = null;
     runtime.scenarioPickerEl = null;
@@ -24890,6 +25121,7 @@ window.SP = window.SP || {};
     runtime.mounted = false;
     runtime.containerEl = null;
     runtime.isFlowPaused = false;
+    runtime.isInspectorCollapsed = false;
     runtime.activeSimState = null;
     runtime.activeStoryStep = 'all';
     runtime.flowClockSec = 0;
@@ -24953,6 +25185,7 @@ window.SP = window.SP || {};
     syncPresetButtonsUi();
     syncStoryButtonsUi();
     syncPlayButtonUi();
+    syncInspectorCollapseUi();
     syncSceneVisualStates();
     updateFlowPacketPositions();
     startLoop();
@@ -25098,7 +25331,10 @@ window.SP = window.SP || {};
     applyRouteParams: applyRouteParams,
     getRouteParams: getRouteParams,
     copyDemoLink: copyDemoLink,
-    resetView: resetView
+    resetView: resetView,
+    toggleInspector: toggleInspector,
+    setInspectorCollapsed: setInspectorCollapsed,
+    isInspectorCollapsed: isInspectorCollapsed
   };
 
   SP.Network3D = SP.DiagramEngine;
