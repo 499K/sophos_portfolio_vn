@@ -6,27 +6,48 @@ Tệp phân phối độc lập chạy Offline: `dist/Sophos-Portfolio-VN-Offlin
 
 ---
 
-## [Unreleased]
+## [2.5.0] - 2026-11-23
+
+*(Bản hiện tại — gắn tag `v2.5.0`, phát triển tiếp sau tag `v2.4.0`)*
 
 ### Tính năng mới (Added)
 - **Mô hình 3 (`ztna-identity` — Triển khai Sophos ZTNA với Microsoft Entra ID & Active Directory)** trong `src/data/models/03-ztna-identity.js` (`1580 × 980`):
   - Minh họa **quy trình 6 bước kết nối External Users** cho cả **ZTNA Agent + Sophos Endpoint** (Web/ERP, RDP, SSH, DB) và **Agentless qua Sophos Protected Browser** (BYOD / Nhà thầu), kiểm tra **Device Health (`Security Heartbeat™`)** trên **Sophos Fusion**, ghép luồng qua **Sophos Cloud PoP** và **ZTNA Gateway Outbound 443** (0 cổng mở Inbound).
   - Hỗ trợ cả **Microsoft Entra ID** (Cloud SSO + MFA + Hybrid Entra Connect) lẫn **Active Directory tại chỗ** (AD Sync & Direct AD IdP từ ZTNA 2.1+ kèm Email OTP) qua bộ mô phỏng 3 kịch bản trực tiếp, thanh lọc 6 bước flow, bảng đối chiếu 4 tiêu chí ZTNA và 5 sprite 2.5D mới (`idp-entra`, `ad-directory`, `ztna-broker`, `ztna-gateway`, `protected-browser` — nâng tổng sprite lên 36).
-- **Tự động deploy GitHub Pages khi push tag `v*` (`.github/workflows/deploy-pages.yml`)**: Bổ sung workflow tối giản trên `ubuntu-latest` xuất bản trực tiếp `index.html` và `src/` lên GitHub Pages (`https://499k.github.io/sophos_portfolio_vn/`) khi push tag `v*` hoặc kích hoạt thủ công (`workflow_dispatch`).
+- **Chống dính cache CSS/JS tự động khi deploy GitHub Pages (`.github/workflows/deploy-pages.yml`)**: Tự động gắn tham số `?v=<tag|short-sha>` cho toàn bộ thẻ `<link rel="preload">`, `<link rel="stylesheet">` và `<script src="src/...">` trong `_site/index.html` lúc đóng gói Pages (không sửa `index.html` gốc), giúp trình duyệt của team nạp ngay bản CSS/JS mới sau mỗi lần phát hành.
 
 ### Thay đổi & Cải tiến (Changed)
-- **Tái thiết kế cơ chế "Cô lập Tự động" (Security Heartbeat™) trên Mô hình 2 (`secops-fusion`)**:
-  - Tách rõ 4 kịch bản trực quan (`● Xanh`, `▲ Vàng`, `■ Branch`, `■ LAN HO`) kèm 4 bước đánh số `① → ② → ③ → ④` đồng bộ 1-1 giữa nhãn trên sơ đồ và bảng Inspector: minh họa rõ tín hiệu **Heartbeat™ Đỏ (TLS 8347)**, điểm cắt **rào chặn đỏ `✕`** (tự động dừng gói tin trên **SD-WAN** hoặc **Di chuyển ngang L2/ISFW**), **kênh cứu hộ Live Response** vẫn giữ thông lên **Sophos Fusion**, và ranh giới bảo vệ **HO Server Zone**.
-  - Bổ sung cơ chế tổng quát `connStates` (`alert` / `blocked` / `warning` / `protected` / `rescue`), dấu chặn `blockPos` (`✕`), vùng cách ly `is-quarantined`, và lọc flow động (`onlyInSimStates`, `excludeInSimStates`, `reverse`) vào `diagram-layout.js`, `diagram-engine.js` và `network3d.css`; chuyển đường ranh giới HO lúc bình thường (`conn-ho-lateral-guard`) sang trạng thái sẵn sàng màu xanh ngọc (`kind: 'guard'`) để tránh gây hiểu nhầm khi hệ thống đang Xanh.
-- **Tái cấu trúc Mô hình 1 (`network` — Lưới Đối xứng 4 Tầng chuẩn Sophos Fusion)**: Xóa khoảng trống góc trên-trái bằng cánh DMZ xếp dọc, căn chính tâm trục `x = 790`, đồng bộ 3 khối truy cập tầng đáy (`484 × 230`), bật pill header hiện đại cho cả `12` vùng và bổ sung bảng tóm tắt 4 tầng bảo vệ.
-- **Rút gọn và chuẩn hóa `README.md` theo chuẩn GitHub cho Sophos Team**: Tối giản bố cục hướng dẫn sử dụng nhanh (Online/Offline, bảng 4 phân hệ, phím tắt thuyết trình) và thu gọn phần kỹ thuật/CI-CD vào mục mở rộng `<details>`.
-- **Đóng gói & Kiểm thử**: Cập nhật `index.html` (`18` JS), `scripts/validate.py` (`26` tệp / `25` endpoint HTTP, kiểm thử cả 3 mô hình) và build lại `dist/Sophos-Portfolio-VN-Offline.html`.
+- **Rút gọn văn bản Mô hình 3 (`ztna-identity`) thành gạch đầu dòng thuyết trình (`03-ztna-identity.js`)**: Chuyển mô tả tổng quan sang `subtitle` 1 dòng + `4` `summaryBullets`, rút gọn các bước mô phỏng kịch bản ZTNA (`entra-healthy`, `ad-onprem`, `health-red`), bảng đối chiếu 4 tiêu chí, `quickSteps` và thẻ chi tiết của 9 thành phần để dễ trình chiếu và quét nhanh.
+- **Thiết kế lại toàn diện Mô hình 2 (`secops-fusion`) chuẩn tài liệu chính thức Sophos Synchronized Security (`9` nodes, `13` connections, `5` kịch bản mô phỏng)**:
+  - **Branch (Chi nhánh — Không Server)**: Bổ sung node `Branch Clean Peers` (`wired-users`) và kết nối `conn-branch-l2` (`kind: 'guard'`) minh họa **L2 Lateral Movement Protection** (Branch Firewall làm MAC Layer-2 Proxy báo cho máy sạch cùng LAN tự chặn traffic east-west), kết hợp khóa WAN & đường hầm **Xstream SD-WAN** (`conn-sdwan-tunnel`) ngay tại biên Branch khi máy trạm báo Heartbeat™ Đỏ (`TLS 52.5.76.173:8347`).
+  - **VPN / Remote Users (`red-vpn` — `■ Đỏ: Chặn VPN`)**: Bổ sung kịch bản mô phỏng kiểm tra **Security Heartbeat™ qua VPN** (`SecurityHeartbeat_over_VPN` cho SSL VPN split-tunnel & `Send Security Heartbeat through tunnel` cho Sophos Connect IPsec); khi thiết bị từ xa báo Đỏ hoặc Missing/No Heartbeat, HO XGS Firewall (`Minimum source HB = Green` + `Block clients with no heartbeat`) tự động ngắt truy cập VPN vào HO (`conn-remote-ho` `kind: 'vpn'`, rào chặn đỏ `✕`), trong khi vẫn giữ kênh cứu hộ **HTTPS `443`** lên **Sophos Fusion** để dọn sạch từ xa và tự phục hồi về Xanh.
+  - **Head Office (HO — `red-ho`)**: Cân đối lại kịch bản cô lập HO, tách bạch cơ chế L2 Lateral Movement Protection cùng subnet với phân đoạn **ISFW** (`Minimum source/destination HB = Green`) bảo vệ **HO Server Zone**, kèm kênh cứu hộ **HTTPS `443`** và Auto-Restore.
+  - Bổ sung cơ chế tổng quát `connStates` (`alert` / `blocked` / `warning` / `protected` / `rescue`), dấu chặn `blockPos` (`✕`), vùng cách ly `is-quarantined`, và lọc flow động (`onlyInSimStates`, `excludeInSimStates`, `reverse`) vào `diagram-layout.js`, `diagram-engine.js` và `network3d.css`.
+- **Rút gọn và chuẩn hóa `README.md` theo chuẩn GitHub cho Sophos Team**: Tối giản bố cục hướng dẫn sử dụng nhanh (Online/Offline, bảng 4 phân hệ, phím tắt thuyết trình), gỡ bỏ mục Studio và thu gọn phần kỹ thuật/CI-CD vào mục mở rộng `<details>`.
+- **Tách riêng quy trình Git trong `AGENTS.md`**: Bỏ tự động commit sau mỗi lần chỉnh sửa, tách thành 3 mục độc lập (Build/Validate/Docs → Git Commit/Push/Deploy theo yêu cầu → Quy ước đa Agent).
+- **Đóng gói & Kiểm thử**: Cập nhật `index.html` (`17` JS), mở rộng `scripts/validate.py` (`25` tệp / `24` endpoint HTTP, kiểm thử cả `5` trạng thái Mô hình 2, đồng bộ Flow Filter khi Đỏ, và kiểm tra chống chồng lấn badge-badge / `badgeOverrides` trong `lintTopologyGeometry`) và build lại `dist/Sophos-Portfolio-VN-Offline.html`.
+
+### Sửa lỗi (Fixed)
+- **Đồng bộ Flow Filter & Trạng thái Mô phỏng (`src/components/diagram/diagram-engine.js`)**: Sửa lỗi `isFlowActive()` và `syncSceneVisualStates()` khiến khi bật Flow Filter (`2. Branch + SD-WAN`, `4. VPN / Remote & WAN`, v.v.) trong lúc đang mô phỏng Đỏ bị mất rào chặn `✕` và vẫn chạy gói tin qua đường hầm đã bị khóa; sửa `applyBadgeConfig()` tôn trọng `connMeta.minBadgeWidth` để badge không bị cắt ngắn khi chuyển trạng thái về Xanh.
+- **Dọn CSS (`src/styles/network3d.css`)**: Xóa các selector cũ không còn dùng từ v2.0 (`conn-heartbeat`, `conn-auto-isolate`, `conn-lateral-guard`, `zone-servers`) và tối ưu bố cục 5 nút mô phỏng trên thanh công cụ & Inspector.
+
+### Loại bỏ (Removed)
+- **Loại bỏ hoàn toàn chức năng Quản lý sản phẩm / Studio**: Xóa `src/components/studio.js`, gỡ `#sp-studio-root` khỏi `index.html`, gỡ nút `+ Quản lý Sản phẩm` trên thanh tiêu đề (`src/app.js`), nút `+ Thêm sản phẩm mới` & `Sửa` trên Danh mục (`src/components/catalog.js`), nút `Chỉnh sửa` trên Sơ đồ Hệ sinh thái (`src/components/wheel.js`) và Drawer (`src/components/drawer.js`), cùng toàn bộ luồng CRUD/Import/Export và CSS của Studio trong `src/styles/catalog.css`. Giữ nguyên toàn bộ tính năng xem, lọc, tìm kiếm, Drawer chi tiết, so sánh giải pháp, chế độ thuyết trình toàn màn hình và đóng gói HTML offline.
+
+---
+
+## [2.4.0] - 2026-11-23
+
+*(Gắn tag `v2.4.0`, commit `32a5670`)*
+
+### Tính năng mới (Added)
+- **Tự động deploy GitHub Pages khi push tag `v*` (`.github/workflows/deploy-pages.yml`)**: Bổ sung workflow tối giản trên `ubuntu-latest` xuất bản trực tiếp `index.html` và `src/` lên GitHub Pages (`https://499k.github.io/sophos_portfolio_vn/`) khi push tag `v*` hoặc kích hoạt thủ công (`workflow_dispatch`).
 
 ---
 
 ## [2.3.0] - 2026-11-23
 
-*(Bản hiện tại — gắn tag `v2.3.0`, phát triển tiếp sau tag `v2.2-balanced-model1`)*
+*(Gắn tag `v2.3.0`, phát triển tiếp sau tag `v2.2-balanced-model1`)*
 
 ### Tính năng mới (Added)
 - **Thẻ nổi kính mờ trong suốt khi rê chuột (`.sp-hover-popover`) trên Tab 1 (`Sơ đồ Hệ sinh thái`)**: Rê chuột vào bất kỳ nút giải pháp hay vòng lõi nào trong chế độ `Thuyết trình` (hoặc khi xem nhanh mục khác lúc đang ghim ở chế độ `Chi tiết`) sẽ hiển thị ngay thẻ Liquid Glass trong suốt (`backdrop-filter: blur(22px)`) kèm điểm nhấn màu nhóm, định vị, 3 điểm nổi bật / 4 chỉ số lõi và tình trạng cấp phép — tự động định vị 4 hướng thông minh để không che nút hay nhãn sản phẩm.

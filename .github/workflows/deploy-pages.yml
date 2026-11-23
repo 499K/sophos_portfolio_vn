@@ -25,12 +25,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Stage static web files
+      - name: Stage static web files with cache-busting
         run: |
           mkdir -p _site
           cp index.html _site/
           cp -r src _site/src
           touch _site/.nojekyll
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VER="${GITHUB_REF_NAME}"
+          else
+            VER="${GITHUB_SHA:0:7}"
+          fi
+          echo "Applying cache-busting query ?v=${VER}"
+          sed -E -i "s#((href|src)=\"src/[^\"]+\.(css|js))\"#\1?v=${VER}\"#g" _site/index.html
+          grep -q "?v=${VER}" _site/index.html
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
