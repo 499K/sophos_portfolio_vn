@@ -535,6 +535,139 @@ window.SP = window.SP || {};
     );
   }
 
+  function extractProductHighlightPoints(product, maxCount) {
+    var limit = maxCount || 3;
+    var points = [];
+    var prodUcs = Array.isArray(product && product.productUseCases) ? product.productUseCases : [];
+    var k;
+    if (prodUcs.length > 0) {
+      for (k = 0; k < prodUcs.length && points.length < limit; k++) {
+        if (prodUcs[k] && prodUcs[k].title) {
+          points.push(prodUcs[k].title);
+        }
+      }
+      return points;
+    }
+    var strengths = Array.isArray(product && product.strengths) ? product.strengths : [];
+    for (k = 0; k < strengths.length && points.length < limit; k++) {
+      if (strengths[k]) {
+        points.push(strengths[k]);
+      }
+    }
+    return points;
+  }
+
+  function resolvePrereqProducts(product, productById) {
+    var prereqIds = Array.isArray(product && product.requiresBefore) ? product.requiresBefore : [];
+    var resolved = [];
+    for (var k = 0; k < prereqIds.length; k++) {
+      var tp = productById && productById[prereqIds[k]];
+      if (tp) resolved.push(tp);
+    }
+    return resolved;
+  }
+
+  function getLicensingSummaryText(licMeta) {
+    return (licMeta && licMeta.variant === 'is-hardware')
+      ? 'Phần cứng + Thuê bao — triển khai độc lập'
+      : 'Độc lập — không cần gói nền tảng';
+  }
+
+  function buildHoverPopoverProductHtml(product, catById, productById, isPresentationView) {
+    var cat = catById[product.category];
+    var catColor = getCategoryLightColor(cat || product.category);
+    var catName = (cat && (cat.shortName || cat.name)) || product.category || 'Giải pháp';
+    var licMeta = getLicensingPillMeta(product);
+    var iconMarkup = window.SP.renderIcon ? window.SP.renderIcon(product.iconKey, 20) : '';
+    var pos = product.positioning || {};
+    var headline = pos.headline || product.shortSummary || '';
+    var points = extractProductHighlightPoints(product, 3);
+    var prereqs = resolvePrereqProducts(product, productById);
+
+    var licStripHtml = '';
+    if (prereqs.length > 0) {
+      licStripHtml =
+        '<div class="sp-hover-popover-lic is-prereq">' +
+        '<span class="sp-hover-popover-lic-label">Cần đầu tư trước:</span>' +
+        '<span class="sp-hover-popover-prereq-list">' +
+        prereqs.map(function (tp) {
+          return '<span class="sp-hover-popover-prereq-pill">' + escapeHtml(tp.fullName || tp.name) + '</span>';
+        }).join('') +
+        '</span>' +
+        '</div>';
+    } else {
+      licStripHtml =
+        '<div class="sp-hover-popover-lic is-standalone">' +
+        '<span class="sp-hover-popover-lic-label">Cấp phép:</span>' +
+        '<span>' + escapeHtml(getLicensingSummaryText(licMeta)) + '</span>' +
+        '</div>';
+    }
+
+    var hintText = isPresentationView
+      ? 'Nhấn chuột để ghim thẻ &amp; chuyển slide'
+      : 'Nhấn chuột để chuyển bảng chi tiết sang mục này';
+
+    return (
+      '<div class="sp-hover-popover-accent" style="background:' + escapeHtml(catColor) + '"></div>' +
+      '<div class="sp-hover-popover-inner">' +
+      '<div class="sp-hover-popover-head">' +
+      '<div class="sp-hover-popover-medallion">' + iconMarkup + '</div>' +
+      '<div class="sp-hover-popover-title-wrap">' +
+      '<div class="sp-hover-popover-badges">' +
+      '<span class="sp-cat-badge" style="--cat-color:' + escapeHtml(catColor) + '">' +
+      '<span class="sp-cat-dot"></span>' + escapeHtml(catName) +
+      '</span>' +
+      (licMeta
+        ? '<span class="sp-inspector-lic-pill ' + licMeta.variant + '">' + escapeHtml(licMeta.label) + '</span>'
+        : '') +
+      (product.poweredBy ? '<span class="sp-powered-badge">' + escapeHtml(product.poweredBy) + '</span>' : '') +
+      '</div>' +
+      '<h4 class="sp-hover-popover-title">' + escapeHtml(product.fullName || product.name) + '</h4>' +
+      '</div>' +
+      '</div>' +
+      (headline ? '<div class="sp-hover-popover-headline">' + escapeHtml(headline) + '</div>' : '') +
+      (points.length > 0
+        ? '<ul class="sp-hover-popover-points">' +
+          points.map(function (pt) {
+            return '<li>' + escapeHtml(pt) + '</li>';
+          }).join('') +
+          '</ul>'
+        : '') +
+      licStripHtml +
+      '<div class="sp-hover-popover-hint">' + hintText + '</div>' +
+      '</div>'
+    );
+  }
+
+  function buildHoverPopoverLayerHtml(layer, totalWheelCount) {
+    var metrics = Array.isArray(layer.keyMetrics) ? layer.keyMetrics.slice(0, 4) : [];
+
+    return (
+      '<div class="sp-hover-popover-accent" style="background:#005BC8"></div>' +
+      '<div class="sp-hover-popover-inner">' +
+      '<div class="sp-hover-popover-head">' +
+      '<div class="sp-hover-popover-medallion is-core">#' + escapeHtml(layer.ringIndex) + '</div>' +
+      '<div class="sp-hover-popover-title-wrap">' +
+      '<div class="sp-hover-popover-badges">' +
+      '<span class="sp-spotlight-ring-badge">LỚP LÕI #' + escapeHtml(layer.ringIndex) + ' / 4</span>' +
+      '<span class="sp-powered-badge">' + escapeHtml(layer.enLabel) + '</span>' +
+      '</div>' +
+      '<h4 class="sp-hover-popover-title">' + escapeHtml(layer.viTitle || layer.enLabel) + '</h4>' +
+      '</div>' +
+      '</div>' +
+      (layer.shortSummary ? '<div class="sp-hover-popover-headline">' + escapeHtml(layer.shortSummary) + '</div>' : '') +
+      (metrics.length > 0
+        ? '<div class="sp-hover-popover-metrics">' +
+          metrics.map(function (m) {
+            return '<div class="sp-hover-popover-metric-chip">' + escapeHtml(m) + '</div>';
+          }).join('') +
+          '</div>'
+        : '') +
+      '<div class="sp-hover-popover-hint">Kết nối đồng bộ toàn bộ ' + escapeHtml(totalWheelCount) + ' giải pháp • Nhấn để ghim thẻ</div>' +
+      '</div>'
+    );
+  }
+
   function buildPresentationProductPopupHtml(product, wheelProducts, catById, productById) {
     var cat = catById[product.category];
     var catColor = getCategoryLightColor(cat || product.category);
@@ -551,36 +684,16 @@ window.SP = window.SP || {};
       }
     }
     var totalSlides = wheelProducts.length || 1;
+    var points = extractProductHighlightPoints(product, 3);
+    var prereqs = resolvePrereqProducts(product, productById);
 
-    var points = [];
-    var prodUcs = Array.isArray(product.productUseCases) ? product.productUseCases : [];
-    var k;
-    if (prodUcs.length > 0) {
-      for (k = 0; k < prodUcs.length && k < 3; k++) {
-        if (prodUcs[k] && prodUcs[k].title) {
-          points.push(prodUcs[k].title);
-        }
-      }
-    } else if (Array.isArray(product.strengths)) {
-      for (k = 0; k < product.strengths.length && k < 3; k++) {
-        if (product.strengths[k]) {
-          points.push(product.strengths[k]);
-        }
-      }
-    }
-
-    var prereqIds = Array.isArray(product.requiresBefore) ? product.requiresBefore : [];
-    var prereqChips = [];
-    for (k = 0; k < prereqIds.length; k++) {
-      var tp = productById[prereqIds[k]];
-      if (tp) {
-        prereqChips.push(
-          '<button type="button" class="sp-spotlight-prereq-chip" data-spotlight-jump="' + escapeHtml(tp.id) + '">' +
-          escapeHtml(tp.fullName || tp.name) + ' →' +
-          '</button>'
-        );
-      }
-    }
+    var prereqChips = prereqs.map(function (tp) {
+      return (
+        '<button type="button" class="sp-spotlight-prereq-chip" data-spotlight-jump="' + escapeHtml(tp.id) + '">' +
+        escapeHtml(tp.fullName || tp.name) + ' →' +
+        '</button>'
+      );
+    });
 
     var licStripHtml = '';
     if (prereqChips.length > 0) {
@@ -589,23 +702,18 @@ window.SP = window.SP || {};
         '<span class="sp-spotlight-lic-label">Cần đầu tư trước:</span>' +
         '<div class="sp-spotlight-prereq-list">' + prereqChips.join('') + '</div>' +
         '</div>';
-    } else if (licMeta && licMeta.variant === 'is-hardware') {
-      licStripHtml =
-        '<div class="sp-spotlight-lic is-standalone">' +
-        '<span class="sp-spotlight-lic-label">Cấp phép:</span>' +
-        '<span>Phần cứng + Thuê bao — triển khai độc lập</span>' +
-        '</div>';
     } else {
       licStripHtml =
         '<div class="sp-spotlight-lic is-standalone">' +
         '<span class="sp-spotlight-lic-label">Cấp phép:</span>' +
-        '<span>Độc lập — không cần gói nền tảng</span>' +
+        '<span>' + escapeHtml(getLicensingSummaryText(licMeta)) + '</span>' +
         '</div>';
     }
 
     return (
       '<div class="sp-spotlight-backdrop" data-spotlight-backdrop="1">' +
       '<div class="sp-spotlight-modal" role="dialog" aria-modal="true" aria-labelledby="sp-spotlight-title">' +
+      '<div class="sp-spotlight-accent" style="background:' + escapeHtml(catColor) + '"></div>' +
       '<div class="sp-spotlight-header">' +
       '<div class="sp-spotlight-identity">' +
       '<div class="sp-spotlight-medallion">' + iconMarkup + '</div>' +
@@ -657,6 +765,7 @@ window.SP = window.SP || {};
     return (
       '<div class="sp-spotlight-backdrop" data-spotlight-backdrop="1">' +
       '<div class="sp-spotlight-modal" role="dialog" aria-modal="true" aria-labelledby="sp-spotlight-title">' +
+      '<div class="sp-spotlight-accent" style="background:#005BC8"></div>' +
       '<div class="sp-spotlight-header">' +
       '<div class="sp-spotlight-identity">' +
       '<div class="sp-spotlight-medallion is-core">#' + escapeHtml(layer.ringIndex) + '</div>' +
@@ -774,7 +883,6 @@ window.SP = window.SP || {};
         var sin = Math.sin(rad);
         var nx = CX + R4 * cos;
         var ny = CY + R4 * sin;
-        nodePositions[p.id] = { x: nx, y: ny, cos: cos, sin: sin, product: p };
 
         var matches = productMatchesFilters(p, activeCat, activeUc, normQuery);
         var isSelected = pinnedProduct && pinnedProduct.id === p.id;
@@ -824,6 +932,19 @@ window.SP = window.SP || {};
 
         lockupLeftX = Math.max(14, Math.min(lockupLeftX, VIEW_W - totalLockupW - 14));
         blockTopY = Math.max(10, Math.min(blockTopY, VIEW_H - blockH - 10));
+
+        nodePositions[p.id] = {
+          x: nx,
+          y: ny,
+          cos: cos,
+          sin: sin,
+          rNode: rNode,
+          labelLeft: lockupLeftX,
+          labelRight: lockupLeftX + totalLockupW,
+          labelTop: blockTopY,
+          labelBottom: blockTopY + blockH,
+          product: p
+        };
 
         var textStartX = lockupLeftX + textIndent;
         var brandSvg = renderBrandMarkSvg(p.brandPrefix || 'SOPHOS', lockupLeftX, blockTopY, brandH);
@@ -1036,7 +1157,7 @@ window.SP = window.SP || {};
       }
 
       var idlePresentationHint =
-        '<span><span class="sp-wheel-status-dot"></span>Rê chuột để làm nổi bật • Nhấn vào giải pháp hoặc vòng lõi để mở thẻ thuyết trình ngắn gọn (← → chuyển slide, Esc đóng)</span>';
+        '<span><span class="sp-wheel-status-dot"></span>Rê chuột vào sản phẩm hoặc vòng lõi để xem thẻ nổi trong suốt • Nhấn để ghim thẻ &amp; chuyển slide (← →, Esc)</span>';
       var idleDetailHint =
         '<span><span class="sp-wheel-status-dot"></span>Rê chuột vào sản phẩm hoặc vòng lõi để xem kết nối • Nhấn để ghim chi tiết bên phải</span>';
 
@@ -1066,15 +1187,20 @@ window.SP = window.SP || {};
           '</aside>';
       }
 
+      var hasSpotlight = isPresentationView && !!(pinnedProduct || pinnedLayer);
       var spotlightHtml = '';
-      if (isPresentationView && (pinnedProduct || pinnedLayer)) {
+      if (hasSpotlight) {
         spotlightHtml = pinnedProduct
           ? buildPresentationProductPopupHtml(pinnedProduct, wheelProducts, catById, productById)
           : buildPresentationLayerPopupHtml(pinnedLayer, layerByRing, N);
       }
 
+      var workspaceClasses = ['sp-wheel-workspace'];
+      if (isPresentationView) workspaceClasses.push('is-presentation-view');
+      if (hasSpotlight) workspaceClasses.push('has-spotlight');
+
       containerEl.innerHTML =
-        '<div class="sp-wheel-workspace' + (isPresentationView ? ' is-presentation-view' : '') + '">' +
+        '<div class="' + workspaceClasses.join(' ') + '">' +
         '<section class="sp-wheel-pane" aria-label="Sơ đồ Hệ sinh thái Sophos Fusion">' +
         '<div class="sp-wheel-topbar">' +
         '<div class="sp-wheel-legend-group">' +
@@ -1085,6 +1211,7 @@ window.SP = window.SP || {};
         '</div>' +
         '<div class="sp-wheel-stage">' +
         svgHtml +
+        '<div class="sp-hover-popover" role="tooltip" aria-hidden="true"></div>' +
         '</div>' +
         '<div class="sp-wheel-statusbar" aria-live="polite">' + initialStatusHtml + '</div>' +
         mobileStripHtml +
@@ -1097,6 +1224,9 @@ window.SP = window.SP || {};
       var workspaceEl = containerEl.querySelector ? containerEl.querySelector('.sp-wheel-workspace') : null;
       if (!workspaceEl) return;
 
+      var stageEl = workspaceEl.querySelector('.sp-wheel-stage');
+      var svgEl = workspaceEl.querySelector('.sp-wheel-svg');
+      var popoverEl = workspaceEl.querySelector('.sp-hover-popover');
       var orbitTrackEl = workspaceEl.querySelector('.sp-orbit-track');
       var statusBarEl = workspaceEl.querySelector('.sp-wheel-statusbar');
       var inspectorEl = workspaceEl.querySelector('.sp-inspector-pane');
@@ -1294,9 +1424,122 @@ window.SP = window.SP || {};
         }
       }
 
+      function hideHoverPopover() {
+        if (!popoverEl) return;
+        popoverEl.classList.remove('is-visible');
+        popoverEl.setAttribute('aria-hidden', 'true');
+      }
+
+      function positionHoverPopover(targetType, targetKey) {
+        if (!popoverEl) return;
+        var stageRect = (stageEl && typeof stageEl.getBoundingClientRect === 'function')
+          ? stageEl.getBoundingClientRect()
+          : null;
+        var svgRect = (svgEl && typeof svgEl.getBoundingClientRect === 'function')
+          ? svgEl.getBoundingClientRect()
+          : null;
+
+        var stageW = (stageRect && stageRect.width > 0) ? stageRect.width : VIEW_W;
+        var stageH = (stageRect && stageRect.height > 0) ? stageRect.height : VIEW_H;
+        var scale = 1;
+        var originX = (stageW - VIEW_W) / 2;
+        var originY = (stageH - VIEW_H) / 2;
+
+        if (svgRect && svgRect.width > 0 && svgRect.height > 0) {
+          scale = Math.min(svgRect.width / VIEW_W, svgRect.height / VIEW_H);
+          var renderedW = VIEW_W * scale;
+          var renderedH = VIEW_H * scale;
+          var offsetLeft = stageRect ? (svgRect.left - stageRect.left) : 0;
+          var offsetTop = stageRect ? (svgRect.top - stageRect.top) : 0;
+          originX = offsetLeft + (svgRect.width - renderedW) / 2;
+          originY = offsetTop + (svgRect.height - renderedH) / 2;
+        }
+
+        var pad = 16;
+        var popW = Math.min(336, Math.max(256, stageW - pad * 2));
+        var popH = (popoverEl.offsetHeight && popoverEl.offsetHeight > 40) ? popoverEl.offsetHeight : 280;
+        var left = pad;
+        var top = pad;
+        var placement = 'right';
+
+        if (targetType === 'ring') {
+          left = Math.max(pad, stageW - popW - 20);
+          top = 18;
+          placement = 'top-right';
+        } else if (targetType === 'node' && nodePositions[targetKey]) {
+          var pos = nodePositions[targetKey];
+          var px = originX + pos.x * scale;
+          var py = originY + pos.y * scale;
+          var lblLeft = originX + pos.labelLeft * scale;
+          var lblRight = originX + pos.labelRight * scale;
+          var medGap = (pos.rNode || 24) * scale + 20;
+
+          if (Math.abs(pos.cos) <= 0.15) {
+            var apexRight = lblRight + 22;
+            var apexLeft = lblLeft - popW - 22;
+            if (apexRight + popW <= stageW - pad) {
+              left = apexRight;
+              placement = 'right';
+            } else if (apexLeft >= pad) {
+              left = apexLeft;
+              placement = 'left';
+            } else {
+              left = stageW - popW - pad;
+              placement = 'right';
+            }
+            top = pos.sin < 0 ? (py - 12) : (py - popH + 28);
+          } else if (pos.cos > 0) {
+            var rightCandidate = lblRight + 18;
+            if (rightCandidate + popW <= stageW - pad) {
+              left = rightCandidate;
+              placement = 'right';
+            } else {
+              left = px - medGap - popW;
+              placement = 'left';
+            }
+            top = py - popH * 0.45;
+          } else {
+            var leftCandidate = lblLeft - popW - 18;
+            if (leftCandidate >= pad) {
+              left = leftCandidate;
+              placement = 'left';
+            } else {
+              left = px + medGap;
+              placement = 'right';
+            }
+            top = py - popH * 0.45;
+          }
+        }
+
+        left = Math.max(pad, Math.min(left, stageW - popW - pad));
+        top = Math.max(pad, Math.min(top, stageH - popH - pad));
+
+        popoverEl.style.left = Math.round(left) + 'px';
+        popoverEl.style.top = Math.round(top) + 'px';
+        popoverEl.setAttribute('data-placement', placement);
+      }
+
+      function showHoverPopover(targetType, targetKey, html) {
+        if (!popoverEl) return;
+        var canShowPres = isPresentationView && !pinnedProduct && !pinnedLayer;
+        var canShowDetailPeek = !isPresentationView && (
+          (pinnedProduct && (targetType !== 'node' || pinnedProduct.id !== targetKey)) ||
+          (pinnedLayer && (targetType !== 'ring' || Number(pinnedLayer.ringIndex) !== Number(targetKey)))
+        );
+        if (!canShowPres && !canShowDetailPeek) {
+          hideHoverPopover();
+          return;
+        }
+        popoverEl.innerHTML = html;
+        positionHoverPopover(targetType, targetKey);
+        popoverEl.setAttribute('aria-hidden', 'false');
+        popoverEl.classList.add('is-visible');
+      }
+
       function restoreIdleOrPinnedWheel() {
         activeHoverType = null;
         activeHoverKey = null;
+        hideHoverPopover();
         if (pinnedProduct) {
           applySvgFocusState(pinnedProduct, null, false);
           setStatusText(buildProductStatusHtml(pinnedProduct, true));
@@ -1315,6 +1558,7 @@ window.SP = window.SP || {};
         activeHoverKey = prod.id;
         applySvgFocusState(prod, null, true);
         setStatusText(buildProductStatusHtml(prod, false));
+        showHoverPopover('node', prod.id, buildHoverPopoverProductHtml(prod, catById, productById, isPresentationView));
 
         if (!isPresentationView && !pinnedProduct && !pinnedLayer && inspectorEl) {
           if (!currentInspectorPreview || currentInspectorPreview.type !== 'product' || currentInspectorPreview.item.id !== prod.id) {
@@ -1332,6 +1576,7 @@ window.SP = window.SP || {};
         activeHoverKey = ringIndex;
         applySvgFocusState(null, layer, true);
         setStatusText(buildCoreRingStatusHtml(layer));
+        showHoverPopover('ring', ringIndex, buildHoverPopoverLayerHtml(layer, N));
 
         if (!isPresentationView && !pinnedProduct && !pinnedLayer && inspectorEl) {
           if (!currentInspectorPreview || currentInspectorPreview.type !== 'layer' || currentInspectorPreview.item.id !== layer.id) {
@@ -1344,6 +1589,7 @@ window.SP = window.SP || {};
 
       function handleProductClick(prod) {
         if (!prod) return;
+        hideHoverPopover();
         if (isPresentationView && pinnedProduct && pinnedProduct.id === prod.id) {
           if (typeof callbacks.onClearSelection === 'function') {
             callbacks.onClearSelection();
@@ -1357,6 +1603,7 @@ window.SP = window.SP || {};
 
       function handleLayerClick(layer) {
         if (!layer) return;
+        hideHoverPopover();
         if (isPresentationView && pinnedLayer && pinnedLayer.id === layer.id) {
           if (typeof callbacks.onClearSelection === 'function') {
             callbacks.onClearSelection();

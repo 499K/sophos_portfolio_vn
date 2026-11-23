@@ -9,9 +9,12 @@ Tệp phân phối độc lập chạy Offline: `dist/Sophos-Portfolio-VN-Offlin
 ## [Unreleased]
 
 ### Tính năng mới (Added)
+- **Thẻ nổi kính mờ trong suốt khi rê chuột (`.sp-hover-popover`) trên Tab 1 (`Sơ đồ Hệ sinh thái`)**: Rê chuột vào bất kỳ nút giải pháp hay vòng lõi nào trong chế độ `Thuyết trình` (hoặc khi xem nhanh mục khác lúc đang ghim ở chế độ `Chi tiết`) sẽ hiển thị ngay thẻ Liquid Glass trong suốt (`backdrop-filter: blur(22px)`) kèm điểm nhấn màu nhóm, định vị, 3 điểm nổi bật / 4 chỉ số lõi và tình trạng cấp phép — tự động định vị 4 hướng thông minh để không che nút hay nhãn sản phẩm.
 - **Mở rộng sơ đồ hết bề ngang & Nút ẩn/hiện bảng mô tả**: Gỡ giới hạn `1560px` trên khung xem sơ đồ (`max-width: 100%` trong `src/styles/base.css`) và bổ sung nút **`⤢ Toàn bề ngang`** / **`◧ Hiện mô tả`** (cùng nút **`⇥ Ẩn`** ở đầu bảng tổng quan) để ẩn/hiện panel bên phải chỉ bằng 1 chạm khi trình chiếu.
 
 ### Thay đổi & Cải tiến (Changed)
+- **Thiết kế lại Spotlight thành thẻ kính mờ nổi song song (Floating Frosted-Glass Spotlight)**: Loại bỏ nền phủ tối giữa màn hình kiểu cổ điển; thay bằng thẻ kính mờ tinh gọn neo bên phải (`max-width: 468px`) kèm vòng tròn Sophos Fusion tự dịch nhẹ sang trái trên màn hình rộng (`.sp-wheel-svg`) để vừa trình bày vừa giữ nguyên góc nhìn toàn bộ hệ sinh thái.
+- **Hiện đại hóa thị giác Tab 1 & Ngăn chi tiết (`SP.Drawer`)**: Bổ sung nền chấm kiến trúc kèm quầng sáng hướng tâm tinh tế (`.sp-wheel-stage`), thanh công tắc & thẻ lọc kính mờ có hiệu ứng nổi khi hover, nút vòng tròn phóng nhẹ kèm đổ bóng xanh mềm, và nền Ngăn chi tiết sáng thoáng hơn (`src/styles/catalog.css`).
 - **Mô tả mô hình dạng gạch đầu dòng phục vụ trình chiếu & thuyết minh**: Rút gọn văn bản dài trong `01-network-infra.js`, `02-sync-ep-edr-fw.js` và `SP.DiagramInspector` thành bố cục gạch đầu dòng súc tích (`summaryBullets`, `Tóm tắt trình bày`, `Điểm nổi bật`, ma trận & mô phỏng Heartbeat™ ngắn gọn).
 - **Cố định chiều cao Flexbox cho khung sơ đồ (`.sp-net3d-stage-card`)**: Chuyển `.sp-net3d-stage` sang co giãn `flex: 1 1 0%` bên trong khung chuẩn `100vh`, đảm bảo thanh chú giải và hàng công tắc lớp phía dưới luôn hiển thị trọn vẹn không bị thụt khỏi mép dưới màn hình.
 

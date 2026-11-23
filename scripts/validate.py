@@ -356,13 +356,18 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
         ".sp-wheel-core-pill",
         ".sp-wheel-view-switch",
         ".sp-wheel-workspace.is-presentation-view",
+        ".sp-hover-popover",
+        ".sp-hover-popover.is-visible",
         ".sp-spotlight-backdrop",
         ".sp-spotlight-modal",
+        ".sp-spotlight-accent",
         ".sp-spotlight-headline",
         ".sp-spotlight-lic.is-prereq",
     ):
         if w_tok not in wheel_css:
             failures.append(f"src/styles/wheel.css: missing {w_tok} styling")
+    if "backdrop-filter:" not in wheel_css:
+        failures.append("src/styles/wheel.css: missing frosted-glass backdrop-filter styling")
 
     wheel_js = (ROOT_DIR / "src/components/wheel.js").read_text(encoding="utf-8")
     for arc_tok in (".sp-sync-arcs", "sp-sync-arcs", "drawSyncArcs", ".sp-sync-arc-line", "sp-sync-arc-line", ".sp-sync-dot", "sp-sync-dot", "renderCornerLogoSvg", 'opacity="0.92"'):
@@ -3296,17 +3301,39 @@ assert(presIdleHtml.indexOf('sp-wheel-workspace is-presentation-view') !== -1 &&
   'Presentation mode idle view must have .is-presentation-view, 0 .sp-inspector-pane, and 0 .sp-spotlight-modal');
 assertNoForbidden(presIdleHtml, 'Wheel presentation idle');
 
-// Hovering a node in presentation mode highlights SVG without opening Spotlight Modal
+// Hovering a node or core ring in presentation mode highlights SVG & opens transparent frosted-glass popover without Spotlight Modal
 var presWs = __domById['sp-view-container'].querySelector('.sp-wheel-workspace');
+var presPopover = presWs.querySelector('.sp-hover-popover');
+assert(!!presPopover && !presPopover.classList.contains('is-visible'),
+  'Missing hidden .sp-hover-popover in idle presentation mode');
 var presMdrNode = presWs.querySelectorAll('.sp-node-group').filter(function (n) {
   return n.getAttribute('data-product-id') === 'sophos-mdr';
 })[0];
 assert(!!presMdrNode, 'Missing sophos-mdr node in presentation mode');
 presMdrNode.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
 assert(presMdrNode.classList.contains('is-hovered') &&
-       (__domById['sp-view-container'].innerHTML || '').indexOf('sp-spotlight-modal') === -1,
-  'Hovering node in presentation mode must highlight SVG only without opening Spotlight modal');
+       (__domById['sp-view-container'].innerHTML || '').indexOf('sp-spotlight-modal') === -1 &&
+       presPopover.classList.contains('is-visible') &&
+       presPopover.innerHTML.indexOf('Sophos MDR') !== -1 &&
+       !!presPopover.style.left && !!presPopover.style.top,
+  'Hovering node in presentation mode must highlight SVG & show transparent hover popover without opening Spotlight modal');
+assertNoForbidden(presPopover.innerHTML, 'Hover popover sophos-mdr');
 presMdrNode.dispatchEvent({ type: 'pointerleave', pointerType: 'mouse' });
+assert(!presPopover.classList.contains('is-visible'),
+  'Pointerleave must hide .sp-hover-popover after hovering node');
+
+var presRing1 = presWs.querySelectorAll('.sp-core-ring').filter(function (r) {
+  return Number(r.getAttribute('data-ring-index')) === 1;
+})[0];
+assert(!!presRing1, 'Missing Core Ring 1 in presentation mode');
+presRing1.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
+assert(presRing1.classList.contains('is-hovered') &&
+       presPopover.classList.contains('is-visible') &&
+       presPopover.innerHTML.indexOf('Unified Context Lake') !== -1,
+  'Hovering Core Ring 1 in presentation mode must show transparent hover popover for Unified Context Lake');
+presRing1.dispatchEvent({ type: 'pointerleave', pointerType: 'mouse' });
+assert(!presPopover.classList.contains('is-visible'),
+  'Pointerleave on Core Ring 1 must hide .sp-hover-popover');
 
 // Product Spotlight Modal: Standalone (sophos-mdr) vs Strict Add-on (sophos-managed-risk)
 window.SP.App.openProduct('sophos-mdr');

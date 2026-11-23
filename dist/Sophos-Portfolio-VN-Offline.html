@@ -681,9 +681,9 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   width: 100%;
   min-width: 0;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  border-radius: 20px;
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
   overflow: hidden;
 }
 
@@ -694,9 +694,11 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   align-items: center;
   justify-content: space-between;
   gap: 10px 14px;
-  padding: 12px 16px;
-  background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
+  padding: 12px 18px;
+  background: linear-gradient(180deg, rgba(248, 250, 252, 0.94) 0%, rgba(255, 255, 255, 0.88) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
 }
 
 .sp-wheel-legend-group {
@@ -719,15 +721,15 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
-  border: 1px solid #cbd5e1;
-  background: #f8fafc;
+  border: 1px solid rgba(203, 213, 225, 0.9);
+  background: rgba(255, 255, 255, 0.88);
   color: #334155;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
   line-height: 1.2;
 }
 
@@ -735,12 +737,15 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   background: #eff6ff;
   border-color: #93c5fd;
   color: #005bc8;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(0, 91, 200, 0.12);
 }
 
 .sp-wheel-chip.is-active {
-  background: #005bc8;
+  background: linear-gradient(135deg, #005bc8 0%, #1976ff 100%);
   border-color: #005bc8;
   color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 91, 200, 0.24);
 }
 
 .sp-wheel-chip-dot {
@@ -774,8 +779,9 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   gap: 2px;
   padding: 3px;
   border-radius: 999px;
-  background: #e2e8f0;
-  border: 1px solid #cbd5e1;
+  background: rgba(226, 232, 240, 0.78);
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
   flex-shrink: 0;
 }
 
@@ -784,7 +790,7 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   border: none;
   background: transparent;
   color: #334155;
-  padding: 5px 12px;
+  padding: 5px 13px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
@@ -795,13 +801,13 @@ body.sp-presentation-mode .sp-btn-pres-exit {
 
 .sp-wheel-view-btn:hover {
   color: #0a1633;
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.65);
 }
 
 .sp-wheel-view-btn.is-active {
-  background: #005bc8;
+  background: linear-gradient(135deg, #005bc8 0%, #1976ff 100%);
   color: #ffffff;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 2px 8px rgba(0, 91, 200, 0.25);
 }
 
 .sp-wheel-core-pill {
@@ -828,7 +834,7 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   color: #ffffff;
 }
 
-/* SVG Stage */
+/* SVG Stage — subtle radial halo & crisp dot grid */
 .sp-wheel-stage {
   position: relative;
   width: 100%;
@@ -836,7 +842,13 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   align-items: center;
   justify-content: center;
   padding: 8px 10px 6px;
-  background: #ffffff;
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(219, 234, 254, 0.44) 0%, rgba(239, 246, 255, 0.18) 38%, rgba(255, 255, 255, 0) 68%),
+    radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px;
+  background-position: center, center;
+  overflow: hidden;
 }
 
 .sp-wheel-svg {
@@ -847,6 +859,13 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   max-height: calc(100vh - 220px);
   user-select: none;
   -webkit-user-select: none;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 1120px) {
+  .sp-wheel-workspace.is-presentation-view.has-spotlight .sp-wheel-svg {
+    transform: translateX(-12%);
+  }
 }
 
 /* Concentric Core Rings */
@@ -910,7 +929,7 @@ body.sp-presentation-mode .sp-btn-pres-exit {
 }
 
 .sp-node-disc-wrap {
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -919,7 +938,8 @@ body.sp-presentation-mode .sp-btn-pres-exit {
 .sp-node-group:focus-visible .sp-node-disc-wrap,
 .sp-node-group.is-hovered .sp-node-disc-wrap,
 .sp-node-group.is-selected .sp-node-disc-wrap {
-  transform: scale(1.05);
+  transform: scale(1.08);
+  filter: drop-shadow(0 6px 14px rgba(0, 91, 200, 0.24));
 }
 
 .sp-node-active-halo {
@@ -1052,13 +1072,13 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 9px 16px;
-  background: #f8fafc;
-  border-top: 1px solid #e2e8f0;
+  padding: 10px 18px;
+  background: rgba(248, 250, 252, 0.92);
+  border-top: 1px solid rgba(226, 232, 240, 0.9);
   font-size: 12.5px;
   font-weight: 500;
   color: #475569;
-  min-height: 40px;
+  min-height: 42px;
 }
 
 .sp-wheel-statusbar strong {
@@ -1114,17 +1134,17 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   top: 84px;
   max-height: calc(100vh - 102px);
   overflow-y: auto;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  border-radius: 20px;
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06);
   color: #334155;
 }
 
 .sp-inspector-header {
   padding: 18px 20px 14px;
-  border-bottom: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+  background: linear-gradient(180deg, rgba(248, 250, 252, 0.95) 0%, rgba(255, 255, 255, 0.9) 100%);
 }
 
 .sp-inspector-top-row {
@@ -1475,17 +1495,256 @@ body.sp-presentation-mode .sp-inspector-pane {
 }
 
 /* ==========================================================================
-   Kiểu A Centered Spotlight Modal (Thuyết trình Mode)
+   Transparent Frosted-Glass Hover Popover (Liquid Glass)
+   ========================================================================== */
+
+.sp-hover-popover {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  z-index: 30;
+  width: 336px;
+  max-width: calc(100% - 28px);
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 248, 255, 0.66) 100%);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 20px 50px rgba(10, 22, 51, 0.14),
+    0 4px 16px rgba(0, 91, 200, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 0 0 1px rgba(191, 219, 254, 0.36);
+  color: #334155;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px) scale(0.96);
+  transition:
+    opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.18s;
+}
+
+.sp-hover-popover[data-placement="left"] {
+  transform: translateX(8px) scale(0.96);
+}
+
+.sp-hover-popover[data-placement="right"] {
+  transform: translateX(-8px) scale(0.96);
+}
+
+.sp-hover-popover.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, 0) scale(1);
+}
+
+.sp-hover-popover-accent {
+  height: 4px;
+  width: 100%;
+  opacity: 0.9;
+}
+
+.sp-hover-popover-inner {
+  padding: 14px 16px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sp-hover-popover-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.sp-hover-popover-medallion {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(239, 246, 255, 0.88);
+  border: 1px solid rgba(191, 219, 254, 0.9);
+  color: #005bc8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 91, 200, 0.1);
+}
+
+.sp-hover-popover-medallion.is-core {
+  background: linear-gradient(135deg, #005bc8 0%, #1976ff 100%);
+  border-color: #005bc8;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.sp-hover-popover-title-wrap {
+  min-width: 0;
+  flex: 1;
+}
+
+.sp-hover-popover-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+
+.sp-hover-popover-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #0a1633;
+  line-height: 1.25;
+}
+
+.sp-hover-popover-headline {
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(239, 246, 255, 0.72);
+  border-left: 3px solid #005bc8;
+  font-size: 12.6px;
+  font-weight: 600;
+  color: #0a1633;
+  line-height: 1.42;
+}
+
+.sp-hover-popover-points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sp-hover-popover-points li {
+  position: relative;
+  padding: 6px 10px 6px 24px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  font-size: 12.3px;
+  font-weight: 600;
+  color: #0a1633;
+  line-height: 1.38;
+}
+
+.sp-hover-popover-points li::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #005bc8;
+}
+
+.sp-hover-popover-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.sp-hover-popover-metric-chip {
+  padding: 8px 9px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(191, 219, 254, 0.8);
+  font-size: 12px;
+  font-weight: 700;
+  color: #005bc8;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.sp-hover-popover-lic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 7px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 11.8px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.sp-hover-popover-lic.is-standalone {
+  background: rgba(240, 253, 250, 0.82);
+  border: 1px solid rgba(153, 246, 228, 0.9);
+  color: #0f766e;
+}
+
+.sp-hover-popover-lic.is-prereq {
+  background: rgba(255, 251, 235, 0.86);
+  border: 1px solid rgba(252, 211, 77, 0.9);
+  color: #92400e;
+}
+
+.sp-hover-popover-lic-label {
+  font-weight: 700;
+}
+
+.sp-hover-popover-prereq-list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sp-hover-popover-prereq-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #d97706;
+  color: #92400e;
+  font-size: 11.2px;
+  font-weight: 700;
+}
+
+.sp-hover-popover-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(226, 232, 240, 0.72);
+  font-size: 11.2px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.sp-hover-popover-hint::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #005bc8;
+  opacity: 0.75;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Floating Frosted-Glass Spotlight Card (Pinned in Thuyết trình Mode)
    ========================================================================== */
 
 @keyframes spSpotlightIn {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.985);
+    transform: translateX(18px) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateX(0) scale(1);
   }
 }
 
@@ -1495,63 +1754,84 @@ body.sp-presentation-mode .sp-inspector-pane {
   z-index: 90;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(15, 23, 42, 0.48);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  justify-content: flex-end;
+  padding: 80px 28px 28px;
+  background: radial-gradient(
+    circle at 82% 50%,
+    rgba(219, 234, 254, 0.28) 0%,
+    rgba(246, 248, 252, 0.08) 54%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body.sp-presentation-mode .sp-spotlight-backdrop {
+  padding: 64px 28px 24px;
 }
 
 .sp-spotlight-modal {
   width: 100%;
-  max-width: 680px;
-  max-height: calc(100vh - 48px);
+  max-width: 468px;
+  max-height: calc(100vh - 112px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 18px;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(244, 248, 255, 0.74) 100%);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 24px 64px rgba(10, 22, 51, 0.16),
+    0 4px 18px rgba(0, 91, 200, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
   color: #334155;
-  animation: spSpotlightIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: spSpotlightIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sp-spotlight-accent {
+  height: 4px;
+  width: 100%;
+  flex-shrink: 0;
 }
 
 .sp-spotlight-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 14px;
-  padding: 20px 24px 16px;
-  background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
+  gap: 12px;
+  padding: 18px 22px 14px;
+  background: rgba(248, 250, 252, 0.56);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
 }
 
 .sp-spotlight-identity {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
 }
 
 .sp-spotlight-medallion {
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   border-radius: 14px;
-  background: #eff6ff;
+  background: rgba(239, 246, 255, 0.9);
   border: 1px solid #bfdbfe;
   color: #005bc8;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 91, 200, 0.1);
 }
 
 .sp-spotlight-medallion.is-core {
-  background: #005bc8;
+  background: linear-gradient(135deg, #005bc8 0%, #1976ff 100%);
   border-color: #0046a0;
   color: #ffffff;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 800;
 }
 
@@ -1575,14 +1855,14 @@ body.sp-presentation-mode .sp-inspector-pane {
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
-  background: #eff6ff;
+  background: rgba(239, 246, 255, 0.9);
   border: 1px solid #bfdbfe;
   color: #005bc8;
 }
 
 .sp-spotlight-title {
   margin: 0;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 800;
   color: #0a1633;
   line-height: 1.25;
@@ -1590,7 +1870,7 @@ body.sp-presentation-mode .sp-inspector-pane {
 
 .sp-spotlight-type {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: 12.8px;
   font-weight: 500;
   color: #64748b;
   line-height: 1.4;
@@ -1598,13 +1878,13 @@ body.sp-presentation-mode .sp-inspector-pane {
 
 .sp-spotlight-close {
   appearance: none;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 10px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
+  border: 1px solid rgba(203, 213, 225, 0.9);
+  background: rgba(255, 255, 255, 0.85);
   color: #475569;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
@@ -1621,19 +1901,19 @@ body.sp-presentation-mode .sp-inspector-pane {
 }
 
 .sp-spotlight-body {
-  padding: 20px 24px;
+  padding: 16px 22px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .sp-spotlight-headline {
-  padding: 12px 15px;
+  padding: 11px 14px;
   border-radius: 12px;
-  background: #eff6ff;
+  background: rgba(239, 246, 255, 0.78);
   border-left: 4px solid #005bc8;
-  font-size: 15.5px;
+  font-size: 14.5px;
   font-weight: 700;
   color: #0a1633;
   line-height: 1.45;
@@ -1641,9 +1921,9 @@ body.sp-presentation-mode .sp-inspector-pane {
 
 .sp-spotlight-summary {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 13.8px;
   color: #334155;
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 .sp-spotlight-points {
@@ -1652,28 +1932,28 @@ body.sp-presentation-mode .sp-inspector-pane {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .sp-spotlight-points li {
   position: relative;
-  padding: 9px 12px 9px 30px;
+  padding: 8px 12px 8px 28px;
   border-radius: 10px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  font-size: 13.8px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  font-size: 13.3px;
   font-weight: 600;
   color: #0a1633;
-  line-height: 1.45;
+  line-height: 1.42;
 }
 
 .sp-spotlight-points li::before {
   content: "";
   position: absolute;
-  left: 12px;
-  top: 16px;
-  width: 8px;
-  height: 8px;
+  left: 11px;
+  top: 14px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: #005bc8;
 }
@@ -1681,15 +1961,15 @@ body.sp-presentation-mode .sp-inspector-pane {
 .sp-spotlight-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .sp-spotlight-metric-chip {
-  padding: 10px 12px;
+  padding: 9px 11px;
   border-radius: 10px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  font-size: 13px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(191, 219, 254, 0.8);
+  font-size: 12.6px;
   font-weight: 700;
   color: #005bc8;
   text-align: center;
@@ -1700,22 +1980,22 @@ body.sp-presentation-mode .sp-inspector-pane {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 10px;
-  padding: 11px 14px;
+  gap: 7px 9px;
+  padding: 10px 13px;
   border-radius: 12px;
-  font-size: 13px;
+  font-size: 12.6px;
   font-weight: 600;
   line-height: 1.4;
 }
 
 .sp-spotlight-lic.is-standalone {
-  background: #f0fdfa;
+  background: rgba(240, 253, 250, 0.84);
   border: 1px solid #99f6e4;
   color: #0f766e;
 }
 
 .sp-spotlight-lic.is-prereq {
-  background: #fffbeb;
+  background: rgba(255, 251, 235, 0.88);
   border: 1px solid #fcd34d;
   color: #92400e;
 }
@@ -1734,7 +2014,7 @@ body.sp-presentation-mode .sp-inspector-pane {
   appearance: none;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid #d97706;
   color: #92400e;
   font-size: 12px;
@@ -1753,16 +2033,16 @@ body.sp-presentation-mode .sp-inspector-pane {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px 24px 18px;
-  background: #f8fafc;
-  border-top: 1px solid #e2e8f0;
+  gap: 10px;
+  padding: 12px 22px 16px;
+  background: rgba(248, 250, 252, 0.56);
+  border-top: 1px solid rgba(226, 232, 240, 0.8);
 }
 
 .sp-spotlight-nav {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .sp-spotlight-btn {
@@ -1771,31 +2051,33 @@ body.sp-presentation-mode .sp-inspector-pane {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 8px 14px;
+  padding: 7px 13px;
   border-radius: 10px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
+  border: 1px solid rgba(203, 213, 225, 0.9);
+  background: rgba(255, 255, 255, 0.88);
   color: #0a1633;
-  font-size: 13px;
+  font-size: 12.6px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
 }
 
 .sp-spotlight-btn:hover {
   background: #eff6ff;
   border-color: #93c5fd;
   color: #005bc8;
+  transform: translateY(-1px);
 }
 
 .sp-spotlight-btn.is-primary {
-  background: #005bc8;
+  background: linear-gradient(135deg, #005bc8 0%, #1976ff 100%);
   border-color: #005bc8;
   color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 91, 200, 0.24);
 }
 
 .sp-spotlight-btn.is-primary:hover {
-  background: #0046a0;
+  background: linear-gradient(135deg, #0046a0 0%, #005bc8 100%);
   border-color: #0046a0;
   color: #ffffff;
 }
@@ -1804,6 +2086,17 @@ body.sp-presentation-mode .sp-inspector-pane {
   .sp-inspector-pane {
     top: 122px;
     max-height: calc(100vh - 138px);
+  }
+}
+
+@media (max-width: 1119px) {
+  .sp-spotlight-backdrop {
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.16);
+    padding: 20px;
+  }
+  .sp-spotlight-modal {
+    max-width: 560px;
   }
 }
 
@@ -1829,6 +2122,9 @@ body.sp-presentation-mode .sp-inspector-pane {
   .sp-wheel-stage {
     padding: 4px 2px 6px;
   }
+  .sp-hover-popover {
+    display: none;
+  }
   .sp-wheel-mobile-strip {
     display: block;
   }
@@ -1842,7 +2138,7 @@ body.sp-presentation-mode .sp-inspector-pane {
     padding: 12px;
   }
   .sp-spotlight-header {
-    padding: 16px 16px 12px;
+    padding: 14px 16px 12px;
   }
   .sp-spotlight-title {
     font-size: 18px;
@@ -2028,9 +2324,9 @@ body.sp-studio-open {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: rgba(15, 23, 42, 0.42);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   justify-content: flex-end;
   opacity: 0;
@@ -2046,9 +2342,11 @@ body.sp-studio-open {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--sp-surface, #FFFFFF);
-  border-left: 1px solid var(--sp-border, #E2E8F0);
-  box-shadow: -16px 0 48px rgba(15, 23, 42, 0.16);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-left: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: -16px 0 48px rgba(15, 23, 42, 0.14);
   transform: translateX(100%);
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -2059,8 +2357,8 @@ body.sp-studio-open {
 
 .sp-drawer-header {
   padding: 20px 24px 16px;
-  border-bottom: 1px solid var(--sp-border, #E2E8F0);
-  background: var(--sp-surface-soft, #F8FAFC);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+  background: rgba(248, 250, 252, 0.72);
   flex-shrink: 0;
 }
 
@@ -13410,6 +13708,139 @@ window.SP = window.SP || {};
     );
   }
 
+  function extractProductHighlightPoints(product, maxCount) {
+    var limit = maxCount || 3;
+    var points = [];
+    var prodUcs = Array.isArray(product && product.productUseCases) ? product.productUseCases : [];
+    var k;
+    if (prodUcs.length > 0) {
+      for (k = 0; k < prodUcs.length && points.length < limit; k++) {
+        if (prodUcs[k] && prodUcs[k].title) {
+          points.push(prodUcs[k].title);
+        }
+      }
+      return points;
+    }
+    var strengths = Array.isArray(product && product.strengths) ? product.strengths : [];
+    for (k = 0; k < strengths.length && points.length < limit; k++) {
+      if (strengths[k]) {
+        points.push(strengths[k]);
+      }
+    }
+    return points;
+  }
+
+  function resolvePrereqProducts(product, productById) {
+    var prereqIds = Array.isArray(product && product.requiresBefore) ? product.requiresBefore : [];
+    var resolved = [];
+    for (var k = 0; k < prereqIds.length; k++) {
+      var tp = productById && productById[prereqIds[k]];
+      if (tp) resolved.push(tp);
+    }
+    return resolved;
+  }
+
+  function getLicensingSummaryText(licMeta) {
+    return (licMeta && licMeta.variant === 'is-hardware')
+      ? 'Phần cứng + Thuê bao — triển khai độc lập'
+      : 'Độc lập — không cần gói nền tảng';
+  }
+
+  function buildHoverPopoverProductHtml(product, catById, productById, isPresentationView) {
+    var cat = catById[product.category];
+    var catColor = getCategoryLightColor(cat || product.category);
+    var catName = (cat && (cat.shortName || cat.name)) || product.category || 'Giải pháp';
+    var licMeta = getLicensingPillMeta(product);
+    var iconMarkup = window.SP.renderIcon ? window.SP.renderIcon(product.iconKey, 20) : '';
+    var pos = product.positioning || {};
+    var headline = pos.headline || product.shortSummary || '';
+    var points = extractProductHighlightPoints(product, 3);
+    var prereqs = resolvePrereqProducts(product, productById);
+
+    var licStripHtml = '';
+    if (prereqs.length > 0) {
+      licStripHtml =
+        '<div class="sp-hover-popover-lic is-prereq">' +
+        '<span class="sp-hover-popover-lic-label">Cần đầu tư trước:</span>' +
+        '<span class="sp-hover-popover-prereq-list">' +
+        prereqs.map(function (tp) {
+          return '<span class="sp-hover-popover-prereq-pill">' + escapeHtml(tp.fullName || tp.name) + '</span>';
+        }).join('') +
+        '</span>' +
+        '</div>';
+    } else {
+      licStripHtml =
+        '<div class="sp-hover-popover-lic is-standalone">' +
+        '<span class="sp-hover-popover-lic-label">Cấp phép:</span>' +
+        '<span>' + escapeHtml(getLicensingSummaryText(licMeta)) + '</span>' +
+        '</div>';
+    }
+
+    var hintText = isPresentationView
+      ? 'Nhấn chuột để ghim thẻ &amp; chuyển slide'
+      : 'Nhấn chuột để chuyển bảng chi tiết sang mục này';
+
+    return (
+      '<div class="sp-hover-popover-accent" style="background:' + escapeHtml(catColor) + '"></div>' +
+      '<div class="sp-hover-popover-inner">' +
+      '<div class="sp-hover-popover-head">' +
+      '<div class="sp-hover-popover-medallion">' + iconMarkup + '</div>' +
+      '<div class="sp-hover-popover-title-wrap">' +
+      '<div class="sp-hover-popover-badges">' +
+      '<span class="sp-cat-badge" style="--cat-color:' + escapeHtml(catColor) + '">' +
+      '<span class="sp-cat-dot"></span>' + escapeHtml(catName) +
+      '</span>' +
+      (licMeta
+        ? '<span class="sp-inspector-lic-pill ' + licMeta.variant + '">' + escapeHtml(licMeta.label) + '</span>'
+        : '') +
+      (product.poweredBy ? '<span class="sp-powered-badge">' + escapeHtml(product.poweredBy) + '</span>' : '') +
+      '</div>' +
+      '<h4 class="sp-hover-popover-title">' + escapeHtml(product.fullName || product.name) + '</h4>' +
+      '</div>' +
+      '</div>' +
+      (headline ? '<div class="sp-hover-popover-headline">' + escapeHtml(headline) + '</div>' : '') +
+      (points.length > 0
+        ? '<ul class="sp-hover-popover-points">' +
+          points.map(function (pt) {
+            return '<li>' + escapeHtml(pt) + '</li>';
+          }).join('') +
+          '</ul>'
+        : '') +
+      licStripHtml +
+      '<div class="sp-hover-popover-hint">' + hintText + '</div>' +
+      '</div>'
+    );
+  }
+
+  function buildHoverPopoverLayerHtml(layer, totalWheelCount) {
+    var metrics = Array.isArray(layer.keyMetrics) ? layer.keyMetrics.slice(0, 4) : [];
+
+    return (
+      '<div class="sp-hover-popover-accent" style="background:#005BC8"></div>' +
+      '<div class="sp-hover-popover-inner">' +
+      '<div class="sp-hover-popover-head">' +
+      '<div class="sp-hover-popover-medallion is-core">#' + escapeHtml(layer.ringIndex) + '</div>' +
+      '<div class="sp-hover-popover-title-wrap">' +
+      '<div class="sp-hover-popover-badges">' +
+      '<span class="sp-spotlight-ring-badge">LỚP LÕI #' + escapeHtml(layer.ringIndex) + ' / 4</span>' +
+      '<span class="sp-powered-badge">' + escapeHtml(layer.enLabel) + '</span>' +
+      '</div>' +
+      '<h4 class="sp-hover-popover-title">' + escapeHtml(layer.viTitle || layer.enLabel) + '</h4>' +
+      '</div>' +
+      '</div>' +
+      (layer.shortSummary ? '<div class="sp-hover-popover-headline">' + escapeHtml(layer.shortSummary) + '</div>' : '') +
+      (metrics.length > 0
+        ? '<div class="sp-hover-popover-metrics">' +
+          metrics.map(function (m) {
+            return '<div class="sp-hover-popover-metric-chip">' + escapeHtml(m) + '</div>';
+          }).join('') +
+          '</div>'
+        : '') +
+      '<div class="sp-hover-popover-hint">Kết nối đồng bộ toàn bộ ' + escapeHtml(totalWheelCount) + ' giải pháp • Nhấn để ghim thẻ</div>' +
+      '</div>'
+    );
+  }
+
   function buildPresentationProductPopupHtml(product, wheelProducts, catById, productById) {
     var cat = catById[product.category];
     var catColor = getCategoryLightColor(cat || product.category);
@@ -13426,36 +13857,16 @@ window.SP = window.SP || {};
       }
     }
     var totalSlides = wheelProducts.length || 1;
+    var points = extractProductHighlightPoints(product, 3);
+    var prereqs = resolvePrereqProducts(product, productById);
 
-    var points = [];
-    var prodUcs = Array.isArray(product.productUseCases) ? product.productUseCases : [];
-    var k;
-    if (prodUcs.length > 0) {
-      for (k = 0; k < prodUcs.length && k < 3; k++) {
-        if (prodUcs[k] && prodUcs[k].title) {
-          points.push(prodUcs[k].title);
-        }
-      }
-    } else if (Array.isArray(product.strengths)) {
-      for (k = 0; k < product.strengths.length && k < 3; k++) {
-        if (product.strengths[k]) {
-          points.push(product.strengths[k]);
-        }
-      }
-    }
-
-    var prereqIds = Array.isArray(product.requiresBefore) ? product.requiresBefore : [];
-    var prereqChips = [];
-    for (k = 0; k < prereqIds.length; k++) {
-      var tp = productById[prereqIds[k]];
-      if (tp) {
-        prereqChips.push(
-          '<button type="button" class="sp-spotlight-prereq-chip" data-spotlight-jump="' + escapeHtml(tp.id) + '">' +
-          escapeHtml(tp.fullName || tp.name) + ' →' +
-          '</button>'
-        );
-      }
-    }
+    var prereqChips = prereqs.map(function (tp) {
+      return (
+        '<button type="button" class="sp-spotlight-prereq-chip" data-spotlight-jump="' + escapeHtml(tp.id) + '">' +
+        escapeHtml(tp.fullName || tp.name) + ' →' +
+        '</button>'
+      );
+    });
 
     var licStripHtml = '';
     if (prereqChips.length > 0) {
@@ -13464,23 +13875,18 @@ window.SP = window.SP || {};
         '<span class="sp-spotlight-lic-label">Cần đầu tư trước:</span>' +
         '<div class="sp-spotlight-prereq-list">' + prereqChips.join('') + '</div>' +
         '</div>';
-    } else if (licMeta && licMeta.variant === 'is-hardware') {
-      licStripHtml =
-        '<div class="sp-spotlight-lic is-standalone">' +
-        '<span class="sp-spotlight-lic-label">Cấp phép:</span>' +
-        '<span>Phần cứng + Thuê bao — triển khai độc lập</span>' +
-        '</div>';
     } else {
       licStripHtml =
         '<div class="sp-spotlight-lic is-standalone">' +
         '<span class="sp-spotlight-lic-label">Cấp phép:</span>' +
-        '<span>Độc lập — không cần gói nền tảng</span>' +
+        '<span>' + escapeHtml(getLicensingSummaryText(licMeta)) + '</span>' +
         '</div>';
     }
 
     return (
       '<div class="sp-spotlight-backdrop" data-spotlight-backdrop="1">' +
       '<div class="sp-spotlight-modal" role="dialog" aria-modal="true" aria-labelledby="sp-spotlight-title">' +
+      '<div class="sp-spotlight-accent" style="background:' + escapeHtml(catColor) + '"></div>' +
       '<div class="sp-spotlight-header">' +
       '<div class="sp-spotlight-identity">' +
       '<div class="sp-spotlight-medallion">' + iconMarkup + '</div>' +
@@ -13532,6 +13938,7 @@ window.SP = window.SP || {};
     return (
       '<div class="sp-spotlight-backdrop" data-spotlight-backdrop="1">' +
       '<div class="sp-spotlight-modal" role="dialog" aria-modal="true" aria-labelledby="sp-spotlight-title">' +
+      '<div class="sp-spotlight-accent" style="background:#005BC8"></div>' +
       '<div class="sp-spotlight-header">' +
       '<div class="sp-spotlight-identity">' +
       '<div class="sp-spotlight-medallion is-core">#' + escapeHtml(layer.ringIndex) + '</div>' +
@@ -13649,7 +14056,6 @@ window.SP = window.SP || {};
         var sin = Math.sin(rad);
         var nx = CX + R4 * cos;
         var ny = CY + R4 * sin;
-        nodePositions[p.id] = { x: nx, y: ny, cos: cos, sin: sin, product: p };
 
         var matches = productMatchesFilters(p, activeCat, activeUc, normQuery);
         var isSelected = pinnedProduct && pinnedProduct.id === p.id;
@@ -13699,6 +14105,19 @@ window.SP = window.SP || {};
 
         lockupLeftX = Math.max(14, Math.min(lockupLeftX, VIEW_W - totalLockupW - 14));
         blockTopY = Math.max(10, Math.min(blockTopY, VIEW_H - blockH - 10));
+
+        nodePositions[p.id] = {
+          x: nx,
+          y: ny,
+          cos: cos,
+          sin: sin,
+          rNode: rNode,
+          labelLeft: lockupLeftX,
+          labelRight: lockupLeftX + totalLockupW,
+          labelTop: blockTopY,
+          labelBottom: blockTopY + blockH,
+          product: p
+        };
 
         var textStartX = lockupLeftX + textIndent;
         var brandSvg = renderBrandMarkSvg(p.brandPrefix || 'SOPHOS', lockupLeftX, blockTopY, brandH);
@@ -13911,7 +14330,7 @@ window.SP = window.SP || {};
       }
 
       var idlePresentationHint =
-        '<span><span class="sp-wheel-status-dot"></span>Rê chuột để làm nổi bật • Nhấn vào giải pháp hoặc vòng lõi để mở thẻ thuyết trình ngắn gọn (← → chuyển slide, Esc đóng)</span>';
+        '<span><span class="sp-wheel-status-dot"></span>Rê chuột vào sản phẩm hoặc vòng lõi để xem thẻ nổi trong suốt • Nhấn để ghim thẻ &amp; chuyển slide (← →, Esc)</span>';
       var idleDetailHint =
         '<span><span class="sp-wheel-status-dot"></span>Rê chuột vào sản phẩm hoặc vòng lõi để xem kết nối • Nhấn để ghim chi tiết bên phải</span>';
 
@@ -13941,15 +14360,20 @@ window.SP = window.SP || {};
           '</aside>';
       }
 
+      var hasSpotlight = isPresentationView && !!(pinnedProduct || pinnedLayer);
       var spotlightHtml = '';
-      if (isPresentationView && (pinnedProduct || pinnedLayer)) {
+      if (hasSpotlight) {
         spotlightHtml = pinnedProduct
           ? buildPresentationProductPopupHtml(pinnedProduct, wheelProducts, catById, productById)
           : buildPresentationLayerPopupHtml(pinnedLayer, layerByRing, N);
       }
 
+      var workspaceClasses = ['sp-wheel-workspace'];
+      if (isPresentationView) workspaceClasses.push('is-presentation-view');
+      if (hasSpotlight) workspaceClasses.push('has-spotlight');
+
       containerEl.innerHTML =
-        '<div class="sp-wheel-workspace' + (isPresentationView ? ' is-presentation-view' : '') + '">' +
+        '<div class="' + workspaceClasses.join(' ') + '">' +
         '<section class="sp-wheel-pane" aria-label="Sơ đồ Hệ sinh thái Sophos Fusion">' +
         '<div class="sp-wheel-topbar">' +
         '<div class="sp-wheel-legend-group">' +
@@ -13960,6 +14384,7 @@ window.SP = window.SP || {};
         '</div>' +
         '<div class="sp-wheel-stage">' +
         svgHtml +
+        '<div class="sp-hover-popover" role="tooltip" aria-hidden="true"></div>' +
         '</div>' +
         '<div class="sp-wheel-statusbar" aria-live="polite">' + initialStatusHtml + '</div>' +
         mobileStripHtml +
@@ -13972,6 +14397,9 @@ window.SP = window.SP || {};
       var workspaceEl = containerEl.querySelector ? containerEl.querySelector('.sp-wheel-workspace') : null;
       if (!workspaceEl) return;
 
+      var stageEl = workspaceEl.querySelector('.sp-wheel-stage');
+      var svgEl = workspaceEl.querySelector('.sp-wheel-svg');
+      var popoverEl = workspaceEl.querySelector('.sp-hover-popover');
       var orbitTrackEl = workspaceEl.querySelector('.sp-orbit-track');
       var statusBarEl = workspaceEl.querySelector('.sp-wheel-statusbar');
       var inspectorEl = workspaceEl.querySelector('.sp-inspector-pane');
@@ -14169,9 +14597,122 @@ window.SP = window.SP || {};
         }
       }
 
+      function hideHoverPopover() {
+        if (!popoverEl) return;
+        popoverEl.classList.remove('is-visible');
+        popoverEl.setAttribute('aria-hidden', 'true');
+      }
+
+      function positionHoverPopover(targetType, targetKey) {
+        if (!popoverEl) return;
+        var stageRect = (stageEl && typeof stageEl.getBoundingClientRect === 'function')
+          ? stageEl.getBoundingClientRect()
+          : null;
+        var svgRect = (svgEl && typeof svgEl.getBoundingClientRect === 'function')
+          ? svgEl.getBoundingClientRect()
+          : null;
+
+        var stageW = (stageRect && stageRect.width > 0) ? stageRect.width : VIEW_W;
+        var stageH = (stageRect && stageRect.height > 0) ? stageRect.height : VIEW_H;
+        var scale = 1;
+        var originX = (stageW - VIEW_W) / 2;
+        var originY = (stageH - VIEW_H) / 2;
+
+        if (svgRect && svgRect.width > 0 && svgRect.height > 0) {
+          scale = Math.min(svgRect.width / VIEW_W, svgRect.height / VIEW_H);
+          var renderedW = VIEW_W * scale;
+          var renderedH = VIEW_H * scale;
+          var offsetLeft = stageRect ? (svgRect.left - stageRect.left) : 0;
+          var offsetTop = stageRect ? (svgRect.top - stageRect.top) : 0;
+          originX = offsetLeft + (svgRect.width - renderedW) / 2;
+          originY = offsetTop + (svgRect.height - renderedH) / 2;
+        }
+
+        var pad = 16;
+        var popW = Math.min(336, Math.max(256, stageW - pad * 2));
+        var popH = (popoverEl.offsetHeight && popoverEl.offsetHeight > 40) ? popoverEl.offsetHeight : 280;
+        var left = pad;
+        var top = pad;
+        var placement = 'right';
+
+        if (targetType === 'ring') {
+          left = Math.max(pad, stageW - popW - 20);
+          top = 18;
+          placement = 'top-right';
+        } else if (targetType === 'node' && nodePositions[targetKey]) {
+          var pos = nodePositions[targetKey];
+          var px = originX + pos.x * scale;
+          var py = originY + pos.y * scale;
+          var lblLeft = originX + pos.labelLeft * scale;
+          var lblRight = originX + pos.labelRight * scale;
+          var medGap = (pos.rNode || 24) * scale + 20;
+
+          if (Math.abs(pos.cos) <= 0.15) {
+            var apexRight = lblRight + 22;
+            var apexLeft = lblLeft - popW - 22;
+            if (apexRight + popW <= stageW - pad) {
+              left = apexRight;
+              placement = 'right';
+            } else if (apexLeft >= pad) {
+              left = apexLeft;
+              placement = 'left';
+            } else {
+              left = stageW - popW - pad;
+              placement = 'right';
+            }
+            top = pos.sin < 0 ? (py - 12) : (py - popH + 28);
+          } else if (pos.cos > 0) {
+            var rightCandidate = lblRight + 18;
+            if (rightCandidate + popW <= stageW - pad) {
+              left = rightCandidate;
+              placement = 'right';
+            } else {
+              left = px - medGap - popW;
+              placement = 'left';
+            }
+            top = py - popH * 0.45;
+          } else {
+            var leftCandidate = lblLeft - popW - 18;
+            if (leftCandidate >= pad) {
+              left = leftCandidate;
+              placement = 'left';
+            } else {
+              left = px + medGap;
+              placement = 'right';
+            }
+            top = py - popH * 0.45;
+          }
+        }
+
+        left = Math.max(pad, Math.min(left, stageW - popW - pad));
+        top = Math.max(pad, Math.min(top, stageH - popH - pad));
+
+        popoverEl.style.left = Math.round(left) + 'px';
+        popoverEl.style.top = Math.round(top) + 'px';
+        popoverEl.setAttribute('data-placement', placement);
+      }
+
+      function showHoverPopover(targetType, targetKey, html) {
+        if (!popoverEl) return;
+        var canShowPres = isPresentationView && !pinnedProduct && !pinnedLayer;
+        var canShowDetailPeek = !isPresentationView && (
+          (pinnedProduct && (targetType !== 'node' || pinnedProduct.id !== targetKey)) ||
+          (pinnedLayer && (targetType !== 'ring' || Number(pinnedLayer.ringIndex) !== Number(targetKey)))
+        );
+        if (!canShowPres && !canShowDetailPeek) {
+          hideHoverPopover();
+          return;
+        }
+        popoverEl.innerHTML = html;
+        positionHoverPopover(targetType, targetKey);
+        popoverEl.setAttribute('aria-hidden', 'false');
+        popoverEl.classList.add('is-visible');
+      }
+
       function restoreIdleOrPinnedWheel() {
         activeHoverType = null;
         activeHoverKey = null;
+        hideHoverPopover();
         if (pinnedProduct) {
           applySvgFocusState(pinnedProduct, null, false);
           setStatusText(buildProductStatusHtml(pinnedProduct, true));
@@ -14190,6 +14731,7 @@ window.SP = window.SP || {};
         activeHoverKey = prod.id;
         applySvgFocusState(prod, null, true);
         setStatusText(buildProductStatusHtml(prod, false));
+        showHoverPopover('node', prod.id, buildHoverPopoverProductHtml(prod, catById, productById, isPresentationView));
 
         if (!isPresentationView && !pinnedProduct && !pinnedLayer && inspectorEl) {
           if (!currentInspectorPreview || currentInspectorPreview.type !== 'product' || currentInspectorPreview.item.id !== prod.id) {
@@ -14207,6 +14749,7 @@ window.SP = window.SP || {};
         activeHoverKey = ringIndex;
         applySvgFocusState(null, layer, true);
         setStatusText(buildCoreRingStatusHtml(layer));
+        showHoverPopover('ring', ringIndex, buildHoverPopoverLayerHtml(layer, N));
 
         if (!isPresentationView && !pinnedProduct && !pinnedLayer && inspectorEl) {
           if (!currentInspectorPreview || currentInspectorPreview.type !== 'layer' || currentInspectorPreview.item.id !== layer.id) {
@@ -14219,6 +14762,7 @@ window.SP = window.SP || {};
 
       function handleProductClick(prod) {
         if (!prod) return;
+        hideHoverPopover();
         if (isPresentationView && pinnedProduct && pinnedProduct.id === prod.id) {
           if (typeof callbacks.onClearSelection === 'function') {
             callbacks.onClearSelection();
@@ -14232,6 +14776,7 @@ window.SP = window.SP || {};
 
       function handleLayerClick(layer) {
         if (!layer) return;
+        hideHoverPopover();
         if (isPresentationView && pinnedLayer && pinnedLayer.id === layer.id) {
           if (typeof callbacks.onClearSelection === 'function') {
             callbacks.onClearSelection();
