@@ -163,126 +163,233 @@ window.SP = window.SP || {};
       }
     ],
 
+    inspectorWidgets: [
+      {
+        type: 'comparison-matrix',
+        title: 'Tóm tắt 4 Tầng Bảo vệ Hạ tầng Mạng',
+        subtitle: 'Phân vai bảo vệ chủ động (Inline) và giám sát thụ động (SPAN) xuyên suốt kiến trúc',
+        columns: ['Tầng kiến trúc', 'Giải pháp Sophos', 'Vai trò & Giá trị cốt lõi'],
+        rows: [
+          {
+            cells: [
+              'Biên mạng & DMZ',
+              'Sophos Firewall (XGS Inline)',
+              'Lọc TLS 1.3 / IPS, bảo vệ Web Server (WAF) & Email Server (MTA) tách biệt khỏi mạng lõi.'
+            ]
+          },
+          {
+            cells: [
+              'Đa chi nhánh & Remote',
+              'Xstream SD-WAN · VPN · ZTNA',
+              'Kết nối Dual-ISP theo SLA cho Chi nhánh 1 & 2; truy cập ứng dụng Zero Trust theo danh tính & sức khỏe thiết bị.'
+            ]
+          },
+          {
+            cells: [
+              'Phân đoạn Data Center',
+              'Sophos Firewall (Internal / ISFW)',
+              'Vi-phân đoạn Đông–Tây tốc độ cao (FastPath) trước Server Zone, chặn lây lan ngang vào App & DB.'
+            ]
+          },
+          {
+            cells: [
+              'LAN, Wi-Fi & IoT/OT',
+              'Switch · AP6 · Sophos NDR (SPAN)',
+              'Tách VLAN/SSID tại lớp truy cập; NDR soi thụ động qua SPAN (0 độ trễ) cho cả IoT/OT & Legacy không cài Agent.'
+            ]
+          }
+        ]
+      }
+    ],
+
     zones: [
+      {
+        id: 'zone-dmz',
+        label: 'DMZ ZONE (PUBLIC SERVICES)',
+        badge: 'DMZ ZONE',
+        rightBadge: 'WAF & EMAIL',
+        tagLabel: 'DỊCH VỤ CÔNG KHAI · CÔ LẬP BIÊN MẠNG',
+        headerPos: 'top',
+        center: [-6.2, 0, -4.8],
+        size: [8.4, 4.0],
+        svgRect: [36, 24, 344, 412, 24],
+        accentBg: '#EFF6FF',
+        color: '#EFF6FF',
+        borderColor: '#0284C7',
+        badgeColor: '#0284C7',
+        rightBadgeColor: '#0369A1'
+      },
       {
         id: 'zone-wan',
         label: 'INTERNET / CLOUD',
-        tagLabel: 'WAN / CLOUD',
+        badge: 'WAN / CLOUD',
+        rightBadge: 'EXTERNAL',
+        tagLabel: 'INTERNET & KẾT NỐI NGOÀI BIÊN',
+        headerPos: 'top',
         center: [0, 0, -9.6],
         size: [6.4, 3.8],
-        svgRect: [630, 26, 280, 144, 22],
-        color: '#EBF3FF',
-        borderColor: '#60A5FA'
+        svgRect: [606, 24, 368, 182, 24],
+        accentBg: '#EFF6FF',
+        color: '#EFF6FF',
+        borderColor: '#3B82F6',
+        badgeColor: '#2563EB',
+        rightBadgeColor: '#3B82F6'
       },
       {
         id: 'zone-sdwan',
         label: 'SD-WAN BRANCHES (MULTI-SITE)',
-        tagLabel: 'SD-WAN BRANCHES',
+        badge: 'SD-WAN BRANCHES',
+        rightBadge: 'DUAL-ISP',
+        tagLabel: 'CHI NHÁNH ĐA ĐIỂM · OVERLAY',
+        headerPos: 'top',
         center: [7.2, 0, -9.6],
         size: [7.6, 3.8],
-        svgRect: [1044, 26, 432, 144, 22],
+        svgRect: [1180, 24, 364, 182, 24],
+        accentBg: '#E0F2FE',
         color: '#E0F2FE',
-        borderColor: '#0284C7'
+        borderColor: '#0284C7',
+        badgeColor: '#0284C7',
+        rightBadgeColor: '#0369A1'
       },
       {
         id: 'zone-edge',
         label: 'NETWORK EDGE',
-        tagLabel: 'NETWORK EDGE',
+        badge: 'NETWORK EDGE',
+        rightBadge: 'INLINE NGFW',
+        tagLabel: 'BIÊN MẠNG · XGS',
+        headerPos: 'top',
         center: [0, 0, -4.8],
         size: [6.8, 3.8],
-        svgRect: [610, 220, 320, 162, 24],
-        color: '#E4EEFC',
-        borderColor: '#005BC8'
-      },
-      {
-        id: 'zone-dmz',
-        label: 'DMZ ZONE (PUBLIC SERVICES)',
-        tagLabel: 'DMZ ZONE · WAF & EMAIL PROTECTION',
-        center: [-6.2, 0, -4.8],
-        size: [8.4, 4.0],
-        svgRect: [56, 164, 480, 228, 24],
-        color: '#E6F0FD',
-        borderColor: '#0284C7'
+        svgRect: [606, 242, 368, 194, 24],
+        accentBg: '#EBF4FF',
+        color: '#EBF4FF',
+        borderColor: '#005BC8',
+        badgeColor: '#005BC8',
+        rightBadgeColor: '#1D4ED8'
       },
       {
         id: 'zone-hybrid',
         label: 'HYBRID & REMOTE ACCESS (VPN / ZTNA)',
-        tagLabel: 'REMOTE VPN & ZTNA',
+        badge: 'REMOTE VPN & ZTNA',
+        rightBadge: 'ZERO TRUST',
+        tagLabel: 'TRUY CẬP TỪ XA · IPSEC/SSL & WORKSPACE',
+        headerPos: 'bottom',
         center: [7.6, 0, -4.8],
         size: [8.8, 4.0],
-        svgRect: [984, 212, 532, 192, 24],
-        color: '#F3EEFF',
-        borderColor: '#7C3AED'
+        svgRect: [1108, 242, 436, 194, 24],
+        accentBg: '#F5F3FF',
+        color: '#F5F3FF',
+        borderColor: '#7C3AED',
+        badgeColor: '#7C3AED',
+        rightBadgeColor: '#6D28D9'
       },
       {
         id: 'zone-dc',
         label: 'SERVER ZONE (DATA CENTER)',
-        tagLabel: 'DATA CENTER',
+        badge: 'DATA CENTER',
+        tagLabel: 'MÁY CHỦ LÕI · APP & DB',
+        headerPos: 'top',
         center: [-8.4, 0, 0.0],
         size: [6.0, 5.2],
-        svgRect: [34, 436, 260, 182, 24],
-        color: '#EDE9FA',
-        borderColor: '#6366F1'
+        svgRect: [36, 462, 266, 208, 24],
+        accentBg: '#EEF2FF',
+        color: '#EEF2FF',
+        borderColor: '#6366F1',
+        badgeColor: '#4F46E5'
       },
       {
         id: 'zone-dc-fw',
         label: 'INTERNAL SEGMENTATION FIREWALL (ISFW)',
-        tagLabel: 'INTERNAL FIREWALL · ISFW',
+        badge: 'INTERNAL FW · ISFW',
+        tagLabel: 'PHÂN ĐOẠN ĐÔNG–TÂY DC',
+        headerPos: 'top',
         center: [-4.2, 0, 0.0],
         size: [6.0, 4.2],
-        svgRect: [338, 436, 262, 182, 24],
-        color: '#E4EEFC',
-        borderColor: '#005BC8'
+        svgRect: [340, 462, 270, 208, 24],
+        accentBg: '#EBF4FF',
+        color: '#EBF4FF',
+        borderColor: '#005BC8',
+        badgeColor: '#005BC8'
       },
       {
         id: 'zone-core',
         label: 'CORE NETWORK',
-        tagLabel: 'CORE NETWORK',
+        badge: 'CORE L3',
+        rightBadge: 'SPAN',
+        tagLabel: 'TRỤC CHUYỂN MẠCH',
+        headerPos: 'top',
         center: [0, 0, 0.0],
         size: [6.8, 4.2],
-        svgRect: [644, 436, 256, 182, 24],
-        color: '#EFECE3',
-        borderColor: '#64748B'
+        svgRect: [648, 462, 284, 208, 24],
+        accentBg: '#F1F5F9',
+        color: '#F1F5F9',
+        borderColor: '#475569',
+        badgeColor: '#334155',
+        rightBadgeColor: '#D97706'
       },
       {
         id: 'zone-ndr',
         label: 'OUT-OF-BAND NDR POD',
-        tagLabel: 'OUT-OF-BAND NDR POD',
+        badge: 'OUT-OF-BAND NDR',
+        rightBadge: 'PASSIVE',
+        tagLabel: 'GIÁM SÁT THỤ ĐỘNG · ZERO LATENCY',
+        headerPos: 'top',
         center: [6.0, 0, 0.0],
         size: [6.4, 4.2],
-        svgRect: [1176, 436, 320, 182, 24],
-        color: '#FEF3C7',
-        borderColor: '#D97706'
+        svgRect: [1196, 462, 348, 208, 24],
+        accentBg: '#FFFBEB',
+        color: '#FFFBEB',
+        borderColor: '#D97706',
+        badgeColor: '#B45309',
+        rightBadgeColor: '#D97706'
       },
       {
         id: 'zone-office',
         label: 'OFFICE NETWORK (LAN)',
-        tagLabel: 'OFFICE WIRED LAN',
+        badge: 'OFFICE WIRED LAN',
+        rightBadge: 'ACCESS PoE+',
+        tagLabel: 'MẠNG VĂN PHÒNG CÓ DÂY · PHÂN TÁCH VLAN',
+        headerPos: 'bottom',
         center: [-3.6, 0, 7.2],
         size: [6.6, 8.8],
-        svgRect: [80, 680, 290, 292, 24],
-        color: '#F1EDE2',
-        borderColor: '#8B7355'
+        svgRect: [36, 746, 484, 230, 24],
+        accentBg: '#F8F6F0',
+        color: '#F8F6F0',
+        borderColor: '#8B7355',
+        badgeColor: '#6B573F',
+        rightBadgeColor: '#2563EB'
       },
       {
         id: 'zone-wireless',
         label: 'WIRELESS ZONE',
-        tagLabel: 'WIRELESS ZONE',
+        badge: 'WIRELESS ZONE',
+        rightBadge: 'WI-FI 6 / 6E',
+        tagLabel: 'MẠNG KHÔNG DÂY · SOPHOS AP6 SERIES',
+        headerPos: 'bottom',
         center: [3.2, 0, 7.2],
         size: [6.6, 8.8],
-        svgRect: [500, 680, 290, 292, 24],
-        color: '#E6F4EA',
-        borderColor: '#059669'
+        svgRect: [548, 746, 484, 230, 24],
+        accentBg: '#ECFDF5',
+        color: '#ECFDF5',
+        borderColor: '#059669',
+        badgeColor: '#047857',
+        rightBadgeColor: '#059669'
       },
       {
         id: 'zone-iot',
         label: 'IOT / OT & LEGACY ZONE (AGENTLESS)',
-        tagLabel: 'IOT / OT · LEGACY',
+        badge: 'IOT / OT · LEGACY',
+        rightBadge: 'NO AGENT · NDR',
+        tagLabel: 'THIẾT BỊ KHÔNG CÀI AGENT · GIÁM SÁT SPAN',
+        headerPos: 'bottom',
         center: [9.6, 0, 7.2],
         size: [8.8, 7.6],
-        svgRect: [984, 680, 532, 246, 24],
-        color: '#FEF7E6',
-        borderColor: '#D97706'
+        svgRect: [1060, 746, 484, 230, 24],
+        accentBg: '#FFFBEB',
+        color: '#FFFBEB',
+        borderColor: '#D97706',
+        badgeColor: '#B45309',
+        rightBadgeColor: '#D97706'
       }
     ],
 
@@ -298,7 +405,7 @@ window.SP = window.SP || {};
         iconKey: 'cloud',
         productId: null,
         position: [0, 0, -9.6],
-        svgPos: [770, 86],
+        svgPos: [790, 118],
         plaqueTitle: 'Internet / Cloud',
         plaqueSub: 'External WAN',
         accentColor: '#3B82F6',
@@ -349,7 +456,7 @@ window.SP = window.SP || {};
         iconKey: 'sdwan',
         productId: 'sophos-firewall',
         position: [7.2, 0, -9.6],
-        svgPos: [1260, 86],
+        svgPos: [1362, 118],
         plaqueTitle: 'SD-WAN Branches',
         plaqueSub: 'Branch 1 & 2 · Dual-ISP',
         accentColor: '#0284C7',
@@ -409,7 +516,7 @@ window.SP = window.SP || {};
         iconKey: 'firewall',
         productId: 'sophos-firewall',
         position: [0, 0, -4.8],
-        svgPos: [770, 290],
+        svgPos: [790, 344],
         plaqueTitle: 'Sophos Firewall',
         plaqueSub: 'XGS Series · Inline NGFW',
         accentColor: '#005BC8',
@@ -496,7 +603,7 @@ window.SP = window.SP || {};
         iconKey: 'vpn-tunnel',
         productId: 'sophos-firewall',
         position: [5.4, 0, -4.8],
-        svgPos: [1126, 308],
+        svgPos: [1222, 294],
         plaqueTitle: 'Remote VPN',
         plaqueSub: 'Sophos Connect · IPsec/SSL',
         accentColor: '#2563EB',
@@ -549,7 +656,7 @@ window.SP = window.SP || {};
         iconKey: 'workspace-protection',
         productId: 'sophos-workspace-protection',
         position: [9.8, 0, -4.8],
-        svgPos: [1378, 308],
+        svgPos: [1438, 294],
         plaqueTitle: 'Sophos ZTNA',
         plaqueSub: 'Workspace Protection',
         accentColor: '#7C3AED',
@@ -610,7 +717,7 @@ window.SP = window.SP || {};
         iconKey: 'web-server',
         productId: 'sophos-firewall',
         position: [-8.0, 0, -4.8],
-        svgPos: [182, 292],
+        svgPos: [208, 134],
         plaqueTitle: 'Web Server',
         plaqueSub: 'DMZ · WAF Protected',
         accentColor: '#0284C7',
@@ -654,7 +761,7 @@ window.SP = window.SP || {};
         iconKey: 'email',
         productId: 'sophos-firewall',
         position: [-4.6, 0, -4.8],
-        svgPos: [410, 292],
+        svgPos: [208, 344],
         plaqueTitle: 'Email Server',
         plaqueSub: 'DMZ · Email Protection',
         accentColor: '#2563EB',
@@ -698,7 +805,7 @@ window.SP = window.SP || {};
         iconKey: 'switch',
         productId: 'sophos-switch',
         position: [0, 0, 0.0],
-        svgPos: [770, 524],
+        svgPos: [790, 580],
         plaqueTitle: 'Core Switch',
         plaqueSub: 'Sophos L3 · Cổng SPAN',
         accentColor: '#2563EB',
@@ -780,14 +887,14 @@ window.SP = window.SP || {};
         iconKey: 'firewall',
         productId: 'sophos-firewall',
         position: [-4.2, 0, 0.0],
-        svgPos: [469, 524],
+        svgPos: [475, 580],
         plaqueTitle: 'Sophos Firewall',
         plaqueSub: 'Internal · DC Segmentation',
         accentColor: '#005BC8',
         renderLabelOnBlock: true,
         labelOffset: [0, 1.55, 0],
         blockColor: '#A9CBF4',
-        coverageZoneIds: ['zone-dc-fw', 'zone-dc', 'zone-core'],
+        coverageZoneIds: ['zone-dc-fw', 'zone-dc', 'zone-core', 'zone-ndr'],
         relatedNodeIds: ['core-switch', 'server-zone', 'ndr'],
         relatedConnectionIds: ['conn-core-isfw', 'conn-isfw-server', 'conn-core-ndr'],
         deviceType: 'Tường lửa Phân đoạn Nội bộ (Internal Segmentation Firewall — ISFW · XGS Series)',
@@ -840,7 +947,7 @@ window.SP = window.SP || {};
         iconKey: 'ndr',
         productId: 'sophos-ndr',
         position: [6.0, 0, 0.0],
-        svgPos: [1336, 524],
+        svgPos: [1370, 580],
         plaqueTitle: 'Sophos NDR',
         plaqueSub: 'Passive Sensor · SPAN',
         accentColor: '#D97706',
@@ -901,7 +1008,7 @@ window.SP = window.SP || {};
         iconKey: 'server',
         productId: null,
         position: [-8.4, 0, 0.0],
-        svgPos: [174, 524],
+        svgPos: [169, 580],
         plaqueTitle: 'Server Zone',
         plaqueSub: 'Data Center · App & DB',
         accentColor: '#6366F1',
@@ -945,7 +1052,7 @@ window.SP = window.SP || {};
         iconKey: 'switch',
         productId: 'sophos-switch',
         position: [-3.6, 0, 4.8],
-        svgPos: [225, 742],
+        svgPos: [158, 824],
         plaqueTitle: 'Sophos Switch',
         plaqueSub: 'Access LAN · PoE+',
         accentColor: '#2563EB',
@@ -994,7 +1101,7 @@ window.SP = window.SP || {};
         iconKey: 'endpoint',
         productId: null,
         position: [-3.6, 0, 9.6],
-        svgPos: [225, 890],
+        svgPos: [398, 824],
         plaqueTitle: 'Office Users',
         plaqueSub: 'Máy trạm mạng dây',
         accentColor: '#475569',
@@ -1037,7 +1144,7 @@ window.SP = window.SP || {};
         iconKey: 'wireless',
         productId: 'sophos-wireless',
         position: [6.0, 0, 4.8],
-        svgPos: [645, 742],
+        svgPos: [666, 824],
         plaqueTitle: 'Sophos Wireless',
         plaqueSub: 'AP6 Series · Wi-Fi 6/6E',
         accentColor: '#059669',
@@ -1086,7 +1193,7 @@ window.SP = window.SP || {};
         iconKey: 'mobile',
         productId: null,
         position: [6.0, 0, 9.6],
-        svgPos: [645, 890],
+        svgPos: [914, 824],
         plaqueTitle: 'Wireless Clients',
         plaqueSub: 'Laptop & Thiết bị di động',
         accentColor: '#059669',
@@ -1129,7 +1236,7 @@ window.SP = window.SP || {};
         iconKey: 'iot-ot',
         productId: 'sophos-ndr',
         position: [9.6, 0, 4.8],
-        svgPos: [1126, 818],
+        svgPos: [1182, 824],
         plaqueTitle: 'IoT & OT Devices',
         plaqueSub: 'Camera IP · Printer · PLC',
         accentColor: '#D97706',
@@ -1183,7 +1290,7 @@ window.SP = window.SP || {};
         iconKey: 'legacy-server',
         productId: 'sophos-ndr',
         position: [9.6, 0, 9.6],
-        svgPos: [1378, 818],
+        svgPos: [1422, 824],
         plaqueTitle: 'Legacy Systems',
         plaqueSub: 'OS cũ · Không cài Agent',
         accentColor: '#B45309',
@@ -1240,8 +1347,8 @@ window.SP = window.SP || {};
           [0, 0.12, -6.15]
         ],
         svgPoints: [
-          [770, 164],
-          [770, 232]
+          [790, 194],
+          [790, 296]
         ]
       },
       {
@@ -1249,14 +1356,17 @@ window.SP = window.SP || {};
         from: 'sdwan-branches',
         to: 'internet-cloud',
         kind: 'sdwan',
+        bidirectional: true,
         label: 'Xstream SD-WAN (Dual-ISP)',
+        tag: 'Xstream SD-WAN · Dual-ISP',
+        tagPos: [1077, 90],
         waypoints: [
           [5.4, 0.12, -9.6],
           [1.9, 0.12, -9.6]
         ],
         svgPoints: [
-          [1174, 86],
-          [858, 86]
+          [1296, 118],
+          [864, 118]
         ]
       },
       {
@@ -1265,13 +1375,17 @@ window.SP = window.SP || {};
         to: 'firewall',
         kind: 'vpn',
         label: 'IPsec / SSL VPN Tunnel',
+        tag: 'IPsec / SSL VPN',
+        tagPos: [1041, 382],
         waypoints: [
           [4.0, 0.12, -4.6],
           [1.9, 0.12, -4.6]
         ],
         svgPoints: [
-          [1056, 300],
-          [854, 300]
+          [1156, 294],
+          [1062, 294],
+          [1062, 350],
+          [870, 350]
         ]
       },
       {
@@ -1280,6 +1394,8 @@ window.SP = window.SP || {};
         to: 'firewall',
         kind: 'ztna',
         label: 'Zero Trust App Micro-Tunnel (ZTNA)',
+        tag: 'Zero Trust · ZTNA',
+        tagPos: [1260, 224],
         waypoints: [
           [9.8, 0.12, -5.6],
           [9.8, 0.12, -6.1],
@@ -1288,11 +1404,11 @@ window.SP = window.SP || {};
           [1.9, 0.12, -5.0]
         ],
         svgPoints: [
-          [1378, 266],
-          [1378, 252],
-          [956, 252],
-          [956, 280],
-          [854, 280]
+          [1438, 260],
+          [1438, 224],
+          [1020, 224],
+          [1020, 322],
+          [870, 322]
         ]
       },
       {
@@ -1306,8 +1422,8 @@ window.SP = window.SP || {};
           [0, 0.12, -1.40]
         ],
         svgPoints: [
-          [770, 370],
-          [770, 466]
+          [790, 420],
+          [790, 540]
         ]
       },
       {
@@ -1316,6 +1432,8 @@ window.SP = window.SP || {};
         to: 'dmz-email-server',
         kind: 'dmz',
         label: 'Email Protection (MTA / SMTP)',
+        tag: 'Email Protection (MTA)',
+        tagPos: [493, 376],
         waypoints: [
           [-1.40, 0.12, -4.65],
           [-3.05, 0.12, -4.65],
@@ -1324,11 +1442,8 @@ window.SP = window.SP || {};
           [-5.0, 0.12, -5.85]
         ],
         svgPoints: [
-          [690, 296],
-          [560, 296],
-          [560, 222],
-          [410, 222],
-          [410, 242]
+          [710, 348],
+          [272, 348]
         ]
       },
       {
@@ -1337,6 +1452,8 @@ window.SP = window.SP || {};
         to: 'dmz-web-server',
         kind: 'dmz',
         label: 'Webserver Protection (WAF)',
+        tag: 'WAF · Reverse Proxy',
+        tagPos: [493, 214],
         waypoints: [
           [-1.40, 0.12, -4.95],
           [-2.85, 0.12, -4.95],
@@ -1345,11 +1462,10 @@ window.SP = window.SP || {};
           [-8.0, 0.12, -5.85]
         ],
         svgPoints: [
-          [690, 280],
-          [578, 280],
-          [578, 206],
-          [182, 206],
-          [182, 242]
+          [710, 322],
+          [493, 322],
+          [493, 134],
+          [272, 134]
         ]
       },
       {
@@ -1359,14 +1475,14 @@ window.SP = window.SP || {};
         kind: 'span-mirror',
         label: 'SPAN / Mirror (Read-Only)',
         midpointLabel: 'SPAN / Port Mirror (Read-Only)',
-        tagPos: [1054, 488],
+        tagPos: [1064, 544],
         waypoints: [
           [1.40, 0.14, 0.0],
           [4.60, 0.14, 0.0]
         ],
         svgPoints: [
-          [864, 524],
-          [1244, 524]
+          [860, 580],
+          [1292, 580]
         ]
       },
       {
@@ -1380,8 +1496,8 @@ window.SP = window.SP || {};
           [-2.95, 0.12, 0.0]
         ],
         svgPoints: [
-          [682, 524],
-          [545, 524]
+          [720, 580],
+          [539, 580]
         ]
       },
       {
@@ -1395,8 +1511,8 @@ window.SP = window.SP || {};
           [-7.00, 0.12, 0.0]
         ],
         svgPoints: [
-          [395, 524],
-          [262, 524]
+          [411, 580],
+          [249, 580]
         ]
       },
       {
@@ -1405,6 +1521,8 @@ window.SP = window.SP || {};
         to: 'access-switch',
         kind: 'lan',
         label: 'LAN Distribution',
+        tag: 'LAN Distribution',
+        tagPos: [420, 696],
         waypoints: [
           [-0.45, 0.12, 1.40],
           [-0.45, 0.12, 2.40],
@@ -1412,10 +1530,10 @@ window.SP = window.SP || {};
           [-3.6, 0.12, 3.55]
         ],
         svgPoints: [
-          [720, 602],
-          [720, 638],
-          [225, 638],
-          [225, 696]
+          [746, 656],
+          [746, 696],
+          [158, 696],
+          [158, 782]
         ]
       },
       {
@@ -1429,8 +1547,8 @@ window.SP = window.SP || {};
           [-3.6, 0.12, 8.15]
         ],
         svgPoints: [
-          [225, 821],
-          [225, 848]
+          [232, 824],
+          [318, 824]
         ]
       },
       {
@@ -1446,10 +1564,10 @@ window.SP = window.SP || {};
           [6.0, 0.12, 3.55]
         ],
         svgPoints: [
-          [762, 602],
-          [762, 656],
-          [645, 656],
-          [645, 696]
+          [776, 656],
+          [776, 722],
+          [666, 722],
+          [666, 776]
         ]
       },
       {
@@ -1463,8 +1581,8 @@ window.SP = window.SP || {};
           [6.0, 0.14, 8.15]
         ],
         svgPoints: [
-          [645, 821],
-          [645, 848]
+          [746, 824],
+          [834, 824]
         ]
       },
       {
@@ -1480,10 +1598,10 @@ window.SP = window.SP || {};
           [7.6, 0.12, 3.55]
         ],
         svgPoints: [
-          [808, 602],
-          [808, 738],
-          [1126, 738],
-          [1126, 768]
+          [804, 656],
+          [804, 722],
+          [1182, 722],
+          [1182, 788]
         ]
       },
       {
@@ -1492,6 +1610,8 @@ window.SP = window.SP || {};
         to: 'legacy-systems',
         kind: 'iot',
         label: 'Legacy Subnet (Mirrored to NDR)',
+        tag: 'Isolated VLAN → SPAN NDR',
+        tagPos: [1124, 696],
         waypoints: [
           [1.05, 0.12, 1.40],
           [1.05, 0.12, 2.15],
@@ -1499,10 +1619,10 @@ window.SP = window.SP || {};
           [11.2, 0.12, 3.55]
         ],
         svgPoints: [
-          [828, 602],
-          [828, 720],
-          [1378, 720],
-          [1378, 768]
+          [834, 656],
+          [834, 696],
+          [1422, 696],
+          [1422, 788]
         ]
       }
     ],
@@ -1676,7 +1796,7 @@ window.SP = window.SP || {};
         position: [18, 15.2, 13.5],
         target: [0, 0.4, -6.8],
         zoom: 1.62,
-        viewBox: [30, 14, 950, 615]
+        viewBox: [16, 12, 984, 444]
       },
       {
         id: 'sdwan-ztna',
@@ -1685,7 +1805,7 @@ window.SP = window.SP || {};
         position: [22.0, 15.2, 13.5],
         target: [5.5, 0.4, -6.5],
         zoom: 1.55,
-        viewBox: [580, 14, 975, 615]
+        viewBox: [586, 12, 978, 444]
       },
       {
         id: 'data-center',
@@ -1694,7 +1814,7 @@ window.SP = window.SP || {};
         position: [15.5, 15.2, 19.5],
         target: [-1.8, 0.4, 0.0],
         zoom: 1.25,
-        viewBox: [16, 296, 1514, 444]
+        viewBox: [16, 444, 1548, 240]
       },
       {
         id: 'office-network',
@@ -1703,7 +1823,7 @@ window.SP = window.SP || {};
         position: [16.5, 15.0, 22.5],
         target: [-3.6, 0.4, 7.0],
         zoom: 1.55,
-        viewBox: [45, 430, 915, 560]
+        viewBox: [16, 456, 940, 536]
       },
       {
         id: 'wireless',
@@ -1712,7 +1832,7 @@ window.SP = window.SP || {};
         position: [22.5, 15.0, 22.5],
         target: [6.0, 0.4, 7.0],
         zoom: 1.55,
-        viewBox: [330, 430, 880, 560]
+        viewBox: [380, 456, 820, 536]
       },
       {
         id: 'iot-ndr',
@@ -1721,7 +1841,7 @@ window.SP = window.SP || {};
         position: [24.0, 15.0, 22.5],
         target: [8.4, 0.4, 5.2],
         zoom: 1.55,
-        viewBox: [565, 415, 985, 565]
+        viewBox: [624, 456, 940, 536]
       }
     ]
   };

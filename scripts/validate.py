@@ -1663,6 +1663,29 @@ assert(net3d.meta && net3d.meta.tabTitle === 'Mô hình Triển khai' &&
        net3d.meta.title.indexOf('Mô hình Triển khai 3D') === -1 &&
        net3d.meta.title.indexOf('Mô hình 3D') === -1,
   'NETWORK_3D.meta must use "Mô hình Triển khai" and must not contain "3D"');
+assert(Array.isArray(net3d.inspectorWidgets) &&
+       net3d.inspectorWidgets.some(function (w) {
+         return w && w.type === 'comparison-matrix' && Array.isArray(w.rows) && w.rows.length === 4;
+       }),
+  'NETWORK_3D.inspectorWidgets must include 4-row comparison-matrix');
+assert((net3d.zones || []).every(function (z) { return !!(z && z.badge); }),
+  'NETWORK_3D all 12 zones must define modern pill header badge');
+var officeZone = (net3d.zones || []).filter(function (z) { return z.id === 'zone-office'; })[0];
+var wirelessZone = (net3d.zones || []).filter(function (z) { return z.id === 'zone-wireless'; })[0];
+assert(officeZone && wirelessZone && iotZone &&
+       officeZone.headerPos === 'bottom' && wirelessZone.headerPos === 'bottom' && iotZone.headerPos === 'bottom' &&
+       officeZone.svgRect[1] === 746 && wirelessZone.svgRect[1] === 746 && iotZone.svgRect[1] === 746 &&
+       officeZone.svgRect[2] === 484 && wirelessZone.svgRect[2] === 484 && iotZone.svgRect[2] === 484 &&
+       officeZone.svgRect[3] === 230 && wirelessZone.svgRect[3] === 230 && iotZone.svgRect[3] === 230,
+  'NETWORK_3D Row 4 zones (zone-office, zone-wireless, zone-iot) must match symmetric 484x230 bottom-header geometry');
+var wanNode = (net3d.nodes || []).filter(function (n) { return n.id === 'internet-cloud'; })[0];
+var fwNode = (net3d.nodes || []).filter(function (n) { return n.id === 'firewall'; })[0];
+var coreNode = (net3d.nodes || []).filter(function (n) { return n.id === 'core-switch'; })[0];
+assert(wanNode && fwNode && coreNode &&
+       wanNode.svgPos[0] === 790 && fwNode.svgPos[0] === 790 && coreNode.svgPos[0] === 790,
+  'NETWORK_3D central spine (internet-cloud, firewall, core-switch) must align strictly at x=790');
+assert(sdwanConn && sdwanConn.bidirectional === true,
+  'NETWORK_3D conn-sdwan-wan must set bidirectional=true');
 
 // Model 2 (Multi-Site Architecture: Sophos Fusion · Endpoint/EDR · Firewall · SD-WAN) & Modular Registry checks
 assert(!!window.SP.ModelRegistry && typeof window.SP.ModelRegistry.getAll === 'function' &&
@@ -2053,8 +2076,10 @@ assert(net3dZoneEls.length === 12 && net3dNodeEls.length === 17 &&
 var net3dInspector = net3dViewEl.querySelector('.sp-net3d-inspector');
 var net3dOverviewHtml = (net3dInspector && net3dInspector.innerHTML) || '';
 assert(net3dOverviewHtml.indexOf('KIẾN TRÚC SOPHOS FUSION') !== -1 &&
-       net3dOverviewHtml.indexOf('3 Điểm Cốt Lõi Khi Trình Bày') !== -1,
-  'Network3D Overview inspector missing expected Sophos Fusion overview content');
+       net3dOverviewHtml.indexOf('3 Điểm Cốt Lõi Khi Trình Bày') !== -1 &&
+       net3dOverviewHtml.indexOf('Tóm tắt 4 Tầng Bảo vệ Hạ tầng Mạng') !== -1 &&
+       net3dOverviewHtml.indexOf('Biên mạng &amp; DMZ') !== -1,
+  'Network3D Overview inspector missing expected Sophos Fusion overview content or rendered 4-tier matrix');
 assert(net3dHtml.indexOf('Mô hình Triển khai 3D') === -1 &&
        net3dHtml.indexOf('Mô hình 3D') === -1 &&
        net3dOverviewHtml.indexOf('Mô hình Triển khai 3D') === -1 &&
