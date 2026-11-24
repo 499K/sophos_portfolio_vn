@@ -16,9 +16,9 @@ window.SP.PRODUCTS_RIGHT = [
     poweredBy: "",
     iconKey: "endpoint",
     category: "endpoint",
-    productType: "Nền tảng Bảo vệ Thiết bị đầu cuối (Endpoint Protection Platform — EPP)",
+    productType: "Nền tảng bảo vệ thiết bị đầu cuối (Endpoint Protection Platform — EPP)",
     deploymentModels: [
-      "Quản trị đám mây qua Sophos Fusion (trước đây là Sophos Central)",
+      "Quản trị đám mây qua Sophos Fusion",
       "Hỗ trợ Windows, macOS, Linux & Windows/Linux Server",
       "Triển khai gọn nhẹ, cập nhật chính sách tập trung từ đám mây"
     ],
@@ -48,16 +48,16 @@ window.SP.PRODUCTS_RIGHT = [
       }
     ],
     shortSummary:
-      "Giải pháp bảo vệ máy trạm và máy chủ giúp phát hiện và ngăn chặn ransomware, mã độc không tập tin và các kỹ thuật khai thác lỗ hổng phổ biến.",
+      "Giải pháp bảo vệ máy trạm và máy chủ giúp phát hiện và ngăn chặn ransomware, mã độc không tệp và các kỹ thuật khai thác lỗ hổng phổ biến.",
     positioning: {
       headline: "Lớp phòng thủ trọng tâm tại thiết bị người dùng và máy chủ doanh nghiệp",
       whereItFits:
         "Đóng vai trò Control Point nền tảng ở vị trí 12 giờ trong kiến trúc Sophos Fusion, cung cấp tín hiệu Security Heartbeat™ và dữ liệu hành vi đầu vào cho các lớp khác.",
       idealCustomer:
-        "Doanh nghiệp từ SMB đến Enterprise cần nâng cấp từ phần mềm diệt virus truyền thống lên nền tảng chống ransomware, mã độc không tập tin và bảo vệ nhân sự làm việc linh hoạt."
+        "Doanh nghiệp từ SMB đến Enterprise cần nâng cấp từ phần mềm diệt virus truyền thống lên nền tảng chống ransomware, mã độc không tệp và bảo vệ nhân sự làm việc linh hoạt."
     },
     strengths: [
-      "Công nghệ CryptoGuard phát hiện hành vi mã hóa trái phép theo thời gian thực và tự động khôi phục (rollback) các tệp tin bị ảnh hưởng.",
+      "Công nghệ CryptoGuard phát hiện hành vi mã hóa trái phép theo thời gian thực và tự động khôi phục (rollback) các tệp bị ảnh hưởng.",
       "Deep Learning AI hỗ trợ nhận diện mã độc mới và biến thể chưa biết mà không phụ thuộc hoàn toàn vào cơ sở dữ liệu chữ ký truyền thống.",
       "Adaptive Attack Protection tự động kích hoạt chế độ phòng thủ siết chặt khi phát hiện dấu hiệu kẻ tấn công đang thao tác trực tiếp trên thiết bị.",
       "Ngăn chặn tấn công khai thác lỗ hổng (Exploit Prevention) và bảo vệ vùng khởi động hệ thống với WipeGuard.",
@@ -65,7 +65,7 @@ window.SP.PRODUCTS_RIGHT = [
     ],
     synchronizedWith: [],
     syncStory:
-      "Khi một máy trạm xuất hiện tiến trình đáng ngờ hoặc dấu hiệu ransomware, Sophos Endpoint tự động đổi trạng thái Security Heartbeat™ sang Đỏ. Sophos Firewall dựa vào tín hiệu này để hạn chế lưu lượng ra ngoài của máy đó nhằm giảm nguy cơ lây lan sang máy chủ nội bộ, đồng thời gửi telemetry lên Unified Context Lake hỗ trợ EDR/MDR điều tra kịp thời.",
+      "Khi một máy trạm xuất hiện tiến trình đáng ngờ hoặc dấu hiệu ransomware, Sophos Endpoint tự động chuyển sang trạng thái Security Heartbeat™ Đỏ. Sophos Firewall dựa vào tín hiệu này để hạn chế lưu lượng ra ngoài của máy đó nhằm giảm nguy cơ lây lan sang máy chủ nội bộ, đồng thời gửi telemetry lên Unified Context Lake hỗ trợ EDR/MDR điều tra kịp thời.",
     licensing: {
       model: "Độc lập (Standalone)",
       packages: [
@@ -76,7 +76,7 @@ window.SP.PRODUCTS_RIGHT = [
       prerequisites:
         "Không yêu cầu gói Sophos khác; là nền tảng nâng cấp lên EDR, XDR hoặc MDR.",
       metric:
-        "Theo User và Server riêng biệt (1–3 năm hoặc MSP Flex hàng tháng)."
+        "Theo User và Server riêng biệt (thuê bao 1–3 năm hoặc MSP Flex hằng tháng)."
     }
   },
   {
@@ -90,11 +90,11 @@ window.SP.PRODUCTS_RIGHT = [
     poweredBy: "",
     iconKey: "firewall",
     category: "network",
-    productType: "Tường lửa Thế hệ mới (NGFW — XGS Series Appliance / Virtual / Cloud)",
+    productType: "Tường lửa thế hệ mới (NGFW — XGS Series Appliance / Virtual / Cloud)",
     deploymentModels: [
       "Thiết bị phần cứng XGS Series (Gen 2, Dual-Processor Xstream)",
       "Máy ảo VMware, Hyper-V, KVM & Public Cloud (AWS, Azure, GCP)",
-      "Quản trị tập trung trên Sophos Fusion (trước đây là Sophos Central) với Zero-Touch SD-WAN"
+      "Quản trị tập trung trên Sophos Fusion với Zero-Touch SD-WAN"
     ],
     targetSegments: ["SMB", "Mid-Market", "Enterprise", "MSP"],
     useCases: ["anti-ransomware", "hybrid-work", "compliance"],
@@ -111,9 +111,9 @@ window.SP.PRODUCTS_RIGHT = [
           "Định tuyến thông minh qua nhiều đường truyền WAN, tự động chuyển đổi dự phòng và triển khai VPN site-to-site từ trụ sở tới chi nhánh."
       },
       {
-        title: "Tự động cách ly phân vùng mạng theo tín hiệu Heartbeat",
+        title: "Tự động cô lập phân vùng mạng theo tín hiệu Security Heartbeat™",
         scenario:
-          "Khi nhận tín hiệu Security Heartbeat màu Đỏ từ máy trạm nhiễm mã độc, tường lửa hạn chế lưu lượng ra ngoài và chặn lây lan ngang qua các phân mạng."
+          "Khi nhận tín hiệu Security Heartbeat™ Đỏ từ máy trạm nhiễm mã độc, tường lửa hạn chế lưu lượng ra ngoài và ngăn chặn lây lan ngang giữa các phân mạng."
       },
       {
         title: "Bảo vệ máy chủ web công khai (WAF) & ngăn xâm nhập (IPS)",
@@ -139,7 +139,7 @@ window.SP.PRODUCTS_RIGHT = [
     ],
     synchronizedWith: [],
     syncStory:
-      "Khi Sophos Endpoint báo trạng thái sức khỏe Đỏ hoặc đội MDR phát hiện địa chỉ C2 độc hại, Sophos Firewall tự động chặn kết nối của thiết bị vi phạm, đồng thời phối hợp cùng Sophos Switch và Sophos Wireless cách ly thiết bị tại cổng mạng truy cập để hạn chế di chuyển ngang trong mạng LAN.",
+      "Khi Sophos Endpoint báo trạng thái Security Heartbeat™ Đỏ hoặc đội MDR phát hiện địa chỉ C2 độc hại, Sophos Firewall tự động chặn kết nối của thiết bị vi phạm, đồng thời phối hợp cùng Sophos Switch và Sophos Wireless cô lập thiết bị tại cổng mạng truy cập để ngăn chặn lây lan ngang (lateral movement) trong mạng LAN.",
     licensing: {
       model: "Phần cứng / Máy ảo + Gói thuê bao",
       packages: [
@@ -164,10 +164,10 @@ window.SP.PRODUCTS_RIGHT = [
     poweredBy: "",
     iconKey: "mdr",
     category: "secops",
-    productType: "Dịch vụ Giám sát, Săn tìm & Ứng cứu Sự cố An ninh mạng 24/7 (Managed Detection & Response)",
+    productType: "Dịch vụ giám sát, săn tìm & ứng cứu sự cố an ninh mạng 24/7 (Managed Detection & Response)",
     deploymentModels: [
-      "Dịch vụ SOC 24/7/365 vận hành trên nền tảng Sophos Fusion (trước đây là Sophos Central) & Unified Context Lake",
-      "Hỗ trợ đa hệ sinh thái: tích hợp Sophos và hơn 500+ công cụ bảo mật bên thứ ba",
+      "Dịch vụ SOC 24/7/365 vận hành trên nền tảng Sophos Fusion & Unified Context Lake",
+      "Hỗ trợ đa hệ sinh thái: tích hợp Sophos cùng hơn 500 công cụ bảo mật bên thứ ba",
       "Tùy chọn chế độ Authorize, Collaborate hoặc Notify khi ứng cứu"
     ],
     targetSegments: ["SMB", "Mid-Market", "Enterprise", "MSP"],
@@ -191,7 +191,7 @@ window.SP.PRODUCTS_RIGHT = [
       }
     ],
     shortSummary:
-      "Dịch vụ SOC 24/7 kết hợp AI Tác tử tự động phân tích ~52% vụ việc trong ~89 giây và đội ngũ chuyên gia hỗ trợ doanh nghiệp phát hiện, điều tra và xử lý các cuộc tấn công tinh vi.",
+      "Dịch vụ SOC 24/7 kết hợp AI tác tử tự động phân tích ~52% vụ việc trong ~89 giây và đội ngũ chuyên gia hỗ trợ doanh nghiệp phát hiện, điều tra và xử lý các cuộc tấn công tinh vi.",
     positioning: {
       headline: "Dịch vụ SOC 24/7 kết hợp Agentic AI và chuyên gia an ninh mạng",
       whereItFits:
@@ -200,10 +200,10 @@ window.SP.PRODUCTS_RIGHT = [
         "Doanh nghiệp thiếu đội ngũ SOC trực 24/7, hoặc tổ chức lớn đã có công cụ đa hãng (Microsoft, Fortinet, Palo Alto, AWS...) nhưng cần đội ngũ chuyên gia săn tìm và xử lý sự cố chuyên sâu."
     },
     strengths: [
-      "Kế thừa dữ liệu từ hơn 625.000+ tổ chức được bảo vệ: Agentic AI tự động xử lý ~52% vụ việc trong thời gian trung bình ~89 giây dưới sự giám sát của chuyên gia con người.",
+      "Kế thừa dữ liệu từ hơn 625.000 tổ chức được bảo vệ: Agentic AI tự động xử lý ~52% vụ việc trong thời gian trung bình ~89 giây dưới sự giám sát của chuyên gia con người.",
       "Hỗ trợ ứng cứu sự cố 24/7 (xử lý sự cố đầu–cuối không giới hạn số giờ bởi chuyên gia Sophos trên gói Sophos MDR Plus): trực tiếp cô lập, gỡ bỏ mối đe dọa và điều tra nguyên nhân gốc rễ.",
-      "Tích hợp mở với hơn 500+ nguồn bên thứ ba (Firewall, Cloud, Identity, Email, Microsoft Defender...) mà không bắt buộc thay thế hạ tầng cũ.",
-      "Gói Sophos MDR Plus đi kèm Incident Response Lead chuyên trách, hỗ trợ gọi trực tiếp, cam kết SLT và chính sách Breach Protection Warranty lên đến $1 triệu (tối đa $1.000 mỗi thiết bị) theo điều kiện áp dụng.",
+      "Tích hợp mở với hơn 500 nguồn bên thứ ba (Firewall, Cloud, Identity, Email, Microsoft Defender...) mà không bắt buộc thay thế hạ tầng cũ.",
+      "Gói Sophos MDR Plus đi kèm Incident Response Lead chuyên trách, hỗ trợ gọi trực tiếp, cam kết SLT và chính sách Breach Protection Warranty lên đến 1 triệu USD (tối đa 1.000 USD mỗi thiết bị) theo điều kiện áp dụng.",
       "Phạm vi giám sát linh hoạt cho máy trạm, máy chủ và dữ liệu nhật ký mặc định 90 ngày trên Unified Context Lake."
     ],
     synchronizedWith: [],
@@ -213,13 +213,13 @@ window.SP.PRODUCTS_RIGHT = [
       model: "Độc lập (Dịch vụ 24/7 — đã gồm Endpoint/XDR)",
       packages: [
         "Sophos MDR (giám sát & ứng cứu 24/7, 500+ tích hợp, lưu trữ 90 ngày)",
-        "Sophos MDR Plus (thêm xử lý sự cố không giới hạn giờ, IR Lead, SLT & Warranty tới $1 triệu)",
+        "Sophos MDR Plus (thêm xử lý sự cố không giới hạn giờ, IR Lead, SLT & Warranty tới 1 triệu USD)",
         "Sophos MDR / MDR Plus – Server (phiên bản cho máy chủ)"
       ],
       prerequisites:
         "Không cần mua riêng Endpoint/XDR (hỗ trợ cả endpoint hãng thứ ba tương thích).",
       metric:
-        "Theo User và Server riêng biệt (1–3 năm hoặc MSP Flex hàng tháng)."
+        "Theo User và Server riêng biệt (thuê bao 1–3 năm hoặc MSP Flex hằng tháng)."
     }
   },
   {
@@ -233,9 +233,9 @@ window.SP.PRODUCTS_RIGHT = [
     poweredBy: "",
     iconKey: "email",
     category: "workspace",
-    productType: "Bảo mật Email Đám mây Chống Phishing, BEC & Rò rỉ Dữ liệu",
+    productType: "Bảo mật email đám mây chống phishing, BEC & rò rỉ dữ liệu",
     deploymentModels: [
-      "SaaS Cloud-native quản trị trên Sophos Fusion (trước đây là Sophos Central)",
+      "SaaS Cloud-native quản trị trên Sophos Fusion",
       "Hỗ trợ linh hoạt Gateway mode (MX routing) hoặc Integrated API mode (Microsoft 365 / Google Workspace)",
       "Triển khai nhanh qua API mà không cần thay đổi bản ghi MX"
     ],
@@ -251,7 +251,7 @@ window.SP.PRODUCTS_RIGHT = [
       {
         title: "Kiểm tra liên kết lúc nhấp (Time-of-Click) & Sandbox tệp đính kèm",
         scenario:
-          "Phân tích các tệp thực thi/tài liệu nghi ngờ trong môi trường cô lập và quét lại URL ngay thời điểm nhân viên bấm vào đường link."
+          "Phân tích các tệp thực thi/tài liệu nghi ngờ trong môi trường cô lập và quét lại URL ngay thời điểm nhân viên nhấp vào liên kết."
       },
       {
         title: "Mã hóa thư tự động & kiểm soát rò rỉ dữ liệu qua email (DLP)",
@@ -259,9 +259,9 @@ window.SP.PRODUCTS_RIGHT = [
           "Áp dụng quy tắc tự động mã hóa hoặc chặn gửi ra ngoài đối với email chứa thông tin nhạy cảm như hợp đồng, số thẻ, dữ liệu tài chính."
       },
       {
-        title: "Phát hiện tài khoản hòm thư nội bộ bị chiếm đoạt",
+        title: "Phát hiện tài khoản hộp thư nội bộ bị chiếm đoạt",
         scenario:
-          "Nhận diện bất thường khi hòm thư Microsoft 365 / Google Workspace gửi thư hàng loạt bất thường để cảnh báo và khóa phiên gửi kịp thời."
+          "Nhận diện dấu hiệu bất thường khi hộp thư Microsoft 365 / Google Workspace gửi thư hàng loạt để cảnh báo và khóa phiên gửi kịp thời."
       }
     ],
     shortSummary:
@@ -271,11 +271,11 @@ window.SP.PRODUCTS_RIGHT = [
       whereItFits:
         "Bảo vệ kênh giao tiếp trọng yếu trong nhóm Không gian làm việc, chia sẻ thông tin chiến dịch phishing với Endpoint, ITDR và Unified Context Lake.",
       idealCustomer:
-        "Doanh nghiệp sử dụng Microsoft 365, Google Workspace hoặc hệ thống mail tại chỗ thường xuyên đối mặt thư giả mạo hóa đơn, đánh cắp tài khoản."
+        "Doanh nghiệp sử dụng Microsoft 365, Google Workspace hoặc hệ thống email tại chỗ thường xuyên đối mặt thư giả mạo hóa đơn, đánh cắp tài khoản."
     },
     strengths: [
       "AI phát hiện giả mạo (Impersonation & BEC Protection) phân tích văn phong, ngữ cảnh để chặn thư lừa đảo chuyển tiền không chứa liên kết hay tệp độc hại.",
-      "Time-of-Click URL Protection kiểm tra lại đường dẫn tại thời điểm người dùng bấm chuột và phát hiện liên kết lừa đảo ẩn trong mã QR (Quishing).",
+      "Time-of-Click URL Protection kiểm tra lại liên kết tại thời điểm người dùng nhấp chuột và phát hiện liên kết lừa đảo ẩn trong mã QR (Quishing).",
       "Post-delivery Auto-remediation tự động quét lại và gỡ bỏ email độc hại khỏi hộp thư nhân viên khi có cập nhật thông tin mối đe dọa mới.",
       "Sandboxing và phân tích tệp đính kèm không chữ ký kết hợp kiểm soát DLP, mã hóa email chiều gửi đi.",
       "Triển khai chế độ API cho Microsoft 365 trong vài phút, vận hành song song ổn định với bộ lọc sẵn có."
@@ -287,13 +287,13 @@ window.SP.PRODUCTS_RIGHT = [
       model: "Độc lập (Standalone)",
       packages: [
         "Sophos Email (tiêu chuẩn: Phishing/BEC, quét QR, Sandbox, Time-of-Click URL, DLP)",
-        "Sophos Email Plus (thêm DMARC Manager, lưu & cách ly 90 ngày, Message Replay, Outbound DKIM, BATV)",
+        "Sophos Email Plus (thêm DMARC Manager, lưu giữ & cách ly email (quarantine) 90 ngày, Message Replay, Outbound DKIM, BATV)",
         "Add-on: Portal Encryption, DMARC Manager, Sophos Phish Threat"
       ],
       prerequisites:
         "Không yêu cầu sản phẩm Sophos khác (hỗ trợ M365, Google Workspace & On-prem).",
       metric:
-        "Theo Mailbox / User (không tính phí alias/DL); 1–3 năm hoặc MSP Flex."
+        "Theo Mailbox / User (không tính phí alias/DL; thuê bao 1–3 năm hoặc MSP Flex hằng tháng)."
     }
   },
   {
@@ -307,11 +307,11 @@ window.SP.PRODUCTS_RIGHT = [
     poweredBy: "Powered by tenable",
     iconKey: "managed-risk",
     category: "governance",
-    productType: "Dịch vụ Quản lý Bề mặt Tấn công & Ưu tiên Xử lý Lỗ hổng (VRM)",
+    productType: "Dịch vụ quản lý bề mặt tấn công & ưu tiên xử lý lỗ hổng (VRM)",
     deploymentModels: [
       "Dịch vụ đánh giá bề mặt tấn công do chuyên gia Sophos hỗ trợ vận hành trên nền tảng Tenable",
-      "Quét liên tục Bề mặt tấn công bên ngoài (EASM) không cần cài agent & đánh giá lỗ hổng nội bộ",
-      "Tích hợp trực tiếp trên bảng điều khiển Sophos Fusion (trước đây là Sophos Central)"
+      "Quét liên tục bề mặt tấn công bên ngoài (EASM) không cần cài agent & đánh giá lỗ hổng nội bộ",
+      "Tích hợp trực tiếp trên bảng điều khiển Sophos Fusion"
     ],
     targetSegments: ["Mid-Market", "Enterprise", "MSP"],
     useCases: ["vciso-risk", "compliance", "anti-ransomware"],
@@ -334,16 +334,16 @@ window.SP.PRODUCTS_RIGHT = [
       }
     ],
     shortSummary:
-      "Dịch vụ quản lý rủi ro lỗ hổng do chuyên gia Sophos hỗ trợ vận hành trên nền tảng Tenable, giúp phát hiện tài sản lộ ngoài internet và ưu tiên xử lý các lỗ hổng có mức rủi ro thực tế cao.",
+      "Dịch vụ quản lý lỗ hổng do chuyên gia Sophos hỗ trợ vận hành trên nền tảng Tenable, giúp phát hiện tài sản lộ ra Internet và ưu tiên xử lý các lỗ hổng có nguy cơ bị khai thác thực tế cao.",
     positioning: {
       headline: "Đánh giá hệ thống từ góc nhìn bên ngoài để ưu tiên khắc phục lỗ hổng trước khi bị khai thác",
       whereItFits:
         "Đóng vai trò lớp phòng ngừa chủ động (Proactive Exposure Management) trong trụ cột Governance, bổ trợ trực tiếp cho gói nền tảng Sophos MDR.",
       idealCustomer:
-        "Doanh nghiệp đã hoặc đang triển khai Sophos MDR, có nhiều máy chủ public, ứng dụng web, cổng VPN/RDP nhưng thiếu nhân sự chuyên trách rà quét và phân loại mức độ ưu tiên CVE."
+        "Doanh nghiệp đã hoặc đang triển khai Sophos MDR, có nhiều máy chủ công khai, ứng dụng web, cổng VPN/RDP nhưng thiếu nhân sự chuyên trách rà quét và phân loại mức độ ưu tiên CVE."
     },
     strengths: [
-      "Phát hiện bề mặt tấn công bên ngoài (EASM): tìm ra tên miền phụ bị bỏ quên, IP mở cổng rủi ro, chứng chỉ SSL hết hạn và dịch vụ lộ trên internet.",
+      "Phát hiện bề mặt tấn công bên ngoài (EASM): tìm ra tên miền phụ bị bỏ quên, IP mở cổng rủi ro, chứng chỉ SSL hết hạn và dịch vụ lộ trên Internet.",
       "Công nghệ Vulnerability Prioritization Rating (VPR) từ Tenable giúp lọc ra các lỗ hổng có khả năng bị tin tặc khai thác cao thay vì chỉ dựa vào điểm CVSS.",
       "Cảnh báo sớm các lỗ hổng nghiêm trọng mới công bố kèm hướng dẫn khắc phục cụ thể cho đội IT.",
       "Chuyên gia Sophos trao đổi định kỳ cùng khách hàng để rà soát tiến độ vá lỗi và điều chỉnh kế hoạch giảm thiểu rủi ro.",
@@ -351,16 +351,16 @@ window.SP.PRODUCTS_RIGHT = [
     ],
     synchronizedWith: [],
     syncStory:
-      "Sophos Managed Risk phát hiện một thiết bị cổng VPN hoặc máy chủ web ở biên mạng tồn tại lỗ hổng nghiêm trọng đang bị khai thác ngoài thực tế. Thông tin rủi ro được đồng bộ sang Sophos CISO Advantage để cập nhật hồ sơ rủi ro, đồng thời đội Sophos MDR theo dõi chặt dấu hiệu khai thác và hướng dẫn IT đóng cổng/vá lỗi qua Firewall kịp thời.",
+      "Sophos Managed Risk phát hiện một thiết bị cổng VPN hoặc máy chủ web ở biên mạng tồn tại lỗ hổng nghiêm trọng đang bị khai thác ngoài thực tế. Thông tin này được đồng bộ sang Sophos CISO Advantage để cập nhật hồ sơ rủi ro, đồng thời đội Sophos MDR theo dõi chặt dấu hiệu khai thác và hướng dẫn IT đóng cổng/vá lỗi qua Firewall kịp thời.",
     licensing: {
       model: "Gói bổ sung (Add-on)",
       packages: [
         "Sophos Managed Risk (Powered by Tenable — EASM & ưu tiên lỗ hổng VPR)"
       ],
       prerequisites:
-        "Bắt buộc có Sophos MDR hoặc MDR Plus trước (khớp tổng User + Server).",
+        "Bắt buộc có Sophos MDR hoặc MDR Plus trước (khớp tổng User và Server).",
       metric:
-        "Theo tổng số User + Server khớp gói MDR nền tảng."
+        "Theo tổng số User và Server khớp gói MDR nền tảng."
     }
   },
   {
@@ -374,10 +374,10 @@ window.SP.PRODUCTS_RIGHT = [
     poweredBy: "",
     iconKey: "edr",
     category: "secops",
-    productType: "Phát hiện & Phản ứng Sự cố trên Thiết bị đầu cuối (Endpoint Detection & Response)",
+    productType: "Phát hiện & phản ứng sự cố trên thiết bị đầu cuối (Endpoint Detection & Response)",
     deploymentModels: [
       "Nền tảng SaaS tích hợp liền mạch trên agent Sophos Endpoint sẵn có",
-      "Không cần cài thêm agent phụ, quản trị tập trung tại Sophos Fusion (trước đây là Sophos Central)"
+      "Không cần cài thêm agent phụ, quản trị tập trung tại Sophos Fusion"
     ],
     targetSegments: ["SMB", "Mid-Market", "Enterprise", "MSP"],
     useCases: ["anti-ransomware", "soc-247", "compliance"],
@@ -400,7 +400,7 @@ window.SP.PRODUCTS_RIGHT = [
       }
     ],
     shortSummary:
-      "Công cụ điều tra chuyên sâu và săn tìm mối đe dọa trên máy trạm/máy chủ, tích hợp Trợ lý AI giúp đội ngũ IT nhanh chóng truy vết nguyên nhân gốc rễ và xử lý từ xa.",
+      "Công cụ điều tra chuyên sâu và săn tìm mối đe dọa trên máy trạm/máy chủ, tích hợp trợ lý AI giúp đội ngũ IT nhanh chóng truy vết nguyên nhân gốc rễ và xử lý từ xa.",
     positioning: {
       headline: "Trao quyền điều tra và xử lý sự cố chuyên sâu cho đội ngũ IT nội bộ",
       whereItFits:
@@ -409,7 +409,7 @@ window.SP.PRODUCTS_RIGHT = [
         "Doanh nghiệp đã có nhân sự IT/Security muốn chủ động xem chi tiết diễn biến tấn công (Root Cause Analysis), truy vấn dữ liệu trên toàn hệ thống và khắc phục thiết bị từ xa."
     },
     strengths: [
-      "Sơ đồ phân tích nguyên nhân gốc rễ (Root Cause Analysis) trực quan hóa toàn bộ cây tiến trình, tệp tin, registry và kết nối mạng của sự cố.",
+      "Sơ đồ phân tích nguyên nhân gốc rễ (Root Cause Analysis) trực quan hóa toàn bộ cây tiến trình, tệp, registry và kết nối mạng của sự cố.",
       "Sophos AI Assistant hỗ trợ tóm tắt chuỗi sự kiện phức tạp thành ngôn ngữ tự nhiên và gợi ý câu truy vấn điều tra cho quản trị viên.",
       "Live Discover (SQL/OSQuery) cho phép truy vấn trạng thái bảo mật, phần mềm cài đặt, lỗ hổng trên toàn bộ máy trạm và máy chủ từ bảng điều khiển tập trung.",
       "Live Response cung cấp dòng lệnh từ xa bảo mật (CLI) để chuyên viên IT xử lý sự cố trên thiết bị ở bất kỳ đâu mà không cần VPN.",
@@ -426,7 +426,7 @@ window.SP.PRODUCTS_RIGHT = [
       prerequisites:
         "Không cần mua riêng Endpoint; nâng cấp từ Endpoint qua license trên Sophos Fusion.",
       metric:
-        "Theo User và Server riêng biệt (1–3 năm hoặc MSP Flex hàng tháng)."
+        "Theo User và Server riêng biệt (thuê bao 1–3 năm hoặc MSP Flex hằng tháng)."
     }
   },
   {
@@ -440,7 +440,7 @@ window.SP.PRODUCTS_RIGHT = [
     poweredBy: "",
     iconKey: "ndr",
     category: "network",
-    productType: "Phát hiện & Phản ứng Mối đe dọa Mạng (Network Detection & Response)",
+    productType: "Phát hiện & phản ứng mối đe dọa mạng (Network Detection & Response)",
     deploymentModels: [
       "Triển khai thụ động (Passive SPAN / TAP) hạn chế tác động lên hiệu năng đường truyền",
       "Hỗ trợ Sensor máy ảo (VMware, Hyper-V, KVM, AWS) và thiết bị phần cứng chuyên dụng",
@@ -453,7 +453,7 @@ window.SP.PRODUCTS_RIGHT = [
       {
         title: "Giám sát lưu lượng nội bộ Đông–Tây (East–West) trong LAN / Data Center",
         scenario:
-          "Phát hiện các hành vi quét cổng, dò mật khẩu SMB/RDP và kết nối điều khiển (C2) di chuyển ngang giữa các máy chủ mà firewall biên không nhìn thấy."
+          "Phát hiện các hành vi quét cổng, dò mật khẩu SMB/RDP và kết nối điều khiển (C2) khi kẻ tấn công lây lan ngang giữa các máy chủ mà tường lửa biên không nhìn thấy."
       },
       {
         title: "Bảo vệ tầm nhìn cho thiết bị không thể cài agent",
@@ -461,30 +461,30 @@ window.SP.PRODUCTS_RIGHT = [
           "Giám sát an ninh cho máy chủ hệ điều hành cũ, camera IP, máy in, thiết bị IoT/OT trong nhà máy hoặc máy tính khách vãng lai."
       },
       {
-        title: "Phân tích metadata lưu lượng mã hóa TLS tìm dấu hiệu rò rỉ dữ liệu",
+        title: "Phân tích metadata lưu lượng mã hóa TLS để tìm dấu hiệu rò rỉ dữ liệu",
         scenario:
           "Kiểm tra đặc trưng phiên kết nối mã hóa và giao thức bất thường để phát hiện kênh truyền dữ liệu ngầm ra ngoài ngay cả khi lưu lượng được mã hóa."
       }
     ],
     shortSummary:
-      "Giám sát thụ động lưu lượng mạng nội bộ (East-West) và lưu lượng mã hóa để phát hiện sớm hành vi di chuyển ngang, thiết bị IoT/OT bị xâm nhập và kênh điều khiển C2.",
+      "Giám sát thụ động lưu lượng mạng nội bộ (East–West) và lưu lượng mã hóa để phát hiện sớm hành vi lây lan ngang trong mạng nội bộ (lateral movement), thiết bị IoT/OT bị xâm nhập và kênh điều khiển C2.",
     positioning: {
       headline: "Mở rộng tầm nhìn lưu lượng mạng nội bộ và bảo vệ các thiết bị không thể cài agent",
       whereItFits:
-        "Bổ sung tầm nhìn mạng sâu (East-West visibility) bên cạnh Sophos Firewall (biên mạng), có thể vận hành độc lập trên Sophos Fusion hoặc cung cấp nguồn tín hiệu mạng cho Sophos XDR / MDR.",
+        "Bổ sung tầm nhìn mạng sâu (East–West visibility) bên cạnh Sophos Firewall (biên mạng), có thể vận hành độc lập trên Sophos Fusion hoặc cung cấp nguồn tín hiệu mạng cho Sophos XDR / MDR.",
       idealCustomer:
         "Nhà máy sản xuất (OT/ICS), bệnh viện, tổ chức tài chính, trường học hoặc doanh nghiệp có nhiều thiết bị IoT, máy in, camera, BYOD không thể cài Endpoint agent, cần giám sát lưu lượng nội bộ độc lập hoặc kết hợp SOC."
     },
     strengths: [
       "Phân tích lưu lượng mã hóa (Encrypted Traffic Analysis) bằng Deep Learning để nhận diện C2 và mã độc mà không cần giải mã TLS làm ảnh hưởng băng thông.",
-      "Hỗ trợ phát hiện sớm thiết bị lạ (Rogue devices), thiết bị IoT/OT bị chiếm quyền, hành vi quét cổng nội bộ và di chuyển ngang (Lateral Movement).",
-      "Theo dõi giao thức sinh tên miền thuật toán (DGA) và phát hiện hành vi rò rỉ dữ liệu âm thầm ra bên ngoài (Data Exfiltration).",
+      "Hỗ trợ phát hiện sớm thiết bị lạ (Rogue devices), thiết bị IoT/OT bị chiếm quyền, hành vi quét cổng nội bộ và tấn công lây lan ngang trong mạng nội bộ (lateral movement).",
+      "Theo dõi thuật toán sinh tên miền (DGA) và phát hiện hành vi rò rỉ dữ liệu âm thầm ra bên ngoài (Data Exfiltration).",
       "Triển khai thụ động qua cổng SPAN/Mirror (out-of-band), hạn chế tác động lên đường truyền sản xuất hiện hữu.",
       "Hỗ trợ triển khai độc lập không bắt buộc XDR/MDR trước, đồng thời dễ dàng tích hợp vào Sophos XDR và MDR để đối chiếu lưu lượng mạng với nhật ký danh tính và thiết bị đầu cuối."
     ],
     synchronizedWith: [],
     syncStory:
-      "Một camera IP hoặc thiết bị sản xuất OT (không cài được Endpoint agent) bị kẻ tấn công lợi dụng làm bàn đạp quét dò máy chủ dữ liệu qua mạng nội bộ. Sophos NDR phát hiện luồng giao tiếp Đông-Tây bất thường ngay khi vận hành độc lập trên Sophos Fusion, đồng thời có thể phối hợp với Sophos Firewall & Switch hoặc chuyển cảnh báo sang XDR/MDR khi triển khai cùng nhau.",
+      "Một camera IP hoặc thiết bị sản xuất OT (không cài được Endpoint agent) bị kẻ tấn công lợi dụng làm bàn đạp quét dò máy chủ dữ liệu qua mạng nội bộ. Sophos NDR phát hiện luồng giao tiếp Đông–Tây bất thường ngay khi vận hành độc lập trên Sophos Fusion, đồng thời có thể phối hợp với Sophos Firewall & Switch hoặc chuyển cảnh báo sang XDR/MDR khi triển khai cùng nhau.",
     licensing: {
       model: "Độc lập (Standalone) hoặc Bổ sung cho XDR/MDR",
       packages: [
@@ -493,7 +493,7 @@ window.SP.PRODUCTS_RIGHT = [
       prerequisites:
         "Độc lập, không bắt buộc XDR/MDR trước; cần hạ tầng sensor & cổng SPAN/TAP.",
       metric:
-        "Theo User và Server (1–3 năm hoặc MSP Flex), độc lập hoặc khớp quy mô XDR/MDR."
+        "Theo User và Server (thuê bao 1–3 năm hoặc MSP Flex hằng tháng), độc lập hoặc khớp quy mô XDR/MDR."
     }
   },
   {
@@ -507,7 +507,7 @@ window.SP.PRODUCTS_RIGHT = [
     poweredBy: "Powered by Secureworks",
     iconKey: "xdr",
     category: "secops",
-    productType: "Nền tảng Phát hiện & Phản ứng Mở rộng Đa miền (Extended Detection & Response)",
+    productType: "Nền tảng phát hiện & phản ứng mở rộng đa miền (Extended Detection & Response)",
     deploymentModels: [
       "Nền tảng SaaS hợp nhất công nghệ Sophos XDR và Secureworks Taegis™",
       "Vận hành trực tiếp trên Unified Context Lake với 500+ bộ kết nối đa hãng",
@@ -544,9 +544,9 @@ window.SP.PRODUCTS_RIGHT = [
     },
     strengths: [
       "Kết hợp công nghệ Secureworks Taegis™ và Sophos Fusion: tương quan tự động sự kiện xuyên suốt Endpoint, Firewall, NDR, Email, Cloud và Identity.",
-      "Hệ sinh thái mở hỗ trợ hơn 500+ tích hợp sẵn với Microsoft, CrowdStrike, Palo Alto, Fortinet, Okta, AWS, Azure, Google Cloud...",
+      "Hệ sinh thái mở hỗ trợ hơn 500 tích hợp sẵn với Microsoft, CrowdStrike, Palo Alto, Fortinet, Okta, AWS, Azure, Google Cloud...",
       "Agentic AI tự động gom nhóm cảnh báo thành vụ việc liên kết (Case Correlation), giúp giảm tình trạng quá tải cảnh báo nhiễu (Alert Fatigue).",
-      "Tích hợp các Playbook phản ứng tự động (SOAR): khóa tài khoản AD/Entra ID, chặn IP trên tường lửa, cách ly máy trạm từ một giao diện quản trị.",
+      "Tích hợp các Playbook phản ứng tự động (SOAR): khóa tài khoản AD/Entra ID, chặn IP trên tường lửa, cô lập máy trạm từ một giao diện quản trị.",
       "Trợ lý AI điều tra ngôn ngữ tự nhiên hỗ trợ phân tích viên SOC rút ngắn thời gian truy vấn và tổng hợp báo cáo sự cố."
     ],
     synchronizedWith: [],
@@ -561,7 +561,7 @@ window.SP.PRODUCTS_RIGHT = [
       prerequisites:
         "Không cần mua riêng Endpoint/EDR trước; là gói nền tảng cho Next-Gen SIEM hoặc AI Defense.",
       metric:
-        "Theo User và Server riêng biệt (1–3 năm hoặc MSP Flex hàng tháng)."
+        "Theo User và Server riêng biệt (thuê bao 1–3 năm hoặc MSP Flex hằng tháng)."
     }
   }
 ];

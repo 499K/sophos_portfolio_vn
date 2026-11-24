@@ -12,9 +12,9 @@ window.SP.PRODUCTS_LEFT = [
     poweredBy: "",
     iconKey: "ai-defense",
     category: "governance",
-    productType: "Quản trị & Bảo mật Ứng dụng AI Doanh nghiệp (AI Governance & Security)",
+    productType: "Quản trị & bảo mật ứng dụng AI doanh nghiệp (AI Governance & Security)",
     deploymentModels: [
-      "Quản lý tập trung trên Sophos Fusion Cloud (trước đây là Sophos Central)",
+      "Quản lý tập trung trên Sophos Fusion",
       "Chính sách tích hợp trình duyệt & điểm cuối (qua nền tảng EDR / XDR / MDR)",
       "Giám sát công cụ GenAI, tiện ích mở rộng trình duyệt và AI agent ngoài kiểm soát"
     ],
@@ -34,11 +34,11 @@ window.SP.PRODUCTS_LEFT = [
       {
         title: "Giảm nguy cơ rò rỉ dữ liệu nội bộ khi nhập prompt AI",
         scenario:
-          "Kiểm soát hành vi dán mã nguồn, số liệu tài chính hoặc dữ liệu khách hàng lên các nền tảng AI công cộng chưa được doanh nghiệp kiểm soát."
+          "Kiểm soát hành vi dán mã nguồn, số liệu tài chính hoặc dữ liệu khách hàng lên các nền tảng AI công cộng chưa được phê duyệt."
       }
     ],
     shortSummary:
-      "Nhận diện việc sử dụng Shadow AI trong tổ chức (công cụ GenAI, tiện ích mở rộng trình duyệt và AI agent ngoài phạm vi kiểm soát) và áp dụng chính sách kiểm soát để giảm rủi ro rò rỉ dữ liệu nhạy cảm.",
+      "Nhận diện việc sử dụng Shadow AI trong tổ chức (công cụ GenAI, tiện ích mở rộng trình duyệt và AI agent ngoài phạm vi quản lý) và áp dụng chính sách sử dụng an toàn nhằm giảm rủi ro rò rỉ dữ liệu nhạy cảm.",
     positioning: {
       headline: "Hiển thị Shadow AI và thiết lập ranh giới sử dụng GenAI an toàn",
       whereItFits:
@@ -63,7 +63,7 @@ window.SP.PRODUCTS_LEFT = [
         "Sophos AI Defense (phát hiện & kiểm soát Shadow AI, browser extensions, AI agent)"
       ],
       prerequisites:
-        "Bắt buộc có Sophos EDR, XDR hoặc MDR / MDR Plus trước (khớp 1:1 User & Server).",
+        "Bắt buộc có Sophos EDR, XDR hoặc MDR / MDR Plus trước (khớp 1:1 User và Server).",
       metric:
         "Theo User và Server khớp 1:1 với gói nền tảng."
     }
@@ -79,10 +79,10 @@ window.SP.PRODUCTS_LEFT = [
     poweredBy: "",
     iconKey: "switch",
     category: "network",
-    productType: "Thiết bị Chuyển mạch Lớp Truy cập Quản lý Cloud (Cloud-Managed Access Switch)",
+    productType: "Thiết bị chuyển mạch lớp truy cập quản lý cloud (Cloud-Managed Access Switch)",
     deploymentModels: [
       "Phần cứng Switch 8 / 24 / 48 cổng (tùy chọn PoE / PoE+)",
-      "Quản trị tập trung trên Sophos Fusion (trước đây là Sophos Central) qua gói Support and Services hoặc Web UI/CLI cục bộ"
+      "Quản trị tập trung trên Sophos Fusion qua gói Support and Services hoặc Web UI/CLI cục bộ"
     ],
     targetSegments: ["SMB", "Mid-Market", "MSP"],
     useCases: ["hybrid-work"],
@@ -104,7 +104,7 @@ window.SP.PRODUCTS_LEFT = [
       }
     ],
     shortSummary:
-      "Thiết bị chuyển mạch lớp truy cập hỗ trợ quản trị tập trung trên đám mây Sophos Fusion và kết nối Security Heartbeat để cô lập cổng mạng khi phát hiện thiết bị có dấu hiệu nhiễm mã độc.",
+      "Thiết bị chuyển mạch lớp truy cập hỗ trợ quản trị tập trung trên đám mây Sophos Fusion và kết nối Security Heartbeat™ để cô lập cổng mạng khi phát hiện thiết bị có dấu hiệu nhiễm mã độc.",
     positioning: {
       headline: "Chuyển mạch mạng lớp truy cập — Hỗ trợ cô lập thiết bị rủi ro tại tầng Layer 2",
       whereItFits:
@@ -113,8 +113,8 @@ window.SP.PRODUCTS_LEFT = [
         "Doanh nghiệp vừa và nhỏ, hệ thống chuỗi cửa hàng, trường học, phòng khám hoặc MSP muốn chuẩn hóa hạ tầng mạng chi nhánh và vận hành từ xa."
     },
     strengths: [
-      "Hỗ trợ Synchronized Security ở tầng LAN: phối hợp tín hiệu Security Heartbeat (khi dùng cùng Endpoint/Firewall) để tự động hạn chế hoặc cách ly cổng mạng của thiết bị bất thường.",
-      "Giảm rủi ro di chuyển ngang giữa các máy trong cùng phân đoạn mạng nội bộ nơi lưu lượng không đi qua tường lửa biên.",
+      "Hỗ trợ Synchronized Security ở tầng LAN: phối hợp tín hiệu Security Heartbeat™ (khi dùng cùng Endpoint/Firewall) để tự động hạn chế hoặc cô lập cổng mạng của thiết bị bất thường.",
+      "Giảm rủi ro kẻ tấn công lây lan ngang (lateral movement) giữa các máy trong cùng phân đoạn mạng nội bộ nơi lưu lượng không đi qua tường lửa biên.",
       "Hỗ trợ triển khai và quản lý cấu hình nhiều chi nhánh tập trung từ xa qua Sophos Fusion thông qua gói Switch Support and Services.",
       "Cung cấp các phiên bản 8, 24 và 48 cổng với tùy chọn cấp nguồn PoE/PoE+ cho Access Point Wi-Fi, camera IP và điện thoại văn phòng.",
       "Trang bị các tính năng mạng lớp truy cập tiêu chuẩn như VLAN, QoS, STP, Link Aggregation và xác thực cổng 802.1X."
@@ -122,7 +122,7 @@ window.SP.PRODUCTS_LEFT = [
     requiresBefore: [],
     synchronizedWith: [],
     syncStory:
-      "Khi kết hợp Sophos Switch với Sophos Endpoint và Sophos Firewall, trạng thái Security Heartbeat được chia sẻ xuyên suốt từ thiết bị đầu cuối xuống cổng chuyển mạch; nếu một máy trạm chuyển trạng thái cảnh báo đỏ, cổng switch tương ứng có thể tự động chuyển sang VLAN cách ly theo chính sách.",
+      "Khi kết hợp Sophos Switch với Sophos Endpoint và Sophos Firewall, trạng thái Security Heartbeat™ được chia sẻ xuyên suốt từ thiết bị đầu cuối xuống cổng chuyển mạch; nếu một máy trạm chuyển sang trạng thái Security Heartbeat™ Đỏ, cổng switch tương ứng có thể tự động chuyển sang VLAN cô lập theo chính sách.",
     licensing: {
       model: "Phần cứng + Dịch vụ quản trị Cloud",
       packages: [
@@ -132,7 +132,7 @@ window.SP.PRODUCTS_LEFT = [
       prerequisites:
         "Chạy độc lập qua Web UI/CLI; cần Switch Support and Services để quản trị trên Sophos Fusion.",
       metric:
-        "Mua phần cứng một lần + thuê bao theo thiết bị (1–3 năm hoặc MSP Flex)."
+        "Mua phần cứng một lần + thuê bao theo thiết bị (1–3 năm hoặc MSP Flex hằng tháng)."
     }
   },
   {
@@ -146,9 +146,9 @@ window.SP.PRODUCTS_LEFT = [
     poweredBy: "",
     iconKey: "mobile",
     category: "endpoint",
-    productType: "Quản lý Thiết bị & Bảo mật Di động Hợp nhất (UEM & Mobile Threat Defense)",
+    productType: "Quản lý thiết bị & bảo mật di động hợp nhất (UEM & Mobile Threat Defense)",
     deploymentModels: [
-      "Quản trị tập trung trên Sophos Fusion (trước đây là Sophos Central)",
+      "Quản trị tập trung trên Sophos Fusion",
       "Sophos Mobile Threat Defense (iOS / Android / ChromeOS)",
       "Tích hợp Microsoft Intune & Conditional Access"
     ],
@@ -158,7 +158,7 @@ window.SP.PRODUCTS_LEFT = [
       {
         title: "Quản trị tập trung vòng đời thiết bị iOS, Android & Windows (UEM)",
         scenario:
-          "Cấp phát tự động hồ sơ Wi-Fi, VPN, email công ty, đẩy ứng dụng nội bộ và thực hiện khóa/xóa dữ liệu từ xa khi thiết bị bị thất lạc."
+          "Cấp phát tự động hồ sơ Wi-Fi, VPN, email công ty, triển khai ứng dụng nội bộ và thực hiện khóa/xóa dữ liệu từ xa khi thiết bị bị thất lạc."
       },
       {
         title: "Tách biệt dữ liệu công việc & cá nhân cho mô hình BYOD",
@@ -201,7 +201,7 @@ window.SP.PRODUCTS_LEFT = [
       prerequisites:
         "Không yêu cầu sản phẩm Sophos khác; hỗ trợ tích hợp Microsoft Intune & Sophos ZTNA.",
       metric:
-        "Theo User hoặc Thiết bị (1–3 năm hoặc MSP Flex hàng tháng)."
+        "Theo User hoặc thiết bị (thuê bao 1–3 năm hoặc MSP Flex hằng tháng)."
     }
   },
   {
@@ -215,10 +215,10 @@ window.SP.PRODUCTS_LEFT = [
     poweredBy: "",
     iconKey: "wireless",
     category: "network",
-    productType: "Hệ thống Wi-Fi Doanh nghiệp Quản lý Cloud (AP6 Series)",
+    productType: "Hệ thống Wi-Fi doanh nghiệp quản lý cloud (AP6 Series)",
     deploymentModels: [
       "Phần cứng Access Point Sophos AP6 Series (Wi-Fi 6 / 6E trong nhà và ngoài trời)",
-      "Quản trị tập trung trên Sophos Fusion (trước đây là Sophos Central) qua gói AP6 Support and Services"
+      "Quản trị tập trung trên Sophos Fusion qua gói AP6 Support and Services"
     ],
     targetSegments: ["SMB", "Mid-Market", "MSP"],
     useCases: ["hybrid-work"],
@@ -268,7 +268,7 @@ window.SP.PRODUCTS_LEFT = [
       prerequisites:
         "Không bắt buộc Firewall; cần AP6 Support and Services để quản trị trên Sophos Fusion.",
       metric:
-        "Mua phần cứng một lần + thuê bao theo Access Point (1–3 năm hoặc MSP Flex)."
+        "Mua phần cứng một lần + thuê bao theo Access Point (1–3 năm hoặc MSP Flex hằng tháng)."
     }
   },
   {
@@ -282,11 +282,11 @@ window.SP.PRODUCTS_LEFT = [
     poweredBy: "",
     iconKey: "workspace-protection",
     category: "workspace",
-    productType: "Bảo vệ Không gian Làm việc Hybrid & Trình duyệt Doanh nghiệp (SASE Alternative)",
+    productType: "Bảo vệ không gian làm việc hybrid & trình duyệt doanh nghiệp (SASE Alternative)",
     deploymentModels: [
       "Sophos Protected Browser (công nghệ Island — chạy như trình duyệt doanh nghiệp độc lập hoặc tiện ích mở rộng Chromium)",
       "Sophos ZTNA, DNS Protection for Endpoints và Email Monitoring System",
-      "Quản lý tập trung trên Sophos Fusion (trước đây là Sophos Central) — độc lập hoặc kết hợp Sophos Endpoint"
+      "Quản lý tập trung trên Sophos Fusion — độc lập hoặc kết hợp Sophos Endpoint"
     ],
     targetSegments: ["SMB", "Mid-Market", "Enterprise", "MSP"],
     useCases: ["hybrid-work", "shadow-ai", "compliance"],
@@ -294,7 +294,7 @@ window.SP.PRODUCTS_LEFT = [
       {
         title: "Bảo vệ làm việc hybrid & nhà thầu qua Sophos Protected Browser",
         scenario:
-          "Triển khai trình duyệt doanh nghiệp độc lập hoặc tiện ích mở rộng Chromium (công nghệ Island) để chặn sao chép, chụp màn hình, tải xuống hoặc tải lên dữ liệu trái phép trên máy cá nhân hoặc nhà thầu."
+          "Triển khai Sophos Protected Browser (công nghệ Island) để chặn sao chép, chụp màn hình, tải xuống hoặc tải lên dữ liệu trái phép trên máy cá nhân hoặc nhà thầu."
       },
       {
         title: "Thay thế VPN bằng truy cập Zero Trust (ZTNA) tới ứng dụng nội bộ",
@@ -322,7 +322,7 @@ window.SP.PRODUCTS_LEFT = [
         "Doanh nghiệp có nhân sự làm việc từ xa, sử dụng cộng tác viên/nhà thầu bên ngoài (BYOD), hoặc muốn thay thế VPN truy cập từ xa và kiểm soát dữ liệu trên ứng dụng web/SaaS."
     },
     strengths: [
-      "Tích hợp Sophos Protected Browser (công nghệ Island — chạy như trình duyệt doanh nghiệp độc lập hoặc tiện ích mở rộng Chromium): kiểm soát thao tác sao chép/dán, tải xuống tệp, in ấn, chụp màn hình và đóng watermark ngay trong trình duyệt.",
+      "Tích hợp Sophos Protected Browser (công nghệ Island): kiểm soát thao tác sao chép/dán, tải xuống tệp, in ấn, chụp màn hình và đóng watermark ngay trong trình duyệt.",
       "Cung cấp giải pháp thay thế nhẹ nhàng hơn các nền tảng SASE truyền thống: giảm độ trễ định tuyến vòng qua proxy đám mây và rút ngắn thời gian triển khai.",
       "Tích hợp Sophos ZTNA giúp cấp quyền truy cập chi tiết theo từng ứng dụng nội bộ dựa trên danh tính người dùng thay vì mở rộng toàn bộ dải mạng như VPN cũ.",
       "Bao gồm Sophos DNS Protection for Endpoints và Email Monitoring System giúp tăng lớp bảo vệ tên miền độc hại và theo dõi an toàn hộp thư.",
@@ -341,7 +341,7 @@ window.SP.PRODUCTS_LEFT = [
       prerequisites:
         "Triển khai độc lập, không cần Sophos Firewall (thêm Endpoint để kiểm tra sức khỏe ZTNA).",
       metric:
-        "Tính theo User (thuê bao năm hoặc MSP Flex hàng tháng)."
+        "Theo User (thuê bao 1–3 năm hoặc MSP Flex hằng tháng)."
     }
   },
   {
@@ -355,11 +355,11 @@ window.SP.PRODUCTS_LEFT = [
     poweredBy: "",
     iconKey: "itdr",
     category: "identity",
-    productType: "Phát hiện & Ứng cứu Mối đe dọa Danh tính (Identity Threat Detection & Response)",
+    productType: "Phát hiện & ứng cứu mối đe dọa danh tính (Identity Threat Detection & Response)",
     deploymentModels: [
       "Tích hợp Microsoft Entra ID (P1/P2)",
       "Giám sát Active Directory tại chỗ (On-prem AD)",
-      "Quản lý trên Sophos Fusion (trước đây là Sophos Central) & Unified Context Lake"
+      "Quản lý trên Sophos Fusion & Unified Context Lake"
     ],
     targetSegments: ["SMB", "Mid-Market", "Enterprise", "MSP"],
     useCases: ["identity-breach", "soc-247", "compliance"],
@@ -367,7 +367,7 @@ window.SP.PRODUCTS_LEFT = [
       {
         title: "Rà soát sai cấu hình & lỗ hổng trên Microsoft Entra ID / Active Directory",
         scenario:
-          "Thực hiện 160+ bài kiểm tra cấu hình định danh tự động chạy mỗi 2 giờ (ánh xạ MITRE ATT&CK) để phát hiện tài khoản đặc quyền dư thừa, mật khẩu không hết hạn và cấu hình định danh rủi ro."
+          "Thực hiện 160+ bài kiểm tra cấu hình định danh tự động chạy mỗi 2 giờ (ánh xạ MITRE ATT&CK) để phát hiện tài khoản đặc quyền dư thừa, mật khẩu không hết hạn và các thiết lập tiềm ẩn rủi ro."
       },
       {
         title: "Giám sát lộ lọt thông tin đăng nhập trên Dark Web",
@@ -413,7 +413,7 @@ window.SP.PRODUCTS_LEFT = [
       prerequisites:
         "Mua độc lập (không cần XDR/MDR); yêu cầu Entra ID (P1/P2) hoặc On-prem AD.",
       metric:
-        "Theo User định danh được bảo vệ (thuê bao năm hoặc MSP Flex)."
+        "Theo User (tài khoản định danh được bảo vệ; thuê bao 1–3 năm hoặc MSP Flex hằng tháng)."
     }
   },
   {
@@ -427,9 +427,9 @@ window.SP.PRODUCTS_LEFT = [
     poweredBy: "",
     iconKey: "next-gen-siem",
     category: "secops",
-    productType: "SIEM Thế hệ mới Lưu trữ Dài hạn & Quản lý Log Tuân thủ",
+    productType: "SIEM thế hệ mới lưu trữ dài hạn & quản lý log tuân thủ",
     deploymentModels: [
-      "Cloud-native mở rộng trên Unified Context Lake (Sophos Fusion — trước đây là Sophos Central)",
+      "Cloud-native mở rộng trên Unified Context Lake (Sophos Fusion)",
       "Thu thập log đa nguồn (Sophos + 500+ nguồn tích hợp IT/Cloud/bảo mật bên thứ ba)",
       "Lưu trữ chuẩn 13 tháng, tùy chọn Data Retention Add-on (3, 5, 7 hoặc 10 năm) & kết hợp Sophos MDR / MDR Plus"
     ],
@@ -442,9 +442,9 @@ window.SP.PRODUCTS_LEFT = [
           "Cung cấp 13 tháng lưu trữ dữ liệu tiêu chuẩn cùng tùy chọn mở rộng 3, 5, 7 hoặc 10 năm (Data Retention Add-on) phục vụ kiểm toán ISO 27001, PCI-DSS, SOC 2, HIPAA."
       },
       {
-        title: "Thu thập & chuẩn hóa log đa nguồn với chi phí theo User/Server",
+        title: "Thu thập & chuẩn hóa log đa nguồn với chi phí theo User và Server",
         scenario:
-          "Mở rộng tiếp nhận log từ 500+ nguồn tích hợp (ứng dụng, firewall, server, cloud đa hãng) trên Unified Context Lake với mô hình tính phí dự đoán theo User/Server thay vì theo GB log/ngày."
+          "Mở rộng tiếp nhận log từ 500+ nguồn tích hợp (ứng dụng, tường lửa, máy chủ, cloud đa hãng) trên Unified Context Lake với mô hình tính phí dễ dự toán theo User và Server thay vì theo GB log/ngày."
       },
       {
         title: "Hợp nhất phân tích XDR/MDR và tra cứu lịch sử trên Unified Context Lake",
@@ -453,9 +453,9 @@ window.SP.PRODUCTS_LEFT = [
       }
     ],
     shortSummary:
-      "Giải pháp SIEM thế hệ mới mở rộng trực tiếp trên nền tảng XDR/MDR và Unified Context Lake (500+ nguồn tích hợp), hỗ trợ lưu trữ log 13 tháng tiêu chuẩn (mở rộng 3–10 năm) với cách tính phí theo User/Server.",
+      "Giải pháp SIEM thế hệ mới mở rộng trực tiếp trên nền tảng XDR/MDR và Unified Context Lake (500+ nguồn tích hợp), hỗ trợ lưu trữ log 13 tháng tiêu chuẩn (mở rộng 3–10 năm) với cách tính phí theo User và Server.",
     positioning: {
-      headline: "Lưu trữ log dài hạn (13 tháng – 10 năm) & phân tích hợp nhất theo User/Server",
+      headline: "Lưu trữ log dài hạn (13 tháng – 10 năm) & phân tích hợp nhất theo User và Server",
       whereItFits:
         "Gói mở rộng (Add-on) trên nền tảng Sophos XDR hoặc Sophos MDR / MDR Plus, hợp nhất việc lưu giữ nhật ký tuân thủ và tìm kiếm lịch sử ngay trên Unified Context Lake.",
       idealCustomer:
@@ -479,7 +479,7 @@ window.SP.PRODUCTS_LEFT = [
         "Data Retention Add-on (tùy chọn): mở rộng 3, 5, 7 hoặc 10 năm"
       ],
       prerequisites:
-        "Bắt buộc có Sophos XDR hoặc MDR / MDR Plus trước (khớp tổng User & Server).",
+        "Bắt buộc có Sophos XDR hoặc MDR / MDR Plus trước (khớp tổng User và Server).",
       metric:
         "Theo User và Server khớp gói XDR/MDR (không tính theo GB log/ngày)."
     }
@@ -495,9 +495,9 @@ window.SP.PRODUCTS_LEFT = [
     poweredBy: "",
     iconKey: "ciso-advantage",
     category: "governance",
-    productType: "Nền tảng Quản trị Rủi ro Chiến lược & vCISO Ứng dụng Agentic AI",
+    productType: "Nền tảng quản trị rủi ro chiến lược & vCISO ứng dụng Agentic AI",
     deploymentModels: [
-      "Nền tảng SaaS độc lập trên Sophos Fusion (trước đây là Sophos Central)",
+      "Nền tảng SaaS độc lập trên Sophos Fusion",
       "Hỗ trợ quản lý đa khách hàng (Multi-tenant) cho đối tác dịch vụ vCISO"
     ],
     targetSegments: ["Mid-Market", "Enterprise", "MSP"],
@@ -509,20 +509,20 @@ window.SP.PRODUCTS_LEFT = [
           "Tự động ánh xạ năng lực phòng thủ hiện tại của doanh nghiệp vào các khung chuẩn quốc tế để chỉ ra các khoảng trống kiểm soát ưu tiên."
       },
       {
-        title: "Báo cáo rủi ro & lập lộ trình đầu tư cho Ban Giám Đốc / HĐQT",
+        title: "Báo cáo rủi ro & lập lộ trình đầu tư cho Ban giám đốc / HĐQT",
         scenario:
           "Chuyển hóa dữ liệu kỹ thuật và hồ sơ rủi ro thành bảng tổng hợp dễ hiểu giúp lãnh đạo ra quyết định phân bổ ngân sách an toàn thông tin."
       },
       {
         title: "Chuẩn hóa dịch vụ tư vấn vCISO định kỳ cho MSP / Partner",
         scenario:
-          "Cung cấp công cụ tự động đánh giá, theo dõi tiến độ cải thiện hàng quý để đối tác triển khai dịch vụ CISO ảo cho nhiều khách hàng."
+          "Cung cấp công cụ tự động đánh giá, theo dõi tiến độ cải thiện hằng quý để đối tác triển khai dịch vụ CISO ảo cho nhiều khách hàng."
       }
     ],
     shortSummary:
       "Nền tảng quản trị rủi ro an ninh mạng độc lập trên Sophos Fusion ứng dụng Agentic AI giúp thu hẹp khoảng trống thiếu hụt nhân sự CISO, tự động đối chiếu khung chuẩn NIST/ISO/CIS v8 và hỗ trợ đối tác cung cấp dịch vụ vCISO.",
     positioning: {
-      headline: "Quản trị rủi ro cấp chiến lược bằng Agentic AI — Chuẩn hóa báo cáo lên Ban Điều Hành",
+      headline: "Quản trị rủi ro cấp chiến lược bằng Agentic AI — Chuẩn hóa báo cáo lên Ban điều hành",
       whereItFits:
         "Lớp quản trị chiến lược trên Sophos Fusion, vận hành độc lập hoặc kết nối với các sản phẩm Sophos sẵn có để chuyển hóa tín hiệu kỹ thuật thành lộ trình giảm thiểu rủi ro.",
       idealCustomer:
@@ -531,7 +531,7 @@ window.SP.PRODUCTS_LEFT = [
     strengths: [
       "Ứng dụng Agentic AI để tổng hợp hiện trạng bảo mật của tổ chức và đề xuất thứ tự ưu tiên các hành động giảm thiểu rủi ro.",
       "Tự động đối chiếu (mapping) mức độ sẵn sàng hiện tại theo các khung tiêu chuẩn phổ biến: NIST CSF, ISO 27001 và CIS Controls v8.",
-      "Tạo báo cáo trực quan phù hợp cho Ban Giám Đốc và Hội đồng quản trị (board-ready insights), giúp minh bạch tiến độ cải thiện an toàn thông tin theo thời gian.",
+      "Tạo báo cáo trực quan phù hợp cho Ban giám đốc và Hội đồng quản trị (board-ready insights), giúp minh bạch tiến độ cải thiện an toàn thông tin theo thời gian.",
       "Hỗ trợ lấp khoảng trống thiếu hụt nhân sự CISO chuyên trách bằng công cụ theo dõi liên tục và lộ trình khuyến nghị thực tế cho CIO / IT Manager.",
       "Cung cấp nền tảng chuẩn hóa cho MSP và đối tác trên Sophos Fusion để tổ chức các buổi đánh giá định kỳ (QBR) và vận hành dịch vụ vCISO."
     ],
@@ -547,7 +547,7 @@ window.SP.PRODUCTS_LEFT = [
       prerequisites:
         "Độc lập (không yêu cầu gói nền tảng); tự khai thác thêm tín hiệu Sophos sẵn có.",
       metric:
-        "Theo User (thuê bao năm hoặc MSP Flex hàng tháng cho vCISO)."
+        "Theo User (thuê bao 1–3 năm hoặc MSP Flex hằng tháng cho vCISO)."
     }
   }
 ];

@@ -4,7 +4,60 @@ window.SP = window.SP || {};
   'use strict';
 
   var STORAGE_WHEEL_VIEW_KEY = 'sp_portfolio_wheel_view_v1';
-  var DEFAULT_APP_VERSION = 'v2.5.2';
+  var STORAGE_FUSION_VIEW_KEY = 'sp_portfolio_fusion_view_v1';
+  var DEFAULT_APP_VERSION = 'v2.6.0';
+  var _vtEpoch = 0;
+
+  function runViewTransition(updateFn) {
+    if (typeof updateFn !== 'function') return;
+    var prefersReduced = false;
+    try {
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+    } catch (e) {
+      prefersReduced = false;
+    }
+    var docHidden = typeof document !== 'undefined' && document.hidden === true;
+    var rootEl = typeof document !== 'undefined' ? document.documentElement : null;
+
+    if (
+      typeof document === 'undefined' ||
+      typeof document.startViewTransition !== 'function' ||
+      prefersReduced ||
+      docHidden
+    ) {
+      updateFn();
+      return;
+    }
+
+    _vtEpoch += 1;
+    var epoch = _vtEpoch;
+    if (rootEl && rootEl.classList) {
+      rootEl.classList.add('is-view-transitioning');
+    }
+
+    try {
+      var transition = document.startViewTransition(function () {
+        updateFn();
+      });
+      var cleanup = function () {
+        if (epoch === _vtEpoch && rootEl && rootEl.classList) {
+          rootEl.classList.remove('is-view-transitioning');
+        }
+      };
+      if (transition && transition.finished && typeof transition.finished.then === 'function') {
+        transition.finished.then(cleanup, cleanup);
+      } else {
+        cleanup();
+      }
+    } catch (e) {
+      if (epoch === _vtEpoch && rootEl && rootEl.classList) {
+        rootEl.classList.remove('is-view-transitioning');
+      }
+      updateFn();
+    }
+  }
 
   function escapeHtml(str) {
     return String(str == null ? '' : str)
@@ -114,14 +167,18 @@ window.SP = window.SP || {};
     useCases: [],
     segments: [],
     comparisons: { matrices: [], bundles: [] },
+    fusionData: null,
     activeTab: 'wheel',
     wheelViewMode: 'detail',
+    fusionViewMode: 'detail',
     activeCategory: null,
     activeUseCase: null,
     activeSegment: null,
     searchQuery: '',
     selectedId: null,
     selectedLayerId: null,
+    fusionSelectedId: null,
+    fusionFilterModel: null,
     compareIds: [],
     isPresentation: false
   };
@@ -227,6 +284,20 @@ window.SP = window.SP || {};
     return null;
   }
 
+  function resolveFusionNode(nodeOrId) {
+    if (!nodeOrId) return null;
+    if (typeof nodeOrId === 'object' && nodeOrId.id) return nodeOrId;
+    if (typeof nodeOrId === 'string') {
+      if (window.SP.Fusion && typeof window.SP.Fusion.findNodeById === 'function') {
+        return window.SP.Fusion.findNodeById(nodeOrId, appState.fusionData);
+      }
+      var fd = appState.fusionData || window.SP.FUSION_DATA;
+      if (fd && fd.nodesById && fd.nodesById[nodeOrId]) return fd.nodesById[nodeOrId];
+      if (fd && fd.nodeById && fd.nodeById[nodeOrId]) return fd.nodeById[nodeOrId];
+    }
+    return null;
+  }
+
   function getComponentStateSnapshot() {
     return {
       products: appState.products,
@@ -235,14 +306,18 @@ window.SP = window.SP || {};
       useCases: appState.useCases,
       segments: appState.segments,
       comparisons: appState.comparisons,
+      fusionData: appState.fusionData,
       activeTab: appState.activeTab,
       wheelViewMode: appState.wheelViewMode,
+      fusionViewMode: appState.fusionViewMode,
       activeCategory: appState.activeCategory,
       activeUseCase: appState.activeUseCase,
       activeSegment: appState.activeSegment,
       searchQuery: appState.searchQuery,
       selectedId: appState.selectedId,
       selectedLayerId: appState.selectedLayerId,
+      fusionSelectedId: appState.fusionSelectedId,
+      fusionFilterModel: appState.fusionFilterModel,
       compareIds: appState.compareIds
     };
   }
@@ -255,11 +330,15 @@ window.SP = window.SP || {};
       onSelectCoreLayer: function (layerOrId) {
         openCoreLayerDrawer(layerOrId);
       },
+      onSelectFusionNode: function (nodeOrId) {
+        openFusionNodeDrawer(nodeOrId);
+      },
       onClose: function () {
-        appState.selectedId = null;
-        appState.selectedLayerId = null;
-        if (appState.activeTab === 'network3d') return;
-        renderActiveView();
+        if (appState.activeTab === 'wheel') {
+          appState.selectedId = null;
+          appState.selectedLayerId = null;
+          renderActiveView();
+        }
       }
     };
   }
@@ -267,10 +346,10 @@ window.SP = window.SP || {};
   function openProductDrawer(productOrId) {
     var prod = resolveProduct(productOrId);
     if (!prod) return;
-    appState.selectedId = prod.id;
-    appState.selectedLayerId = null;
 
     if (appState.activeTab === 'wheel') {
+      appState.selectedId = prod.id;
+      appState.selectedLayerId = null;
       if (window.SP.Drawer && typeof window.SP.Drawer.isOpen === 'function' && window.SP.Drawer.isOpen()) {
         window.SP.Drawer.close();
       }
@@ -286,10 +365,10 @@ window.SP = window.SP || {};
   function openCoreLayerDrawer(layerOrId) {
     var layer = resolveCoreLayer(layerOrId);
     if (!layer) return;
-    appState.selectedLayerId = layer.id;
-    appState.selectedId = null;
 
     if (appState.activeTab === 'wheel') {
+      appState.selectedLayerId = layer.id;
+      appState.selectedId = null;
       if (window.SP.Drawer && typeof window.SP.Drawer.isOpen === 'function' && window.SP.Drawer.isOpen()) {
         window.SP.Drawer.close();
       }
@@ -310,6 +389,7 @@ window.SP = window.SP || {};
 
   function setWheelViewMode(mode) {
     if (mode !== 'detail' && mode !== 'presentation') return;
+    var changed = mode !== appState.wheelViewMode;
     appState.wheelViewMode = mode;
     safeStorageSet(STORAGE_WHEEL_VIEW_KEY, mode);
     if (mode === 'presentation') {
@@ -317,9 +397,13 @@ window.SP = window.SP || {};
       appState.selectedLayerId = null;
     }
     if (window.SP.Drawer && typeof window.SP.Drawer.isOpen === 'function' && window.SP.Drawer.isOpen()) {
-      window.SP.Drawer.close();
+      window.SP.Drawer.close(true);
     }
-    renderActiveView();
+    if (changed) {
+      runViewTransition(renderActiveView);
+    } else {
+      renderActiveView();
+    }
   }
 
   function openFullDetailFromWheel(itemOrId, kind) {
@@ -360,7 +444,82 @@ window.SP = window.SP || {};
     }
   }
 
-  var VALID_TABS = { wheel: true, catalog: true, comparisons: true, network3d: true };
+  function openFusionNodeDrawer(nodeOrId) {
+    var node = resolveFusionNode(nodeOrId);
+    if (!node) return;
+
+    if (appState.activeTab === 'fusion') {
+      appState.fusionSelectedId = node.id;
+      if (window.SP.Drawer && typeof window.SP.Drawer.isOpen === 'function' && window.SP.Drawer.isOpen()) {
+        window.SP.Drawer.close();
+      }
+      renderActiveView();
+      return;
+    }
+
+    if (window.SP.Drawer && typeof window.SP.Drawer.openFusionNode === 'function') {
+      window.SP.Drawer.openFusionNode(node, getComponentStateSnapshot(), buildDrawerCallbacks());
+    }
+  }
+
+  function clearFusionSelection() {
+    appState.fusionSelectedId = null;
+    renderActiveView();
+  }
+
+  function setFusionViewMode(mode) {
+    if (mode !== 'detail' && mode !== 'presentation') return;
+    var changed = mode !== appState.fusionViewMode;
+    appState.fusionViewMode = mode;
+    safeStorageSet(STORAGE_FUSION_VIEW_KEY, mode);
+    if (mode === 'presentation') {
+      appState.fusionSelectedId = null;
+    }
+    if (window.SP.Drawer && typeof window.SP.Drawer.isOpen === 'function' && window.SP.Drawer.isOpen()) {
+      window.SP.Drawer.close(true);
+    }
+    if (changed) {
+      runViewTransition(renderActiveView);
+    } else {
+      renderActiveView();
+    }
+  }
+
+  function openFullDetailFromFusion(nodeOrId) {
+    appState.fusionSelectedId = null;
+    renderActiveView();
+
+    var drawerCallbacks = {
+      onSelectProduct: function (pidOrObj) {
+        var nextProd = resolveProduct(pidOrObj);
+        if (nextProd && window.SP.Drawer && typeof window.SP.Drawer.openProduct === 'function') {
+          window.SP.Drawer.openProduct(nextProd, getComponentStateSnapshot(), drawerCallbacks);
+        }
+      },
+      onSelectCoreLayer: function (lidOrObj) {
+        var nextLayer = resolveCoreLayer(lidOrObj);
+        if (nextLayer && window.SP.Drawer && typeof window.SP.Drawer.openCoreLayer === 'function') {
+          window.SP.Drawer.openCoreLayer(nextLayer, getComponentStateSnapshot(), drawerCallbacks);
+        }
+      },
+      onSelectFusionNode: function (nidOrObj) {
+        var nextNode = resolveFusionNode(nidOrObj);
+        if (nextNode && window.SP.Drawer && typeof window.SP.Drawer.openFusionNode === 'function') {
+          window.SP.Drawer.openFusionNode(nextNode, getComponentStateSnapshot(), drawerCallbacks);
+        }
+      },
+      onClose: function () {
+        appState.fusionSelectedId = null;
+      }
+    };
+
+    var node = resolveFusionNode(nodeOrId);
+    if (node && window.SP.Drawer && typeof window.SP.Drawer.openFusionNode === 'function') {
+      window.SP.Drawer.openFusionNode(node, getComponentStateSnapshot(), drawerCallbacks);
+    }
+  }
+
+  var VALID_TABS = { wheel: true, fusion: true, network3d: true };
   var isApplyingHash = false;
 
   function parseLocationHash(rawHash) {
@@ -456,18 +615,26 @@ window.SP = window.SP || {};
 
   function setActiveTab(tab) {
     if (!VALID_TABS[tab]) return;
-    if (tab === 'wheel' && window.SP.Drawer && typeof window.SP.Drawer.isOpen === 'function' && window.SP.Drawer.isOpen()) {
-      window.SP.Drawer.close();
+    var prevTab = appState.activeTab;
+    if (window.SP.Drawer && typeof window.SP.Drawer.isOpen === 'function' && window.SP.Drawer.isOpen()) {
+      window.SP.Drawer.close(true);
     }
-    if (appState.activeTab === 'network3d' && tab !== 'network3d') {
+    if (prevTab === 'network3d' && tab !== 'network3d') {
       if (window.SP.Network3D && typeof window.SP.Network3D.unmount === 'function') {
         window.SP.Network3D.unmount();
       }
     }
     appState.activeTab = tab;
-    renderHeader();
-    renderActiveView();
-    syncUrlHash();
+    var applyTabDom = function () {
+      renderHeader();
+      renderActiveView();
+      syncUrlHash();
+    };
+    if (!isApplyingHash && prevTab !== tab) {
+      runViewTransition(applyTabDom);
+    } else {
+      applyTabDom();
+    }
   }
 
   function clearPresRevealTimer() {
@@ -549,7 +716,7 @@ window.SP = window.SP || {};
       clearPresRevealTimer();
       setPresBarRevealed(true);
       schedulePresBarHide(1800);
-      showToast('Chế độ Thuyết trình toàn màn hình — rê chuột lên mép trên để mở thanh điều khiển, hoặc nhấn Esc để thoát.', 'info');
+      showToast('Chế độ toàn màn hình — rê chuột lên mép trên để mở thanh điều khiển, hoặc nhấn Esc để thoát.', 'info');
       return;
     } else {
       _presBarHovering = false;
@@ -606,7 +773,7 @@ window.SP = window.SP || {};
       '  <span class="sp-brand-logo">' + getLogoMarkup() + '</span>',
       '  <span class="sp-brand-divider" aria-hidden="true"></span>',
       '  <div class="sp-brand-text">',
-      '    <h1 class="sp-brand-title">Hệ sinh thái Giải pháp Sophos</h1>',
+      '    <h1 class="sp-brand-title">Hệ sinh thái giải pháp Sophos</h1>',
       '    <div class="sp-brand-sub">',
       '      <span class="sp-brand-badge">Sophos Fusion 2026</span>',
       '      <span class="sp-version-tag" id="sp-version-tag" title="' + escapeHtml(buildInfo.tooltip) + '">' + escapeHtml(buildInfo.version) + '</span>',
@@ -618,24 +785,21 @@ window.SP = window.SP || {};
       '  <button type="button" class="sp-tab-btn' + (appState.activeTab === 'wheel' ? ' is-active' : '') + '" data-tab="wheel">',
       '    <span>Sơ đồ Hệ sinh thái</span><span class="sp-tab-kbd">1</span>',
       '  </button>',
-      '  <button type="button" class="sp-tab-btn' + (appState.activeTab === 'catalog' ? ' is-active' : '') + '" data-tab="catalog">',
-      '    <span>Danh mục &amp; Tư vấn</span><span class="sp-tab-kbd">2</span>',
-      '  </button>',
-      '  <button type="button" class="sp-tab-btn' + (appState.activeTab === 'comparisons' ? ' is-active' : '') + '" data-tab="comparisons">',
-      '    <span>So sánh Giải pháp</span><span class="sp-tab-kbd">3</span>',
+      '  <button type="button" class="sp-tab-btn' + (appState.activeTab === 'fusion' ? ' is-active' : '') + '" data-tab="fusion">',
+      '    <span>Sophos Fusion</span><span class="sp-tab-kbd">2</span>',
       '  </button>',
       '  <button type="button" class="sp-tab-btn' + (appState.activeTab === 'network3d' ? ' is-active' : '') + '" data-tab="network3d">',
-      '    <span>Mô hình Triển khai</span><span class="sp-tab-kbd">4</span>',
+      '    <span>Mô hình Triển khai</span><span class="sp-tab-kbd">3</span>',
       '  </button>',
       '</nav>',
       '<div class="sp-header-actions">',
-      '  <button type="button" class="sp-btn" id="sp-toggle-fullscreen-btn" title="Bật chế độ Thuyết trình toàn màn hình" aria-label="Thuyết trình toàn màn hình">',
+      '  <button type="button" class="sp-btn" id="sp-toggle-fullscreen-btn" title="Bật chế độ toàn màn hình" aria-label="Bật chế độ toàn màn hình">',
       '    <span class="sp-btn-icon" aria-hidden="true">',
       '      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
       '        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>',
       '      </svg>',
       '    </span>',
-      '    <span class="sp-btn-label-hide-sm">Thuyết trình (Fullscreen)</span>',
+      '    <span class="sp-btn-label-hide-sm">Toàn màn hình</span>',
       '  </button>',
       '</div>'
     ].join('\n');
@@ -643,18 +807,17 @@ window.SP = window.SP || {};
     if (presBar) {
       presBar.innerHTML = [
         '<div class="sp-pres-bar-inner">',
-        '  <span class="sp-pres-label">THUYẾT TRÌNH</span>',
-        '  <div class="sp-pres-tabs" role="tablist" aria-label="Chuyển góc nhìn thuyết trình">',
-        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'wheel' ? ' is-active' : '') + '" data-pres-tab="wheel">Sơ đồ</button>',
-        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'catalog' ? ' is-active' : '') + '" data-pres-tab="catalog">Danh mục</button>',
-        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'comparisons' ? ' is-active' : '') + '" data-pres-tab="comparisons">So sánh</button>',
+        '  <span class="sp-pres-label">TOÀN MÀN HÌNH</span>',
+        '  <div class="sp-pres-tabs" role="tablist" aria-label="Chuyển tab trong chế độ toàn màn hình">',
+        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'wheel' ? ' is-active' : '') + '" data-pres-tab="wheel">Sơ đồ Hệ sinh thái</button>',
+        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'fusion' ? ' is-active' : '') + '" data-pres-tab="fusion">Sophos Fusion</button>',
         '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'network3d' ? ' is-active' : '') + '" data-pres-tab="network3d">Mô hình Triển khai</button>',
         '  </div>',
         '  <button type="button" class="sp-btn sp-btn-pres-exit" id="sp-exit-pres-btn">Thoát (Esc)</button>',
         '</div>',
-        '<button type="button" class="sp-pres-peek-pill" id="sp-pres-peek-btn" aria-label="Hiện thanh điều khiển thuyết trình" title="Rê chuột lên mép trên hoặc nhấn để mở thanh Thuyết trình">',
+        '<button type="button" class="sp-pres-peek-pill" id="sp-pres-peek-btn" aria-label="Hiện thanh điều khiển toàn màn hình" title="Rê chuột lên mép trên hoặc nhấn để mở thanh điều khiển">',
         '  <span class="sp-pres-peek-bar" aria-hidden="true"></span>',
-        '  <span class="sp-pres-peek-text">Thuyết trình · Esc</span>',
+        '  <span class="sp-pres-peek-text">Toàn màn hình · Esc</span>',
         '</button>'
       ].join('');
 
@@ -748,6 +911,38 @@ window.SP = window.SP || {};
       return;
     }
 
+    if (appState.activeTab === 'fusion') {
+      container.className = 'sp-view-container is-fusion-view';
+      if (window.SP.Fusion && typeof window.SP.Fusion.render === 'function') {
+        window.SP.Fusion.render(container, snapshot, {
+          onSelectNode: function (nodeOrId) {
+            var node = resolveFusionNode(nodeOrId);
+            if (!node) return;
+            appState.fusionSelectedId = node.id;
+            renderActiveView();
+          },
+          onClearSelection: function () {
+            clearFusionSelection();
+          },
+          onChangeViewMode: setFusionViewMode,
+          onOpenFullDetail: openFullDetailFromFusion,
+          onFilterModel: function (modelIdOrNull) {
+            appState.fusionFilterModel = modelIdOrNull || null;
+            renderActiveView();
+          },
+          onOpenProduct: function (productOrId) {
+            var prod = resolveProduct(productOrId);
+            if (prod && window.SP.Drawer && typeof window.SP.Drawer.openProduct === 'function') {
+              window.SP.Drawer.openProduct(prod, getComponentStateSnapshot(), buildDrawerCallbacks());
+            }
+          }
+        });
+      } else {
+        container.innerHTML = '<div class="sp-empty-state">Đang tải Sơ đồ Sophos Fusion...</div>';
+      }
+      return;
+    }
+
     if (appState.activeTab === 'network3d') {
       container.className = 'sp-view-container is-network3d-view';
       if (window.SP.Network3D && typeof window.SP.Network3D.render === 'function') {
@@ -766,58 +961,6 @@ window.SP = window.SP || {};
         container.innerHTML = '<div class="sp-empty-state">Đang tải Mô hình Triển khai...</div>';
       }
       return;
-    }
-
-    container.className = 'sp-view-container is-padded-view';
-
-    if (appState.activeTab === 'catalog') {
-      if (window.SP.Catalog && typeof window.SP.Catalog.renderCatalog === 'function') {
-        window.SP.Catalog.renderCatalog(container, snapshot, {
-          onSelectProduct: function (productOrId) {
-            openProductDrawer(productOrId);
-          },
-          onSearchChange: function (q) {
-            appState.searchQuery = typeof q === 'string' ? q : '';
-            renderActiveView();
-          },
-          onFilterCategory: function (catId) {
-            appState.activeCategory = catId || null;
-            renderActiveView();
-          },
-          onFilterUseCase: function (ucId) {
-            appState.activeUseCase = ucId || null;
-            renderActiveView();
-          },
-          onFilterSegment: function (seg) {
-            appState.activeSegment = seg || null;
-            renderActiveView();
-          },
-          onOpenCompareProducts: function (ids) {
-            if (Array.isArray(ids)) {
-              appState.compareIds = ids.slice(0, 4);
-            }
-            setActiveTab('comparisons');
-          }
-        });
-      } else {
-        container.innerHTML = '<div class="sp-empty-state">Đang tải Danh mục Giải pháp...</div>';
-      }
-      return;
-    }
-
-    if (appState.activeTab === 'comparisons') {
-      if (window.SP.Catalog && typeof window.SP.Catalog.renderComparisons === 'function') {
-        window.SP.Catalog.renderComparisons(container, snapshot, {
-          onSelectProduct: function (productOrId) {
-            openProductDrawer(productOrId);
-          },
-          onSwitchTab: function (tab) {
-            setActiveTab(tab);
-          }
-        });
-      } else {
-        container.innerHTML = '<div class="sp-empty-state">Đang tải Bảng So sánh Giải pháp...</div>';
-      }
     }
   }
 
@@ -878,6 +1021,18 @@ window.SP = window.SP || {};
     return false;
   }
 
+  function stepFusionPresentationSelection(delta) {
+    if (!appState.fusionSelectedId) return false;
+    if (window.SP.Fusion && typeof window.SP.Fusion.getSteppedNodeId === 'function') {
+      var nextId = window.SP.Fusion.getSteppedNodeId(appState.fusionSelectedId, delta, appState.fusionData);
+      if (!nextId) return false;
+      appState.fusionSelectedId = nextId;
+      renderActiveView();
+      return true;
+    }
+    return false;
+  }
+
   function bindGlobalShortcuts() {
     document.addEventListener('keydown', function (ev) {
       var drawerRoot = document.getElementById('sp-drawer-root');
@@ -889,13 +1044,20 @@ window.SP = window.SP || {};
           if (window.SP.Drawer && typeof window.SP.Drawer.close === 'function') {
             window.SP.Drawer.close();
           }
-          appState.selectedId = null;
-          appState.selectedLayerId = null;
+          if (appState.activeTab === 'wheel') {
+            appState.selectedId = null;
+            appState.selectedLayerId = null;
+          }
           return;
         }
 
         if (appState.activeTab === 'wheel' && appState.wheelViewMode === 'presentation' && (appState.selectedId || appState.selectedLayerId)) {
           clearWheelSelection();
+          return;
+        }
+
+        if (appState.activeTab === 'fusion' && appState.fusionViewMode === 'presentation' && appState.fusionSelectedId) {
+          clearFusionSelection();
           return;
         }
 
@@ -906,6 +1068,8 @@ window.SP = window.SP || {};
 
         if (appState.activeTab === 'wheel' && (appState.selectedId || appState.selectedLayerId)) {
           clearWheelSelection();
+        } else if (appState.activeTab === 'fusion' && appState.fusionSelectedId) {
+          clearFusionSelection();
         } else if (appState.activeTab === 'network3d' && window.SP.Network3D && typeof window.SP.Network3D.clearSelection === 'function') {
           window.SP.Network3D.clearSelection();
         }
@@ -928,13 +1092,24 @@ window.SP = window.SP || {};
         }
       }
 
+      if (appState.activeTab === 'fusion' && !drawerOpen) {
+        if (ev.key === 'm' || ev.key === 'M') {
+          setFusionViewMode(appState.fusionViewMode === 'presentation' ? 'detail' : 'presentation');
+          return;
+        }
+        if ((ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') && appState.fusionViewMode === 'presentation' && appState.fusionSelectedId) {
+          if (stepFusionPresentationSelection(ev.key === 'ArrowRight' ? 1 : -1)) {
+            ev.preventDefault();
+          }
+          return;
+        }
+      }
+
       if (ev.key === '1') {
         setActiveTab('wheel');
       } else if (ev.key === '2') {
-        setActiveTab('catalog');
+        setActiveTab('fusion');
       } else if (ev.key === '3') {
-        setActiveTab('comparisons');
-      } else if (ev.key === '4') {
         setActiveTab('network3d');
       }
     });
@@ -957,9 +1132,12 @@ window.SP = window.SP || {};
     appState.coreLayers = Array.isArray(window.SP.CORE_LAYERS) ? window.SP.CORE_LAYERS : [];
     appState.segments = Array.isArray(window.SP.SEGMENTS) ? window.SP.SEGMENTS : ['SMB', 'Mid-Market', 'Enterprise', 'MSP'];
     appState.comparisons = window.SP.COMPARISONS || { matrices: [], bundles: [] };
+    appState.fusionData = window.SP.FUSION_DATA || null;
     appState.products = mergeDefaultSeed();
     var savedWheelView = safeStorageGet(STORAGE_WHEEL_VIEW_KEY);
     appState.wheelViewMode = savedWheelView === 'presentation' ? 'presentation' : 'detail';
+    var savedFusionView = safeStorageGet(STORAGE_FUSION_VIEW_KEY);
+    appState.fusionViewMode = savedFusionView === 'presentation' ? 'presentation' : 'detail';
 
     var hashParams = parseLocationHash();
     var initialTab = VALID_TABS[hashParams.tab]
@@ -1000,9 +1178,18 @@ window.SP = window.SP || {};
     getBuildInfo: getBuildInfo,
     setActiveTab: setActiveTab,
     setWheelViewMode: setWheelViewMode,
+    setFusionViewMode: setFusionViewMode,
     openProduct: openProductDrawer,
     openCoreLayer: openCoreLayerDrawer,
-    clearSelection: clearWheelSelection,
+    openFusionNode: openFusionNodeDrawer,
+    clearFusionSelection: clearFusionSelection,
+    clearSelection: function () {
+      if (appState.activeTab === 'fusion') {
+        clearFusionSelection();
+      } else {
+        clearWheelSelection();
+      }
+    },
     showToast: showToast,
     parseLocationHash: parseLocationHash,
     renderAll: renderAll

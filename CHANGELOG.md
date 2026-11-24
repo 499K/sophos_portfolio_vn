@@ -6,9 +6,47 @@ Tệp phân phối độc lập chạy Offline: `dist/Sophos-Portfolio-VN-Offlin
 
 ---
 
+## [Unreleased]
+
+---
+
+## [2.6.0] - 2026-11-24
+
+*(Bản hiện tại — gắn tag `v2.6.0`, phát triển tiếp sau tag `v2.5.2`)*
+
+### Tính năng mới (Added)
+- **Xây dựng Tab `(2)` tương tác: Sơ đồ `SOPHOS FUSION` (`src/data/fusion.js`, `src/components/fusion.js`, `src/styles/fusion.css`, `src/components/drawer.js`)**:
+  - Thiết kế sơ đồ kiến trúc hợp nhất **SOPHOS FUSION** kèm thanh phụ đề **`Managed by Customers | Managed by Partners | Managed by Sophos`**, đầy đủ **4 tầng** (`SERVICES`, `THREAT PREVENTION AND CONTROLS`, `THREAT INTELLIGENCE`, `UNIFIED CONTEXT LAKE`), **7 nhóm** (`MANAGED SERVICES`, `ADVISORY SERVICES`, `CONTROLS`, `INTEGRATIONS`, `SECURITY OPERATIONS`, `SOPHOS X-OPS`, `AI, AUTOMATION & ENGINEERING`), **31 thành phần con** (bao gồm khối `500+ Third Party Integrations` cao 2 hàng) và nền tảng đáy **`AI-NATIVE DEFENSE SYSTEM`** (`46` nút tương tác).
+  - Chuẩn hóa dữ liệu tiếng Việt bám sát tài liệu chính thức của Sophos cho các hạng mục dịch vụ, vận hành SOC, tình báo mối đe dọa, năng lực AI/tự động hóa và `Unified Context Lake`, không bịa đặt SKU hay số liệu.
+  - Bổ sung bộ lọc theo mô hình quản trị (`Mô hình: Tất cả | Managed by Customers | Managed by Partners | Managed by Sophos`) và hỗ trợ đầy đủ 2 chế độ tương tác đồng bộ với Tab `(1)`:
+    - **`Chi tiết`**: Bố cục chia đôi màn hình kèm bảng Inspector xem trước khi rê chuột, ghim chi tiết và thẻ nổi xem nhanh (`.sp-hover-popover`) khi rê sang nút khác lúc đang ghim.
+    - **`Thuyết trình`**: Sân khấu toàn khung kèm thẻ nổi kính mờ khi rê chuột, hộp thoại **Spotlight** chuyển bước (`← Trước` / `Tiếp →`) và mở **Ngăn chi tiết (`SP.Drawer`)** (`01`–`04`) với liên kết chéo tới 16 giải pháp trên Tab `(1)`.
+
+### Thay đổi & Cải tiến (Changed)
+- **Tái cấu trúc điều hướng 3 tab & gỡ tạm Tab `(2)`, `(3)` cũ (`index.html`, `src/app.js`)**:
+  - Tạm gỡ `Danh mục & Tư vấn` (`catalog`) và `So sánh Giải pháp` (`comparisons`) khỏi thanh Header, thanh Fullscreen Auto-Reveal (`#sp-presentation-bar`), bảng định tuyến `VALID_TABS` và phím tắt; giữ nguyên các tệp dữ liệu/mã nguồn gốc (`src/components/catalog.js`, `src/data/comparisons.js`, và `src/styles/catalog.css` dùng chung style cho Ngăn chi tiết `Drawer`) trong kho mã nguồn để sẵn sàng khôi phục sau.
+  - Đưa **`Mô hình Triển khai`** (`network3d`) lên vị trí Tab `(3)` và cập nhật phím tắt `1`, `2`, `3`, `M` (hỗ trợ cả Tab `1` và Tab `2`), `←` / `→` và thứ tự thoát `Esc`.
+- **Rà soát toàn diện câu chữ, thuật ngữ và nhãn giao diện Tab `(1)` (`src/data/taxonomy.js`, `src/data/products-right.js`, `src/data/products-left.js`, `src/components/wheel.js`, `src/components/drawer.js`, `src/app.js`, `index.html`)**:
+  - Đồng bộ `<title>`, `<meta name="description">`, tiêu đề Header (`Hệ sinh thái giải pháp Sophos`), tên tab `Sơ đồ Hệ sinh thái`, nút `Toàn màn hình`, nhãn `4 lớp lõi Sophos Fusion`, `Ghim chi tiết`, `Tình huống ứng dụng thực tế` và `Giá trị cho khách hàng`.
+  - Chuẩn hóa thuật ngữ kỹ thuật, đơn vị và văn phong tiếng Việt nhất quán: chuẩn hóa `lây lan ngang trong mạng nội bộ (lateral movement)`, thuật toán DGA, `tệp`, `cô lập`, `hộp thư`, `nhấp vào liên kết`, `USD`, đơn vị cấp phép `User và Server` / `(thuê bao 1–3 năm hoặc MSP Flex hằng tháng)`, bỏ viết hoa Title Case tiếng Anh trong tiêu đề tiếng Việt, bỏ lặp `(trước đây là Sophos Central)` và `hơn` trước số có `+`.
+  - Đồng bộ cách phân loại và hiển thị huy hiệu `Độc lập / Add-on` giữa `wheel.js` và `drawer.js` (bao gồm `sophos-ndr`, `sophos-itdr` và nhánh `standalone`/`is-addon`).
+- **Cập nhật kiểm thử QA, bản Offline và tài liệu (`scripts/validate.py`, `dist/Sophos-Portfolio-VN-Offline.html`, `README.md`, `CHANGELOG.md`)**:
+  - Cập nhật `scripts/validate.py` (`28` tệp dự án, `5` CSS + `19` JS, `27` endpoint HTTP) để kiểm thử cấu trúc 3 tab, phím tắt `1`/`2`/`3`/`M`/`←`/`→`/`Esc`, toàn bộ 46 nút và 2 chế độ của Tab `(2)` `Sophos Fusion`, cùng các kiểm tra không hồi quy câu chữ Tab `(1)`.
+  - Đóng gói lại `dist/Sophos-Portfolio-VN-Offline.html` và cập nhật `README.md` khớp với ứng dụng 3 tab hiện hành.
+- **Nâng cấp giao diện mượt & chuẩn Web Platform 2025/2026 không phụ thuộc thư viện ngoài (`src/app.js`, `src/components/wheel.js`, `src/components/fusion.js`, `src/components/drawer.js`, `src/styles/*.css`)**:
+  - Tích hợp **View Transitions API** (`document.startViewTransition` kèm fallback đồng bộ khi không khả dụng hoặc bật `prefers-reduced-motion`) khi chuyển giữa 3 tab (`sp-app-header` giữ ổn định) và khi bật/tắt chế độ `Thuyết trình` trên cả Tab `(1)` (`sp-fusion-wheel`) lẫn Tab `(2)` (`sp-fusion-board`).
+  - Áp dụng **CSS `linear()` spring physics** (`--sp-spring`, `--sp-spring-snappy`), **`color-mix(in oklch, ...)`** pha màu động chuẩn cảm nhận theo từng nhóm sản phẩm/tầng Fusion trên thẻ hover & Spotlight, **`@starting-style` + `transition-behavior: allow-discrete`** cho hiệu ứng xuất hiện mượt và đóng trượt êm trên `SP.Drawer` (`.is-closing` hủy hẹn giờ an toàn khi mở lại).
+  - Bổ sung **`100dvh`** song song `100vh`, **`@container` queries** (`container-type: inline-size`) trên các khung sân khấu & Inspector của Tab `(1)`, `(2)`, `(3)`, **`ResizeObserver`** tự căn lại `.sp-hover-popover` khi khung thay đổi kích thước, **`animation-timeline: view()`** trên các mục `SP.Drawer`, cùng tinh chỉnh kiểu chữ hiện đại (`text-wrap: balance/pretty`, `tabular-nums`, `scrollbar-gutter: stable`, `color-scheme: light`).
+
+### Sửa lỗi (Fixed)
+- **Khắc phục các lỗi dịch thuật, lặp từ và câu chữ trên Tab `(1)` (`src/data/*.js`, `src/components/wheel.js`, `src/components/drawer.js`)**: Sửa các cụm dịch sai/chưa tự nhiên (`lateral movement`, `giao thức` → `thuật toán` cho DGA, `hòm thư` → `hộp thư`, `bấm vào đường link` → `nhấp vào liên kết`), loại bỏ lặp từ/lặp ý (`bất thường`, `rủi ro`, `kiểm soát`, mô tả Island, `chuyên gia`, `cấu hình định danh`), đồng bộ fallback `DEFAULT_CORE_LAYERS` và làm chặt regex phủ định `isStrictPrereq` trong `drawer.js`.
+- **Hoàn thiện chi tiết tương tác UI trên Tab `(2)` và chuyển tab (`src/components/fusion.js`, `src/data/fusion.js`, `src/app.js`)**: Bù trừ độ cuộn `.sp-fusion-stage` khi định vị `.sp-hover-popover`, đồng bộ nhãn tóm tắt thanh trạng thái (`4 tầng · 31 thành phần`), sửa lặp âm tiết (`Hỗ trợ trợ lý AI` → `Tích hợp trợ lý AI`) và đóng `SP.Drawer` khi chuyển sang Tab `(3)` `Mô hình Triển khai`.
+
+---
+
 ## [2.5.2] - 2026-11-23
 
-*(Bản hiện tại — gắn tag `v2.5.2`, phát triển tiếp sau tag `v2.5.1`)*
+*(Gắn tag `v2.5.2`, phát triển tiếp sau tag `v2.5.1`)*
 
 ### Tính năng mới (Added)
 - **Nâng cấp UI/UX toàn diện chuẩn Thiết kế Trình chiếu (`src/components/wheel.js`, `src/styles/*.css`)**:

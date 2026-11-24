@@ -24,7 +24,9 @@
   width: 100%;
   min-width: 0;
   height: calc(100vh - 96px);
+  height: calc(100dvh - 96px);
   min-height: 540px;
+  container-type: inline-size;
   background: #ffffff;
   border: 1px solid rgba(203, 213, 225, 0.85);
   border-radius: 20px;
@@ -75,7 +77,7 @@
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform var(--sp-spring-snappy, 0.24s cubic-bezier(0.22, 1, 0.36, 1)), box-shadow 0.16s ease;
   line-height: 1.2;
 }
 
@@ -207,7 +209,13 @@
   max-height: 100%;
   user-select: none;
   -webkit-user-select: none;
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--sp-spring, 0.36s cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sp-wheel-svg {
+    view-transition-name: sp-fusion-wheel;
+  }
 }
 
 @media (min-width: 1120px) {
@@ -302,7 +310,7 @@
 }
 
 .sp-node-disc-wrap {
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+  transition: transform var(--sp-spring-snappy, 0.24s cubic-bezier(0.22, 1, 0.36, 1)), filter 0.2s ease;
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -542,8 +550,13 @@
 .sp-inspector-pane {
   position: sticky;
   top: 84px;
+  width: 100%;
+  min-width: 0;
   height: calc(100vh - 96px);
+  height: calc(100dvh - 96px);
   max-height: calc(100vh - 96px);
+  max-height: calc(100dvh - 96px);
+  container-type: inline-size;
   overflow-y: auto;
   background: rgba(255, 255, 255, 0.96);
   border: 1px solid rgba(203, 213, 225, 0.85);
@@ -894,6 +907,7 @@ body.sp-presentation-mode .sp-wheel-workspace {
 
 body.sp-presentation-mode .sp-wheel-pane {
   height: calc(100vh - 16px);
+  height: calc(100dvh - 16px);
   min-height: 500px;
 }
 
@@ -912,7 +926,9 @@ body.sp-presentation-mode .sp-wheel-workspace.is-presentation-view .sp-wheel-svg
 body.sp-presentation-mode .sp-inspector-pane {
   top: 8px;
   height: calc(100vh - 16px);
+  height: calc(100dvh - 16px);
   max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
 }
 
 /* ==========================================================================
@@ -1101,12 +1117,20 @@ body.sp-presentation-mode .sp-inspector-pane {
   opacity: 0;
   visibility: hidden;
   transform: translateY(6px) scale(0.96);
+  transition-behavior: allow-discrete;
   transition:
     opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform var(--sp-spring-snappy, 0.24s cubic-bezier(0.22, 1, 0.36, 1)),
     left 0.16s cubic-bezier(0.22, 1, 0.36, 1),
     top 0.16s cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0.18s;
+}
+
+@starting-style {
+  .sp-hover-popover.is-visible {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
 }
 
 .sp-hover-popover[data-placement="left"] {
@@ -1147,8 +1171,11 @@ body.sp-presentation-mode .sp-inspector-pane {
   height: 40px;
   border-radius: 12px;
   background: rgba(239, 246, 255, 0.88);
+  background: color-mix(in oklch, var(--pop-cat-color, #005BC8) 12%, rgba(255, 255, 255, 0.92));
   border: 1px solid rgba(191, 219, 254, 0.9);
+  border-color: color-mix(in oklch, var(--pop-cat-color, #005BC8) 28%, rgba(255, 255, 255, 0.9));
   color: #005bc8;
+  color: var(--pop-cat-color, #005bc8);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1189,7 +1216,9 @@ body.sp-presentation-mode .sp-inspector-pane {
   padding: 8px 11px;
   border-radius: 10px;
   background: rgba(239, 246, 255, 0.72);
+  background: color-mix(in oklch, var(--pop-cat-color, #005BC8) 9%, rgba(255, 255, 255, 0.8));
   border-left: 3px solid #005bc8;
+  border-left-color: var(--pop-cat-color, #005bc8);
   font-size: 12.6px;
   font-weight: 600;
   color: #0a1633;
@@ -1228,7 +1257,9 @@ body.sp-presentation-mode .sp-inspector-pane {
   height: 17px;
   border-radius: 999px;
   background: rgba(219, 234, 254, 0.92);
+  background: color-mix(in oklch, var(--pop-cat-color, #005BC8) 16%, #ffffff);
   color: #005bc8;
+  color: var(--pop-cat-color, #005bc8);
   font-size: 10.5px;
   font-weight: 800;
   display: flex;
@@ -1363,6 +1394,7 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
   width: 100%;
   max-width: 468px;
   max-height: calc(100vh - 112px);
+  max-height: calc(100dvh - 112px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1376,7 +1408,15 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
     0 4px 18px rgba(0, 91, 200, 0.09),
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
   color: #334155;
+  transition: opacity var(--sp-spring-snappy, 0.24s cubic-bezier(0.22, 1, 0.36, 1)), transform var(--sp-spring-snappy, 0.24s cubic-bezier(0.22, 1, 0.36, 1));
   animation: spSpotlightIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@starting-style {
+  .sp-spotlight-modal {
+    opacity: 0;
+    transform: translateX(18px) scale(0.985);
+  }
 }
 
 .sp-spotlight-accent {
@@ -1395,7 +1435,7 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
 .sp-spotlight-progress-fill {
   height: 100%;
   border-radius: 0 999px 999px 0;
-  transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width var(--sp-spring-snappy, 0.26s cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .sp-spotlight-header {
@@ -1405,6 +1445,7 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
   gap: 12px;
   padding: 18px 22px 14px;
   background: radial-gradient(circle at 12% 20%, rgba(219, 234, 254, 0.55) 0%, rgba(248, 250, 252, 0.58) 65%);
+  background: radial-gradient(circle at 12% 20%, color-mix(in oklch, var(--spot-cat-color, #005BC8) 16%, rgba(255, 255, 255, 0.72)) 0%, rgba(248, 250, 252, 0.58) 65%);
   border-bottom: 1px solid rgba(226, 232, 240, 0.8);
 }
 
@@ -1420,8 +1461,11 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
   height: 48px;
   border-radius: 14px;
   background: rgba(239, 246, 255, 0.9);
+  background: color-mix(in oklch, var(--spot-cat-color, #005BC8) 12%, rgba(255, 255, 255, 0.92));
   border: 1px solid #bfdbfe;
+  border-color: color-mix(in oklch, var(--spot-cat-color, #005BC8) 30%, #ffffff);
   color: #005bc8;
+  color: var(--spot-cat-color, #005bc8);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1514,7 +1558,9 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
   padding: 11px 14px;
   border-radius: 12px;
   background: rgba(239, 246, 255, 0.78);
+  background: color-mix(in oklch, var(--spot-cat-color, #005BC8) 10%, rgba(255, 255, 255, 0.84));
   border-left: 4px solid #005bc8;
+  border-left-color: var(--spot-cat-color, #005bc8);
   font-size: 14.5px;
   font-weight: 700;
   color: #0a1633;
@@ -1560,7 +1606,9 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
   height: 18px;
   border-radius: 999px;
   background: rgba(219, 234, 254, 0.92);
+  background: color-mix(in oklch, var(--spot-cat-color, #005BC8) 16%, #ffffff);
   color: #005bc8;
+  color: var(--spot-cat-color, #005bc8);
   font-size: 11px;
   font-weight: 800;
   display: flex;
@@ -1670,7 +1718,7 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
   font-size: 12.6px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform var(--sp-spring-snappy, 0.24s cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .sp-spotlight-btn:hover {
@@ -1697,10 +1745,13 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
   .sp-inspector-pane {
     top: 122px;
     height: calc(100vh - 134px);
+    height: calc(100dvh - 134px);
     max-height: calc(100vh - 134px);
+    max-height: calc(100dvh - 134px);
   }
   body:not(.sp-presentation-mode) .sp-wheel-pane {
     height: calc(100vh - 134px);
+    height: calc(100dvh - 134px);
   }
 }
 
@@ -1783,5 +1834,30 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
   .sp-spotlight-nav {
     display: grid;
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+@container (max-width: 880px) {
+  .sp-wheel-pane .sp-stage-layer-dock,
+  .sp-wheel-pane .sp-stage-kpi-bar {
+    display: none;
+  }
+}
+
+@container (max-width: 390px) {
+  .sp-inspector-pane .sp-lic-meta-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-wheel-svg,
+  .sp-hover-popover,
+  .sp-spotlight-modal,
+  .sp-node-disc-wrap,
+  .sp-wheel-chip,
+  .sp-spotlight-btn {
+    animation: none;
+    transition: none;
   }
 }

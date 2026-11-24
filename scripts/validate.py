@@ -30,11 +30,13 @@ EXPECTED_FILES = [
     "src/styles/base.css",
     "src/styles/wheel.css",
     "src/styles/catalog.css",
+    "src/styles/fusion.css",
     "src/styles/network3d.css",
     "src/data/taxonomy.js",
     "src/data/products-right.js",
     "src/data/products-left.js",
     "src/data/comparisons.js",
+    "src/data/fusion.js",
     "src/data/models/registry.js",
     "src/data/models/01-network-infra.js",
     "src/data/models/02-sync-ep-edr-fw.js",
@@ -43,6 +45,7 @@ EXPECTED_FILES = [
     "src/components/wheel.js",
     "src/components/drawer.js",
     "src/components/catalog.js",
+    "src/components/fusion.js",
     "src/components/diagram/diagram-sprites.js",
     "src/components/diagram/diagram-layout.js",
     "src/components/diagram/diagram-inspector.js",
@@ -62,6 +65,7 @@ EXPECTED_CSS_ORDER = [
     "src/styles/base.css",
     "src/styles/wheel.css",
     "src/styles/catalog.css",
+    "src/styles/fusion.css",
     "src/styles/network3d.css",
 ]
 
@@ -70,6 +74,7 @@ EXPECTED_JS_ORDER = [
     "src/data/products-right.js",
     "src/data/products-left.js",
     "src/data/comparisons.js",
+    "src/data/fusion.js",
     "src/data/models/registry.js",
     "src/data/models/01-network-infra.js",
     "src/data/models/02-sync-ep-edr-fw.js",
@@ -78,6 +83,7 @@ EXPECTED_JS_ORDER = [
     "src/components/wheel.js",
     "src/components/drawer.js",
     "src/components/catalog.js",
+    "src/components/fusion.js",
     "src/components/diagram/diagram-sprites.js",
     "src/components/diagram/diagram-layout.js",
     "src/components/diagram/diagram-inspector.js",
@@ -304,6 +310,38 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
                     f"Forbidden {leg_label} '{leg_match.group(0)}' found in {path.relative_to(ROOT_DIR)}"
                 )
 
+    # Scoped R3 Vietnamese copy regression guards (Tab 1 + Tab 2 + shared UI only; excludes models/* and dormant comparisons.js)
+    r3_patterns = [
+        ("R3 redundant hơn before + number", re.compile(r"\bhơn\s+\d[\d.,]*\+", re.IGNORECASE)),
+        ("R3 non-standard hòm thư", re.compile(r"hòm\s+thư", re.IGNORECASE)),
+        ("R3 casual đường link", re.compile(r"bấm\s+vào\s+đường\s+link|đường\s+link", re.IGNORECASE)),
+        ("R3 mistranslated lateral movement", re.compile(r"di\s+chuyển\s+ngang|lưu\s+lượng\s+ngang\s+hàng", re.IGNORECASE)),
+        ("R3 mistranslated DGA protocol", re.compile(r"giao\s+thức\s+DGA", re.IGNORECASE)),
+        ("R3 redundant trước đây là Sophos Central", re.compile(r"trước\s+đây\s+là\s+Sophos\s+Central", re.IGNORECASE)),
+        ("R3 non-standard tệp tin / tập tin", re.compile(r"\bt[ệậ]p\s+tin\b", re.IGNORECASE)),
+    ]
+    r3_scan_paths = [INDEX_PATH] + [
+        ROOT_DIR / rel
+        for rel in (
+            "src/app.js",
+            "src/components/wheel.js",
+            "src/components/drawer.js",
+            "src/components/fusion.js",
+            "src/data/taxonomy.js",
+            "src/data/products-right.js",
+            "src/data/products-left.js",
+            "src/data/fusion.js",
+        )
+    ]
+    for path in r3_scan_paths:
+        content = path.read_text(encoding="utf-8")
+        for r3_label, r3_rx in r3_patterns:
+            r3_match = r3_rx.search(content)
+            if r3_match:
+                failures.append(
+                    f"{r3_label} '{r3_match.group(0)}' found in {path.relative_to(ROOT_DIR)}"
+                )
+
     ui_paths = [INDEX_PATH] + [ROOT_DIR / p for p in EXPECTED_CSS_ORDER] + [
         ROOT_DIR / p
         for p in EXPECTED_JS_ORDER
@@ -334,6 +372,7 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
     base_css = (ROOT_DIR / "src/styles/base.css").read_text(encoding="utf-8")
     catalog_css = (ROOT_DIR / "src/styles/catalog.css").read_text(encoding="utf-8")
     wheel_css = (ROOT_DIR / "src/styles/wheel.css").read_text(encoding="utf-8")
+    fusion_css = (ROOT_DIR / "src/styles/fusion.css").read_text(encoding="utf-8")
     network3d_css = (ROOT_DIR / "src/styles/network3d.css").read_text(encoding="utf-8")
 
     if "overflow-x: clip;" not in base_css:
@@ -447,6 +486,52 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
         failures.append(
             "src/styles/wheel.css: body.sp-presentation-mode must enforce edge-to-edge padding-top: 0 and height: calc(100vh - 16px) on .sp-wheel-pane"
         )
+
+    if not re.search(
+        r'\.sp-view-container\.is-fusion-view\s*\{[^}]*max-width:\s*100%;',
+        fusion_css,
+        flags=re.DOTALL,
+    ):
+        failures.append("src/styles/fusion.css: .sp-view-container.is-fusion-view must allow full width (max-width: 100%;)")
+    if not re.search(
+        r'\.sp-fusion-stage\s*\{[^}]*position:\s*relative;[^}]*overflow-y:\s*auto;',
+        fusion_css,
+        flags=re.DOTALL,
+    ):
+        failures.append("src/styles/fusion.css: .sp-fusion-stage must set position: relative; and overflow-y: auto;")
+    if not re.search(
+        r'body\.sp-presentation-mode\s+\.sp-fusion-pane\s*\{[^}]*height:\s*calc\(\s*100vh\s*-\s*16px\s*\);',
+        fusion_css,
+        flags=re.DOTALL,
+    ):
+        failures.append("src/styles/fusion.css: body.sp-presentation-mode .sp-fusion-pane must enforce height: calc(100vh - 16px);")
+    for f_tok in (
+        ".sp-fusion-workspace.is-presentation-view",
+        ".sp-fusion-tier--services",
+        ".sp-fusion-tier--controls",
+        ".sp-fusion-tier--intel",
+        ".sp-fusion-tier-bar",
+        ".sp-fusion-foundation-btn",
+    ):
+        if f_tok not in fusion_css:
+            failures.append(f"src/styles/fusion.css: missing {f_tok} styling")
+
+    # Modern 2025/2026 zero-dependency Web Platform UI/UX checks
+    for tok in ("color-scheme: light", "scrollbar-gutter: stable", "text-wrap: balance", "tabular-nums", "linear(", "::view-transition-"):
+        if tok not in base_css:
+            failures.append(f"src/styles/base.css: missing modern CSS token '{tok}'")
+    for tok in ("color-mix(in oklch", "100dvh", "@container", "@starting-style", "view-transition-name: sp-fusion-wheel"):
+        if tok not in wheel_css:
+            failures.append(f"src/styles/wheel.css: missing modern CSS token '{tok}'")
+    for tok in ("100dvh", "@container", "view-transition-name: sp-fusion-board"):
+        if tok not in fusion_css:
+            failures.append(f"src/styles/fusion.css: missing modern CSS token '{tok}'")
+    for tok in ("color-mix(in oklch", "animation-timeline: view()", "is-closing"):
+        if tok not in catalog_css:
+            failures.append(f"src/styles/catalog.css: missing modern CSS token '{tok}'")
+    for tok in ("100dvh", "container-type: inline-size"):
+        if tok not in network3d_css:
+            failures.append(f"src/styles/network3d.css: missing modern CSS token '{tok}'")
 
     return [
         f"HTML/IDs: CSS({len(css_refs)}) & JS({len(js_refs)}) order exact; HTTP/2 preloads verified & stripped in bundle; 2x2 metrics grid; 0 dark/legacy-2025/arc/NĐ-13 tokens"
@@ -723,6 +808,9 @@ var document = {
     if (id === 'sp-toggle-fullscreen-btn' && __domById['sp-header']) {
       return __domById['sp-header'].querySelector('[id="sp-toggle-fullscreen-btn"]');
     }
+    if ((id === 'sp-exit-pres-btn' || id === 'sp-pres-peek-btn') && __domById['sp-presentation-bar']) {
+      return __domById['sp-presentation-bar'].querySelector('[id="' + id + '"]');
+    }
     return null;
   },
   createElement: function (tag) { return makeEl(tag); },
@@ -738,7 +826,11 @@ var document = {
     __listeners[ev] = __listeners[ev] || [];
     __listeners[ev].push(fn);
   },
-  removeEventListener: function () {}
+  removeEventListener: function (ev, fn) {
+    if (!__listeners[ev]) return;
+    var idx = __listeners[ev].indexOf(fn);
+    if (idx !== -1) __listeners[ev].splice(idx, 1);
+  }
 };
 
 var window = {
@@ -1175,7 +1267,7 @@ assert(wheelPinnedProd.innerHTML.indexOf('Định vị &amp; Tổng quan') !== -
        wheelPinnedProd.innerHTML.indexOf('sp-drawer-headline-box') !== -1 &&
        wheelPinnedProd.innerHTML.indexOf('Điểm mạnh cốt lõi') !== -1 &&
        wheelPinnedProd.innerHTML.indexOf('Synchronized Security™') !== -1 &&
-       wheelPinnedProd.innerHTML.indexOf('Use Cases thực tế') !== -1 &&
+       wheelPinnedProd.innerHTML.indexOf('Tình huống ứng dụng thực tế') !== -1 &&
        wheelPinnedProd.innerHTML.indexOf('sp-licensing-section') !== -1 &&
        wheelPinnedProd.innerHTML.indexOf('Cấp phép (Licensing)') !== -1 &&
        wheelPinnedProd.innerHTML.indexOf('sp-lic-meta-grid') !== -1 &&
@@ -1189,7 +1281,7 @@ window.SP.Wheel.render(wheelPinnedLayer, {
   selectedLayerId: 'agentic-autonomy'
 }, {});
 assert(wheelPinnedLayer.innerHTML.indexOf('Đã ghim') !== -1 &&
-       wheelPinnedLayer.innerHTML.indexOf('Giá trị cho Khách hàng') !== -1 &&
+       wheelPinnedLayer.innerHTML.indexOf('Giá trị cho khách hàng') !== -1 &&
        wheelPinnedLayer.innerHTML.indexOf('<span class="sp-sec-index">04</span> Sản phẩm tiêu biểu') !== -1 &&
        wheelPinnedLayer.innerHTML.indexOf('Lưu ý khi giới thiệu kiến trúc') === -1,
   'Wheel pinned core layer state must render core sections 01-04 without advisory pitch card');
@@ -1272,8 +1364,8 @@ assert(epRefs.nodes.filter(function (n) { return n.classList.contains('is-select
        epRefs.nodes.filter(function (n) { return n.classList.contains('is-dimmed'); }).length === 0,
   'Pinned standalone product (sophos-endpoint) must NOT dim other nodes or set prereq/partner');
 assert(epRefs.statusEl && epRefs.statusEl.innerHTML.indexOf('Liên quan') === -1 &&
-       epRefs.statusEl.innerHTML.indexOf('Cần đầu tư trước') === -1,
-  'Standalone wheel statusbar must omit Liên quan & Cần đầu tư trước');
+       epRefs.statusEl.innerHTML.indexOf('Cần có trước') === -1,
+  'Standalone wheel statusbar must omit Liên quan & Cần có trước');
 
 var fwNode = w16Refs.nodes.filter(function (n) { return n.getAttribute('data-product-id') === 'sophos-firewall'; })[0];
 fwNode.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
@@ -1282,7 +1374,7 @@ assert(fwNode.classList.contains('is-hovered') &&
   'Hovering standalone sophos-firewall must NOT dim other nodes');
 fwNode.dispatchEvent({ type: 'pointerleave', pointerType: 'mouse' });
 
-// Standalone Sophos NDR Wheel selection: 0 .is-prereq, 0 .is-dimmed, omits "Cần đầu tư trước"
+// Standalone Sophos NDR Wheel selection: 0 .is-prereq, 0 .is-dimmed, omits "Cần có trước"
 var wheelPinnedNdr = makeEl('div');
 window.SP.Wheel.render(wheelPinnedNdr, {
   products: sortedProducts, coreLayers: layers, categories: cats, useCases: ucs,
@@ -1294,9 +1386,9 @@ assert(ndrRefs.nodes.filter(function (n) { return n.classList.contains('is-selec
        ndrRefs.nodes.filter(function (n) { return n.classList.contains('is-partner'); }).length === 0 &&
        ndrRefs.nodes.filter(function (n) { return n.classList.contains('is-dimmed'); }).length === 0,
   'Pinned standalone sophos-ndr must render 0 .is-prereq, 0 .is-partner, and 0 .is-dimmed');
-assert(ndrRefs.statusEl && ndrRefs.statusEl.innerHTML.indexOf('Cần đầu tư trước') === -1 &&
+assert(ndrRefs.statusEl && ndrRefs.statusEl.innerHTML.indexOf('Cần có trước') === -1 &&
        ndrRefs.statusEl.innerHTML.indexOf('Liên quan') === -1,
-  'Pinned standalone sophos-ndr wheel statusbar must omit Cần đầu tư trước and Liên quan');
+  'Pinned standalone sophos-ndr wheel statusbar must omit Cần có trước and Liên quan');
 
 // Pinned & Hovered Add-on (.is-prereq amber, 0 .is-partner on default seed) persistence test
 var wheelPinnedSiem = makeEl('div');
@@ -1314,9 +1406,9 @@ assert(JSON.stringify(siemPrereqIds) === JSON.stringify(['sophos-mdr', 'sophos-x
   'Pinned sophos-next-gen-siem .is-prereq mismatch: ' + JSON.stringify(siemPrereqIds));
 assert(siemPartnerIds.length === 0 && siemDimmedCount === 13,
   'Pinned sophos-next-gen-siem expected 0 .is-partner & 13 .is-dimmed on default seed, got partner=' + siemPartnerIds.length + ' dimmed=' + siemDimmedCount);
-assert(siemRefs.statusEl && siemRefs.statusEl.innerHTML.indexOf('Cần đầu tư trước') !== -1 &&
+assert(siemRefs.statusEl && siemRefs.statusEl.innerHTML.indexOf('Cần có trước') !== -1 &&
        siemRefs.statusEl.innerHTML.indexOf('Liên quan') === -1,
-  'Add-on wheel statusbar must show Cần đầu tư trước and omit Liên quan when synchronizedWith=[]');
+  'Add-on wheel statusbar must show Cần có trước and omit Liên quan when synchronizedWith=[]');
 var mrNode = siemRefs.nodes.filter(function (n) { return n.getAttribute('data-product-id') === 'sophos-managed-risk'; })[0];
 mrNode.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
 var mrPrereqIds = siemRefs.nodes.filter(function (n) { return n.classList.contains('is-prereq'); })
@@ -1428,7 +1520,7 @@ assert(drawerProdHtml.indexOf('<span class="sp-sec-index">01</span> Định vị
        drawerProdHtml.indexOf('sp-drawer-headline-box') !== -1 &&
        drawerProdHtml.indexOf('<span class="sp-sec-index">02</span> Điểm mạnh cốt lõi') !== -1 &&
        drawerProdHtml.indexOf('<span class="sp-sec-index">03</span> Synchronized Security™') !== -1 &&
-       drawerProdHtml.indexOf('<span class="sp-sec-index">04</span> Use Cases thực tế') !== -1,
+       drawerProdHtml.indexOf('<span class="sp-sec-index">04</span> Tình huống ứng dụng thực tế') !== -1,
   'Drawer product missing detailed Sections 01-04');
 assert(sec05Slice.indexOf('Cấp phép (Licensing)') !== -1 &&
        sec05Slice.indexOf('sp-lic-header-row') !== -1 &&
@@ -1486,7 +1578,7 @@ var siemProd = sortedProducts.filter(function (p) { return p.id === 'sophos-next
 var siemSecHtml = window.SP.Drawer.buildProductSectionsHtml(siemProd, {
   products: sortedProducts, coreLayers: layers, categories: cats, useCases: ucs
 });
-assert(siemSecHtml.indexOf('Cần đầu tư trước (Điều kiện triển khai Add-on):') !== -1 &&
+assert(siemSecHtml.indexOf('Cần có trước (điều kiện bắt buộc triển khai Add-on):') !== -1 &&
        (siemSecHtml.match(/class="sp-prereq-chip"/g) || []).length === 2,
   'Drawer Section 03 for sophos-next-gen-siem must render 2 .sp-prereq-chip buttons');
 
@@ -1514,7 +1606,7 @@ window.SP.Drawer.openCoreLayer(layers[2], {
 }, {});
 var drawerLayerHtml = __domById['sp-drawer-root'].innerHTML;
 assert(drawerLayerHtml.indexOf('625.000+') !== -1 && drawerLayerHtml.indexOf('89') !== -1, 'Drawer core layer #3 missing key metrics');
-assert(drawerLayerHtml.indexOf('Giá trị cho Khách hàng') !== -1 &&
+assert(drawerLayerHtml.indexOf('Giá trị cho khách hàng') !== -1 &&
        drawerLayerHtml.indexOf('<span class="sp-sec-index">04</span> Sản phẩm tiêu biểu trong lớp lõi') !== -1 &&
        drawerLayerHtml.indexOf('Lưu ý khi giới thiệu kiến trúc') === -1 &&
        drawerLayerHtml.indexOf('sp-partner-kit-card') === -1,
@@ -1580,26 +1672,42 @@ var headerHtml = (__domById['sp-header'] && __domById['sp-header'].innerHTML) ||
 assert(headerHtml.indexOf('viewBox="0 0 336 36"') !== -1, 'Header .sp-brand-logo must render updated Sophos 336x36 logo');
 assert(headerHtml.indexOf('sp-toggle-fullscreen-btn') !== -1 && headerHtml.indexOf('sp-btn-icon') !== -1,
   'Header fullscreen button missing sp-btn-icon for <=780px viewports');
-assert(headerHtml.indexOf('data-tab="network3d"') !== -1 &&
+assert(headerHtml.indexOf('data-tab="wheel"') !== -1 &&
+       headerHtml.indexOf('Sơ đồ Hệ sinh thái') !== -1 &&
+       headerHtml.indexOf('data-tab="fusion"') !== -1 &&
+       headerHtml.indexOf('Sophos Fusion') !== -1 &&
+       headerHtml.indexOf('data-tab="network3d"') !== -1 &&
        headerHtml.indexOf('Mô hình Triển khai') !== -1 &&
+       headerHtml.indexOf('sp-tab-kbd">1<') !== -1 &&
+       headerHtml.indexOf('sp-tab-kbd">2<') !== -1 &&
+       headerHtml.indexOf('sp-tab-kbd">3<') !== -1 &&
+       headerHtml.indexOf('sp-tab-kbd">4<') === -1 &&
+       headerHtml.indexOf('data-tab="catalog"') === -1 &&
+       headerHtml.indexOf('data-tab="comparisons"') === -1 &&
+       headerHtml.indexOf('Danh mục &amp; Tư vấn') === -1 &&
+       headerHtml.indexOf('So sánh Giải pháp') === -1 &&
        headerHtml.indexOf('Mô hình Triển khai 3D') === -1 &&
        headerHtml.indexOf('Mô hình 3D') === -1,
-  'Header must render "Mô hình Triển khai" tab (data-tab="network3d") without "3D"');
+  'Header must render exact 3 tabs (wheel=1, fusion=2, network3d=3) without catalog/comparisons or 3D');
 assertNoForbidden(headerHtml, 'Header');
 var presBarHtml = (__domById['sp-presentation-bar'] && __domById['sp-presentation-bar'].innerHTML) || '';
 assert(presBarHtml.indexOf('sp-pres-bar-inner') !== -1 &&
        presBarHtml.indexOf('sp-pres-peek-btn') !== -1 &&
        presBarHtml.indexOf('data-pres-tab="wheel"') !== -1 &&
-       presBarHtml.indexOf('data-pres-tab="catalog"') !== -1 &&
-       presBarHtml.indexOf('data-pres-tab="comparisons"') !== -1 &&
+       presBarHtml.indexOf('data-pres-tab="fusion"') !== -1 &&
        presBarHtml.indexOf('data-pres-tab="network3d"') !== -1 &&
+       presBarHtml.indexOf('Sophos Fusion') !== -1 &&
        presBarHtml.indexOf('Mô hình Triển khai') !== -1 &&
+       presBarHtml.indexOf('data-pres-tab="catalog"') === -1 &&
+       presBarHtml.indexOf('data-pres-tab="comparisons"') === -1 &&
+       presBarHtml.indexOf('Danh mục') === -1 &&
+       presBarHtml.indexOf('So sánh') === -1 &&
        presBarHtml.indexOf('Mô hình Triển khai 3D') === -1 &&
        presBarHtml.indexOf('Mô hình 3D') === -1,
-  'Presentation bar missing auto-reveal wrapper/peek button, compact view tabs, "Mô hình Triển khai", or contains "3D"');
+  'Presentation bar must render exact 3 tabs (wheel, fusion, network3d) without catalog/comparisons or 3D');
 assertNoForbidden(presBarHtml, 'Presentation bar');
 
-// Split-Screen Wiring: Default Detail view + Wheel opens inline Inspector (no Drawer); Catalog opens Drawer
+// Split-Screen Wiring: Default Detail view + Wheel opens inline Inspector (no Drawer); Retired tabs ignored; Tab 2 opens Drawer cleanly
 window.SP.App.setActiveTab('wheel');
 assert(window.SP.App.getState().wheelViewMode === 'detail' &&
        typeof window.SP.App.setWheelViewMode === 'function',
@@ -1620,9 +1728,20 @@ wheelViewHtml = (__domById['sp-view-container'] && __domById['sp-view-container'
 assert(wheelViewHtml.indexOf('KIẾN TRÚC SOPHOS FUSION') !== -1, 'App.clearSelection did not return Inspector to Overview');
 
 window.SP.App.setActiveTab('catalog');
+assert(window.SP.App.getState().activeTab === 'wheel', 'Retired tab catalog must be ignored by setActiveTab');
+window.SP.App.setActiveTab('comparisons');
+assert(window.SP.App.getState().activeTab === 'wheel', 'Retired tab comparisons must be ignored by setActiveTab');
+
+window.SP.App.setActiveTab('fusion');
+assert(window.SP.App.getState().activeTab === 'fusion' &&
+       __domById['sp-view-container'].className.indexOf('is-fusion-view') !== -1,
+  'App.setActiveTab(fusion) must activate Tab 2 and apply .is-fusion-view');
 window.SP.App.openProduct('sophos-endpoint');
-assert(window.SP.Drawer.isOpen(), 'App.openProduct on catalog tab must open Drawer');
+assert(window.SP.Drawer.isOpen() &&
+       window.SP.App.getState().selectedId === null,
+  'App.openProduct on fusion tab must open Drawer without mutating Tab 1 selectedId');
 window.SP.Drawer.close();
+assert(window.SP.App.getState().activeTab === 'fusion', 'Closing Drawer must preserve active fusion tab');
 
 // 3D Network Security topology & interactive view checks
 var net3d = window.SP.NETWORK_3D || {};
@@ -3328,6 +3447,10 @@ assert(uEngine.getActiveModelId() === 'secops-fusion' &&
 var parsedRoute = window.SP.App.parseLocationHash('#tab=network3d&model=secops-fusion&sim=red');
 assert(parsedRoute.tab === 'network3d' && parsedRoute.model === 'secops-fusion' && parsedRoute.sim === 'red',
   'App.parseLocationHash failed parsing #tab=network3d&model=secops-fusion&sim=red');
+assert(window.SP.App.parseLocationHash('#tab=fusion').tab === 'fusion' &&
+       window.SP.App.parseLocationHash('#tab=wheel').tab === 'wheel' &&
+       window.SP.App.parseLocationHash('#tab=catalog').tab === 'catalog',
+  'App.parseLocationHash failed parsing #tab=fusion / #tab=wheel / #tab=catalog');
 
 // ---------------------------------------------------------------------------
 // Grid + Auto-Fit Zone + Auto-Port Router Unit Tests (synthetic 'test-autolayout')
@@ -3689,7 +3812,7 @@ assert(!presPopover.classList.contains('is-visible'),
 var stageLayerBtns = presWs.querySelectorAll('[data-stage-layer]');
 var stageKpiBar = presWs.querySelector('.sp-stage-kpi-bar');
 assert(stageLayerBtns.length === 4 &&
-       stageKpiBar && stageKpiBar.innerHTML.indexOf('625K+') !== -1 && stageKpiBar.innerHTML.indexOf('500+') !== -1,
+       stageKpiBar && stageKpiBar.innerHTML.indexOf('625.000+') !== -1 && stageKpiBar.innerHTML.indexOf('500+') !== -1,
   'Presentation mode must render 4 [data-stage-layer] quick dock buttons and .sp-stage-kpi-bar');
 var stageLayer2Btn = stageLayerBtns.filter(function (b) { return b.getAttribute('data-stage-layer') === '2'; })[0];
 stageLayer2Btn.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
@@ -3794,6 +3917,520 @@ document.getElementById('sp-toggle-fullscreen-btn').dispatchEvent({ type: 'click
 assert(!document.body.classList.contains('sp-presentation-mode') &&
        window.SP.App.getState().wheelViewMode === 'detail',
   'Turning OFF Header Fullscreen must preserve wheelViewMode=detail');
+
+// =========================================================================
+// Tab (2): Sophos Fusion Data, Dual-Mode Interactive UI & Keyboard Shortcuts
+// =========================================================================
+var fusionData = window.SP.FUSION_DATA;
+assert(fusionData && fusionData.title === 'SOPHOS FUSION' &&
+       fusionData.subtitle === 'Managed by Customers | Managed by Partners | Managed by Sophos',
+  'SP.FUSION_DATA missing exact title or subtitle');
+assert(Array.isArray(fusionData.managementModels) && fusionData.managementModels.length === 3 &&
+       Array.isArray(fusionData.tiers) && fusionData.tiers.length === 4 &&
+       fusionData.foundation && fusionData.foundation.id === 'foundation-ai-native',
+  'SP.FUSION_DATA expected 3 managementModels, 4 tiers, and foundation-ai-native');
+var expectedModelNames = ['Managed by Customers', 'Managed by Partners', 'Managed by Sophos'];
+assert(JSON.stringify(fusionData.managementModels.map(function (m) { return m.enName; })) === JSON.stringify(expectedModelNames),
+  'SP.FUSION_DATA managementModels exact enName list mismatch');
+var expectedTierNames = ['SERVICES', 'THREAT PREVENTION AND CONTROLS', 'THREAT INTELLIGENCE', 'UNIFIED CONTEXT LAKE'];
+assert(JSON.stringify(fusionData.tiers.map(function (t) { return t.enName; })) === JSON.stringify(expectedTierNames),
+  'SP.FUSION_DATA tiers exact enName list mismatch');
+var actualGroupNames = [];
+var actualItemNames = [];
+fusionData.tiers.forEach(function (t) {
+  (t.groups || []).forEach(function (g) {
+    actualGroupNames.push(g.enName);
+    (g.items || []).forEach(function (it) {
+      actualItemNames.push(it.enName);
+    });
+  });
+});
+var expectedGroupNames = [
+  'MANAGED SERVICES', 'ADVISORY SERVICES',
+  'CONTROLS', 'INTEGRATIONS', 'SECURITY OPERATIONS',
+  'SOPHOS X-OPS', 'AI, AUTOMATION & ENGINEERING'
+];
+var expectedItemNames = [
+  'MDR', 'Incident Response', 'Vulnerability Management', 'Professional Services',
+  'Penetration Testing', 'Security Assessments', 'Red Team Exercises', 'Incident Readiness',
+  'Endpoint', 'Firewall', 'Identity', 'Email', 'Access', 'Cloud',
+  '500+ Third Party Integrations',
+  'EDR', 'XDR', 'SIEM', 'ITDR', 'NDR', 'SOAR',
+  'Adversary Tracking', 'Threat Research', 'Breach Forensics', 'Malware Analysis', 'Industry Collaboration',
+  'Adaptive Attack Protection', 'Critical Attack Warning', 'Security Analytics', 'Detection Logic', 'Threat Protection'
+];
+assert(JSON.stringify(actualGroupNames) === JSON.stringify(expectedGroupNames),
+  'SP.FUSION_DATA groups exact enName list mismatch');
+assert(JSON.stringify(actualItemNames) === JSON.stringify(expectedItemNames),
+  'SP.FUSION_DATA items exact enName list mismatch');
+assert(fusionData.foundation.enName === 'AI-NATIVE DEFENSE SYSTEM',
+  'SP.FUSION_DATA foundation exact enName mismatch');
+
+var totalFusionGroups = fusionData.tiers.reduce(function (acc, t) {
+  return acc + (Array.isArray(t.groups) ? t.groups.length : 0);
+}, 0);
+assert(totalFusionGroups === 7 &&
+       Array.isArray(fusionData.itemSlideIds) && fusionData.itemSlideIds.length === 31 &&
+       Array.isArray(fusionData.slideIds) && fusionData.slideIds.length === 46 &&
+       fusionData.nodesById && Object.keys(fusionData.nodesById).length === 46 &&
+       fusionData.nodeById === fusionData.nodesById,
+  'SP.FUSION_DATA expected 7 groups, 31 items, and 46 indexed nodes');
+
+var prodIdSet = {};
+sortedProducts.forEach(function (p) { prodIdSet[p.id] = true; });
+Object.keys(fusionData.nodesById).forEach(function (nid) {
+  var fn = fusionData.nodesById[nid];
+  assert(fn && fn.enName && fn.viTitle && fn.shortSummary && Array.isArray(fn.highlights) && fn.highlights.length >= 3,
+    'Fusion node ' + nid + ' missing required Vietnamese content fields');
+  assert(window.SP.ICONS[fn.iconKey], 'Fusion node ' + nid + ' references unknown iconKey: ' + fn.iconKey);
+  (fn.relatedProductIds || []).forEach(function (rpid) {
+    assert(!!prodIdSet[rpid], 'Fusion node ' + nid + ' references unknown productId: ' + rpid);
+  });
+  (fn.relatedFusionIds || []).forEach(function (rfid) {
+    assert(!!fusionData.nodesById[rfid] && rfid !== fn.id,
+      'Fusion node ' + nid + ' invalid relatedFusionId: ' + rfid);
+  });
+  (fn.childIds || []).forEach(function (cid) {
+    assert(!!fusionData.nodesById[cid] && cid !== fn.id,
+      'Fusion node ' + nid + ' invalid childId: ' + cid);
+  });
+});
+assertNoForbidden(JSON.stringify(fusionData), 'SP.FUSION_DATA');
+
+// Drawer.openFusionNode + buildFusionSectionsHtml + jump-fusion / jump-product transitions
+assert(typeof window.SP.Drawer.openFusionNode === 'function' &&
+       typeof window.SP.Drawer.buildFusionSectionsHtml === 'function',
+  'SP.Drawer must export openFusionNode and buildFusionSectionsHtml');
+window.SP.App.setActiveTab('fusion');
+window.SP.App.setFusionViewMode('presentation');
+window.SP.App.openFusionNode('secops-soar');
+// When openFusionNode is called via App in presentation mode it opens Spotlight; open full-detail Drawer via Spotlight button
+var soarSpotWs = __domById['sp-view-container'].querySelector('.sp-fusion-workspace');
+soarSpotWs.querySelector('[data-spotlight-action="full-detail"]').dispatchEvent({ type: 'click' });
+var fusionDrawerRoot = __domById['sp-drawer-root'];
+var fusionDrawerHtml = (fusionDrawerRoot && fusionDrawerRoot.innerHTML) || '';
+assert(window.SP.Drawer.isOpen() &&
+       fusionDrawerHtml.indexOf('SOAR') !== -1 &&
+       fusionDrawerHtml.indexOf('<span class="sp-sec-index">01</span>') !== -1 &&
+       fusionDrawerHtml.indexOf('<span class="sp-sec-index">04</span>') !== -1 &&
+       fusionDrawerHtml.indexOf('data-drawer-action="jump-product"') !== -1 &&
+       fusionDrawerHtml.indexOf('data-drawer-action="jump-fusion"') !== -1,
+  'Drawer openFusionNode(secops-soar) missing sections 01-04 or jump chips');
+assertNoForbidden(fusionDrawerHtml, 'Drawer Fusion secops-soar');
+
+var drawerBackdropEl = fusionDrawerRoot.querySelector('.sp-drawer-backdrop');
+var jumpFusionBtn = fusionDrawerRoot.querySelectorAll('[data-drawer-action="jump-fusion"]')[0];
+var jumpedFusionId = jumpFusionBtn && jumpFusionBtn.getAttribute('data-fusion-id');
+assert(!!drawerBackdropEl && !!jumpFusionBtn && !!jumpedFusionId, 'Missing Drawer jump-fusion chip');
+drawerBackdropEl.dispatchEvent({ type: 'click', target: jumpFusionBtn });
+var drawerPanelEl = fusionDrawerRoot.querySelector('.sp-drawer');
+var afterJumpFusionHtml = (drawerPanelEl && drawerPanelEl.innerHTML) || fusionDrawerRoot.innerHTML || '';
+var jumpedFusionNode = fusionData.nodesById[jumpedFusionId];
+assert(window.SP.Drawer.isOpen() && jumpedFusionNode &&
+       afterJumpFusionHtml.indexOf(jumpedFusionNode.enName.replace(/&/g, '&amp;')) !== -1,
+  'Clicking jump-fusion in Drawer must transition Drawer to ' + jumpedFusionId);
+
+var jumpProdBtn = (drawerPanelEl ? drawerPanelEl.querySelectorAll('[data-drawer-action="jump-product"]') : fusionDrawerRoot.querySelectorAll('[data-drawer-action="jump-product"]'))[0];
+var jumpedProdId = jumpProdBtn && jumpProdBtn.getAttribute('data-product-id');
+assert(!!jumpProdBtn && !!jumpedProdId, 'Missing Drawer jump-product chip');
+drawerBackdropEl.dispatchEvent({ type: 'click', target: jumpProdBtn });
+var afterJumpProdHtml = (drawerPanelEl && drawerPanelEl.innerHTML) || fusionDrawerRoot.innerHTML || '';
+var jumpedProdObj = sortedProducts.filter(function (p) { return p.id === jumpedProdId; })[0];
+assert(window.SP.Drawer.isOpen() && jumpedProdObj &&
+       afterJumpProdHtml.indexOf(jumpedProdObj.name) !== -1,
+  'Clicking jump-product in Drawer must transition Drawer to ' + jumpedProdId);
+window.SP.Drawer.close();
+
+// Tab (2) Chi tiết Mode: Render, Statusbar Parity, All 46 Targets, Scrolled Popover, Filter
+window.SP.App.setActiveTab('fusion');
+window.SP.App.setFusionViewMode('detail');
+var fusionContainer = __domById['sp-view-container'];
+var fusionWs = fusionContainer.querySelector('.sp-fusion-workspace');
+assert(!!fusionWs && fusionContainer.className.indexOf('is-fusion-view') !== -1,
+  'Tab 2 Fusion workspace missing .is-fusion-view');
+assert(fusionWs.querySelectorAll('[data-fusion-id]').length === 46 &&
+       fusionWs.querySelectorAll('.sp-fusion-card').length === 31 &&
+       fusionWs.querySelectorAll('.sp-fusion-card--tall').length === 1,
+  'Tab 2 Fusion must render 46 interactive nodes, 31 cards, and 1 double-height integration card');
+var fusionDetailHtml = fusionContainer.innerHTML || '';
+assert(fusionDetailHtml.indexOf('4 tầng · 31 thành phần') !== -1,
+  'Tab 2 statusbar & Inspector overview must consistently display "4 tầng · 31 thành phần"');
+['SOPHOS FUSION', 'Managed by Customers', 'Managed by Partners', 'Managed by Sophos',
+ 'SERVICES', 'MANAGED SERVICES', 'ADVISORY SERVICES', 'THREAT PREVENTION AND CONTROLS',
+ 'CONTROLS', 'INTEGRATIONS', '500+ Third Party Integrations', 'SECURITY OPERATIONS',
+ 'THREAT INTELLIGENCE', 'SOPHOS X-OPS', 'AI, AUTOMATION &amp; ENGINEERING',
+ 'UNIFIED CONTEXT LAKE', 'AI-NATIVE DEFENSE SYSTEM'].forEach(function (tok) {
+  assert(fusionDetailHtml.indexOf(tok) !== -1, 'Tab 2 Fusion diagram missing label: ' + tok);
+});
+assertNoForbidden(fusionDetailHtml, 'Tab 2 Fusion detail');
+
+var fusionInspector = fusionWs.querySelector('.sp-inspector-pane');
+assert(!!fusionInspector && fusionInspector.innerHTML.indexOf('KIẾN TRÚC SOPHOS FUSION') !== -1,
+  'Tab 2 Fusion detail idle Inspector must show KIẾN TRÚC SOPHOS FUSION overview');
+
+// Verify Overview quick-jump buttons [data-overview-fusion]
+var overviewModelBtn = fusionInspector.querySelectorAll('[data-overview-fusion]').filter(function (b) {
+  return b.getAttribute('data-overview-fusion') === 'model-customers';
+})[0];
+assert(!!overviewModelBtn, 'Missing [data-overview-fusion="model-customers"] button in Overview Inspector');
+overviewModelBtn.dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().fusionSelectedId === 'model-customers',
+  'Clicking [data-overview-fusion="model-customers"] must select model-customers');
+window.SP.App.clearFusionSelection();
+
+// Exhaustive Chi tiết Mode check across ALL 46 [data-fusion-id] targets (hover preview + pin)
+fusionData.slideIds.forEach(function (fid) {
+  window.SP.App.clearFusionSelection();
+  var fn = fusionData.nodesById[fid];
+  var expectedHtmlName = fn.enName.replace(/&/g, '&amp;');
+  var wsNow = fusionContainer.querySelector('.sp-fusion-workspace');
+  var inspNow = wsNow.querySelector('.sp-inspector-pane');
+  var btnNow = wsNow.querySelectorAll('[data-fusion-id]').filter(function (b) {
+    return b.getAttribute('data-fusion-id') === fid;
+  })[0];
+  assert(!!btnNow, 'Missing [data-fusion-id="' + fid + '"] button in Chi tiết mode');
+  btnNow.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
+  assert(btnNow.classList.contains('is-hovered') &&
+         inspNow.innerHTML.indexOf('Xem trước khi rê chuột') !== -1 &&
+         inspNow.innerHTML.indexOf(expectedHtmlName) !== -1,
+    'Chi tiết hover preview failed for ' + fid);
+  btnNow.dispatchEvent({ type: 'pointerleave', pointerType: 'mouse' });
+  assert(!btnNow.classList.contains('is-hovered'),
+    'Chi tiết pointerleave failed to clear .is-hovered for ' + fid);
+  btnNow.dispatchEvent({ type: 'click' });
+  assert(window.SP.App.getState().fusionSelectedId === fid,
+    'Chi tiết click failed to select ' + fid);
+  var wsPinned = fusionContainer.querySelector('.sp-fusion-workspace');
+  var inspPinned = wsPinned.querySelector('.sp-inspector-pane');
+  var selBtn = wsPinned.querySelectorAll('[data-fusion-id]').filter(function (b) {
+    return b.getAttribute('data-fusion-id') === fid;
+  })[0];
+  assert(selBtn && selBtn.classList.contains('is-selected') &&
+         inspPinned.innerHTML.indexOf('Đã ghim') !== -1 &&
+         inspPinned.innerHTML.indexOf(expectedHtmlName) !== -1,
+    'Chi tiết pinned Inspector/button state failed for ' + fid);
+});
+window.SP.App.clearFusionSelection();
+
+// Back-overview button test after hover preview
+fusionWs = fusionContainer.querySelector('.sp-fusion-workspace');
+fusionInspector = fusionWs.querySelector('.sp-inspector-pane');
+var mdrFusionBtn = fusionWs.querySelectorAll('[data-fusion-id]').filter(function (b) {
+  return b.getAttribute('data-fusion-id') === 'srv-mdr';
+})[0];
+assert(!!mdrFusionBtn, 'Missing srv-mdr button in Tab 2 Fusion diagram');
+mdrFusionBtn.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
+var backOverviewBtn = fusionInspector.querySelector('[data-inspector-action="back-overview"]');
+assert(!!backOverviewBtn, 'Missing back-overview button in Fusion Inspector preview');
+backOverviewBtn.dispatchEvent({ type: 'click' });
+assert(fusionInspector.innerHTML.indexOf('KIẾN TRÚC SOPHOS FUSION') !== -1,
+  'Clicking back-overview in Fusion Inspector must restore Overview');
+
+mdrFusionBtn.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
+var pinPrevFusionBtn = fusionInspector.querySelector('[data-inspector-action="pin-preview"]');
+assert(!!pinPrevFusionBtn, 'Missing pin-preview button in Fusion Inspector preview');
+pinPrevFusionBtn.dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().fusionSelectedId === 'srv-mdr',
+  'Clicking pin-preview in Fusion Inspector must pin srv-mdr');
+
+fusionWs = fusionContainer.querySelector('.sp-fusion-workspace');
+fusionInspector = fusionWs.querySelector('.sp-inspector-pane');
+var fusionPopover = fusionWs.querySelector('.sp-hover-popover');
+assert(fusionInspector.innerHTML.indexOf('Đã ghim') !== -1 && fusionInspector.innerHTML.indexOf('Sophos MDR') !== -1,
+  'Pinned Fusion Inspector must show Đã ghim for srv-mdr');
+
+var fwFusionBtn = fusionWs.querySelectorAll('[data-fusion-id]').filter(function (b) {
+  return b.getAttribute('data-fusion-id') === 'ctrl-firewall';
+})[0];
+fwFusionBtn.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
+assert(fusionPopover && fusionPopover.classList.contains('is-visible') &&
+       fusionPopover.innerHTML.indexOf('Firewall') !== -1 &&
+       fusionInspector.innerHTML.indexOf('Sophos MDR') !== -1,
+  'Cross-hovering ctrl-firewall while srv-mdr is pinned must show .sp-hover-popover without overwriting Inspector');
+fwFusionBtn.dispatchEvent({ type: 'pointerleave', pointerType: 'mouse' });
+assert(!fusionPopover.classList.contains('is-visible'),
+  'Pointerleave must hide cross-hover .sp-hover-popover on Tab 2');
+
+// Scrolled positionHoverPopover check (stageEl.scrollTop = 200)
+var fusionStageCached = fusionWs.querySelector('.sp-fusion-stage');
+assert(!!fusionStageCached, 'Missing .sp-fusion-stage for scrolled popover test');
+fusionStageCached.scrollTop = 200;
+fusionStageCached.scrollLeft = 0;
+fusionStageCached.getBoundingClientRect = function () {
+  return { left: 0, top: 0, width: 1120, height: 640, right: 1120, bottom: 640 };
+};
+fwFusionBtn.getBoundingClientRect = function () {
+  return { left: 100, top: 80, width: 140, height: 48, right: 240, bottom: 128 };
+};
+fwFusionBtn.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
+assert(fusionPopover.classList.contains('is-visible') &&
+       parseInt(fusionPopover.style.top, 10) >= 216,
+  'Scrolled stageEl (scrollTop=200) must offset .sp-hover-popover top >= 216px, got ' + fusionPopover.style.top);
+fwFusionBtn.dispatchEvent({ type: 'pointerleave', pointerType: 'mouse' });
+
+fusionInspector.querySelector('[data-inspector-action="unpin"]').dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().fusionSelectedId === null &&
+       fusionContainer.querySelector('.sp-inspector-pane').innerHTML.indexOf('KIẾN TRÚC SOPHOS FUSION') !== -1,
+  'Unpinning Tab 2 Fusion must restore Overview');
+
+// Management model filter pill test
+var filterCustBtn = fusionContainer.querySelector('.sp-fusion-workspace').querySelectorAll('[data-fusion-filter]').filter(function (b) {
+  return b.getAttribute('data-fusion-filter') === 'model-customers';
+})[0];
+filterCustBtn.dispatchEvent({ type: 'click' });
+var filteredCards = fusionContainer.querySelector('.sp-fusion-workspace').querySelectorAll('.sp-fusion-card');
+var mdrFilteredCard = filteredCards.filter(function (c) { return c.getAttribute('data-fusion-id') === 'srv-mdr'; })[0];
+var epFilteredCard = filteredCards.filter(function (c) { return c.getAttribute('data-fusion-id') === 'ctrl-endpoint'; })[0];
+assert(window.SP.App.getState().fusionFilterModel === 'model-customers' &&
+       mdrFilteredCard && mdrFilteredCard.classList.contains('is-dimmed') &&
+       epFilteredCard && !epFilteredCard.classList.contains('is-dimmed'),
+  'Filtering by model-customers must dim Managed/Advisory service cards while keeping Controls undimmed');
+fusionContainer.querySelector('.sp-fusion-workspace').querySelectorAll('[data-fusion-filter]').filter(function (b) {
+  return b.getAttribute('data-fusion-filter') === '';
+})[0].dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().fusionFilterModel === null, 'Clicking Tất cả filter must clear fusionFilterModel');
+
+// Tab (2) Thuyết trình Mode: Statusbar, All 46 Targets, Spotlight Prev/Next per Kind, Product Chip & Drawer Handoff
+window.SP.App.setFusionViewMode('presentation');
+var fusionPresWs = fusionContainer.querySelector('.sp-fusion-workspace');
+var fusionPresWsEl = fusionContainer.querySelectorAll('.sp-fusion-workspace')[0];
+var fusionPresHtml = fusionContainer.innerHTML || '';
+assert(window.SP.App.getState().fusionViewMode === 'presentation' &&
+       fusionPresHtml.indexOf('sp-fusion-workspace is-presentation-view') !== -1 &&
+       fusionPresHtml.indexOf('4 tầng · 31 thành phần') !== -1 &&
+       fusionPresWsEl && fusionPresWsEl.classList.contains('is-presentation-view') &&
+       fusionPresHtml.indexOf('sp-inspector-pane') === -1 &&
+       fusionPresHtml.indexOf('sp-spotlight-modal') === -1,
+  'Tab 2 presentation idle must omit .sp-inspector-pane/.sp-spotlight-modal and keep unified statusbar');
+
+// Exhaustive Thuyết trình Mode check across ALL 46 [data-fusion-id] targets (popover + Spotlight)
+fusionData.slideIds.forEach(function (fid) {
+  window.SP.App.clearFusionSelection();
+  var fn = fusionData.nodesById[fid];
+  var expectedHtmlName = fn.enName.replace(/&/g, '&amp;');
+  var presWsNow = fusionContainer.querySelector('.sp-fusion-workspace');
+  var presPopNow = presWsNow.querySelector('.sp-hover-popover');
+  var presBtnNow = presWsNow.querySelectorAll('[data-fusion-id]').filter(function (b) {
+    return b.getAttribute('data-fusion-id') === fid;
+  })[0];
+  assert(!!presBtnNow, 'Missing [data-fusion-id="' + fid + '"] button in Thuyết trình mode');
+  presBtnNow.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
+  assert(presPopNow && presPopNow.classList.contains('is-visible') &&
+         presPopNow.innerHTML.indexOf(expectedHtmlName) !== -1,
+    'Thuyết trình hover popover failed for ' + fid);
+  presBtnNow.dispatchEvent({ type: 'pointerleave', pointerType: 'mouse' });
+  assert(!presPopNow.classList.contains('is-visible'),
+    'Thuyết trình pointerleave failed to hide popover for ' + fid);
+  presBtnNow.dispatchEvent({ type: 'click' });
+  var afterSpotHtml = fusionContainer.innerHTML || '';
+  assert(window.SP.App.getState().fusionSelectedId === fid &&
+         afterSpotHtml.indexOf('sp-spotlight-modal') !== -1 &&
+         afterSpotHtml.indexOf(expectedHtmlName) !== -1,
+    'Thuyết trình click failed to open Spotlight modal for ' + fid);
+});
+window.SP.App.clearFusionSelection();
+
+var xdrPresBtn = fusionContainer.querySelector('.sp-fusion-workspace').querySelectorAll('[data-fusion-id]').filter(function (b) {
+  return b.getAttribute('data-fusion-id') === 'secops-xdr';
+})[0];
+xdrPresBtn.dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().fusionSelectedId === 'secops-xdr' &&
+       (fusionContainer.innerHTML || '').indexOf('sp-spotlight-modal') !== -1 &&
+       (fusionContainer.innerHTML || '').indexOf('17 / 31') !== -1,
+  'Clicking secops-xdr in Tab 2 presentation mode must open Spotlight modal at 17 / 31');
+assertNoForbidden(fusionContainer.innerHTML || '', 'Tab 2 Spotlight secops-xdr');
+
+// Spotlight [data-spotlight-product] chip handoff on secops-xdr
+var spotProdChip = fusionContainer.querySelector('.sp-fusion-workspace').querySelectorAll('[data-spotlight-product]').filter(function (b) {
+  return b.getAttribute('data-spotlight-product') === 'sophos-xdr';
+})[0];
+assert(!!spotProdChip, 'Missing [data-spotlight-product="sophos-xdr"] chip in secops-xdr Spotlight');
+spotProdChip.dispatchEvent({ type: 'click' });
+assert(window.SP.Drawer.isOpen() &&
+       ((__domById['sp-drawer-root'] && __domById['sp-drawer-root'].innerHTML) || '').indexOf('Sophos XDR') !== -1,
+  'Clicking [data-spotlight-product="sophos-xdr"] must open Sophos XDR Drawer');
+window.SP.Drawer.close();
+
+fusionContainer.querySelector('.sp-fusion-workspace').querySelector('[data-spotlight-action="prev"]').dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().fusionSelectedId === 'secops-edr',
+  'Spotlight Prev from secops-xdr did not cycle to secops-edr');
+fusionContainer.querySelector('.sp-fusion-workspace').querySelector('[data-spotlight-action="next"]').dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().fusionSelectedId === 'secops-xdr',
+  'Spotlight Next from secops-edr did not cycle back to secops-xdr');
+
+fusionContainer.querySelector('.sp-fusion-workspace').querySelector('[data-spotlight-action="full-detail"]').dispatchEvent({ type: 'click' });
+assert((fusionContainer.innerHTML || '').indexOf('sp-spotlight-modal') === -1 &&
+       window.SP.Drawer.isOpen() &&
+       ((__domById['sp-drawer-root'] && __domById['sp-drawer-root'].innerHTML) || '').indexOf('XDR') !== -1,
+  'Tab 2 Spotlight full-detail must close Spotlight and open Drawer for secops-xdr');
+window.SP.Drawer.close();
+assert(!window.SP.Drawer.isOpen() && (fusionContainer.innerHTML || '').indexOf('sp-spotlight-modal') === -1,
+  'Closing Drawer after Tab 2 Spotlight handoff must NOT reopen Spotlight modal');
+
+// Keyboard Shortcuts Verification (1 / 2 / 3 / M / ArrowRight / ArrowLeft / Escape + Guards + Presentation Bar)
+function dispatchKey(key, extra) {
+  var list = (__listeners['keydown'] || []).slice();
+  extra = extra || {};
+  var ev = {
+    key: key,
+    metaKey: !!extra.metaKey,
+    ctrlKey: !!extra.ctrlKey,
+    altKey: !!extra.altKey,
+    target: extra.target || document.body,
+    preventDefault: function () {},
+    stopImmediatePropagation: function () {}
+  };
+  for (var li = 0; li < list.length; li++) {
+    list[li](ev);
+  }
+}
+
+dispatchKey('1');
+assert(window.SP.App.getState().activeTab === 'wheel', 'Shortcut 1 must switch to wheel');
+dispatchKey('2');
+assert(window.SP.App.getState().activeTab === 'fusion', 'Shortcut 2 must switch to fusion');
+dispatchKey('3');
+assert(window.SP.App.getState().activeTab === 'network3d', 'Shortcut 3 must switch to network3d');
+dispatchKey('4');
+assert(window.SP.App.getState().activeTab === 'network3d', 'Shortcut 4 must be ignored in 3-tab layout');
+
+// Editable target and modifier keys must be ignored by global shortcuts
+dispatchKey('2');
+assert(window.SP.App.getState().activeTab === 'fusion', 'Expected fusion tab before modifier guard check');
+dispatchKey('1', { target: { tagName: 'INPUT' } });
+assert(window.SP.App.getState().activeTab === 'fusion', 'Shortcuts must be ignored on INPUT targets');
+dispatchKey('1', { metaKey: true });
+dispatchKey('1', { ctrlKey: true });
+dispatchKey('1', { altKey: true });
+assert(window.SP.App.getState().activeTab === 'fusion', 'Shortcuts must be ignored with meta/ctrl/alt modifiers');
+
+// Tab 1 (wheel) shortcuts: M, ArrowRight/ArrowLeft, and 4-level Escape chain
+dispatchKey('1');
+window.SP.App.setWheelViewMode('detail');
+dispatchKey('m');
+assert(window.SP.App.getState().wheelViewMode === 'presentation', 'Shortcut m on Tab 1 must toggle detail -> presentation');
+window.SP.App.openProduct('sophos-endpoint');
+dispatchKey('ArrowRight');
+assert(window.SP.App.getState().selectedId === 'sophos-firewall',
+  'ArrowRight in Tab 1 presentation must advance sophos-endpoint -> sophos-firewall');
+dispatchKey('ArrowLeft');
+assert(window.SP.App.getState().selectedId === 'sophos-endpoint',
+  'ArrowLeft in Tab 1 presentation must step back sophos-firewall -> sophos-endpoint');
+// Level 1 Escape: close Drawer if open
+__domById['sp-view-container'].querySelector('.sp-wheel-workspace')
+  .querySelector('[data-spotlight-action="full-detail"]').dispatchEvent({ type: 'click' });
+assert(window.SP.Drawer.isOpen(), 'Expected Drawer open before Escape Level 1 check');
+dispatchKey('Escape');
+assert(!window.SP.Drawer.isOpen(), 'Escape Level 1 must close open Drawer');
+// Level 2 Escape: close Spotlight modal
+window.SP.App.openProduct('sophos-endpoint');
+assert(window.SP.App.getState().selectedId === 'sophos-endpoint', 'Expected Spotlight open before Escape Level 2 check');
+dispatchKey('Escape');
+assert(window.SP.App.getState().selectedId === null, 'Escape Level 2 must close Tab 1 Spotlight modal');
+// Level 3 Escape: exit Fullscreen (#sp-presentation-bar)
+document.getElementById('sp-toggle-fullscreen-btn').dispatchEvent({ type: 'click' });
+assert(document.body.classList.contains('sp-presentation-mode'), 'Expected Fullscreen active before Escape Level 3 check');
+dispatchKey('Escape');
+assert(!document.body.classList.contains('sp-presentation-mode'), 'Escape Level 3 must exit Fullscreen mode');
+// Level 4 Escape: clear pinned selection in Chi tiết mode
+dispatchKey('M');
+assert(window.SP.App.getState().wheelViewMode === 'detail', 'Shortcut M on Tab 1 must toggle presentation -> detail');
+window.SP.App.openProduct('sophos-endpoint');
+assert(window.SP.App.getState().selectedId === 'sophos-endpoint', 'Expected pinned selection in Tab 1 detail mode');
+dispatchKey('Escape');
+assert(window.SP.App.getState().selectedId === null, 'Escape Level 4 must clear pinned Tab 1 selection in Chi tiết mode');
+
+// Tab 2 (fusion) shortcuts: M, ArrowRight/ArrowLeft across all node kinds (model, tier/foundation, group, item), Escape
+dispatchKey('2');
+dispatchKey('m');
+assert(window.SP.App.getState().fusionViewMode === 'detail', 'Shortcut M must toggle Fusion presentation -> detail');
+dispatchKey('M');
+assert(window.SP.App.getState().fusionViewMode === 'presentation', 'Shortcut M must toggle Fusion detail -> presentation');
+
+window.SP.App.openFusionNode('model-customers');
+dispatchKey('ArrowRight');
+assert(window.SP.App.getState().fusionSelectedId === 'model-partners',
+  'ArrowRight on model must advance model-customers -> model-partners');
+dispatchKey('ArrowLeft');
+assert(window.SP.App.getState().fusionSelectedId === 'model-customers',
+  'ArrowLeft on model must return model-partners -> model-customers');
+
+window.SP.App.openFusionNode('tier-services');
+dispatchKey('ArrowRight');
+assert(window.SP.App.getState().fusionSelectedId === 'tier-threat-prevention',
+  'ArrowRight on tier must advance tier-services -> tier-threat-prevention');
+dispatchKey('ArrowLeft');
+assert(window.SP.App.getState().fusionSelectedId === 'tier-services',
+  'ArrowLeft on tier must return tier-threat-prevention -> tier-services');
+window.SP.App.openFusionNode('foundation-ai-native');
+dispatchKey('ArrowRight');
+assert(window.SP.App.getState().fusionSelectedId === 'tier-services',
+  'ArrowRight on foundation-ai-native must wrap to tier-services');
+
+window.SP.App.openFusionNode('group-controls');
+dispatchKey('ArrowRight');
+assert(window.SP.App.getState().fusionSelectedId === 'group-integrations',
+  'ArrowRight on group must advance group-controls -> group-integrations');
+dispatchKey('ArrowLeft');
+assert(window.SP.App.getState().fusionSelectedId === 'group-controls',
+  'ArrowLeft on group must return group-integrations -> group-controls');
+
+window.SP.App.openFusionNode('srv-mdr');
+dispatchKey('ArrowRight');
+assert(window.SP.App.getState().fusionSelectedId === 'srv-incident-response',
+  'ArrowRight in Fusion presentation must advance srv-mdr -> srv-incident-response');
+dispatchKey('ArrowLeft');
+assert(window.SP.App.getState().fusionSelectedId === 'srv-mdr',
+  'ArrowLeft in Fusion presentation must step back srv-incident-response -> srv-mdr');
+dispatchKey('Escape');
+assert(window.SP.App.getState().fusionSelectedId === null,
+  'Escape in Fusion presentation must close Spotlight modal');
+
+// Drawer-on-tab-switch: opening Drawer on Tab 2 and switching to Tab 3 (network3d) must close Drawer
+window.SP.App.openProduct('sophos-endpoint');
+assert(window.SP.Drawer.isOpen(), 'Expected Drawer open on fusion tab');
+dispatchKey('3');
+assert(window.SP.App.getState().activeTab === 'network3d' && !window.SP.Drawer.isOpen(),
+  'Switching to network3d must unconditionally close open SP.Drawer');
+
+// Header .sp-tab-btn click switching
+var headerTabBtns = __domById['sp-header'].querySelectorAll('.sp-tab-btn');
+assert(headerTabBtns.length === 3, 'Expected 3 .sp-tab-btn buttons in header');
+headerTabBtns[1].dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().activeTab === 'fusion', 'Clicking Header Tab 2 must switch to fusion');
+headerTabBtns[0].dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().activeTab === 'wheel', 'Clicking Header Tab 1 must switch to wheel');
+
+// #sp-presentation-bar Fullscreen Auto-Reveal interactive flow
+document.getElementById('sp-toggle-fullscreen-btn').dispatchEvent({ type: 'click' });
+var presBarEl = __domById['sp-presentation-bar'];
+assert(document.body.classList.contains('sp-presentation-mode') &&
+       presBarEl && presBarEl.classList.contains('is-revealed'),
+  'Entering Fullscreen must add sp-presentation-mode and reveal #sp-presentation-bar');
+var presTabButtons = presBarEl.querySelectorAll('[data-pres-tab]');
+assert(presTabButtons.length === 3, 'Expected 3 [data-pres-tab] buttons in #sp-presentation-bar');
+presTabButtons.filter(function (b) { return b.getAttribute('data-pres-tab') === 'fusion'; })[0].dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().activeTab === 'fusion', '#sp-presentation-bar fusion tab click failed');
+presBarEl = __domById['sp-presentation-bar'];
+presBarEl.querySelectorAll('[data-pres-tab]').filter(function (b) { return b.getAttribute('data-pres-tab') === 'network3d'; })[0].dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().activeTab === 'network3d', '#sp-presentation-bar network3d tab click failed');
+presBarEl.classList.remove('is-revealed');
+var peekBtnEl = document.getElementById('sp-pres-peek-btn');
+assert(!!peekBtnEl, 'Missing #sp-pres-peek-btn via document.getElementById');
+peekBtnEl.dispatchEvent({ type: 'click' });
+assert(presBarEl.classList.contains('is-revealed'), 'Clicking #sp-pres-peek-btn must reveal #sp-presentation-bar');
+presBarEl.classList.remove('is-revealed');
+(__listeners['mousemove'] || []).forEach(function (fn) { fn({ clientY: 10 }); });
+assert(presBarEl.classList.contains('is-revealed'), 'mousemove clientY<=18 must reveal #sp-presentation-bar');
+var exitPresBtnEl = document.getElementById('sp-exit-pres-btn');
+assert(!!exitPresBtnEl, 'Missing #sp-exit-pres-btn via document.getElementById');
+exitPresBtnEl.dispatchEvent({ type: 'click' });
+assert(!document.body.classList.contains('sp-presentation-mode'),
+  'Clicking #sp-exit-pres-btn must exit sp-presentation-mode');
+
+window.SP.App.setFusionViewMode('detail');
+dispatchKey('1');
+assert(window.SP.App.getState().activeTab === 'wheel', 'Failed restoring wheel tab after keyboard shortcut tests');
 
 // Version tag pill & build metadata verification (Header pill + Online/Offline/Local resolution)
 assert(typeof window.SP.App.getBuildInfo === 'function', 'window.SP.App.getBuildInfo must be a function');

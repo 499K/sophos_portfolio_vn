@@ -14,12 +14,20 @@ window.SP = window.SP || {};
 
   var _rootEl = null;
   var _isOpen = false;
-  var _mode = null; // 'product' | 'layer'
+  var _mode = null; // 'product' | 'layer' | 'fusion'
   var _currentItem = null;
   var _state = {};
   var _callbacks = {};
   var _renderEpoch = 0;
   var _escBound = false;
+  var _closeTimer = null;
+
+  function cancelPendingClose() {
+    if (_closeTimer !== null && typeof window !== 'undefined' && typeof window.clearTimeout === 'function') {
+      window.clearTimeout(_closeTimer);
+      _closeTimer = null;
+    }
+  }
 
   function esc(val) {
     return String(val == null ? '' : val)
@@ -64,6 +72,38 @@ window.SP = window.SP || {};
       (Array.isArray(SP.CORE_LAYERS) && SP.CORE_LAYERS) || [];
   }
 
+  function getFusionData(state) {
+    return (state && state.fusionData) || SP.FUSION_DATA || null;
+  }
+
+  function findFusionNodeById(fusionData, id) {
+    if (!fusionData || !id) return null;
+    if (fusionData.nodesById && fusionData.nodesById[id]) return fusionData.nodesById[id];
+    if (fusionData.nodeById && fusionData.nodeById[id]) return fusionData.nodeById[id];
+    if (fusionData.foundation && fusionData.foundation.id === id) return fusionData.foundation;
+    var mgmt = Array.isArray(fusionData.managementModels) ? fusionData.managementModels : [];
+    for (var m = 0; m < mgmt.length; m++) {
+      if (mgmt[m] && mgmt[m].id === id) return mgmt[m];
+    }
+    var tiers = Array.isArray(fusionData.tiers) ? fusionData.tiers : [];
+    for (var t = 0; t < tiers.length; t++) {
+      var tier = tiers[t];
+      if (!tier) continue;
+      if (tier.id === id) return tier;
+      var groups = Array.isArray(tier.groups) ? tier.groups : [];
+      for (var g = 0; g < groups.length; g++) {
+        var grp = groups[g];
+        if (!grp) continue;
+        if (grp.id === id) return grp;
+        var items = Array.isArray(grp.items) ? grp.items : [];
+        for (var k = 0; k < items.length; k++) {
+          if (items[k] && items[k].id === id) return items[k];
+        }
+      }
+    }
+    return null;
+  }
+
   function getCategoryLightColor(catOrId) {
     var id = typeof catOrId === 'string' ? catOrId : (catOrId && catOrId.id);
     if (id && LIGHT_CAT_COLORS[id]) return LIGHT_CAT_COLORS[id];
@@ -78,11 +118,12 @@ window.SP = window.SP || {};
     }
     if (
       (lower.indexOf('add-on') !== -1 || lower.indexOf('bổ sung') !== -1 || lower.indexOf('bắt buộc') !== -1) &&
-      lower.indexOf('độc lập') !== 0
+      lower.indexOf('độc lập') !== 0 &&
+      lower.indexOf('standalone') !== 0
     ) {
       return { cls: 'is-addon', shortLabel: 'Add-on', fullLabel: model };
     }
-    if (lower.indexOf('độc lập') === 0 && (lower.indexOf('bổ sung') !== -1 || lower.indexOf('add-on') !== -1)) {
+    if ((lower.indexOf('độc lập') === 0 || lower.indexOf('standalone') === 0) && (lower.indexOf('bổ sung') !== -1 || lower.indexOf('add-on') !== -1)) {
       return { cls: 'is-standalone', shortLabel: 'Độc lập / Add-on', fullLabel: model };
     }
     return { cls: 'is-standalone', shortLabel: 'Độc lập', fullLabel: model || 'Độc lập (Standalone)' };
@@ -126,7 +167,7 @@ window.SP = window.SP || {};
       var catColor = getCategoryLightColor(cat || target.category);
       html += (
         '<button type="button" class="' + (isPrereq ? 'sp-prereq-chip' : 'sp-sync-chip') + '" data-drawer-action="jump-product" data-product-id="' + esc(target.id) + '" style="--chip-accent:' + esc(catColor) + '">' +
-          (isPrereq ? '<span class="sp-prereq-tag">Bắt buộc trước</span>' : '') +
+          (isPrereq ? '<span class="sp-prereq-tag">Cần có trước</span>' : '') +
           '<span class="sp-sync-chip-icon">' + renderIconSafe(target.iconKey, 16) + '</span>' +
           '<span class="sp-sync-chip-name">' + esc(target.fullName || target.name) + '</span>' +
           '<span class="sp-sync-chip-arrow" aria-hidden="true">→</span>' +
@@ -216,7 +257,7 @@ window.SP = window.SP || {};
 
     var sec3Html =
       '<section class="sp-drawer-section">' +
-        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">03</span> Synchronized Security™ (Phối hợp Hệ sinh thái)</h3>' +
+        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">03</span> Synchronized Security™ (phối hợp hệ sinh thái)</h3>' +
         (product.syncStory
           ? '<div class="sp-sync-story-box">' +
               '<div class="sp-sync-story-label">Cơ chế phối hợp đa lớp</div>' +
@@ -225,7 +266,7 @@ window.SP = window.SP || {};
           : '') +
         (prereqIds.length > 0
           ? '<div class="sp-prereq-links-wrap">' +
-              '<div class="sp-meta-label sp-prereq-label">Cần đầu tư trước (Điều kiện triển khai Add-on):</div>' +
+              '<div class="sp-meta-label sp-prereq-label">Cần có trước (điều kiện bắt buộc triển khai Add-on):</div>' +
               renderProductChips(prereqIds, products, categories, 'prereq') +
             '</div>'
           : '') +
@@ -264,12 +305,12 @@ window.SP = window.SP || {};
           }).join('') +
         '</div>';
     } else {
-      ucCardsHtml = '<p class="sp-drawer-muted">Chưa gắn Use Case.</p>';
+      ucCardsHtml = '<p class="sp-drawer-muted">Chưa có tình huống ứng dụng.</p>';
     }
 
     var sec4Html =
       '<section class="sp-drawer-section">' +
-        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">04</span> Use Cases thực tế</h3>' +
+        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">04</span> Tình huống ứng dụng thực tế</h3>' +
         ucCardsHtml +
       '</section>';
 
@@ -280,8 +321,8 @@ window.SP = window.SP || {};
       var licMeta = classifyLicensingModel(lic);
       var packages = Array.isArray(lic.packages) ? lic.packages : [];
       var prereqText = lic.prerequisites || 'Không yêu cầu gói Sophos khác.';
-      var isStrictPrereq = prereqIds.length > 0 || licMeta.cls === 'is-addon' || (/bắt buộc/i.test(prereqText) && !/không\s+(?:yêu cầu\s+)?bắt buộc/i.test(prereqText));
-      var metricText = lic.metric || 'Theo User/Server hoặc thiết bị (1–3 năm / MSP Flex).';
+      var isStrictPrereq = prereqIds.length > 0 || licMeta.cls === 'is-addon' || (/bắt buộc/i.test(prereqText) && !/không\s+(?:yêu cầu\s+|cần\s+)?bắt buộc/i.test(prereqText));
+      var metricText = lic.metric || 'Theo User và Server hoặc thiết bị (1–3 năm hoặc MSP Flex hằng tháng).';
 
       licHeadBadgeHtml = '<span class="sp-lic-model-badge ' + licMeta.cls + '">' + esc(licMeta.fullLabel) + '</span>';
       licBodyHtml =
@@ -295,7 +336,7 @@ window.SP = window.SP || {};
           : '') +
         '<div class="sp-lic-meta-grid">' +
           '<div class="sp-lic-prereq-box' + (isStrictPrereq ? ' is-strict' : '') + '">' +
-            '<div class="sp-lic-sub-label">Điều kiện</div>' +
+            '<div class="sp-lic-sub-label">Điều kiện bắt buộc</div>' +
             '<p>' + esc(prereqText) + '</p>' +
           '</div>' +
           '<div class="sp-lic-metric-box">' +
@@ -377,7 +418,7 @@ window.SP = window.SP || {};
 
     html +=
       '<section class="sp-drawer-section">' +
-        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">03</span> Giá trị cho Khách hàng</h3>' +
+        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">03</span> Giá trị cho khách hàng</h3>' +
         (benefits.length
           ? '<ol class="sp-strength-list">' +
               benefits.map(function (b, idx) {
@@ -399,6 +440,152 @@ window.SP = window.SP || {};
       '</section>';
 
     return html;
+  }
+
+  function getFusionKindLabel(kind) {
+    if (kind === 'model') return 'Mô hình vận hành';
+    if (kind === 'tier') return 'Tầng kiến trúc';
+    if (kind === 'group') return 'Nhóm năng lực';
+    if (kind === 'foundation') return 'Nền tảng lõi';
+    return 'Thành phần';
+  }
+
+  function renderFusionChips(ids, fusionData) {
+    if (!Array.isArray(ids) || ids.length === 0) return '';
+    var html = '<div class="sp-chip-list">';
+    var count = 0;
+    for (var i = 0; i < ids.length; i++) {
+      var target = findFusionNodeById(fusionData, ids[i]);
+      if (!target) continue;
+      count++;
+      var accent = target.accentColor || '#005BC8';
+      html += (
+        '<button type="button" class="sp-sync-chip" data-drawer-action="jump-fusion" data-fusion-id="' + esc(target.id) + '" style="--chip-accent:' + esc(accent) + '">' +
+          '<span class="sp-sync-chip-icon">' + renderIconSafe(target.iconKey, 16) + '</span>' +
+          '<span class="sp-sync-chip-name">' + esc(target.enName || target.viTitle) + '</span>' +
+          '<span class="sp-sync-chip-arrow" aria-hidden="true">→</span>' +
+        '</button>'
+      );
+    }
+    html += '</div>';
+    return count > 0 ? html : '';
+  }
+
+  function buildFusionSectionsHtml(nodeOrId, state) {
+    state = state || {};
+    var fusionData = getFusionData(state);
+    var node = typeof nodeOrId === 'string'
+      ? findFusionNodeById(fusionData, nodeOrId)
+      : nodeOrId;
+    if (!node) return '';
+
+    var categories = getCategories(state);
+    var products = getProducts(state);
+    var details = node.details && typeof node.details === 'object' ? node.details : {};
+    var highlights = Array.isArray(node.highlights) ? node.highlights : [];
+    var capabilities = Array.isArray(details.capabilities) ? details.capabilities : [];
+    var childIds = Array.isArray(node.childIds) ? node.childIds : [];
+    var relatedFusionIds = Array.isArray(node.relatedFusionIds) ? node.relatedFusionIds : [];
+    var relatedProductIds = Array.isArray(node.relatedProductIds) ? node.relatedProductIds : [];
+
+    var tierGroupText = node.tierLabel || getFusionKindLabel(node.kind);
+    if (node.groupLabel) {
+      tierGroupText += ' · ' + node.groupLabel;
+    }
+
+    var sec1Html =
+      '<section class="sp-drawer-section">' +
+        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">01</span> Tổng quan &amp; Vai trò trong Sophos Fusion</h3>' +
+        (node.shortSummary ? '<p class="sp-drawer-summary">' + esc(node.shortSummary) + '</p>' : '') +
+        (node.headline ? '<div class="sp-drawer-headline-box">“' + esc(node.headline) + '”</div>' : '') +
+        '<div class="sp-drawer-kv-grid">' +
+          '<div class="sp-drawer-kv-card">' +
+            '<div class="sp-kv-label">Phân tầng / Nhóm</div>' +
+            '<div class="sp-kv-val">' + esc(tierGroupText) + '</div>' +
+          '</div>' +
+          '<div class="sp-drawer-kv-card">' +
+            '<div class="sp-kv-label">Mô hình vận hành</div>' +
+            '<div class="sp-kv-val">' + esc(node.managementModel || 'Khách hàng · Đối tác · Sophos') + '</div>' +
+          '</div>' +
+        '</div>' +
+        (node.officialRef
+          ? '<div class="sp-drawer-kv-card" style="margin-top:10px">' +
+              '<div class="sp-kv-label">Tham chiếu chính thức</div>' +
+              '<div class="sp-kv-val">' + esc(node.officialRef) + '</div>' +
+            '</div>'
+          : '') +
+      '</section>';
+
+    var sec2Html = highlights.length
+      ? '<section class="sp-drawer-section">' +
+          '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">02</span> Năng lực &amp; Giá trị cốt lõi</h3>' +
+          '<ol class="sp-strength-list">' +
+            highlights.map(function (item, idx) {
+              return (
+                '<li class="sp-strength-item">' +
+                  '<span class="sp-strength-num">' + (idx + 1) + '</span>' +
+                  '<span class="sp-strength-text">' + esc(item) + '</span>' +
+                '</li>'
+              );
+            }).join('') +
+          '</ol>' +
+        '</section>'
+      : '';
+
+    var detailCards = [];
+    if (details.architectureRole) {
+      detailCards.push({ title: 'Vai trò kiến trúc', desc: details.architectureRole });
+    }
+    if (details.managementRelevance) {
+      detailCards.push({ title: 'Giá trị vận hành', desc: details.managementRelevance });
+    }
+    if (details.licensingOrScope) {
+      detailCards.push({ title: 'Phạm vi & Cấp phép', desc: details.licensingOrScope });
+    }
+    for (var c = 0; c < capabilities.length; c++) {
+      detailCards.push({ title: 'Năng lực thực thi #' + (c + 1), desc: capabilities[c] });
+    }
+
+    var childChipsHtml = childIds.length ? renderFusionChips(childIds, fusionData) : '';
+    var relFusionChipsHtml = relatedFusionIds.length ? renderFusionChips(relatedFusionIds, fusionData) : '';
+
+    var sec3Html =
+      '<section class="sp-drawer-section">' +
+        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">03</span> Chi tiết triển khai &amp; Vận hành</h3>' +
+        (details.overview ? '<p class="sp-drawer-summary">' + esc(details.overview) + '</p>' : '') +
+        (detailCards.length
+          ? '<div class="sp-uc-badge-grid">' +
+              detailCards.map(function (card) {
+                return (
+                  '<div class="sp-uc-card">' +
+                    '<div class="sp-uc-card-name">' + esc(card.title) + '</div>' +
+                    '<div class="sp-uc-card-desc">' + esc(card.desc) + '</div>' +
+                  '</div>'
+                );
+              }).join('') +
+            '</div>'
+          : '') +
+        (childChipsHtml
+          ? '<div class="sp-sync-links-wrap" style="margin-top:12px">' +
+              '<div class="sp-meta-label">Thành phần trực thuộc:</div>' +
+              childChipsHtml +
+            '</div>'
+          : '') +
+        (relFusionChipsHtml
+          ? '<div class="sp-sync-links-wrap" style="margin-top:12px">' +
+              '<div class="sp-meta-label">Thành phần Sophos Fusion liên quan:</div>' +
+              relFusionChipsHtml +
+            '</div>'
+          : '') +
+      '</section>';
+
+    var sec4Html =
+      '<section class="sp-drawer-section">' +
+        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">04</span> Giải pháp liên quan trong Hệ sinh thái Sophos</h3>' +
+        renderProductChips(relatedProductIds, products, categories, 'sync') +
+      '</section>';
+
+    return sec1Html + sec2Html + sec3Html + sec4Html;
   }
 
   function buildProductHtml(product, state) {
@@ -453,17 +640,47 @@ window.SP = window.SP || {};
     return headerHtml + '<div class="sp-drawer-body">' + buildCoreLayerSectionsHtml(layer, state) + '</div>';
   }
 
+  function buildFusionHtml(node, state) {
+    var accent = node.accentColor || '#005BC8';
+    var kindLabel = getFusionKindLabel(node.kind);
+
+    var headerHtml =
+      '<header class="sp-drawer-header is-layer">' +
+        '<div class="sp-drawer-header-top">' +
+          '<div class="sp-drawer-identity">' +
+            '<div class="sp-drawer-medallion" style="--cat-color:' + esc(accent) + '">' +
+              renderIconSafe(node.iconKey, 26) +
+            '</div>' +
+            '<div class="sp-drawer-titles">' +
+              '<div class="sp-drawer-badges">' +
+                '<span class="sp-layer-ring-badge">' + esc(kindLabel) + '</span>' +
+                '<span class="sp-layer-en-badge">' + esc(node.enName || '') + '</span>' +
+                (node.viBadge ? '<span class="sp-type-badge">' + esc(node.viBadge) + '</span>' : '') +
+              '</div>' +
+              '<h2 class="sp-drawer-title" id="sp-drawer-title">' + esc(node.viTitle || node.enName) + '</h2>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="sp-drawer-close" data-drawer-action="close" aria-label="Đóng chi tiết">✕</button>' +
+        '</div>' +
+      '</header>';
+
+    return headerHtml + '<div class="sp-drawer-body">' + buildFusionSectionsHtml(node, state) + '</div>';
+  }
+
   function renderDrawer() {
+    cancelPendingClose();
     var root = ensureRoot();
     if (!root || !_currentItem) return;
 
     var innerHtml = _mode === 'layer'
       ? buildCoreLayerHtml(_currentItem, _state)
-      : buildProductHtml(_currentItem, _state);
+      : _mode === 'fusion'
+        ? buildFusionHtml(_currentItem, _state)
+        : buildProductHtml(_currentItem, _state);
 
     var backdrop = root.querySelector('.sp-drawer-backdrop');
     var panel = root.querySelector('.sp-drawer');
-    var wasOpen = _isOpen && backdrop && panel;
+    var wasOpen = _isOpen && backdrop && panel && !backdrop.classList.contains('is-closing');
 
     if (!wasOpen) {
       root.innerHTML =
@@ -499,7 +716,19 @@ window.SP = window.SP || {};
         Drawer.close();
         return;
       }
-      var actionEl = e.target.closest('[data-drawer-action]');
+      var actionEl = (e.target && typeof e.target.closest === 'function')
+        ? e.target.closest('[data-drawer-action]')
+        : null;
+      if (!actionEl && e.target) {
+        var cur = e.target;
+        while (cur && cur !== backdrop) {
+          if (typeof cur.getAttribute === 'function' && cur.getAttribute('data-drawer-action')) {
+            actionEl = cur;
+            break;
+          }
+          cur = cur.parentNode;
+        }
+      }
       if (!actionEl) return;
       var action = actionEl.getAttribute('data-drawer-action');
 
@@ -518,6 +747,19 @@ window.SP = window.SP || {};
             Drawer.openProduct(target, _state, _callbacks);
           }
         }
+      } else if (action === 'jump-fusion') {
+        var fid = actionEl.getAttribute('data-fusion-id');
+        if (!fid) return;
+        var fEpochBefore = _renderEpoch;
+        if (_callbacks && typeof _callbacks.onSelectFusionNode === 'function') {
+          _callbacks.onSelectFusionNode(fid);
+        }
+        if (_renderEpoch === fEpochBefore) {
+          var fTarget = findFusionNodeById(getFusionData(_state), fid);
+          if (fTarget) {
+            Drawer.openFusionNode(fTarget, _state, _callbacks);
+          }
+        }
       }
     });
   }
@@ -525,6 +767,7 @@ window.SP = window.SP || {};
   var Drawer = {
     buildProductSectionsHtml: buildProductSectionsHtml,
     buildCoreLayerSectionsHtml: buildCoreLayerSectionsHtml,
+    buildFusionSectionsHtml: buildFusionSectionsHtml,
 
     openProduct: function (productOrId, state, callbacks) {
       _state = state || {};
@@ -552,6 +795,19 @@ window.SP = window.SP || {};
       renderDrawer();
     },
 
+    openFusionNode: function (nodeOrId, state, callbacks) {
+      _state = state || {};
+      _callbacks = callbacks || {};
+      var node = typeof nodeOrId === 'string'
+        ? findFusionNodeById(getFusionData(_state), nodeOrId)
+        : nodeOrId;
+      if (!node) return;
+      _renderEpoch++;
+      _mode = 'fusion';
+      _currentItem = node;
+      renderDrawer();
+    },
+
     refresh: function (nextState) {
       if (!_isOpen || !_currentItem) return;
       if (nextState) _state = nextState;
@@ -565,6 +821,13 @@ window.SP = window.SP || {};
       } else if (_mode === 'layer') {
         var freshLayer = findById(getCoreLayers(_state), _currentItem.id);
         if (freshLayer) _currentItem = freshLayer;
+      } else if (_mode === 'fusion') {
+        var freshFusion = findFusionNodeById(getFusionData(_state), _currentItem.id);
+        if (!freshFusion) {
+          Drawer.close();
+          return;
+        }
+        _currentItem = freshFusion;
       }
       _renderEpoch++;
       renderDrawer();
@@ -574,18 +837,49 @@ window.SP = window.SP || {};
       return _isOpen;
     },
 
-    close: function () {
-      if (!_isOpen && (!_rootEl || !_rootEl.innerHTML)) return;
+    close: function (immediate) {
+      if (!_isOpen && (!_rootEl || !_rootEl.innerHTML)) {
+        cancelPendingClose();
+        return;
+      }
+      var existingBackdrop = _rootEl ? _rootEl.querySelector('.sp-drawer-backdrop') : null;
+      if (!immediate && !_isOpen && existingBackdrop && existingBackdrop.classList.contains('is-closing')) {
+        return;
+      }
+      cancelPendingClose();
       _isOpen = false;
       _mode = null;
       _currentItem = null;
       if (typeof document !== 'undefined' && document.body) {
         document.body.classList.remove('sp-drawer-open');
       }
+      var prefersReduced = false;
+      try {
+        if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+          prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        }
+      } catch (e) {
+        prefersReduced = false;
+      }
+      var canAnimateClose = !immediate &&
+        typeof window !== 'undefined' &&
+        typeof window.getComputedStyle === 'function' &&
+        typeof window.setTimeout === 'function' &&
+        !prefersReduced;
       if (_rootEl) {
-        var backdrop = _rootEl.querySelector('.sp-drawer-backdrop');
+        var backdrop = existingBackdrop || _rootEl.querySelector('.sp-drawer-backdrop');
         if (backdrop) backdrop.classList.remove('is-open');
-        _rootEl.innerHTML = '';
+        if (canAnimateClose && backdrop) {
+          backdrop.classList.add('is-closing');
+          _closeTimer = window.setTimeout(function () {
+            _closeTimer = null;
+            if (!_isOpen && _rootEl) {
+              _rootEl.innerHTML = '';
+            }
+          }, 240);
+        } else {
+          _rootEl.innerHTML = '';
+        }
       }
       if (_callbacks && typeof _callbacks.onClose === 'function') {
         var cb = _callbacks.onClose;

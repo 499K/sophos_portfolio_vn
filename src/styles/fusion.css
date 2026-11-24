@@ -1,0 +1,691 @@
+/* Sophos Fusion Architecture Diagram — Executive Stage & Split-Screen Workspace */
+
+.sp-view-container.is-fusion-view {
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 10px 16px 12px;
+}
+
+body.sp-presentation-mode .sp-view-container.is-fusion-view {
+  max-width: 100%;
+  padding: 8px 12px 8px;
+}
+
+.sp-fusion-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(370px, 440px);
+  gap: 20px;
+  align-items: start;
+  width: 100%;
+}
+
+.sp-fusion-workspace.is-presentation-view {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sp-fusion-pane {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  height: calc(100vh - 96px);
+  height: calc(100dvh - 96px);
+  min-height: 540px;
+  container-type: inline-size;
+  background: #ffffff;
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  border-radius: 20px;
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+}
+
+body.sp-presentation-mode .sp-fusion-workspace {
+  padding-top: 0;
+}
+
+body.sp-presentation-mode .sp-fusion-pane {
+  height: calc(100vh - 16px);
+  height: calc(100dvh - 16px);
+  min-height: 500px;
+}
+
+@media (max-width: 1620px) {
+  body:not(.sp-presentation-mode) .sp-fusion-pane {
+    height: calc(100vh - 138px);
+    height: calc(100dvh - 138px);
+  }
+}
+
+/* Top Filter & View Switch Bar */
+.sp-fusion-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 10px 14px;
+  padding: 10px 16px;
+  background: linear-gradient(180deg, rgba(248, 250, 252, 0.94) 0%, rgba(255, 255, 255, 0.88) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.sp-fusion-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sp-fusion-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(203, 213, 225, 0.9);
+  background: rgba(255, 255, 255, 0.88);
+  color: #334155;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform var(--sp-spring-snappy, 0.24s cubic-bezier(0.22, 1, 0.36, 1)), box-shadow 0.16s ease;
+  line-height: 1.2;
+}
+
+.sp-fusion-filter-chip:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #005bc8;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(0, 91, 200, 0.12);
+}
+
+.sp-fusion-filter-chip.is-active {
+  background: linear-gradient(135deg, #005bc8 0%, #1976ff 100%);
+  border-color: #005bc8;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 91, 200, 0.24);
+}
+
+/* Stage & Deep-Navy Architecture Canvas */
+.sp-fusion-stage {
+  position: relative;
+  flex: 1 1 0%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  background: #f8fafc;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sp-fusion-canvas {
+  width: 100%;
+  max-width: 1220px;
+  margin: auto;
+  padding: 14px 18px 12px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #03114B 0%, #05165E 56%, #03114B 100%);
+  border: 1px solid #1E3A8A;
+  box-shadow: 0 14px 36px rgba(3, 17, 75, 0.22);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: transform var(--sp-spring, 0.36s cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sp-fusion-canvas {
+    view-transition-name: sp-fusion-board;
+  }
+}
+
+@media (min-width: 1200px) {
+  .sp-fusion-workspace.is-presentation-view.has-spotlight .sp-fusion-canvas {
+    transform: translateX(-18%) scale(0.86);
+    transform-origin: center center;
+  }
+}
+
+/* Canvas Header & 3 Management Models */
+.sp-fusion-canvas-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 2px;
+}
+
+.sp-fusion-title {
+  margin: 0;
+  font-size: clamp(18px, 1.55vw, 24px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #FFFFFF;
+  line-height: 1.15;
+}
+
+.sp-fusion-subtitle-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 6px;
+}
+
+.sp-fusion-mgmt-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #B8C8F8;
+  font-size: clamp(11px, 0.9vw, 13px);
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.sp-fusion-mgmt-btn:hover,
+.sp-fusion-mgmt-btn:focus-visible,
+.sp-fusion-mgmt-btn.is-hovered,
+.sp-fusion-mgmt-btn.is-selected {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(147, 197, 253, 0.65);
+  outline: none;
+}
+
+.sp-fusion-mgmt-btn.is-selected {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: #FFFFFF;
+  font-weight: 700;
+}
+
+.sp-fusion-mgmt-btn.is-linked {
+  color: #FFFFFF;
+  border-color: rgba(147, 197, 253, 0.45);
+}
+
+.sp-fusion-mgmt-sep {
+  color: rgba(184, 200, 248, 0.55);
+  font-size: 12px;
+  user-select: none;
+}
+
+/* Tier Bands */
+.sp-fusion-tier {
+  border-radius: 10px;
+  padding: 10px 12px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+}
+
+.sp-fusion-tier--services {
+  background: linear-gradient(180deg, #0D24BD 0%, #1334E6 100%);
+}
+
+.sp-fusion-tier--controls {
+  background: linear-gradient(180deg, #4B09E0 0%, #631CFF 100%);
+}
+
+.sp-fusion-tier--intel {
+  background: linear-gradient(180deg, #0074DF 0%, #0591FA 100%);
+}
+
+.sp-fusion-tier.is-hovered,
+.sp-fusion-tier.is-selected {
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25), 0 10px 24px rgba(3, 17, 75, 0.35);
+}
+
+.sp-fusion-tier.is-linked {
+  border-color: rgba(147, 197, 253, 0.72);
+}
+
+/* Column Grids inside Tiers */
+.sp-fusion-cols--2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  gap: 0 12px;
+  align-items: stretch;
+}
+
+.sp-fusion-cols--3 {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) 1px minmax(0, 2.05fr) 1px minmax(0, 3fr);
+  gap: 0 12px;
+  align-items: stretch;
+}
+
+.sp-fusion-divider {
+  width: 1px;
+  background: rgba(255, 255, 255, 0.26);
+  align-self: stretch;
+  margin: 2px 0;
+}
+
+/* Group Containers & Non-Nested Header Buttons */
+.sp-fusion-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 3px 4px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.sp-fusion-group.is-hovered,
+.sp-fusion-group.is-selected {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.sp-fusion-group.is-linked {
+  border-color: rgba(147, 197, 253, 0.45);
+}
+
+.sp-fusion-group-btn {
+  appearance: none;
+  align-self: center;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #E2EAFF;
+  font-size: clamp(9.5px, 0.78vw, 11.5px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.sp-fusion-group-btn:hover,
+.sp-fusion-group-btn:focus-visible,
+.sp-fusion-group.is-hovered .sp-fusion-group-btn,
+.sp-fusion-group.is-selected .sp-fusion-group-btn {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #FFFFFF;
+  outline: none;
+}
+
+/* Sub-Item Card Grids */
+.sp-fusion-grid--1x4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  flex: 1;
+}
+
+.sp-fusion-grid--2x3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 7px;
+  flex: 1;
+}
+
+.sp-fusion-grid--1x1 {
+  display: flex;
+  flex: 1;
+}
+
+.sp-fusion-grid--1x5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  flex: 1;
+}
+
+/* Interactive Item Cards */
+.sp-fusion-card {
+  appearance: none;
+  width: 100%;
+  min-height: 42px;
+  padding: 7px 5px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #04124A;
+  color: #FFFFFF;
+  font-size: clamp(9.8px, 0.78vw, 12px);
+  font-weight: 500;
+  line-height: 1.24;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
+  cursor: pointer;
+  transition: transform var(--sp-spring-snappy, 0.24s cubic-bezier(0.22, 1, 0.36, 1)), background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.18s ease;
+}
+
+.sp-fusion-card--tall {
+  min-height: 92px;
+  padding: 12px 14px;
+  font-size: clamp(11px, 0.95vw, 13.5px);
+  font-weight: 600;
+}
+
+.sp-fusion-card:hover,
+.sp-fusion-card:focus-visible,
+.sp-fusion-card.is-hovered {
+  background: #081C6B;
+  border-color: #93C5FD;
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 16px rgba(3, 17, 75, 0.48), 0 0 0 1px rgba(147, 197, 253, 0.45);
+  outline: none;
+}
+
+.sp-fusion-card.is-selected {
+  background: #0C268A;
+  border-color: #FFFFFF;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.72), 0 8px 20px rgba(3, 17, 75, 0.55);
+  font-weight: 700;
+}
+
+.sp-fusion-card.is-linked {
+  border-color: rgba(147, 197, 253, 0.78);
+  background: #071960;
+}
+
+.sp-fusion-card.is-dimmed,
+.sp-fusion-tier-bar.is-dimmed,
+.sp-fusion-foundation-btn.is-dimmed {
+  opacity: 0.28;
+}
+
+/* Tier Bottom Label Button */
+.sp-fusion-tier-btn {
+  appearance: none;
+  align-self: center;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #FFFFFF;
+  font-size: clamp(11.5px, 1vw, 13.5px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.sp-fusion-tier-btn:hover,
+.sp-fusion-tier-btn:focus-visible,
+.sp-fusion-tier.is-hovered .sp-fusion-tier-btn,
+.sp-fusion-tier.is-selected .sp-fusion-tier-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.65);
+  outline: none;
+}
+
+/* Tier 4 Full-Width Bar (UNIFIED CONTEXT LAKE) */
+.sp-fusion-tier-bar {
+  appearance: none;
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 8px;
+  padding: 9px 16px;
+  background: linear-gradient(90deg, #0D9488 0%, #10B981 52%, #12E2B2 100%);
+  color: #FFFFFF;
+  font-size: clamp(12px, 1.05vw, 14px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(3, 17, 75, 0.28);
+  cursor: pointer;
+  transition: transform var(--sp-spring-snappy, 0.24s cubic-bezier(0.22, 1, 0.36, 1)), box-shadow 0.16s ease, border-color 0.16s ease, opacity 0.18s ease;
+}
+
+.sp-fusion-tier-bar:hover,
+.sp-fusion-tier-bar:focus-visible,
+.sp-fusion-tier-bar.is-hovered,
+.sp-fusion-tier-bar.is-selected {
+  border-color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45), 0 8px 20px rgba(13, 148, 136, 0.35);
+  outline: none;
+}
+
+/* Bottom Foundation (AI-NATIVE DEFENSE SYSTEM) */
+.sp-fusion-foundation-btn {
+  appearance: none;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #FFFFFF;
+  font-size: clamp(12px, 1.05vw, 14px);
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform var(--sp-spring-snappy, 0.24s cubic-bezier(0.22, 1, 0.36, 1)), opacity 0.18s ease;
+}
+
+.sp-fusion-foundation-btn:hover,
+.sp-fusion-foundation-btn:focus-visible,
+.sp-fusion-foundation-btn.is-hovered,
+.sp-fusion-foundation-btn.is-selected {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(147, 197, 253, 0.72);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.sp-fusion-sparkles {
+  width: 24px;
+  height: 22px;
+  color: #DCE8FF;
+  flex-shrink: 0;
+}
+
+/* Bottom Statusbar */
+.sp-fusion-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 16px;
+  background: rgba(248, 250, 252, 0.92);
+  border-top: 1px solid rgba(226, 232, 240, 0.9);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.sp-fusion-statusbar strong {
+  color: #0a1633;
+  font-weight: 700;
+}
+
+.sp-fusion-status-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.sp-fusion-stage-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Inspector & Overview Enhancements */
+.sp-fusion-overview-models {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.sp-fusion-model-pill {
+  appearance: none;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #005bc8;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.sp-fusion-model-pill:hover {
+  background: #005bc8;
+  border-color: #005bc8;
+  color: #ffffff;
+}
+
+.sp-fusion-nature-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  color: #0f766e;
+}
+
+.sp-fusion-official-ref {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #475569;
+  line-height: 1.4;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1240px) {
+  body:not(.sp-presentation-mode) .sp-fusion-pane {
+    height: calc(100vh - 134px);
+    height: calc(100dvh - 134px);
+  }
+}
+
+@media (max-width: 1080px) {
+  .sp-fusion-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .sp-fusion-pane,
+  body.sp-presentation-mode .sp-fusion-pane {
+    height: auto;
+    min-height: 0;
+  }
+  .sp-fusion-stage {
+    flex: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 960px) {
+  .sp-fusion-cols--2,
+  .sp-fusion-cols--3 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .sp-fusion-divider {
+    width: 100%;
+    height: 1px;
+    margin: 0;
+  }
+  .sp-fusion-grid--1x4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp-fusion-grid--1x5 {
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  }
+  .sp-fusion-card--tall {
+    min-height: 54px;
+  }
+}
+
+@media (max-width: 720px) {
+  .sp-fusion-topbar {
+    padding: 10px 12px;
+  }
+  .sp-fusion-stage {
+    padding: 8px;
+  }
+  .sp-fusion-canvas {
+    padding: 12px 10px;
+  }
+  .sp-fusion-grid--2x3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp-fusion-statusbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@container (max-width: 740px) {
+  .sp-fusion-pane .sp-fusion-cols--2,
+  .sp-fusion-pane .sp-fusion-cols--3 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .sp-fusion-pane .sp-fusion-divider {
+    width: 100%;
+    height: 1px;
+    margin: 0;
+  }
+
+  .sp-fusion-pane .sp-fusion-grid--1x4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sp-fusion-pane .sp-fusion-grid--1x5 {
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  }
+
+  .sp-fusion-pane .sp-fusion-card--tall {
+    min-height: 54px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-fusion-canvas,
+  .sp-fusion-filter-chip,
+  .sp-fusion-card,
+  .sp-fusion-tier-bar,
+  .sp-fusion-foundation-btn {
+    transition: none;
+  }
+}

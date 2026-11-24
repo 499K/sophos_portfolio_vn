@@ -26,6 +26,8 @@ window.SP = window.SP || {};
     governance: '#D97706'
   };
 
+  var _wheelResizeObserver = null;
+
   function getCategoryLightColor(catOrId) {
     var id = typeof catOrId === 'string' ? catOrId : (catOrId && catOrId.id);
     if (id && LIGHT_CAT_COLORS[id]) return LIGHT_CAT_COLORS[id];
@@ -39,6 +41,12 @@ window.SP = window.SP || {};
     if (!raw) return null;
     if (lower.indexOf('phần cứng') !== -1 || lower.indexOf('hardware') !== -1) {
       return { label: 'Phần cứng + Thuê bao', variant: 'is-hardware', title: raw };
+    }
+    if (
+      (lower.indexOf('độc lập') === 0 || lower.indexOf('standalone') === 0) &&
+      (lower.indexOf('bổ sung') !== -1 || lower.indexOf('add-on') !== -1)
+    ) {
+      return { label: 'Độc lập / Add-on', variant: 'is-standalone', title: raw };
     }
     if (lower.indexOf('độc lập') === 0 || lower.indexOf('standalone') === 0) {
       return { label: 'Độc lập', variant: 'is-standalone', title: raw };
@@ -54,37 +62,37 @@ window.SP = window.SP || {};
       id: 'unified-context-lake',
       ringIndex: 1,
       enLabel: 'UNIFIED CONTEXT LAKE',
-      viTitle: 'Unified Context Lake — Hồ Dữ Liệu Ngữ Cảnh Hợp Nhất',
-      shortSummary: 'Tổng hợp và chuẩn hóa dữ liệu từ Endpoint, Firewall, Network, Email, Cloud, Identity cùng 500+ nguồn tích hợp từ Sophos và bên thứ ba về một kho dữ liệu ngữ cảnh tập trung.',
-      keyMetrics: ['500+ tích hợp đa hãng', 'Lưu trữ log dài hạn'],
-      relatedProductIds: ['sophos-next-gen-siem', 'sophos-xdr', 'sophos-mdr']
+      viTitle: 'Unified Context Lake — Hồ dữ liệu ngữ cảnh hợp nhất',
+      shortSummary: 'Nền tảng dữ liệu trung tâm của Sophos Fusion, thu thập và chuẩn hóa telemetry từ các sản phẩm Sophos cùng hơn 500 nguồn tích hợp bên thứ ba.',
+      keyMetrics: ['500+ nguồn tích hợp đa hãng', 'Lưu trữ log dài hạn'],
+      relatedProductIds: ['sophos-xdr', 'sophos-next-gen-siem', 'sophos-mdr', 'sophos-ndr']
     },
     {
       id: 'synchronized-security',
       ringIndex: 2,
       enLabel: 'SYNCHRONIZED SECURITY™',
-      viTitle: 'Synchronized Security™ — Bảo Mật Đồng Bộ Tự Động',
-      shortSummary: 'Các sản phẩm Sophos chia sẻ trạng thái bảo mật (Security Heartbeat™) để tự động cô lập thiết bị rủi ro và phối hợp xử lý theo chính sách.',
+      viTitle: 'Synchronized Security™ — Bảo mật đồng bộ tự động',
+      shortSummary: 'Cơ chế Security Heartbeat™ giúp các điểm kiểm soát Sophos chia sẻ trạng thái an toàn và tự động cô lập thiết bị vi phạm chính sách trong vài giây.',
       keyMetrics: ['Cô lập tự động theo chính sách', 'Liên thông đa điểm kiểm soát'],
-      relatedProductIds: ['sophos-endpoint', 'sophos-firewall', 'sophos-switch', 'sophos-wireless']
+      relatedProductIds: ['sophos-endpoint', 'sophos-firewall', 'sophos-switch', 'sophos-wireless', 'sophos-itdr']
     },
     {
       id: 'agentic-autonomy',
       ringIndex: 3,
       enLabel: 'AGENTIC AUTONOMY + HUMAN JUDGMENT',
-      viTitle: 'Agentic Autonomy + Human Judgment — AI Tác Tử & Chuyên Gia Con Người',
-      shortSummary: 'AI tác tử hỗ trợ phân loại và xử lý khoảng 52% sự cố trong khoảng 89 giây, kết hợp giám sát bởi chuyên gia Sophos MDR/XDR.',
-      keyMetrics: ['625.000+ tổ chức', '~89 giây AI phân tích'],
-      relatedProductIds: ['sophos-mdr', 'sophos-xdr', 'sophos-edr', 'sophos-ciso-advantage']
+      viTitle: 'Agentic Autonomy + Human Judgment — AI tác tử & chuyên gia con người',
+      shortSummary: 'Kết hợp Agentic AI tự động xử lý ~52% vụ việc trong ~89 giây cùng đội ngũ chuyên gia SOC và CISO bảo vệ hơn 625.000 tổ chức toàn cầu.',
+      keyMetrics: ['625.000+ tổ chức', '~89 giây AI agent phân tích'],
+      relatedProductIds: ['sophos-mdr', 'sophos-xdr', 'sophos-ciso-advantage', 'sophos-edr', 'sophos-ai-defense']
     },
     {
       id: 'control-points',
       ringIndex: 4,
       enLabel: 'CONTROL POINTS',
-      viTitle: 'Control Points — Hệ Thống Điểm Kiểm Soát Đa Lớp',
-      shortSummary: 'Các điểm kiểm soát từ thiết bị đầu cuối, tường lửa, mạng LAN/Wi-Fi, danh tính đến email và công cụ AI được quản lý tập trung.',
+      viTitle: 'Control Points — Hệ thống điểm kiểm soát đa lớp',
+      shortSummary: 'Vòng bảo vệ ngoài cùng gồm 16 giải pháp chuyên sâu bao phủ từ Endpoint, Network, Workspace, Identity đến quản trị rủi ro và bảo vệ AI.',
       keyMetrics: ['16 giải pháp', 'Quản trị trên Sophos Fusion'],
-      relatedProductIds: ['sophos-endpoint', 'sophos-firewall', 'sophos-email', 'sophos-workspace-protection']
+      relatedProductIds: ['sophos-endpoint', 'sophos-firewall', 'sophos-workspace-protection', 'sophos-ai-defense', 'sophos-itdr', 'sophos-managed-risk']
     }
   ];
 
@@ -273,7 +281,7 @@ window.SP = window.SP || {};
     if (prereqIds.length) {
       prereqHtml =
         '<div class="sp-sync-links-wrap">' +
-        '<div class="sp-meta-label">Cần đầu tư trước (Điều kiện triển khai Add-on):</div>' +
+        '<div class="sp-meta-label">Cần có trước (điều kiện bắt buộc triển khai Add-on):</div>' +
         '<div class="sp-chip-list">' +
         prereqIds.map(function (pid) {
           var tp = productById[pid];
@@ -303,7 +311,7 @@ window.SP = window.SP || {};
 
     var sec4Html = prodUseCases.length
       ? '<section class="sp-drawer-section">' +
-        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">04</span> Use Cases thực tế</h3>' +
+        '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">04</span> Tình huống ứng dụng thực tế</h3>' +
         '<div class="sp-uc-badge-grid">' +
         prodUseCases.map(function (item) {
           return (
@@ -329,7 +337,7 @@ window.SP = window.SP || {};
           : '') +
         '<div class="sp-lic-meta-grid">' +
           (lic.prerequisites
-            ? '<div class="sp-lic-prereq-box"><div class="sp-lic-sub-label">Điều kiện</div><p>' + escapeHtml(lic.prerequisites) + '</p></div>'
+            ? '<div class="sp-lic-prereq-box"><div class="sp-lic-sub-label">Điều kiện bắt buộc</div><p>' + escapeHtml(lic.prerequisites) + '</p></div>'
             : '') +
           (lic.metric
             ? '<div class="sp-lic-metric-box"><div class="sp-lic-sub-label">Tính phí</div><p>' + escapeHtml(lic.metric) + '</p></div>'
@@ -355,7 +363,7 @@ window.SP = window.SP || {};
         : '') +
       ((prereqHtml || syncHtml || product.syncStory)
         ? '<section class="sp-drawer-section">' +
-          '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">03</span> Synchronized Security™</h3>' +
+          '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">03</span> Synchronized Security™ (phối hợp hệ sinh thái)</h3>' +
           (product.syncStory ? '<div class="sp-sync-story-box"><p>' + escapeHtml(product.syncStory) + '</p></div>' : '') +
           prereqHtml +
           syncHtml +
@@ -371,14 +379,14 @@ window.SP = window.SP || {};
     var relIds = Array.isArray(layer.relatedProductIds) ? layer.relatedProductIds : [];
     return (
       '<section class="sp-drawer-section">' +
-      '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">01</span> Kiến trúc lớp lõi</h3>' +
+      '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">01</span> Kiến trúc Sophos Fusion</h3>' +
       (layer.description || layer.shortSummary
         ? '<p class="sp-drawer-summary">' + escapeHtml(layer.description || layer.shortSummary) + '</p>'
         : '') +
       '</section>' +
       (metrics.length
         ? '<section class="sp-drawer-section">' +
-          '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">02</span> Chỉ số cốt lõi</h3>' +
+          '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">02</span> Chỉ số năng lực nổi bật</h3>' +
           '<div class="sp-metric-grid">' +
           metrics.map(function (m) {
             return '<div class="sp-metric-card"><div class="sp-metric-label">' + escapeHtml(m) + '</div></div>';
@@ -387,7 +395,7 @@ window.SP = window.SP || {};
         : '') +
       (relIds.length
         ? '<section class="sp-drawer-section">' +
-          '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">03</span> Sản phẩm tiêu biểu</h3>' +
+          '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">03</span> Sản phẩm tiêu biểu trong lớp lõi</h3>' +
           '<div class="sp-chip-list">' +
           relIds.map(function (pid) {
             var tp = productById[pid];
@@ -421,20 +429,20 @@ window.SP = window.SP || {};
       '<div class="sp-inspector-badges">' +
       '<span class="sp-inspector-state-badge is-overview">KIẾN TRÚC SOPHOS FUSION</span>' +
       '</div>' +
-      '<h3 class="sp-inspector-title">Hệ sinh thái Bảo mật Sophos Fusion</h3>' +
+      '<h3 class="sp-inspector-title">Hệ sinh thái bảo mật Sophos Fusion</h3>' +
       '<p class="sp-inspector-subtitle">Kết nối dữ liệu ngữ cảnh, AI tác tử và chuyên gia bảo mật trên các lớp kiểm soát của doanh nghiệp.</p>' +
       '</div>' +
       '<div class="sp-inspector-body">' +
       '<div class="sp-inspector-metrics">' +
       '<div class="sp-inspector-metric-card"><span class="sp-inspector-metric-val">625.000+</span><span class="sp-inspector-metric-lbl">Tổ chức sử dụng</span></div>' +
       '<div class="sp-inspector-metric-card"><span class="sp-inspector-metric-val">500+</span><span class="sp-inspector-metric-lbl">Tích hợp hệ sinh thái</span></div>' +
-      '<div class="sp-inspector-metric-card"><span class="sp-inspector-metric-val">~89 giây</span><span class="sp-inspector-metric-lbl">AI Agent phân tích</span></div>' +
+      '<div class="sp-inspector-metric-card"><span class="sp-inspector-metric-val">~89 giây</span><span class="sp-inspector-metric-lbl">AI agent phân tích</span></div>' +
       '<div class="sp-inspector-metric-card"><span class="sp-inspector-metric-val">' + escapeHtml(totalWheelCount) + ' giải pháp</span><span class="sp-inspector-metric-lbl">Điểm kiểm soát</span></div>' +
       '</div>' +
-      '<h4 class="sp-inspector-subhead">4 Lớp Lõi Sophos Fusion</h4>' +
+      '<h4 class="sp-inspector-subhead">4 lớp lõi Sophos Fusion</h4>' +
       '<div class="sp-inspector-layer-list">' + layersHtml + '</div>' +
       '<div class="sp-inspector-guide">' +
-      'Rê chuột để xem nhanh &bull; Nhấn vào sản phẩm hoặc vòng lõi để ghim &amp; xem thông tin chi tiết.' +
+      'Rê chuột để xem nhanh &bull; Nhấn vào sản phẩm hoặc vòng lõi để ghim và xem thông tin chi tiết.' +
       '</div>' +
       '</div>'
     );
@@ -456,7 +464,7 @@ window.SP = window.SP || {};
 
     var actionsHtml = isPinned
       ? '<button type="button" class="sp-inspector-btn" data-inspector-action="unpin">× Bỏ ghim</button>'
-      : '<button type="button" class="sp-inspector-btn is-primary" data-inspector-action="pin-preview">Ghim để giữ chi tiết</button>' +
+      : '<button type="button" class="sp-inspector-btn is-primary" data-inspector-action="pin-preview">Ghim chi tiết</button>' +
         '<button type="button" class="sp-inspector-btn" data-inspector-action="back-overview">← Tổng quan</button>';
 
     return (
@@ -496,7 +504,7 @@ window.SP = window.SP || {};
 
     var actionsHtml = isPinned
       ? '<button type="button" class="sp-inspector-btn" data-inspector-action="unpin">× Bỏ ghim</button>'
-      : '<button type="button" class="sp-inspector-btn is-primary" data-inspector-action="pin-preview">Ghim lớp lõi này</button>' +
+      : '<button type="button" class="sp-inspector-btn is-primary" data-inspector-action="pin-preview">Ghim chi tiết</button>' +
         '<button type="button" class="sp-inspector-btn" data-inspector-action="back-overview">← Tổng quan</button>';
 
     return (
@@ -552,6 +560,12 @@ window.SP = window.SP || {};
   }
 
   function getLicensingSummaryText(licMeta) {
+    if (licMeta && licMeta.label === 'Độc lập / Add-on') {
+      return 'Độc lập hoặc bổ sung — không bắt buộc gói nền tảng';
+    }
+    if (licMeta && licMeta.variant === 'is-addon') {
+      return 'Gói bổ sung (Add-on) — xem điều kiện nền tảng';
+    }
     return (licMeta && licMeta.variant === 'is-hardware')
       ? 'Phần cứng + Thuê bao — triển khai độc lập'
       : 'Độc lập — không cần gói nền tảng';
@@ -572,7 +586,7 @@ window.SP = window.SP || {};
     if (prereqs.length > 0) {
       licStripHtml =
         '<div class="sp-hover-popover-lic is-prereq">' +
-        '<span class="sp-hover-popover-lic-label">Cần đầu tư trước:</span>' +
+        '<span class="sp-hover-popover-lic-label">Cần có trước:</span>' +
         '<span class="sp-hover-popover-prereq-list">' +
         prereqs.map(function (tp) {
           return '<span class="sp-hover-popover-prereq-pill">' + escapeHtml(tp.fullName || tp.name) + '</span>';
@@ -588,12 +602,12 @@ window.SP = window.SP || {};
     }
 
     var hintText = isPresentationView
-      ? 'Nhấn chuột để ghim thẻ &amp; chuyển slide'
-      : 'Nhấn chuột để chuyển bảng chi tiết sang mục này';
+      ? 'Nhấn để ghim thẻ &amp; chuyển slide'
+      : 'Nhấn để ghim chi tiết ở bảng bên phải';
 
     return (
       '<div class="sp-hover-popover-accent" style="background:' + escapeHtml(catColor) + '"></div>' +
-      '<div class="sp-hover-popover-inner">' +
+      '<div class="sp-hover-popover-inner" style="--pop-cat-color:' + escapeHtml(catColor) + '">' +
       '<div class="sp-hover-popover-head">' +
       '<div class="sp-hover-popover-medallion">' + iconMarkup + '</div>' +
       '<div class="sp-hover-popover-title-wrap">' +
@@ -628,12 +642,12 @@ window.SP = window.SP || {};
 
     return (
       '<div class="sp-hover-popover-accent" style="background:#005BC8"></div>' +
-      '<div class="sp-hover-popover-inner">' +
+      '<div class="sp-hover-popover-inner" style="--pop-cat-color:#005BC8">' +
       '<div class="sp-hover-popover-head">' +
       '<div class="sp-hover-popover-medallion is-core">#' + escapeHtml(layer.ringIndex) + '</div>' +
       '<div class="sp-hover-popover-title-wrap">' +
       '<div class="sp-hover-popover-badges">' +
-      '<span class="sp-spotlight-ring-badge">LỚP LÕI #' + escapeHtml(layer.ringIndex) + ' / 4</span>' +
+      '<span class="sp-spotlight-ring-badge">Lớp lõi #' + escapeHtml(layer.ringIndex) + ' / 4</span>' +
       '<span class="sp-powered-badge">' + escapeHtml(layer.enLabel) + '</span>' +
       '</div>' +
       '<h4 class="sp-hover-popover-title">' + escapeHtml(layer.viTitle || layer.enLabel) + '</h4>' +
@@ -647,7 +661,7 @@ window.SP = window.SP || {};
           }).join('') +
           '</div>'
         : '') +
-      '<div class="sp-hover-popover-hint">Kết nối đồng bộ toàn bộ ' + escapeHtml(totalWheelCount) + ' giải pháp • Nhấn để ghim thẻ</div>' +
+      '<div class="sp-hover-popover-hint">Kết nối đồng bộ toàn bộ ' + escapeHtml(totalWheelCount) + ' giải pháp • Nhấn để ghim chi tiết</div>' +
       '</div>'
     );
   }
@@ -684,7 +698,7 @@ window.SP = window.SP || {};
     if (prereqChips.length > 0) {
       licStripHtml =
         '<div class="sp-spotlight-lic is-prereq">' +
-        '<span class="sp-spotlight-lic-label">Cần đầu tư trước:</span>' +
+        '<span class="sp-spotlight-lic-label">Cần có trước:</span>' +
         '<div class="sp-spotlight-prereq-list">' + prereqChips.join('') + '</div>' +
         '</div>';
     } else {
@@ -759,7 +773,7 @@ window.SP = window.SP || {};
       '<div class="sp-spotlight-medallion is-core">#' + escapeHtml(layer.ringIndex) + '</div>' +
       '<div class="sp-spotlight-title-wrap">' +
       '<div class="sp-spotlight-badges">' +
-      '<span class="sp-spotlight-ring-badge">LỚP LÕI #' + escapeHtml(layer.ringIndex) + ' / 4</span>' +
+      '<span class="sp-spotlight-ring-badge">Lớp lõi #' + escapeHtml(layer.ringIndex) + ' / 4</span>' +
       '<span class="sp-powered-badge">' + escapeHtml(layer.enLabel) + '</span>' +
       '</div>' +
       '<h3 class="sp-spotlight-title" id="sp-spotlight-title">' + escapeHtml(layer.viTitle || layer.enLabel) + '</h3>' +
@@ -800,6 +814,10 @@ window.SP = window.SP || {};
   window.SP.Wheel = {
     render: function (containerEl, state, callbacks) {
       if (!containerEl) return;
+      if (_wheelResizeObserver && typeof _wheelResizeObserver.disconnect === 'function') {
+        _wheelResizeObserver.disconnect();
+        _wheelResizeObserver = null;
+      }
       state = state || {};
       callbacks = callbacks || {};
 
@@ -1039,7 +1057,7 @@ window.SP = window.SP || {};
         '</g>';
 
       var svgHtml =
-        '<svg class="sp-wheel-svg" viewBox="' + VB_X + ' ' + VB_Y + ' ' + VB_W + ' ' + VB_H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Hệ sinh thái Sophos Fusion">' +
+        '<svg class="sp-wheel-svg" viewBox="' + VB_X + ' ' + VB_Y + ' ' + VB_W + ' ' + VB_H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Sơ đồ Hệ sinh thái Sophos Fusion">' +
         '<defs>' +
         '<radialGradient id="sp-wheel-ambient-grad" cx="50%" cy="50%" r="50%">' +
         '<stop offset="68%" stop-color="#DBEAFE" stop-opacity="0.45"/>' +
@@ -1079,7 +1097,7 @@ window.SP = window.SP || {};
 
       var mobileStripHtml =
         '<div class="sp-wheel-mobile-strip">' +
-        '<p class="sp-wheel-mobile-title">Chạm nhanh 4 Lớp Lõi &amp; Sản phẩm (' + N + '):</p>' +
+        '<p class="sp-wheel-mobile-title">Chạm nhanh 4 lớp lõi &amp; sản phẩm (' + N + '):</p>' +
         '<div class="sp-wheel-mobile-cores">' +
         [1, 2, 3, 4].map(function (ringIdx) {
           var layer = layerByRing[ringIdx];
@@ -1137,7 +1155,7 @@ window.SP = window.SP || {};
           items.push(
             '<span class="sp-status-item">' +
             '<span class="sp-status-dot sp-status-dot--prereq"></span>' +
-            'Cần đầu tư trước: <strong>' + escapeHtml(prereqNames.join(', ')) + '</strong>' +
+            'Cần có trước: <strong>' + escapeHtml(prereqNames.join(', ')) + '</strong>' +
             '</span>'
           );
         }
@@ -1173,7 +1191,7 @@ window.SP = window.SP || {};
         '<span><span class="sp-wheel-status-dot"></span>Rê chuột vào sản phẩm hoặc vòng lõi để xem thẻ nổi trong suốt • Nhấn để ghim thẻ &amp; chuyển slide (← →, Esc)</span>' +
         addonLegendHtml;
       var idleDetailHint =
-        '<span><span class="sp-wheel-status-dot"></span>Rê chuột vào sản phẩm hoặc vòng lõi để xem kết nối • Nhấn để ghim chi tiết bên phải</span>' +
+        '<span><span class="sp-wheel-status-dot"></span>Rê chuột vào sản phẩm hoặc vòng lõi để xem nhanh • Nhấn để ghim chi tiết bên phải</span>' +
         addonLegendHtml;
 
       var initialStatusHtml = pinnedProduct
@@ -1231,13 +1249,13 @@ window.SP = window.SP || {};
 
         stageOverlaysHtml =
           '<div class="sp-stage-layer-dock" role="group" aria-label="Chọn nhanh 4 lớp lõi Sophos Fusion">' +
-          '<div class="sp-stage-dock-title">4 Lớp lõi Fusion</div>' +
+          '<div class="sp-stage-dock-title">4 lớp lõi Sophos Fusion</div>' +
           '<div class="sp-stage-layer-list">' + stageLayerBtnsHtml + '</div>' +
           '</div>' +
           '<div class="sp-stage-kpi-bar" aria-label="Chỉ số nền tảng Sophos Fusion 2026">' +
-          '<div class="sp-stage-kpi-item"><strong>625K+</strong><span>Tổ chức</span></div>' +
+          '<div class="sp-stage-kpi-item"><strong>625.000+</strong><span>Tổ chức</span></div>' +
           '<div class="sp-stage-kpi-item"><strong>500+</strong><span>Tích hợp</span></div>' +
-          '<div class="sp-stage-kpi-item"><strong>~89s</strong><span>AI Agent</span></div>' +
+          '<div class="sp-stage-kpi-item"><strong>~89 giây</strong><span>AI agent</span></div>' +
           '<div class="sp-stage-kpi-item"><strong>' + escapeHtml(N) + '</strong><span>Giải pháp</span></div>' +
           '</div>';
       }
@@ -1285,6 +1303,15 @@ window.SP = window.SP || {};
       var activeHoverType = null;
       var activeHoverKey = null;
       var currentInspectorPreview = null; // { type: 'product'|'layer', item: obj }
+
+      if (typeof ResizeObserver === 'function' && stageEl) {
+        _wheelResizeObserver = new ResizeObserver(function () {
+          if (activeHoverType && activeHoverKey !== null && popoverEl && popoverEl.classList.contains('is-visible')) {
+            positionHoverPopover(activeHoverType, activeHoverKey);
+          }
+        });
+        _wheelResizeObserver.observe(stageEl);
+      }
 
       function setStatusText(html) {
         if (statusBarEl) statusBarEl.innerHTML = html;

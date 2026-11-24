@@ -28,7 +28,9 @@ body.sp-presentation-mode .sp-net3d-workspace {
   width: 100%;
   min-width: 0;
   height: calc(100vh - 94px);
+  height: calc(100dvh - 94px);
   min-height: 480px;
+  container-type: inline-size;
   background: #FAF8F2;
   border: 1px solid #DDD6C7;
   border-radius: 20px;
@@ -38,6 +40,7 @@ body.sp-presentation-mode .sp-net3d-workspace {
 
 body.sp-presentation-mode .sp-net3d-stage-card {
   height: calc(100vh - 16px);
+  height: calc(100dvh - 16px);
   min-height: 480px;
 }
 
@@ -77,7 +80,7 @@ body.sp-presentation-mode .sp-net3d-stage-card {
   font-weight: 600;
   line-height: 1.25;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform var(--sp-spring-snappy, 0.2s cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .sp-net3d-model-btn:hover {
@@ -194,7 +197,7 @@ body.sp-presentation-mode .sp-net3d-stage-card {
   font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform var(--sp-spring-snappy, 0.2s cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .sp-net3d-preset-btn:hover {
@@ -226,7 +229,7 @@ body.sp-presentation-mode .sp-net3d-stage-card {
   font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform var(--sp-spring-snappy, 0.2s cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .sp-net3d-action-btn:hover,
@@ -440,7 +443,7 @@ body.sp-presentation-mode .sp-net3d-stage-card {
 }
 
 .sp-iso-hardware {
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--sp-spring-snappy, 0.2s cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .sp-iso-node:hover .sp-iso-hardware,
@@ -815,7 +818,7 @@ body.sp-presentation-mode .sp-net3d-stage-card {
   font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform var(--sp-spring-snappy, 0.2s cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .sp-net3d-toggle:hover {
@@ -890,7 +893,11 @@ body.sp-presentation-mode .sp-net3d-stage-card {
 .sp-net3d-inspector {
   position: sticky;
   top: 78px;
+  width: 100%;
+  min-width: 0;
   max-height: calc(100vh - 94px);
+  max-height: calc(100dvh - 94px);
+  container-type: inline-size;
   overflow-y: auto;
   background: #FFFFFF;
   border: 1px solid rgba(203, 213, 225, 0.85);
@@ -902,6 +909,7 @@ body.sp-presentation-mode .sp-net3d-stage-card {
 body.sp-presentation-mode .sp-net3d-inspector {
   top: 8px;
   max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
 }
 
 .sp-net3d-inspector-header {
@@ -2122,12 +2130,14 @@ body.sp-presentation-mode .sp-net3d-hb-sim {
 @media (min-width: 1181px) and (max-width: 1620px) {
   body:not(.sp-presentation-mode) .sp-net3d-stage-card {
     height: calc(100vh - 142px);
+    height: calc(100dvh - 142px);
     min-height: 460px;
   }
 
   body:not(.sp-presentation-mode) .sp-net3d-inspector {
     top: 122px;
     max-height: calc(100vh - 142px);
+    max-height: calc(100dvh - 142px);
   }
 }
 
@@ -2135,6 +2145,7 @@ body.sp-presentation-mode .sp-net3d-hb-sim {
   body:not(.sp-presentation-mode) .sp-net3d-inspector {
     top: 122px;
     max-height: calc(100vh - 142px);
+    max-height: calc(100dvh - 142px);
   }
 }
 
@@ -2765,4 +2776,14 @@ body.sp-presentation-mode .sp-net3d-hb-sim {
 
 .sp-net3d-workspace.is-sim-red .sp-iso-zone.is-protected .sp-iso-zone-tag {
   fill: #065F46;
+}
+
+@container (max-width: 340px) {
+  .sp-net3d-inspector .sp-net3d-inspector-header {
+    padding: 12px 13px 10px;
+  }
+
+  .sp-net3d-inspector .sp-net3d-inspector-body {
+    padding: 12px 13px 16px;
+  }
 }
