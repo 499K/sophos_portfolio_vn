@@ -213,7 +213,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .sp-wheel-svg {
+  html.is-vt-mode-switch .sp-wheel-svg {
     view-transition-name: sp-fusion-wheel;
   }
 }

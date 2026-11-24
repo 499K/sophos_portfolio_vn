@@ -141,9 +141,13 @@ body.sp-presentation-mode .sp-fusion-pane {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .sp-fusion-canvas {
+  html.is-vt-mode-switch .sp-fusion-canvas {
     view-transition-name: sp-fusion-board;
   }
+}
+
+.sp-fusion-spotlight-slot {
+  display: contents;
 }
 
 @media (min-width: 1200px) {

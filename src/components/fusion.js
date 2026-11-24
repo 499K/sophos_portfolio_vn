@@ -4,6 +4,7 @@ window.SP = window.SP || {};
   'use strict';
 
   var _fusionResizeObserver = null;
+  var _activeInstance = null;
 
   function escapeHtml(str) {
     return String(str == null ? '' : str)
@@ -566,21 +567,40 @@ window.SP = window.SP || {};
 
   function render(containerEl, state, callbacks) {
     if (!containerEl) return;
+    state = state || {};
+    callbacks = callbacks || {};
+
+    var isPresentationView = state.fusionViewMode === 'presentation';
+    var rawFusionData = state.fusionData || window.SP.FUSION_DATA;
+    var isRealBrowser = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function';
+
+    if (
+      isRealBrowser &&
+      _activeInstance &&
+      _activeInstance.containerEl === containerEl &&
+      _activeInstance.isPresentationView === isPresentationView &&
+      _activeInstance.rawFusionData === rawFusionData &&
+      _activeInstance.workspaceEl &&
+      typeof containerEl.contains === 'function' &&
+      containerEl.contains(_activeInstance.workspaceEl)
+    ) {
+      _activeInstance.update(state, callbacks);
+      return;
+    }
+
+    _activeInstance = null;
     if (_fusionResizeObserver && typeof _fusionResizeObserver.disconnect === 'function') {
       _fusionResizeObserver.disconnect();
       _fusionResizeObserver = null;
     }
-    state = state || {};
-    callbacks = callbacks || {};
 
-    var index = buildFusionIndex(state.fusionData || window.SP.FUSION_DATA);
+    var index = buildFusionIndex(rawFusionData);
     var fd = index.data;
     if (!fd) {
       containerEl.innerHTML = '<div class="sp-empty-state">Chưa tải được dữ liệu Sơ đồ Sophos Fusion.</div>';
       return;
     }
 
-    var isPresentationView = state.fusionViewMode === 'presentation';
     var activeFilterModel = state.fusionFilterModel || null;
     var pinnedId = state.fusionSelectedId || null;
     var pinnedNode = pinnedId ? index.nodeById[pinnedId] || null : null;
@@ -625,6 +645,10 @@ window.SP = window.SP || {};
       ? buildSpotlightModalHtml(pinnedNode, index, state)
       : '';
 
+    var spotlightSlotHtml = isPresentationView
+      ? '<div class="sp-fusion-spotlight-slot">' + spotlightHtml + '</div>'
+      : '';
+
     containerEl.innerHTML =
       '<div class="' + workspaceCls + '">' +
         '<section class="sp-fusion-pane" aria-label="Sơ đồ kiến trúc Sophos Fusion">' +
@@ -647,7 +671,7 @@ window.SP = window.SP || {};
         (!isPresentationView
           ? '<aside class="sp-inspector-pane" aria-label="Thông tin chi tiết Sophos Fusion">' + inspectorInitialHtml + '</aside>'
           : '') +
-        spotlightHtml +
+        spotlightSlotHtml +
       '</div>';
 
     var workspaceEl = containerEl.querySelector('.sp-fusion-workspace');
@@ -657,6 +681,7 @@ window.SP = window.SP || {};
     var popoverEl = workspaceEl.querySelector('.sp-hover-popover');
     var statusMainEl = workspaceEl.querySelector('.sp-fusion-status-main');
     var inspectorEl = !isPresentationView ? workspaceEl.querySelector('.sp-inspector-pane') : null;
+    var spotlightSlotEl = isPresentationView ? workspaceEl.querySelector('.sp-fusion-spotlight-slot') : null;
 
     var fusionBtns = workspaceEl.querySelectorAll('[data-fusion-id]');
     var cardEls = workspaceEl.querySelectorAll('.sp-fusion-card');
@@ -1050,63 +1075,122 @@ window.SP = window.SP || {};
       })(viewBtns[i]);
     }
 
-    var backdropEl = workspaceEl.querySelector('[data-spotlight-backdrop]');
-    if (backdropEl) {
-      backdropEl.addEventListener('click', function (e) {
-        if (e.target === backdropEl && typeof callbacks.onClearSelection === 'function') {
-          callbacks.onClearSelection();
-        }
-      });
-    }
+    function bindSpotlightEvents() {
+      var spotScope = (isRealBrowser && spotlightSlotEl) ? spotlightSlotEl : workspaceEl;
+      if (!spotScope) return;
 
-    var closeSpotBtn = workspaceEl.querySelector('[data-spotlight-action="close"]');
-    if (closeSpotBtn) {
-      closeSpotBtn.addEventListener('click', function () {
-        if (typeof callbacks.onClearSelection === 'function') {
-          callbacks.onClearSelection();
-        }
-      });
-    }
-
-    var prevBtn = workspaceEl.querySelector('[data-spotlight-action="prev"]');
-    if (prevBtn && pinnedNode) {
-      prevBtn.addEventListener('click', function () {
-        var prevId = getSteppedNodeId(pinnedNode.id, -1, fd);
-        if (prevId && typeof callbacks.onSelectNode === 'function') {
-          callbacks.onSelectNode(index.nodeById[prevId] || prevId);
-        }
-      });
-    }
-
-    var nextBtn = workspaceEl.querySelector('[data-spotlight-action="next"]');
-    if (nextBtn && pinnedNode) {
-      nextBtn.addEventListener('click', function () {
-        var nextId = getSteppedNodeId(pinnedNode.id, 1, fd);
-        if (nextId && typeof callbacks.onSelectNode === 'function') {
-          callbacks.onSelectNode(index.nodeById[nextId] || nextId);
-        }
-      });
-    }
-
-    var fullDetailBtn = workspaceEl.querySelector('[data-spotlight-action="full-detail"]');
-    if (fullDetailBtn && pinnedNode) {
-      fullDetailBtn.addEventListener('click', function () {
-        if (typeof callbacks.onOpenFullDetail === 'function') {
-          callbacks.onOpenFullDetail(pinnedNode);
-        }
-      });
-    }
-
-    var spotProdBtns = workspaceEl.querySelectorAll('[data-spotlight-product]');
-    for (i = 0; i < spotProdBtns.length; i++) {
-      (function (btn) {
-        btn.addEventListener('click', function () {
-          var pid = btn.getAttribute('data-spotlight-product');
-          if (pid && typeof callbacks.onOpenProduct === 'function') {
-            callbacks.onOpenProduct(pid);
+      var backdropEl = spotScope.querySelector('[data-spotlight-backdrop]');
+      if (backdropEl) {
+        backdropEl.addEventListener('click', function (e) {
+          if (e.target === backdropEl && typeof callbacks.onClearSelection === 'function') {
+            callbacks.onClearSelection();
           }
         });
-      })(spotProdBtns[i]);
+      }
+
+      var closeSpotBtn = spotScope.querySelector('[data-spotlight-action="close"]');
+      if (closeSpotBtn) {
+        closeSpotBtn.addEventListener('click', function () {
+          if (typeof callbacks.onClearSelection === 'function') {
+            callbacks.onClearSelection();
+          }
+        });
+      }
+
+      var prevBtn = spotScope.querySelector('[data-spotlight-action="prev"]');
+      if (prevBtn && pinnedNode) {
+        prevBtn.addEventListener('click', function () {
+          var prevId = getSteppedNodeId(pinnedNode.id, -1, fd);
+          if (prevId && typeof callbacks.onSelectNode === 'function') {
+            callbacks.onSelectNode(index.nodeById[prevId] || prevId);
+          }
+        });
+      }
+
+      var nextBtn = spotScope.querySelector('[data-spotlight-action="next"]');
+      if (nextBtn && pinnedNode) {
+        nextBtn.addEventListener('click', function () {
+          var nextId = getSteppedNodeId(pinnedNode.id, 1, fd);
+          if (nextId && typeof callbacks.onSelectNode === 'function') {
+            callbacks.onSelectNode(index.nodeById[nextId] || nextId);
+          }
+        });
+      }
+
+      var fullDetailBtn = spotScope.querySelector('[data-spotlight-action="full-detail"]');
+      if (fullDetailBtn && pinnedNode) {
+        fullDetailBtn.addEventListener('click', function () {
+          if (typeof callbacks.onOpenFullDetail === 'function') {
+            callbacks.onOpenFullDetail(pinnedNode);
+          }
+        });
+      }
+
+      var spotProdBtns = spotScope.querySelectorAll('[data-spotlight-product]');
+      for (var sp = 0; sp < spotProdBtns.length; sp++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            var pid = btn.getAttribute('data-spotlight-product');
+            if (pid && typeof callbacks.onOpenProduct === 'function') {
+              callbacks.onOpenProduct(pid);
+            }
+          });
+        })(spotProdBtns[sp]);
+      }
+    }
+
+    function updateInPlace(nextState, nextCallbacks) {
+      state = nextState || {};
+      callbacks = nextCallbacks || {};
+      activeFilterModel = state.fusionFilterModel || null;
+      pinnedId = state.fusionSelectedId || null;
+      pinnedNode = pinnedId ? (index.nodeById[pinnedId] || null) : null;
+      currentInspectorPreview = null;
+
+      var k;
+      for (k = 0; k < filterBtns.length; k++) {
+        var fVal = filterBtns[k].getAttribute('data-fusion-filter') || '';
+        if ((fVal || null) === activeFilterModel) {
+          filterBtns[k].classList.add('is-active');
+        } else {
+          filterBtns[k].classList.remove('is-active');
+        }
+      }
+
+      if (isPresentationView && pinnedNode) {
+        workspaceEl.classList.add('has-spotlight');
+      } else {
+        workspaceEl.classList.remove('has-spotlight');
+      }
+
+      restoreIdleOrPinned();
+
+      if (!isPresentationView && inspectorEl) {
+        inspectorEl.innerHTML = pinnedNode
+          ? buildInspectorNodeHtml(pinnedNode, true, state)
+          : buildInspectorOverviewHtml(fd, index);
+        inspectorEl.scrollTop = 0;
+        bindInspectorEvents();
+      }
+
+      if (isPresentationView && spotlightSlotEl) {
+        spotlightSlotEl.innerHTML = pinnedNode
+          ? buildSpotlightModalHtml(pinnedNode, index, state)
+          : '';
+        bindSpotlightEvents();
+      }
+    }
+
+    bindSpotlightEvents();
+
+    if (isRealBrowser) {
+      _activeInstance = {
+        containerEl: containerEl,
+        workspaceEl: workspaceEl,
+        isPresentationView: isPresentationView,
+        rawFusionData: rawFusionData,
+        update: updateInPlace
+      };
     }
   }
 

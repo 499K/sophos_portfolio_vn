@@ -400,8 +400,8 @@ li {
   }
 }
 
-.sp-view-container > * {
-  animation: spViewFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+.sp-view-container.is-tab-entering > * {
+  animation: spViewFadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html.is-view-transitioning .sp-view-container > * {
@@ -449,6 +449,7 @@ html.is-view-transitioning .sp-view-container > * {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sp-view-container.is-tab-entering > *,
   .sp-view-container > * {
     animation: none;
   }
@@ -1082,7 +1083,7 @@ body.sp-presentation-mode .sp-btn-pres-exit {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .sp-wheel-svg {
+  html.is-vt-mode-switch .sp-wheel-svg {
     view-transition-name: sp-fusion-wheel;
   }
 }
@@ -4731,9 +4732,13 @@ body.sp-presentation-mode .sp-fusion-pane {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .sp-fusion-canvas {
+  html.is-vt-mode-switch .sp-fusion-canvas {
     view-transition-name: sp-fusion-board;
   }
+}
+
+.sp-fusion-spotlight-slot {
+  display: contents;
 }
 
 @media (min-width: 1200px) {
@@ -8080,7 +8085,7 @@ body.sp-presentation-mode .sp-net3d-hb-sim {
   <div id="sp-drawer-root"></div>
   <div id="sp-toast-root" aria-live="polite" aria-atomic="true"></div>
 
-  <script id="sp-seed-override">window.SP_IS_STANDALONE = true; window.SP_APP_VERSION = "v2.6.0"; window.SP_APP_META = {"version": "v2.6.0", "env": "offline", "commit": "", "dirty": false};</script>
+  <script id="sp-seed-override">window.SP_IS_STANDALONE = true; window.SP_APP_VERSION = "v2.6.1"; window.SP_APP_META = {"version": "v2.6.1", "env": "offline", "commit": "", "dirty": false};</script>
 
   <script data-src="src/data/taxonomy.js">
 /* === src/data/taxonomy.js === */
@@ -21652,6 +21657,7 @@ window.SP = window.SP || {};
   'use strict';
 
   var _fusionResizeObserver = null;
+  var _activeInstance = null;
 
   function escapeHtml(str) {
     return String(str == null ? '' : str)
@@ -22214,21 +22220,40 @@ window.SP = window.SP || {};
 
   function render(containerEl, state, callbacks) {
     if (!containerEl) return;
+    state = state || {};
+    callbacks = callbacks || {};
+
+    var isPresentationView = state.fusionViewMode === 'presentation';
+    var rawFusionData = state.fusionData || window.SP.FUSION_DATA;
+    var isRealBrowser = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function';
+
+    if (
+      isRealBrowser &&
+      _activeInstance &&
+      _activeInstance.containerEl === containerEl &&
+      _activeInstance.isPresentationView === isPresentationView &&
+      _activeInstance.rawFusionData === rawFusionData &&
+      _activeInstance.workspaceEl &&
+      typeof containerEl.contains === 'function' &&
+      containerEl.contains(_activeInstance.workspaceEl)
+    ) {
+      _activeInstance.update(state, callbacks);
+      return;
+    }
+
+    _activeInstance = null;
     if (_fusionResizeObserver && typeof _fusionResizeObserver.disconnect === 'function') {
       _fusionResizeObserver.disconnect();
       _fusionResizeObserver = null;
     }
-    state = state || {};
-    callbacks = callbacks || {};
 
-    var index = buildFusionIndex(state.fusionData || window.SP.FUSION_DATA);
+    var index = buildFusionIndex(rawFusionData);
     var fd = index.data;
     if (!fd) {
       containerEl.innerHTML = '<div class="sp-empty-state">Chưa tải được dữ liệu Sơ đồ Sophos Fusion.</div>';
       return;
     }
 
-    var isPresentationView = state.fusionViewMode === 'presentation';
     var activeFilterModel = state.fusionFilterModel || null;
     var pinnedId = state.fusionSelectedId || null;
     var pinnedNode = pinnedId ? index.nodeById[pinnedId] || null : null;
@@ -22273,6 +22298,10 @@ window.SP = window.SP || {};
       ? buildSpotlightModalHtml(pinnedNode, index, state)
       : '';
 
+    var spotlightSlotHtml = isPresentationView
+      ? '<div class="sp-fusion-spotlight-slot">' + spotlightHtml + '</div>'
+      : '';
+
     containerEl.innerHTML =
       '<div class="' + workspaceCls + '">' +
         '<section class="sp-fusion-pane" aria-label="Sơ đồ kiến trúc Sophos Fusion">' +
@@ -22295,7 +22324,7 @@ window.SP = window.SP || {};
         (!isPresentationView
           ? '<aside class="sp-inspector-pane" aria-label="Thông tin chi tiết Sophos Fusion">' + inspectorInitialHtml + '</aside>'
           : '') +
-        spotlightHtml +
+        spotlightSlotHtml +
       '</div>';
 
     var workspaceEl = containerEl.querySelector('.sp-fusion-workspace');
@@ -22305,6 +22334,7 @@ window.SP = window.SP || {};
     var popoverEl = workspaceEl.querySelector('.sp-hover-popover');
     var statusMainEl = workspaceEl.querySelector('.sp-fusion-status-main');
     var inspectorEl = !isPresentationView ? workspaceEl.querySelector('.sp-inspector-pane') : null;
+    var spotlightSlotEl = isPresentationView ? workspaceEl.querySelector('.sp-fusion-spotlight-slot') : null;
 
     var fusionBtns = workspaceEl.querySelectorAll('[data-fusion-id]');
     var cardEls = workspaceEl.querySelectorAll('.sp-fusion-card');
@@ -22698,63 +22728,122 @@ window.SP = window.SP || {};
       })(viewBtns[i]);
     }
 
-    var backdropEl = workspaceEl.querySelector('[data-spotlight-backdrop]');
-    if (backdropEl) {
-      backdropEl.addEventListener('click', function (e) {
-        if (e.target === backdropEl && typeof callbacks.onClearSelection === 'function') {
-          callbacks.onClearSelection();
-        }
-      });
-    }
+    function bindSpotlightEvents() {
+      var spotScope = (isRealBrowser && spotlightSlotEl) ? spotlightSlotEl : workspaceEl;
+      if (!spotScope) return;
 
-    var closeSpotBtn = workspaceEl.querySelector('[data-spotlight-action="close"]');
-    if (closeSpotBtn) {
-      closeSpotBtn.addEventListener('click', function () {
-        if (typeof callbacks.onClearSelection === 'function') {
-          callbacks.onClearSelection();
-        }
-      });
-    }
-
-    var prevBtn = workspaceEl.querySelector('[data-spotlight-action="prev"]');
-    if (prevBtn && pinnedNode) {
-      prevBtn.addEventListener('click', function () {
-        var prevId = getSteppedNodeId(pinnedNode.id, -1, fd);
-        if (prevId && typeof callbacks.onSelectNode === 'function') {
-          callbacks.onSelectNode(index.nodeById[prevId] || prevId);
-        }
-      });
-    }
-
-    var nextBtn = workspaceEl.querySelector('[data-spotlight-action="next"]');
-    if (nextBtn && pinnedNode) {
-      nextBtn.addEventListener('click', function () {
-        var nextId = getSteppedNodeId(pinnedNode.id, 1, fd);
-        if (nextId && typeof callbacks.onSelectNode === 'function') {
-          callbacks.onSelectNode(index.nodeById[nextId] || nextId);
-        }
-      });
-    }
-
-    var fullDetailBtn = workspaceEl.querySelector('[data-spotlight-action="full-detail"]');
-    if (fullDetailBtn && pinnedNode) {
-      fullDetailBtn.addEventListener('click', function () {
-        if (typeof callbacks.onOpenFullDetail === 'function') {
-          callbacks.onOpenFullDetail(pinnedNode);
-        }
-      });
-    }
-
-    var spotProdBtns = workspaceEl.querySelectorAll('[data-spotlight-product]');
-    for (i = 0; i < spotProdBtns.length; i++) {
-      (function (btn) {
-        btn.addEventListener('click', function () {
-          var pid = btn.getAttribute('data-spotlight-product');
-          if (pid && typeof callbacks.onOpenProduct === 'function') {
-            callbacks.onOpenProduct(pid);
+      var backdropEl = spotScope.querySelector('[data-spotlight-backdrop]');
+      if (backdropEl) {
+        backdropEl.addEventListener('click', function (e) {
+          if (e.target === backdropEl && typeof callbacks.onClearSelection === 'function') {
+            callbacks.onClearSelection();
           }
         });
-      })(spotProdBtns[i]);
+      }
+
+      var closeSpotBtn = spotScope.querySelector('[data-spotlight-action="close"]');
+      if (closeSpotBtn) {
+        closeSpotBtn.addEventListener('click', function () {
+          if (typeof callbacks.onClearSelection === 'function') {
+            callbacks.onClearSelection();
+          }
+        });
+      }
+
+      var prevBtn = spotScope.querySelector('[data-spotlight-action="prev"]');
+      if (prevBtn && pinnedNode) {
+        prevBtn.addEventListener('click', function () {
+          var prevId = getSteppedNodeId(pinnedNode.id, -1, fd);
+          if (prevId && typeof callbacks.onSelectNode === 'function') {
+            callbacks.onSelectNode(index.nodeById[prevId] || prevId);
+          }
+        });
+      }
+
+      var nextBtn = spotScope.querySelector('[data-spotlight-action="next"]');
+      if (nextBtn && pinnedNode) {
+        nextBtn.addEventListener('click', function () {
+          var nextId = getSteppedNodeId(pinnedNode.id, 1, fd);
+          if (nextId && typeof callbacks.onSelectNode === 'function') {
+            callbacks.onSelectNode(index.nodeById[nextId] || nextId);
+          }
+        });
+      }
+
+      var fullDetailBtn = spotScope.querySelector('[data-spotlight-action="full-detail"]');
+      if (fullDetailBtn && pinnedNode) {
+        fullDetailBtn.addEventListener('click', function () {
+          if (typeof callbacks.onOpenFullDetail === 'function') {
+            callbacks.onOpenFullDetail(pinnedNode);
+          }
+        });
+      }
+
+      var spotProdBtns = spotScope.querySelectorAll('[data-spotlight-product]');
+      for (var sp = 0; sp < spotProdBtns.length; sp++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            var pid = btn.getAttribute('data-spotlight-product');
+            if (pid && typeof callbacks.onOpenProduct === 'function') {
+              callbacks.onOpenProduct(pid);
+            }
+          });
+        })(spotProdBtns[sp]);
+      }
+    }
+
+    function updateInPlace(nextState, nextCallbacks) {
+      state = nextState || {};
+      callbacks = nextCallbacks || {};
+      activeFilterModel = state.fusionFilterModel || null;
+      pinnedId = state.fusionSelectedId || null;
+      pinnedNode = pinnedId ? (index.nodeById[pinnedId] || null) : null;
+      currentInspectorPreview = null;
+
+      var k;
+      for (k = 0; k < filterBtns.length; k++) {
+        var fVal = filterBtns[k].getAttribute('data-fusion-filter') || '';
+        if ((fVal || null) === activeFilterModel) {
+          filterBtns[k].classList.add('is-active');
+        } else {
+          filterBtns[k].classList.remove('is-active');
+        }
+      }
+
+      if (isPresentationView && pinnedNode) {
+        workspaceEl.classList.add('has-spotlight');
+      } else {
+        workspaceEl.classList.remove('has-spotlight');
+      }
+
+      restoreIdleOrPinned();
+
+      if (!isPresentationView && inspectorEl) {
+        inspectorEl.innerHTML = pinnedNode
+          ? buildInspectorNodeHtml(pinnedNode, true, state)
+          : buildInspectorOverviewHtml(fd, index);
+        inspectorEl.scrollTop = 0;
+        bindInspectorEvents();
+      }
+
+      if (isPresentationView && spotlightSlotEl) {
+        spotlightSlotEl.innerHTML = pinnedNode
+          ? buildSpotlightModalHtml(pinnedNode, index, state)
+          : '';
+        bindSpotlightEvents();
+      }
+    }
+
+    bindSpotlightEvents();
+
+    if (isRealBrowser) {
+      _activeInstance = {
+        containerEl: containerEl,
+        workspaceEl: workspaceEl,
+        isPresentationView: isPresentationView,
+        rawFusionData: rawFusionData,
+        update: updateInPlace
+      };
     }
   }
 
@@ -31075,11 +31164,12 @@ window.SP = window.SP || {};
 
   var STORAGE_WHEEL_VIEW_KEY = 'sp_portfolio_wheel_view_v1';
   var STORAGE_FUSION_VIEW_KEY = 'sp_portfolio_fusion_view_v1';
-  var DEFAULT_APP_VERSION = 'v2.6.0';
+  var DEFAULT_APP_VERSION = 'v2.6.1';
   var _vtEpoch = 0;
+  var _tabEnterTimer = null;
 
-  function runViewTransition(updateFn) {
-    if (typeof updateFn !== 'function') return;
+  function runViewTransition(updateFn, modeClass) {
+    if (typeof updateFn !== 'function') return false;
     var prefersReduced = false;
     try {
       if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
@@ -31098,13 +31188,18 @@ window.SP = window.SP || {};
       docHidden
     ) {
       updateFn();
-      return;
+      return false;
     }
 
     _vtEpoch += 1;
     var epoch = _vtEpoch;
     if (rootEl && rootEl.classList) {
       rootEl.classList.add('is-view-transitioning');
+      if (modeClass) {
+        rootEl.classList.add(modeClass);
+      } else {
+        rootEl.classList.remove('is-vt-mode-switch');
+      }
     }
 
     try {
@@ -31114,6 +31209,7 @@ window.SP = window.SP || {};
       var cleanup = function () {
         if (epoch === _vtEpoch && rootEl && rootEl.classList) {
           rootEl.classList.remove('is-view-transitioning');
+          if (modeClass) rootEl.classList.remove(modeClass);
         }
       };
       if (transition && transition.finished && typeof transition.finished.then === 'function') {
@@ -31121,11 +31217,14 @@ window.SP = window.SP || {};
       } else {
         cleanup();
       }
+      return true;
     } catch (e) {
       if (epoch === _vtEpoch && rootEl && rootEl.classList) {
         rootEl.classList.remove('is-view-transitioning');
+        if (modeClass) rootEl.classList.remove(modeClass);
       }
       updateFn();
+      return false;
     }
   }
 
@@ -31470,7 +31569,7 @@ window.SP = window.SP || {};
       window.SP.Drawer.close(true);
     }
     if (changed) {
-      runViewTransition(renderActiveView);
+      runViewTransition(renderActiveView, 'is-vt-mode-switch');
     } else {
       renderActiveView();
     }
@@ -31549,7 +31648,7 @@ window.SP = window.SP || {};
       window.SP.Drawer.close(true);
     }
     if (changed) {
-      runViewTransition(renderActiveView);
+      runViewTransition(renderActiveView, 'is-vt-mode-switch');
     } else {
       renderActiveView();
     }
@@ -31689,6 +31788,19 @@ window.SP = window.SP || {};
     if (window.SP.Drawer && typeof window.SP.Drawer.isOpen === 'function' && window.SP.Drawer.isOpen()) {
       window.SP.Drawer.close(true);
     }
+    var existingContainer = typeof document !== 'undefined' ? document.getElementById('sp-view-container') : null;
+    var alreadyMounted = !!(existingContainer && existingContainer.innerHTML && existingContainer.innerHTML.trim().length > 0);
+    if (prevTab === tab && alreadyMounted) {
+      syncUrlHash();
+      return;
+    }
+    if (_tabEnterTimer !== null && typeof window !== 'undefined' && typeof window.clearTimeout === 'function') {
+      window.clearTimeout(_tabEnterTimer);
+      _tabEnterTimer = null;
+    }
+    if (existingContainer && existingContainer.classList) {
+      existingContainer.classList.remove('is-tab-entering');
+    }
     if (prevTab === 'network3d' && tab !== 'network3d') {
       if (window.SP.Network3D && typeof window.SP.Network3D.unmount === 'function') {
         window.SP.Network3D.unmount();
@@ -31701,7 +31813,18 @@ window.SP = window.SP || {};
       syncUrlHash();
     };
     if (!isApplyingHash && prevTab !== tab) {
-      runViewTransition(applyTabDom);
+      var usedVt = runViewTransition(applyTabDom);
+      if (!usedVt && existingContainer && existingContainer.classList && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+        existingContainer.classList.add('is-tab-entering');
+        if (typeof window.setTimeout === 'function') {
+          _tabEnterTimer = window.setTimeout(function () {
+            _tabEnterTimer = null;
+            if (existingContainer && existingContainer.classList) {
+              existingContainer.classList.remove('is-tab-entering');
+            }
+          }, 240);
+        }
+      }
     } else {
       applyTabDom();
     }

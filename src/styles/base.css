@@ -390,8 +390,8 @@ li {
   }
 }
 
-.sp-view-container > * {
-  animation: spViewFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+.sp-view-container.is-tab-entering > * {
+  animation: spViewFadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html.is-view-transitioning .sp-view-container > * {
@@ -439,6 +439,7 @@ html.is-view-transitioning .sp-view-container > * {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sp-view-container.is-tab-entering > *,
   .sp-view-container > * {
     animation: none;
   }

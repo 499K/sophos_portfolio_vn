@@ -5,11 +5,12 @@ window.SP = window.SP || {};
 
   var STORAGE_WHEEL_VIEW_KEY = 'sp_portfolio_wheel_view_v1';
   var STORAGE_FUSION_VIEW_KEY = 'sp_portfolio_fusion_view_v1';
-  var DEFAULT_APP_VERSION = 'v2.6.0';
+  var DEFAULT_APP_VERSION = 'v2.6.1';
   var _vtEpoch = 0;
+  var _tabEnterTimer = null;
 
-  function runViewTransition(updateFn) {
-    if (typeof updateFn !== 'function') return;
+  function runViewTransition(updateFn, modeClass) {
+    if (typeof updateFn !== 'function') return false;
     var prefersReduced = false;
     try {
       if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
@@ -28,13 +29,18 @@ window.SP = window.SP || {};
       docHidden
     ) {
       updateFn();
-      return;
+      return false;
     }
 
     _vtEpoch += 1;
     var epoch = _vtEpoch;
     if (rootEl && rootEl.classList) {
       rootEl.classList.add('is-view-transitioning');
+      if (modeClass) {
+        rootEl.classList.add(modeClass);
+      } else {
+        rootEl.classList.remove('is-vt-mode-switch');
+      }
     }
 
     try {
@@ -44,6 +50,7 @@ window.SP = window.SP || {};
       var cleanup = function () {
         if (epoch === _vtEpoch && rootEl && rootEl.classList) {
           rootEl.classList.remove('is-view-transitioning');
+          if (modeClass) rootEl.classList.remove(modeClass);
         }
       };
       if (transition && transition.finished && typeof transition.finished.then === 'function') {
@@ -51,11 +58,14 @@ window.SP = window.SP || {};
       } else {
         cleanup();
       }
+      return true;
     } catch (e) {
       if (epoch === _vtEpoch && rootEl && rootEl.classList) {
         rootEl.classList.remove('is-view-transitioning');
+        if (modeClass) rootEl.classList.remove(modeClass);
       }
       updateFn();
+      return false;
     }
   }
 
@@ -400,7 +410,7 @@ window.SP = window.SP || {};
       window.SP.Drawer.close(true);
     }
     if (changed) {
-      runViewTransition(renderActiveView);
+      runViewTransition(renderActiveView, 'is-vt-mode-switch');
     } else {
       renderActiveView();
     }
@@ -479,7 +489,7 @@ window.SP = window.SP || {};
       window.SP.Drawer.close(true);
     }
     if (changed) {
-      runViewTransition(renderActiveView);
+      runViewTransition(renderActiveView, 'is-vt-mode-switch');
     } else {
       renderActiveView();
     }
@@ -619,6 +629,19 @@ window.SP = window.SP || {};
     if (window.SP.Drawer && typeof window.SP.Drawer.isOpen === 'function' && window.SP.Drawer.isOpen()) {
       window.SP.Drawer.close(true);
     }
+    var existingContainer = typeof document !== 'undefined' ? document.getElementById('sp-view-container') : null;
+    var alreadyMounted = !!(existingContainer && existingContainer.innerHTML && existingContainer.innerHTML.trim().length > 0);
+    if (prevTab === tab && alreadyMounted) {
+      syncUrlHash();
+      return;
+    }
+    if (_tabEnterTimer !== null && typeof window !== 'undefined' && typeof window.clearTimeout === 'function') {
+      window.clearTimeout(_tabEnterTimer);
+      _tabEnterTimer = null;
+    }
+    if (existingContainer && existingContainer.classList) {
+      existingContainer.classList.remove('is-tab-entering');
+    }
     if (prevTab === 'network3d' && tab !== 'network3d') {
       if (window.SP.Network3D && typeof window.SP.Network3D.unmount === 'function') {
         window.SP.Network3D.unmount();
@@ -631,7 +654,18 @@ window.SP = window.SP || {};
       syncUrlHash();
     };
     if (!isApplyingHash && prevTab !== tab) {
-      runViewTransition(applyTabDom);
+      var usedVt = runViewTransition(applyTabDom);
+      if (!usedVt && existingContainer && existingContainer.classList && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+        existingContainer.classList.add('is-tab-entering');
+        if (typeof window.setTimeout === 'function') {
+          _tabEnterTimer = window.setTimeout(function () {
+            _tabEnterTimer = null;
+            if (existingContainer && existingContainer.classList) {
+              existingContainer.classList.remove('is-tab-entering');
+            }
+          }, 240);
+        }
+      }
     } else {
       applyTabDom();
     }

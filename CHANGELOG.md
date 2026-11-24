@@ -10,9 +10,21 @@ Tệp phân phối độc lập chạy Offline: `dist/Sophos-Portfolio-VN-Offlin
 
 ---
 
+## [2.6.1] - 2026-11-24
+
+*(Bản hiện tại — phát triển tiếp sau tag `v2.6.0`)*
+
+### Sửa lỗi (Fixed)
+- **Khắc phục triệt để hiện tượng nháy màn hình khi nhấn vào các mục trên Tab `(2)` `Sophos Fusion` (và Tab `1`) (`src/styles/base.css`, `src/styles/wheel.css`, `src/styles/fusion.css`, `src/app.js`, `src/components/fusion.js`)**:
+  - Giới hạn `animation: spViewFadeIn` chỉ chạy khi chuyển tab ở trình duyệt không hỗ trợ View Transitions (`.sp-view-container.is-tab-entering > *`), loại bỏ tình trạng `opacity: 0 → 1` chạy lại trên toàn khung nền navy `#03114B` mỗi lần nhấp nút.
+  - Bỏ qua render thừa trong `setActiveTab(tab)` khi nhấn lại chính tab đang mở, đồng thời chỉ gắn `view-transition-name` (`sp-fusion-wheel` / `sp-fusion-board`) qua class `html.is-vt-mode-switch` lúc chuyển chế độ `Chi tiết` ↔ `Thuyết trình`.
+  - Cập nhật DOM tại chỗ (*in-place update*) trong `src/components/fusion.js` khi ghim nút, lọc mô hình, bỏ ghim hoặc chuyển bước Spotlight (`←` / `→`), bảo toàn vị trí cuộn `.sp-fusion-stage` và giúp khối sơ đồ trượt ngang mượt mà không nhấp nháy.
+
+---
+
 ## [2.6.0] - 2026-11-24
 
-*(Bản hiện tại — gắn tag `v2.6.0`, phát triển tiếp sau tag `v2.5.2`)*
+*(Gắn tag `v2.6.0`, phát triển tiếp sau tag `v2.5.2`)*
 
 ### Tính năng mới (Added)
 - **Xây dựng Tab `(2)` tương tác: Sơ đồ `SOPHOS FUSION` (`src/data/fusion.js`, `src/components/fusion.js`, `src/styles/fusion.css`, `src/components/drawer.js`)**:
