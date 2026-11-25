@@ -174,7 +174,7 @@ window.SP.COMPARISONS = {
           criteria: "Kiến trúc triển khai",
           values: {
             firewall:
-              "Thiết bị phần cứng XGS Series (Gen 2), máy ảo (VM) hoặc triển khai trên Cloud (AWS/Azure).",
+              "Thiết bị phần cứng XGS Series (Desktop Gen 2, 1U gồm xx80 25GE & 2U Enterprise), máy ảo (VM) hoặc Cloud (AWS/Azure).",
             workspace:
               "Gói gộp gồm Sophos Protected Browser (công nghệ Island), Sophos ZTNA, DNS Protection for Endpoints và Email Monitoring System."
           }

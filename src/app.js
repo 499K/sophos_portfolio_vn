@@ -5,7 +5,7 @@ window.SP = window.SP || {};
 
   var STORAGE_WHEEL_VIEW_KEY = 'sp_portfolio_wheel_view_v1';
   var STORAGE_FUSION_VIEW_KEY = 'sp_portfolio_fusion_view_v1';
-  var DEFAULT_APP_VERSION = 'v2.6.1';
+  var DEFAULT_APP_VERSION = 'v2.7.0';
   var _vtEpoch = 0;
   var _tabEnterTimer = null;
 
@@ -529,7 +529,7 @@ window.SP = window.SP || {};
     }
   }
 
-  var VALID_TABS = { wheel: true, fusion: true, network3d: true };
+  var VALID_TABS = { wheel: true, fusion: true, licensing: true, network3d: true };
   var isApplyingHash = false;
 
   function parseLocationHash(rawHash) {
@@ -645,6 +645,11 @@ window.SP = window.SP || {};
     if (prevTab === 'network3d' && tab !== 'network3d') {
       if (window.SP.Network3D && typeof window.SP.Network3D.unmount === 'function') {
         window.SP.Network3D.unmount();
+      }
+    }
+    if (prevTab === 'licensing' && tab !== 'licensing') {
+      if (window.SP.Licensing && typeof window.SP.Licensing.unmount === 'function') {
+        window.SP.Licensing.unmount();
       }
     }
     appState.activeTab = tab;
@@ -822,8 +827,11 @@ window.SP = window.SP || {};
       '  <button type="button" class="sp-tab-btn' + (appState.activeTab === 'fusion' ? ' is-active' : '') + '" data-tab="fusion">',
       '    <span>Sophos Fusion</span><span class="sp-tab-kbd">2</span>',
       '  </button>',
+      '  <button type="button" class="sp-tab-btn' + (appState.activeTab === 'licensing' ? ' is-active' : '') + '" data-tab="licensing">',
+      '    <span>Licensing</span><span class="sp-tab-kbd">3</span>',
+      '  </button>',
       '  <button type="button" class="sp-tab-btn' + (appState.activeTab === 'network3d' ? ' is-active' : '') + '" data-tab="network3d">',
-      '    <span>Mô hình Triển khai</span><span class="sp-tab-kbd">3</span>',
+      '    <span>Mô hình Triển khai</span><span class="sp-tab-kbd">4</span>',
       '  </button>',
       '</nav>',
       '<div class="sp-header-actions">',
@@ -845,6 +853,7 @@ window.SP = window.SP || {};
         '  <div class="sp-pres-tabs" role="tablist" aria-label="Chuyển tab trong chế độ toàn màn hình">',
         '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'wheel' ? ' is-active' : '') + '" data-pres-tab="wheel">Sơ đồ Hệ sinh thái</button>',
         '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'fusion' ? ' is-active' : '') + '" data-pres-tab="fusion">Sophos Fusion</button>',
+        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'licensing' ? ' is-active' : '') + '" data-pres-tab="licensing">Licensing</button>',
         '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'network3d' ? ' is-active' : '') + '" data-pres-tab="network3d">Mô hình Triển khai</button>',
         '  </div>',
         '  <button type="button" class="sp-btn sp-btn-pres-exit" id="sp-exit-pres-btn">Thoát (Esc)</button>',
@@ -973,6 +982,24 @@ window.SP = window.SP || {};
         });
       } else {
         container.innerHTML = '<div class="sp-empty-state">Đang tải Sơ đồ Sophos Fusion...</div>';
+      }
+      return;
+    }
+
+    if (appState.activeTab === 'licensing') {
+      container.className = 'sp-view-container is-licensing-view';
+      if (window.SP.Licensing && typeof window.SP.Licensing.render === 'function') {
+        window.SP.Licensing.render(container, snapshot, {
+          onOpenProduct: function (productId) {
+            openProductDrawer(productId);
+          },
+          onOpenFusion: function (nodeId) {
+            openFusionNodeDrawer(nodeId);
+          },
+          onToast: showToast
+        });
+      } else {
+        container.innerHTML = '<div class="sp-empty-state">Đang tải Công cụ tính License Sophos...</div>';
       }
       return;
     }
@@ -1144,6 +1171,8 @@ window.SP = window.SP || {};
       } else if (ev.key === '2') {
         setActiveTab('fusion');
       } else if (ev.key === '3') {
+        setActiveTab('licensing');
+      } else if (ev.key === '4') {
         setActiveTab('network3d');
       }
     });

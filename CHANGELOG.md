@@ -6,13 +6,26 @@ Tệp phân phối độc lập chạy Offline: `dist/Sophos-Portfolio-VN-Offlin
 
 ---
 
-## [Unreleased]
+## [2.7.0] - 2026-11-25
+
+*(Gắn tag `v2.7.0`, phát triển tiếp sau bản `v2.6.1`)*
+
+### Tính năng mới (Added)
+- **Xây dựng Tab `(3)` tương tác: `Licensing` — Tính License Sophos 2026 & Bảng BOM chuẩn báo giá (`src/data/licensing.js`, `src/components/licensing.js`, `src/styles/licensing.css`)**:
+  - **Động cơ tính License Sophos 2026 (`SP.Licensing` + `SP.LICENSING_DATA`)**: Bố cục hướng dẫn từng bước trực quan với sub-view gọn **`1. Cấu hình`** (**Bước 1**: nhập `Users`, `Servers` với nút `−`/`+`, thời hạn chuẩn `12 MOS` / `24 MOS` / `36 MOS`, 3 mẫu quy mô nhanh `SMB` / `Mid-Market` / `Enterprise` và chọn `1 Trụ sở chính (HO)` hoặc `Nhiều chi nhánh` kèm chỉnh User & Model XGS từng site → **Bước 2A**: cấu hình `Sophos Firewall XGS` lên trên cùng → **Bước 2B**: chọn giải pháp phần mềm & hạ tầng phụ trợ, tự động tắt bậc Endpoint thấp hơn trong chuỗi `Endpoint → EDR → XDR → MDR`); mặc định tích sẵn **Sophos Endpoint** + **Sophos Firewall** (`Xstream Protection`) ở mức `100` Users / `10` Servers và mở Ngăn chi tiết `SP.Drawer` khi bấm vào sản phẩm.
+  - **Khối Sophos Firewall XGS & Multi-Site**: Danh mục **19 dòng XGS (`XGS 88`..`XGS 8500`, bổ sung 4 dòng 1U `XGS 2380`, `XGS 3380`, `XGS 4580`, `XGS 5580`)** theo Datasheet mới nhất (chuẩn hóa thông số cổng `XGS 88`, lưu trữ `M.2`/`SATA-III`/`NVMe SSD`, PoE & nguồn dự phòng, tự động điền hạn mức `Sophos Workspace Protection` `5–500` users cho `Xstream Protection Plus`), giữ nguyên mốc tự động đề xuất theo công thức **3 bảng ngưỡng Users chuẩn `spvn.app`** (`Standard`, `Xstream`, `Xstream + Mail / WAF`), hỗ trợ **dropdown chọn tay Model XGS** trên HO & từng Chi nhánh, loại bỏ hậu tố wireless `w`, dùng dây nguồn `EU/UK power cord`, chế độ HA (`Đơn (1 thiết bị)`, `HA Active-Passive (2 thiết bị)` tự động thêm `Enhanced to Enhanced Plus Support Upgrade` cho `Standard` / `Xstream` — riêng `Xstream Protection Plus` đã gồm sẵn, và `HA Active-Active (2 thiết bị)`) và **2 tùy chọn Firewall Add-ons** (`Email Protection`, `Web Server Protection (WAF)`).
+  - **Bảng BOM chuẩn báo giá Sophos tách theo Nhóm Giải pháp & Cột `Mô tả sản phẩm`**: Đưa **`BOM Firewall XGS`** lên **đầu tiên** (*{Model} Security Appliance - EU/UK power cord*, *{Model} {Protection} - XX MOS*, *{Model} Enhanced to Enhanced Plus Support Upgrade - XX MOS*, kèm *Email Protection* / *Web Server Protection*), tiếp theo là **BOM Endpoint & SecOps** (*Sophos Endpoint - User / Server - XX MOS*, *Sophos EDR*, *XDR*, *MDR / MDR Plus* & Add-on SecOps, gọn hóa mô tả SIEM thành **`Next-Gen SIEM:`**), **BOM Workspace, Email & Identity** và **BOM Hạ tầng mạng mở rộng**; thay nhãn viết tắt bằng mô tả Site rõ ràng (`HO · 5.000 Users · HA Active-Passive`, `2 thiết bị · 1 License`), thay cột ghi chú bằng **Mô tả sản phẩm** tiếng Anh súc tích chuẩn báo giá Sophos (đầy đủ cho cả `- User` và `- Server`, kèm nút **`Mô tả: Chi tiết | Rút gọn`**), hỗ trợ **Copy từng nhóm**, **Copy toàn bộ BOM**, xuất **`.csv` 9 cột (UTF-8 BOM)** và **In / Lưu PDF** (`@media print`).
+
+### Thay đổi & Cải tiến (Changed)
+- **Tích hợp điều hướng 4 Tab & phím tắt `1`–`4` (`index.html`, `src/app.js`, `src/styles/base.css`)**: Đưa **Licensing** (`licensing`, `#tab=licensing`) vào vị trí Tab `(3)` trên thanh Header và thanh Fullscreen Auto-Reveal, chuyển **Mô hình Triển khai** (`network3d`) sang vị trí Tab `(4)` và bổ sung bảo vệ `isEditableTarget` khi đang nhập liệu.
+- **Tinh gọn Tab `(3)` `Licensing` về 2 chế độ xem (`1. Cấu hình` | `2. Bảng BOM`) (`src/components/licensing.js`, `src/styles/licensing.css`, `index.html`)**: Gỡ bỏ mô-đun và chế độ xem Sơ đồ Mạng 2D (`licensing-topology.js`) để tập trung hoàn toàn vào tính License và xuất BOM.
+- **Cập nhật kiểm thử QA, bản Offline & tài liệu (`scripts/validate.py`, `dist/Sophos-Portfolio-VN-Offline.html`, `README.md`, `CHANGELOG.md`)**: Cập nhật `scripts/validate.py` (`31` tệp, `6` CSS + `21` JS, `30` endpoint HTTP) cho bộ tính License Sophos 2026 & bảng BOM chuẩn; đóng gói lại `dist/Sophos-Portfolio-VN-Offline.html` và đồng bộ `README.md`.
 
 ---
 
 ## [2.6.1] - 2026-11-24
 
-*(Bản hiện tại — phát triển tiếp sau tag `v2.6.0`)*
+*(Phát triển tiếp sau tag `v2.6.0`)*
 
 ### Sửa lỗi (Fixed)
 - **Khắc phục triệt để hiện tượng nháy màn hình khi nhấn vào các mục trên Tab `(2)` `Sophos Fusion` (và Tab `1`) (`src/styles/base.css`, `src/styles/wheel.css`, `src/styles/fusion.css`, `src/app.js`, `src/components/fusion.js`)**:

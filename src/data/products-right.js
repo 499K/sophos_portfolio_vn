@@ -92,7 +92,7 @@ window.SP.PRODUCTS_RIGHT = [
     category: "network",
     productType: "Tường lửa thế hệ mới (NGFW — XGS Series Appliance / Virtual / Cloud)",
     deploymentModels: [
-      "Thiết bị phần cứng XGS Series (Gen 2, Dual-Processor Xstream)",
+      "Thiết bị phần cứng XGS Series (Desktop Gen 2, 1U Distributed Edge gồm dòng xx80 25GE/NVMe & 2U Enterprise)",
       "Máy ảo VMware, Hyper-V, KVM & Public Cloud (AWS, Azure, GCP)",
       "Quản trị tập trung trên Sophos Fusion với Zero-Touch SD-WAN"
     ],
@@ -131,11 +131,11 @@ window.SP.PRODUCTS_RIGHT = [
         "Doanh nghiệp có trụ sở chính, nhiều chi nhánh, nhà máy hoặc môi trường hybrid cloud cần hiệu năng kiểm tra TLS cao nhưng vận hành tập trung."
     },
     strengths: [
-      "Kiến trúc Xstream Flow Processor chuyên dụng giảm tải CPU, tăng tốc kiểm tra gói tin sâu (DPI) và giải mã TLS 1.3 giúp duy trì thông lượng ổn định.",
-      "Synchronized Application Control giúp nhận diện các ứng dụng chưa định danh dựa trên tín hiệu từ Sophos Endpoint.",
-      "Active Threat Response tự động chặn các IP, domain độc hại theo chính sách dựa trên nguồn tin tình báo từ Sophos X-Ops và MDR.",
-      "Tích hợp sẵn SD-WAN đa đường truyền, điều hướng thông minh và triển khai Zero-Touch cho các chi nhánh từ xa.",
-      "Tường lửa ứng dụng web (WAF), IPS và Zero-Day Threat Protection tích hợp trên cùng một thiết bị."
+      "Kiến trúc Xstream Flow Processor / FastPath giúp giải mã TLS 1.3 tốc độ cao và duy trì thông lượng ổn định.",
+      "Secure by Design chuẩn CISA: tự động áp dụng hotfix bảo mật không gián đoạn (zero-downtime) kèm Firewall Health Check.",
+      "Synchronized Application Control nhận diện ứng dụng chưa định danh qua tín hiệu từ Sophos Endpoint.",
+      "Active Threat Response, NDR Essentials (2 AI engines) & chia sẻ ngữ cảnh mạng cho Sophos AI Defense / MDR / XDR.",
+      "Tích hợp sẵn SD-WAN đa đường truyền, Web Server Protection (WAF), IPS và Zero-Day Threat Protection."
     ],
     synchronizedWith: [],
     syncStory:
@@ -143,9 +143,9 @@ window.SP.PRODUCTS_RIGHT = [
     licensing: {
       model: "Phần cứng / Máy ảo + Gói thuê bao",
       packages: [
-        "Phần cứng XGS Series (Gen 2) / Virtual / Cloud + Base License (Firewall, VPN, HA)",
+        "Phần cứng XGS Series (19 dòng XGS 88–8500, gồm XGS 2380/3380/4580/5580) / Virtual / Cloud + Base License",
         "Standard Protection · Xstream Protection · Xstream Protection Plus",
-        "Module tùy chọn: Email Protection, Webserver Protection (WAF)"
+        "Module tùy chọn: Email Protection, Web Server Protection (WAF)"
       ],
       prerequisites:
         "Triển khai độc lập; kết hợp thêm Sophos Endpoint để bật Security Heartbeat™.",

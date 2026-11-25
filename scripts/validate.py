@@ -31,6 +31,7 @@ EXPECTED_FILES = [
     "src/styles/wheel.css",
     "src/styles/catalog.css",
     "src/styles/fusion.css",
+    "src/styles/licensing.css",
     "src/styles/network3d.css",
     "src/data/taxonomy.js",
     "src/data/products-right.js",
@@ -41,6 +42,7 @@ EXPECTED_FILES = [
     "src/data/models/01-network-infra.js",
     "src/data/models/02-sync-ep-edr-fw.js",
     "src/data/models/03-ztna-identity.js",
+    "src/data/licensing.js",
     "src/components/icons.js",
     "src/components/wheel.js",
     "src/components/drawer.js",
@@ -50,6 +52,7 @@ EXPECTED_FILES = [
     "src/components/diagram/diagram-layout.js",
     "src/components/diagram/diagram-inspector.js",
     "src/components/diagram/diagram-engine.js",
+    "src/components/licensing.js",
     "src/app.js",
 ]
 
@@ -66,6 +69,7 @@ EXPECTED_CSS_ORDER = [
     "src/styles/wheel.css",
     "src/styles/catalog.css",
     "src/styles/fusion.css",
+    "src/styles/licensing.css",
     "src/styles/network3d.css",
 ]
 
@@ -79,6 +83,7 @@ EXPECTED_JS_ORDER = [
     "src/data/models/01-network-infra.js",
     "src/data/models/02-sync-ep-edr-fw.js",
     "src/data/models/03-ztna-identity.js",
+    "src/data/licensing.js",
     "src/components/icons.js",
     "src/components/wheel.js",
     "src/components/drawer.js",
@@ -88,6 +93,7 @@ EXPECTED_JS_ORDER = [
     "src/components/diagram/diagram-layout.js",
     "src/components/diagram/diagram-inspector.js",
     "src/components/diagram/diagram-engine.js",
+    "src/components/licensing.js",
     "src/app.js",
 ]
 
@@ -331,6 +337,8 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
             "src/data/products-right.js",
             "src/data/products-left.js",
             "src/data/fusion.js",
+            "src/data/licensing.js",
+            "src/components/licensing.js",
         )
     ]
     for path in r3_scan_paths:
@@ -533,6 +541,12 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
         if tok not in network3d_css:
             failures.append(f"src/styles/network3d.css: missing modern CSS token '{tok}'")
 
+    licensing_css = (ROOT_DIR / "src/styles/licensing.css").read_text(encoding="utf-8")
+    if "@media print" not in licensing_css:
+        failures.append("src/styles/licensing.css: missing @media print rules for BOM PDF export")
+    if ".sp-view-container.is-licensing-view" not in (base_css + "\n" + licensing_css):
+        failures.append("Missing .sp-view-container.is-licensing-view styling (must be separate from base.css wheel/network3d rule)")
+
     return [
         f"HTML/IDs: CSS({len(css_refs)}) & JS({len(js_refs)}) order exact; HTTP/2 preloads verified & stripped in bundle; 2x2 metrics grid; 0 dark/legacy-2025/arc/NĐ-13 tokens"
     ]
@@ -572,7 +586,12 @@ def check_offline_purity(failures: list[str]) -> list[str]:
     return [f"Offline Purity: 0 external CDNs/URLs across source + bundle ({size_kb:.1f} KB standalone)"]
 
 
-def build_jxa_runner(js_paths: list[Path] | None = None, inline_scripts: list[str] | None = None) -> str:
+def build_jxa_runner(
+    js_paths: list[Path] | None = None,
+    inline_scripts: list[str] | None = None,
+    pre_boot_js: str = "",
+    custom_checks_js: str | None = None,
+) -> str:
     """Create a JXA script with a faithful lightweight DOM mock to validate syntax and runtime."""
     mock_dom_js = r"""
 ObjC.import('Foundation');
@@ -587,6 +606,7 @@ function readTextFile(path) {
 }
 
 var __listeners = {};
+var __winListeners = {};
 var __storage = {};
 
 function makeClassList(el) {
@@ -838,13 +858,26 @@ var window = {
   innerWidth: 1440,
   innerHeight: 900,
   devicePixelRatio: 1,
+  location: {
+    hash: '',
+    protocol: 'file:',
+    hostname: ''
+  },
   localStorage: {
     getItem: function (k) { return Object.prototype.hasOwnProperty.call(__storage, k) ? __storage[k] : null; },
     setItem: function (k, v) { __storage[k] = String(v); },
     removeItem: function (k) { delete __storage[k]; }
   },
-  addEventListener: function () {},
-  removeEventListener: function () {},
+  addEventListener: function (ev, fn) {
+    if (!ev || typeof fn !== 'function') return;
+    __winListeners[ev] = __winListeners[ev] || [];
+    __winListeners[ev].push(fn);
+  },
+  removeEventListener: function (ev, fn) {
+    if (!__winListeners[ev]) return;
+    var idx = __winListeners[ev].indexOf(fn);
+    if (idx !== -1) __winListeners[ev].splice(idx, 1);
+  },
   setTimeout: function () { return 0; },
   clearTimeout: function () {},
   confirm: function () { return true; }
@@ -1676,35 +1709,46 @@ assert(headerHtml.indexOf('data-tab="wheel"') !== -1 &&
        headerHtml.indexOf('Sơ đồ Hệ sinh thái') !== -1 &&
        headerHtml.indexOf('data-tab="fusion"') !== -1 &&
        headerHtml.indexOf('Sophos Fusion') !== -1 &&
+       headerHtml.indexOf('data-tab="licensing"') !== -1 &&
+       headerHtml.indexOf('Licensing') !== -1 &&
        headerHtml.indexOf('data-tab="network3d"') !== -1 &&
        headerHtml.indexOf('Mô hình Triển khai') !== -1 &&
        headerHtml.indexOf('sp-tab-kbd">1<') !== -1 &&
        headerHtml.indexOf('sp-tab-kbd">2<') !== -1 &&
        headerHtml.indexOf('sp-tab-kbd">3<') !== -1 &&
-       headerHtml.indexOf('sp-tab-kbd">4<') === -1 &&
+       headerHtml.indexOf('sp-tab-kbd">4<') !== -1 &&
+       headerHtml.indexOf('sp-tab-kbd">5<') === -1 &&
+       headerHtml.indexOf('data-tab="wheel"') < headerHtml.indexOf('data-tab="fusion"') &&
+       headerHtml.indexOf('data-tab="fusion"') < headerHtml.indexOf('data-tab="licensing"') &&
+       headerHtml.indexOf('data-tab="licensing"') < headerHtml.indexOf('data-tab="network3d"') &&
        headerHtml.indexOf('data-tab="catalog"') === -1 &&
        headerHtml.indexOf('data-tab="comparisons"') === -1 &&
        headerHtml.indexOf('Danh mục &amp; Tư vấn') === -1 &&
        headerHtml.indexOf('So sánh Giải pháp') === -1 &&
        headerHtml.indexOf('Mô hình Triển khai 3D') === -1 &&
        headerHtml.indexOf('Mô hình 3D') === -1,
-  'Header must render exact 3 tabs (wheel=1, fusion=2, network3d=3) without catalog/comparisons or 3D');
+  'Header must render exact 4 tabs (wheel=1, fusion=2, licensing=3, network3d=4) without catalog/comparisons or 3D');
 assertNoForbidden(headerHtml, 'Header');
 var presBarHtml = (__domById['sp-presentation-bar'] && __domById['sp-presentation-bar'].innerHTML) || '';
 assert(presBarHtml.indexOf('sp-pres-bar-inner') !== -1 &&
        presBarHtml.indexOf('sp-pres-peek-btn') !== -1 &&
        presBarHtml.indexOf('data-pres-tab="wheel"') !== -1 &&
        presBarHtml.indexOf('data-pres-tab="fusion"') !== -1 &&
+       presBarHtml.indexOf('data-pres-tab="licensing"') !== -1 &&
        presBarHtml.indexOf('data-pres-tab="network3d"') !== -1 &&
        presBarHtml.indexOf('Sophos Fusion') !== -1 &&
+       presBarHtml.indexOf('Licensing') !== -1 &&
        presBarHtml.indexOf('Mô hình Triển khai') !== -1 &&
+       presBarHtml.indexOf('data-pres-tab="wheel"') < presBarHtml.indexOf('data-pres-tab="fusion"') &&
+       presBarHtml.indexOf('data-pres-tab="fusion"') < presBarHtml.indexOf('data-pres-tab="licensing"') &&
+       presBarHtml.indexOf('data-pres-tab="licensing"') < presBarHtml.indexOf('data-pres-tab="network3d"') &&
        presBarHtml.indexOf('data-pres-tab="catalog"') === -1 &&
        presBarHtml.indexOf('data-pres-tab="comparisons"') === -1 &&
        presBarHtml.indexOf('Danh mục') === -1 &&
        presBarHtml.indexOf('So sánh') === -1 &&
        presBarHtml.indexOf('Mô hình Triển khai 3D') === -1 &&
        presBarHtml.indexOf('Mô hình 3D') === -1,
-  'Presentation bar must render exact 3 tabs (wheel, fusion, network3d) without catalog/comparisons or 3D');
+  'Presentation bar must render exact 4 tabs (wheel, fusion, licensing, network3d) without catalog/comparisons or 3D');
 assertNoForbidden(presBarHtml, 'Presentation bar');
 
 // Split-Screen Wiring: Default Detail view + Wheel opens inline Inspector (no Drawer); Retired tabs ignored; Tab 2 opens Drawer cleanly
@@ -3449,8 +3493,9 @@ assert(parsedRoute.tab === 'network3d' && parsedRoute.model === 'secops-fusion' 
   'App.parseLocationHash failed parsing #tab=network3d&model=secops-fusion&sim=red');
 assert(window.SP.App.parseLocationHash('#tab=fusion').tab === 'fusion' &&
        window.SP.App.parseLocationHash('#tab=wheel').tab === 'wheel' &&
+       window.SP.App.parseLocationHash('#tab=licensing').tab === 'licensing' &&
        window.SP.App.parseLocationHash('#tab=catalog').tab === 'catalog',
-  'App.parseLocationHash failed parsing #tab=fusion / #tab=wheel / #tab=catalog');
+  'App.parseLocationHash failed parsing #tab=fusion / #tab=wheel / #tab=licensing / #tab=catalog');
 
 // ---------------------------------------------------------------------------
 // Grid + Auto-Fit Zone + Auto-Port Router Unit Tests (synthetic 'test-autolayout')
@@ -4267,7 +4312,1327 @@ window.SP.Drawer.close();
 assert(!window.SP.Drawer.isOpen() && (fusionContainer.innerHTML || '').indexOf('sp-spotlight-modal') === -1,
   'Closing Drawer after Tab 2 Spotlight handoff must NOT reopen Spotlight modal');
 
-// Keyboard Shortcuts Verification (1 / 2 / 3 / M / ArrowRight / ArrowLeft / Escape + Guards + Presentation Bar)
+// ---------------------------------------------------------------------------
+// M4 Full Gate Module Check (enforce all Licensing modules & 4-tab shell)
+// ---------------------------------------------------------------------------
+assert(!!window.SP.LICENSING_DATA && !!window.SP.Licensing,
+  'M4 Gate: Missing SP.LICENSING_DATA or SP.Licensing');
+assert(((__domById['sp-header'] && __domById['sp-header'].innerHTML) || '').indexOf('data-tab="licensing"') !== -1,
+  'M4 Gate: Header missing 4-tab licensing button');
+
+// ---------------------------------------------------------------------------
+// Block A (M1): Licensing Data, Engine, Multi-Site, BOM, CSV & M1 DOM
+// ---------------------------------------------------------------------------
+(function () {
+  var licData = window.SP.LICENSING_DATA;
+  var licMod = window.SP.Licensing;
+  assert(!!licData && !!licMod, 'M1 Gate: Missing SP.LICENSING_DATA or SP.Licensing');
+  if (!licData || !licMod) return;
+
+  function cloneState(overrides) {
+    var base = licMod.getDefaultState();
+    for (var k in overrides) {
+      if (Object.prototype.hasOwnProperty.call(overrides, k)) base[k] = overrides[k];
+    }
+    return base;
+  }
+
+  function findByAttr(root, attrName, attrVal) {
+    if (attrName === 'data-lic-input' && attrVal) {
+      return root.querySelectorAll('[' + attrName + '="' + attrVal + '"]');
+    }
+    var all = root.querySelectorAll('[' + attrName + ']');
+    var out = [];
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].getAttribute(attrName) === attrVal) out.push(all[i]);
+    }
+    return out;
+  }
+
+  // A1. Schema, Presets Additive Invariant & 16-Product Alignment
+  var termIds = (licData.TERMS || []).map(function (t) { return t.id; });
+  assert(JSON.stringify(termIds) === JSON.stringify(['1y', '2y', '3y']),
+    'LICENSING_DATA.TERMS must be 1y, 2y, 3y (no msp-flex): ' + JSON.stringify(termIds));
+  var bomSecIds = (licData.BOM_SECTIONS || []).map(function (s) { return s.id; });
+  assert(JSON.stringify(bomSecIds) === JSON.stringify(['firewall', 'endpoint', 'workspace', 'infra']),
+    'LICENSING_DATA.BOM_SECTIONS must put firewall first: ' + JSON.stringify(bomSecIds));
+
+  var presets = licData.PRESETS || [];
+  var presetMap = {};
+  for (var pi = 0; pi < presets.length; pi++) {
+    var pr = presets[pi];
+    presetMap[pr.id] = pr;
+    var pCalc = licMod.calculate(pr.state);
+    assert(pCalc.totalUsers >= 1 && Math.floor(pCalc.totalUsers) === pCalc.totalUsers && pCalc.servers >= 0,
+      'Preset ' + pr.id + ' must produce positive integer users and non-negative servers');
+    if (pCalc.multiSite) {
+      var brSum = 0;
+      for (var pbi = 0; pbi < pCalc.firewall.branches.length; pbi++) {
+        brSum += pCalc.firewall.branches[pbi].users;
+      }
+      assert(pCalc.totalUsers === pCalc.hoUsers + brSum,
+        'Multi-Site preset ' + pr.id + ' must satisfy totalUsers === hoUsers + sum(branches)');
+    }
+  }
+  assert(!!presetMap.smb && !!presetMap.midmarket && !!presetMap.enterprise,
+    'LICENSING_DATA.PRESETS must include smb, midmarket, enterprise');
+  assert(presetMap.smb.state.multiSite === false &&
+         presetMap.midmarket.state.multiSite === true &&
+         presetMap.enterprise.state.multiSite === true &&
+         presetMap.smb.state.users < presetMap.midmarket.state.users &&
+         presetMap.midmarket.state.users < presetMap.enterprise.state.users,
+    'PRESETS must satisfy smb (single) < midmarket (multi) < enterprise (multi)');
+
+  var xgsList = licData.XGS_TIERS || [];
+  assert(xgsList.length === 19,
+    'LICENSING_DATA.XGS_TIERS must contain 19 XGS tiers (XGS 88..8500 incl. xx80)');
+  for (var xi = 0; xi < xgsList.length; xi++) {
+    assert(!/w$/i.test(String(xgsList[xi].model || '')) && String(xgsList[xi].model || '').indexOf('/') === -1,
+      'XGS_TIERS[' + xi + '] must not include wireless suffix w: ' + xgsList[xi].model);
+  }
+  var licProdIds = (licData.PRODUCTS || []).map(function (p) { return p.id; });
+  for (var ei = 0; ei < expectedIds.length; ei++) {
+    assert(licProdIds.indexOf(expectedIds[ei]) !== -1,
+      'SP.LICENSING_DATA.PRODUCTS missing EXPECTED_PRODUCT_IDS entry: ' + expectedIds[ei]);
+  }
+  var rawLicDataJson = JSON.stringify(licData);
+  assert(rawLicDataJson.indexOf('Endpoint 100') === -1 &&
+         rawLicDataJson.indexOf('MSP Flex') === -1 &&
+         rawLicDataJson.indexOf('msp-flex') === -1,
+    'SP.LICENSING_DATA must NOT reference Endpoint 100 or MSP Flex');
+  assertNoForbidden(rawLicDataJson, 'SP.LICENSING_DATA');
+
+  // A2. Default State (100U/10S, Endpoint + Firewall Xstream, no Endpoint 100)
+  var defState = licMod.getDefaultState();
+  assert(defState.users === 100 && defState.servers === 10 && defState.term === '1y' &&
+         defState.multiSite === false &&
+         defState.selectedIds.indexOf('sophos-endpoint') !== -1 &&
+         defState.selectedIds.indexOf('sophos-firewall') !== -1 &&
+         defState.fwPackage === 'xstream',
+    'Default Licensing state must be 100U/10S, 1y, single-site, endpoint + firewall xstream');
+
+  var defCalc = licMod.calculate(defState);
+  assert(defCalc.totalUsers === 100 && defCalc.servers === 10 &&
+         defCalc.endpoint100Eligible === undefined &&
+         defCalc.mosLabel === '12 MOS' &&
+         defCalc.firewall.enabled === true &&
+         defCalc.firewall.totalHw === 1 && defCalc.firewall.totalLic === 1 &&
+         defCalc.firewall.totalEnhancedPlus === 0 &&
+         defCalc.firewall.ho.model === 'XGS 2100' &&
+         defCalc.missingPrereqs.length === 0,
+    'Default calculate() failed 100U/10S / XGS 2100 / 1 thiết bị 1 License checks');
+
+  // A3. Input Sanitization, TERMS (12/24/36 MOS), Legacy msp-flex Fallback & Sub-Options
+  var negCalc = licMod.calculate(cloneState({ users: -5, servers: -3 }));
+  assert(negCalc.totalUsers === 1 && negCalc.servers === 0,
+    'Negative users and servers must clamp to 1 and 0');
+  var nanCalc = licMod.calculate(cloneState({ users: NaN, servers: NaN }));
+  assert(nanCalc.totalUsers >= 1 && !isNaN(nanCalc.totalUsers) &&
+         nanCalc.servers >= 0 && !isNaN(nanCalc.servers),
+    'NaN users and servers must sanitize cleanly to non-negative finite integers without NaN');
+  var decCalc = licMod.calculate(cloneState({ users: 42.7, servers: 12.9 }));
+  assert(decCalc.totalUsers === 42 && decCalc.servers === 12,
+    'Decimal users/servers (42.7 / 12.9) must sanitize to integer 42 / 12');
+  var maxCalc = licMod.calculate(cloneState({ users: 1e20, servers: 1e20 }));
+  assert(maxCalc.totalUsers === 1000000 && maxCalc.servers === 1000000,
+    'Extreme users/servers (1e20) must clamp to 1000000');
+
+  var expectedTermLabels = { '1y': '1 năm', '2y': '2 năm', '3y': '3 năm' };
+  var expectedMosLabels = { '1y': '12 MOS', '2y': '24 MOS', '3y': '36 MOS' };
+  for (var tmi = 0; tmi < licData.TERMS.length; tmi++) {
+    var tObj = licData.TERMS[tmi];
+    var tCalc = licMod.calculate(cloneState({ term: tObj.id }));
+    var tBom = licMod.buildBom(tCalc);
+    assert(tCalc.termLabel === expectedTermLabels[tObj.id] &&
+           tCalc.mosLabel === expectedMosLabels[tObj.id] &&
+           tBom.termLabel === expectedTermLabels[tObj.id] &&
+           tBom.mosLabel === expectedMosLabels[tObj.id],
+      'TERMS cycling failed for ' + tObj.id + ': got ' + tCalc.termLabel + ' / ' + tCalc.mosLabel);
+  }
+  var legacyMspCalc = licMod.calculate(cloneState({ term: 'msp-flex' }));
+  assert(legacyMspCalc.term === '1y' && legacyMspCalc.mosLabel === '12 MOS',
+    'Removed msp-flex term from saved state must fall back safely to 1y (12 MOS)');
+  var badTermCalc = licMod.calculate(cloneState({ term: '5y-invalid', activeSubView: 'bogus' }));
+  var topoLegacyCalc = licMod.calculate(cloneState({ activeSubView: 'topology' }));
+  assert(badTermCalc.term === '1y' && badTermCalc.termLabel === '1 năm' && badTermCalc.input.activeSubView === 'calc' &&
+         topoLegacyCalc.input.activeSubView === 'calc',
+    'Unknown or removed activeSubView must fall back safely to 1y and calc');
+
+  // Sub-options (mdr-plus, email-plus, mobileTier, siemRetention 13m..10y + invalid fallback)
+  var mdrPlusCalc = licMod.calculate(cloneState({
+    selectedIds: ['sophos-mdr'],
+    subOptions: { mdrTier: 'mdr-plus', emailTier: 'email-plus', mobileTier: 'mtd', siemRetention: '10y' }
+  }));
+  assert(mdrPlusCalc.itemsById['sophos-mdr'].activePackageLabel === 'Sophos MDR Plus',
+    'mdrTier mdr-plus must resolve to Sophos MDR Plus');
+  var grp3Calc = licMod.calculate(cloneState({
+    users: 120, servers: 15,
+    selectedIds: ['sophos-email', 'sophos-mobile', 'sophos-workspace-protection', 'sophos-itdr', 'sophos-ciso-advantage'],
+    subOptions: { mdrTier: 'mdr', emailTier: 'email-plus', mobileTier: 'mtd', siemRetention: '13m' }
+  }));
+  assert(grp3Calc.itemsById['sophos-email'].userQty === 120 && grp3Calc.itemsById['sophos-email'].serverQty === 0 &&
+         grp3Calc.itemsById['sophos-email'].activePackageLabel === 'Sophos Email Plus' &&
+         grp3Calc.itemsById['sophos-mobile'].activePackageLabel.indexOf('MTD') !== -1,
+    'Group 3 Email Plus / Mobile MTD must compute user-only qty 120 and exact labels');
+  assert(licMod.calculate(cloneState({
+    selectedIds: ['sophos-mobile'],
+    subOptions: { mobileTier: 'mdm' }
+  })).itemsById['sophos-mobile'].activePackageLabel.indexOf('MDM') !== -1,
+    'mobileTier mdm must resolve MDM label');
+  assert(licMod.calculate(cloneState({
+    selectedIds: ['sophos-mobile'],
+    subOptions: { mobileTier: 'full' }
+  })).itemsById['sophos-mobile'].activePackageLabel.indexOf('MDM/UEM + MTD') !== -1,
+    'mobileTier full must resolve full Mobile label');
+  var siemRets = ['13m', '3y', '5y', '7y', '10y'];
+  for (var sri = 0; sri < siemRets.length; sri++) {
+    var srCalc = licMod.calculate(cloneState({
+      selectedIds: ['sophos-mdr', 'sophos-next-gen-siem'],
+      subOptions: { siemRetention: siemRets[sri] }
+    }));
+    var srBom = licMod.buildBom(srCalc);
+    var srRow = srBom.sectionsById.endpoint.rows.filter(function (r) { return r.productId === 'sophos-next-gen-siem'; })[0];
+    assert(srCalc.itemsById['sophos-next-gen-siem'].activePackageLabel.indexOf('SIEM') !== -1 &&
+           srCalc.missingPrereqs.length === 0 &&
+           srRow && srRow.description.indexOf('Next-Gen SIEM:') !== -1 &&
+           srRow.description.indexOf('Cloud-native SIEM & AI Log Lake') === -1,
+      'siemRetention ' + siemRets[sri] + ' failed or SIEM BOM description mismatch');
+  }
+  var badSubCalc = licMod.calculate(cloneState({
+    subOptions: { mdrTier: 'bad', emailTier: 'bad', mobileTier: 'bad', siemRetention: 'bad' }
+  }));
+  assert(badSubCalc.input.subOptions.mdrTier === 'mdr' &&
+         badSubCalc.input.subOptions.emailTier === 'email' &&
+         badSubCalc.input.subOptions.mobileTier === 'full' &&
+         badSubCalc.input.subOptions.siemRetention === '13m',
+    'Invalid subOptions must fall back to defaults (mdr, email, full, 13m)');
+
+  // Empty selection, servers: 0 BOM, Firewall-only section, Multi-Site 0 branches, Infra clamping
+  var emptySelCalc = licMod.calculate(cloneState({ selectedIds: [], infra: { switchQty: 0, apQty: 0 } }));
+  var emptySelBom = licMod.buildBom(emptySelCalc);
+  assert(emptySelCalc.selectedItems.length === 0 && !emptySelCalc.firewall.enabled &&
+         emptySelBom.sections.length === 0 && emptySelBom.totalLines === 0,
+    'Empty selectedIds must emit 0 selectedItems and 0 BOM sections/lines');
+
+  // Endpoint tier mutual exclusion: endpoint < edr < xdr < mdr
+  var epDedupCalc = licMod.calculate(cloneState({
+    selectedIds: ['sophos-endpoint', 'sophos-edr', 'sophos-xdr', 'sophos-mdr', 'sophos-firewall']
+  }));
+  assert(epDedupCalc.input.selectedIds.length === 2 &&
+         epDedupCalc.input.selectedIds.indexOf('sophos-mdr') !== -1 &&
+         epDedupCalc.input.selectedIds.indexOf('sophos-firewall') !== -1 &&
+         epDedupCalc.activeEndpointTierId === 'sophos-mdr',
+    'normalizeState must deduplicate lower Endpoint tiers when higher tier is present');
+
+  var zeroSrvCalc = licMod.calculate(cloneState({ servers: 0, selectedIds: ['sophos-mdr', 'sophos-ndr'] }));
+  var zeroSrvBom = licMod.buildBom(zeroSrvCalc);
+  var zeroSrvJson = JSON.stringify(zeroSrvBom);
+  assert(zeroSrvBom.sections.length === 1 &&
+         zeroSrvBom.sections[0].id === 'endpoint' &&
+         zeroSrvBom.sections[0].rows.length === 2 &&
+         zeroSrvJson.indexOf('NaN') === -1 && zeroSrvJson.indexOf('undefined') === -1,
+    'servers: 0 BOM must emit 2 User lines cleanly without Server lines or NaN/undefined');
+
+  var fwOnlyCalc = licMod.calculate(cloneState({
+    users: 100, term: '3y', fwPackage: 'standard', hoHa: 'ha-ap', selectedIds: ['sophos-firewall']
+  }));
+  var fwOnlyBom = licMod.buildBom(fwOnlyCalc);
+  assert(fwOnlyBom.sections.length === 1 && fwOnlyBom.sections[0].id === 'firewall' &&
+         fwOnlyBom.sections[0].rows.length === 3 &&
+         fwOnlyBom.sections[0].rows[0].quoteLine === '2 x XGS 2100 Security Appliance - EU/UK power cord' &&
+         fwOnlyBom.sections[0].rows[1].quoteLine === '1 x XGS 2100 Standard Protection - 36 MOS' &&
+         fwOnlyBom.sections[0].rows[2].quoteLine === '1 x XGS 2100 Enhanced to Enhanced Plus Support Upgrade - 36 MOS',
+    'Firewall-only Standard + HA Active-Passive (100U, 3y) must emit exact 3 Sophos XGS 2100 quote lines');
+
+  var zeroBranchMulti = licMod.calculate(cloneState({
+    multiSite: true, hoUsers: 120, branches: [], selectedIds: ['sophos-endpoint']
+  }));
+  assert(zeroBranchMulti.totalUsers === 120 && zeroBranchMulti.firewall.sites.length === 1 &&
+         zeroBranchMulti.firewall.enabled === false && zeroBranchMulti.firewall.totalHw === 0,
+    'Multi-Site with 0 branches & FW deselected must keep totalUsers=hoUsers, sites=1, totalHw=0');
+
+  var deselInfraCalc = licMod.calculate(cloneState({
+    selectedIds: ['sophos-endpoint'],
+    infra: { switchQty: 0, apQty: 0 }
+  }));
+  var deselBom = licMod.buildBom(deselInfraCalc);
+  assert(!deselBom.sectionsById.infra && deselBom.sectionsById.endpoint.rows.length >= 1,
+    'Deselected Switch/AP6 at qty 0 must omit infra BOM section');
+
+  var selZeroInfraCalc = licMod.calculate(cloneState({
+    selectedIds: ['sophos-switch', 'sophos-wireless'],
+    infra: { switchQty: 0, apQty: -2 }
+  }));
+  assert(!isNaN(selZeroInfraCalc.itemsById['sophos-switch'].deviceQty) &&
+         selZeroInfraCalc.itemsById['sophos-switch'].deviceQty >= 1 &&
+         !isNaN(selZeroInfraCalc.itemsById['sophos-wireless'].deviceQty) &&
+         selZeroInfraCalc.itemsById['sophos-wireless'].deviceQty >= 1,
+    'Selected Switch/AP6 with 0 or negative qty must clamp cleanly to finite integer >= 1');
+
+  // A4. Standardized Sophos BOM Formats (Firewall First), spvn.app 3-Table Sizing, Manual Model Override & Clean Labels
+  var userSpecCalc = licMod.calculate(cloneState({
+    users: 100, servers: 10, term: '3y', fwPackage: 'standard', hoHa: 'ha-ap',
+    selectedIds: ['sophos-endpoint', 'sophos-firewall']
+  }));
+  var userSpecBom = licMod.buildBom(userSpecCalc);
+  assert(userSpecBom.partA === undefined && userSpecBom.partB === undefined &&
+         userSpecBom.sections.length === 2 &&
+         userSpecBom.sections[0].id === 'firewall' &&
+         userSpecBom.sections[1].id === 'endpoint' &&
+         userSpecBom.sections[0].rows[0].quoteLine === '2 x XGS 2100 Security Appliance - EU/UK power cord' &&
+         userSpecBom.sections[0].rows[1].quoteLine === '1 x XGS 2100 Standard Protection - 36 MOS' &&
+         userSpecBom.sections[0].rows[2].quoteLine === '1 x XGS 2100 Enhanced to Enhanced Plus Support Upgrade - 36 MOS' &&
+         userSpecBom.sections[1].rows[0].quoteLine === '100 x Sophos Endpoint - User - 36 MOS' &&
+         userSpecBom.sections[1].rows[1].quoteLine === '10 x Sophos Endpoint - Server - 36 MOS',
+    'Standardized BOM (100U/10S, 3y, Standard HA A-P) must place Firewall XGS first and Endpoint second');
+
+  var xstreamApBom = licMod.buildBom(licMod.calculate(cloneState({
+    users: 100, term: '3y', fwPackage: 'xstream', hoHa: 'ha-ap', selectedIds: ['sophos-firewall']
+  })));
+  assert(xstreamApBom.sections[0].rows.length === 3 &&
+         xstreamApBom.sections[0].rows[1].quoteLine === '1 x XGS 2100 Xstream Protection - 36 MOS' &&
+         xstreamApBom.sections[0].rows[2].quoteLine === '1 x XGS 2100 Enhanced to Enhanced Plus Support Upgrade - 36 MOS',
+    'Xstream + HA A-P (100U -> XGS 2100) must include Enhanced to Enhanced Plus Support Upgrade line');
+
+  var xpApCalc = licMod.calculate(cloneState({
+    users: 100, term: '3y', fwPackage: 'xstream-plus', hoHa: 'ha-ap', selectedIds: ['sophos-firewall']
+  }));
+  var xpApBom = licMod.buildBom(xpApCalc);
+  assert(xpApCalc.firewall.totalEnhancedPlus === 0 &&
+         xpApBom.sections[0].rows.length === 2 &&
+         xpApBom.sections[0].rows[0].quoteLine === '2 x XGS 2100 Security Appliance - EU/UK power cord' &&
+         xpApBom.sections[0].rows[1].quoteLine === '1 x XGS 2100 Xstream Protection Plus - 36 MOS' &&
+         JSON.stringify(xpApBom).indexOf('Enhanced to Enhanced Plus Support Upgrade') === -1,
+    'Xstream Protection Plus + HA A-P already includes Enhanced Plus and must NOT emit extra Upgrade line');
+
+  var edrBom = licMod.buildBom(licMod.calculate(cloneState({
+    users: 50, servers: 5, term: '1y', selectedIds: ['sophos-edr']
+  })));
+  assert(edrBom.sections[0].rows[0].quoteLine === '50 x Sophos EDR - User - 12 MOS' &&
+         edrBom.sections[0].rows[1].quoteLine === '5 x Sophos EDR - Server - 12 MOS',
+    'Sophos EDR BOM must follow "Sophos EDR - User/Server - 12 MOS" format');
+
+  // Verify spvn.app 3-table formula & 5000U HO clean label
+  assert(licMod.calculate(cloneState({ users: 35, fwPackage: 'xstream' })).firewall.ho.model === 'XGS 138',
+    '35U + xstream must size to XGS 138 per spvn.app');
+  assert(licMod.calculate(cloneState({ users: 50, fwPackage: 'xstream' })).firewall.ho.model === 'XGS 138',
+    '50U + xstream must size to XGS 138');
+  assert(licMod.calculate(cloneState({ users: 50, fwPackage: 'xstream', fwAddons: { emailProtection: true, webServerProtection: false } })).firewall.ho.model === 'XGS 2100',
+    '50U + xstream + Mail/WAF must size to XGS 2100 (>40U in xwaf table)');
+  assert(licMod.calculate(cloneState({ users: 1, fwPackage: 'xstream', fwAddons: { emailProtection: true, webServerProtection: false } })).firewall.ho.model === 'XGS 108',
+    '1U + Mail/WAF must start at XGS 108 (skip XGS 88)');
+  assert(licMod.calculate(cloneState({ users: 250, fwPackage: 'standard' })).firewall.ho.model === 'XGS 2300',
+    '250U + standard must size to XGS 2300');
+  assert(licMod.calculate(cloneState({ users: 250, fwPackage: 'xstream' })).firewall.ho.model === 'XGS 3100',
+    '250U + xstream must size to XGS 3100');
+  var calc5000Ha = licMod.calculate(cloneState({ users: 5000, hoHa: 'ha-ap', fwPackage: 'xstream' }));
+  var bom5000Ha = licMod.buildBom(calc5000Ha);
+  assert(calc5000Ha.firewall.ho.model === 'XGS 6500' &&
+         bom5000Ha.sectionsById.firewall.rows[0].sitesMeta === 'HO · 5.000 Users · HA Active-Passive',
+    '5000U + xstream + HA A-P must size to XGS 6500 with clean meta "HO · 5.000 Users · HA Active-Passive"');
+  var fwMaxScale = licMod.calculate(cloneState({ users: 15000, hoHa: 'ha-aa', fwPackage: 'xstream' }));
+  assert(fwMaxScale.firewall.ho.model === 'XGS 8500' &&
+         fwMaxScale.firewall.totalHw === 2 && fwMaxScale.firewall.totalLic === 2 &&
+         fwMaxScale.firewall.totalEnhancedPlus === 0,
+    '15000U + xstream + ha-aa must size to XGS 8500 with 2 thiết bị / 2 License');
+  var fwHaAp = licMod.calculate(cloneState({ users: 100, hoHa: 'ha-ap', fwPackage: 'standard' }));
+  assert(fwHaAp.firewall.totalHw === 2 && fwHaAp.firewall.totalLic === 1 && fwHaAp.firewall.totalEnhancedPlus === 1,
+    'Standard + HA Active-Passive must produce 2 HW / 1 License / 1 Enh+');
+
+  // Manual XGS model override + undersized warning + invalid fallback
+  var manUpCalc = licMod.calculate(cloneState({ users: 100, hoModelOverride: 'XGS 3300' }));
+  assert(manUpCalc.firewall.ho.model === 'XGS 3300' &&
+         manUpCalc.firewall.ho.recommendedModel === 'XGS 2100' &&
+         manUpCalc.firewall.ho.isManualModel === true &&
+         manUpCalc.firewall.ho.isUndersized === false,
+    'Manual override XGS 3300 at 100U must keep recommendedModel XGS 2100 and output XGS 3300');
+  var manDownCalc = licMod.calculate(cloneState({ users: 500, hoModelOverride: 'XGS 128' }));
+  assert(manDownCalc.firewall.ho.model === 'XGS 128' &&
+         manDownCalc.firewall.ho.recommendedModel === 'XGS 4300' &&
+         manDownCalc.firewall.ho.isUndersized === true,
+    'Manual override XGS 128 at 500U must flag isUndersized while keeping XGS 128');
+  assert(licMod.calculate(cloneState({ users: 100, hoModelOverride: 'XGS 9999' })).firewall.ho.model === 'XGS 2100',
+    'Invalid hoModelOverride must fall back cleanly to automatic sizing');
+
+  var fwPkgList = licData.FIREWALL_PACKAGES || [];
+  assert(fwPkgList.length === 3, 'Expected 3 FIREWALL_PACKAGES (standard, xstream, xstream-plus)');
+  for (var fpi = 0; fpi < fwPkgList.length; fpi++) {
+    var pkgCfg = fwPkgList[fpi];
+    var pkgCalc = licMod.calculate(cloneState({ fwPackage: pkgCfg.id, hoHa: 'single' }));
+    var pkgBom = licMod.buildBom(pkgCalc);
+    assert(pkgCalc.firewall.pkg === pkgCfg.id && pkgCalc.firewall.pkgLabel === pkgCfg.label,
+      'fwPackage mismatch for ' + pkgCfg.id);
+    var fwRows = pkgBom.sectionsById.firewall.rows;
+    assert(fwRows.length === 2 && fwRows[1].skuName.indexOf(pkgCfg.label) !== -1,
+      'BOM Firewall section must reflect package ' + pkgCfg.label);
+  }
+
+  // Verify monotonicity across all 3 XGS_SIZING_TABLES (standard, xstream, xwaf)
+  var sizingTbls = licData.XGS_SIZING_TABLES || {};
+  ['standard', 'xstream', 'xwaf'].forEach(function (tblKey) {
+    var tbl = sizingTbls[tblKey] || [];
+    assert(tbl.length >= 14, 'Missing XGS_SIZING_TABLES entries for ' + tblKey);
+    var prevIdx = -1;
+    for (var sti = 0; sti < tbl.length; sti++) {
+      var probeU = (sti === 0) ? 1 : (tbl[sti - 1].max + 1);
+      var probeState = cloneState({
+        users: probeU,
+        fwPackage: tblKey === 'standard' ? 'standard' : 'xstream',
+        fwAddons: { emailProtection: tblKey === 'xwaf', webServerProtection: false }
+      });
+      var probeCalc = licMod.calculate(probeState);
+      assert(probeCalc.firewall.ho.model === tbl[sti].model,
+        'spvn.app table[' + tblKey + '] failed at users=' + probeU + ': expected ' + tbl[sti].model + ', got ' + probeCalc.firewall.ho.model);
+      assert(probeCalc.firewall.ho.tierIndex >= prevIdx, 'Monotonicity violated for ' + tblKey);
+      prevIdx = probeCalc.firewall.ho.tierIndex;
+    }
+  });
+
+  // A5. Additive Multi-Site Users + hwByModel Aggregation
+  var grpCalc = licMod.calculate(cloneState({
+    multiSite: true,
+    term: '3y',
+    hoUsers: 100,
+    hoHa: 'ha-ap',
+    fwPackage: 'xstream',
+    branches: [{ id: 'b1', name: 'CN1', users: 100, ha: 'single' }],
+    selectedIds: ['sophos-endpoint', 'sophos-firewall']
+  }));
+  assert(grpCalc.totalUsers === 200 &&
+         grpCalc.firewall.hwByModel.length === 1 &&
+         grpCalc.firewall.hwByModel[0].model === 'XGS 2100' &&
+         grpCalc.firewall.hwByModel[0].hwQty === 3 &&
+         grpCalc.firewall.hwByModel[0].licQty === 2 &&
+         grpCalc.firewall.hwByModel[0].enhancedPlusQty === 1,
+    'Identical 100U HO (ha-ap) + CN1 (single) sites must aggregate into 1 XGS 2100 group (3 thiết bị / 2 License / 1 Enh+)');
+  var grpBom = licMod.buildBom(grpCalc);
+  var grpFwRows = grpBom.sectionsById.firewall.rows;
+  assert(grpFwRows.length === 3 &&
+         grpFwRows[0].qty === 3 &&
+         grpFwRows[1].qty === 2 &&
+         grpFwRows[2].qty === 1,
+    'BOM Firewall section must group matching XGS 2100 models cleanly (3, 2, 1)');
+
+  var t302Branches = [];
+  for (var tbi = 1; tbi <= 6; tbi++) {
+    t302Branches.push({
+      id: 't3-b' + tbi,
+      name: 'Chi nhánh ' + tbi,
+      users: 100,
+      ha: tbi <= 3 ? 'ha-aa' : 'single'
+    });
+  }
+  var t302Calc = licMod.calculate(cloneState({
+    multiSite: true,
+    hoUsers: 250,
+    hoHa: 'single',
+    branches: t302Branches,
+    selectedIds: ['sophos-xdr', 'sophos-firewall', 'sophos-switch', 'sophos-wireless'],
+    infra: { switchQty: 6, apQty: 12 }
+  }));
+  assert(t302Calc.totalUsers === 850 &&
+         t302Calc.firewall.totalHw === 10 &&
+         t302Calc.firewall.totalLic === 10 &&
+         t302Calc.firewall.totalEnhancedPlus === 0 &&
+         t302Calc.firewall.hwByModel.length === 2,
+    'T3-02 Multi-Site (HO 250U single + 3 ha-aa + 3 single at 100U) must yield 850U, 10 devices across 2 XGS models');
+  var t302Bom = licMod.buildBom(t302Calc);
+  var t302FwHw = t302Bom.sectionsById.firewall.rows.filter(function (r) { return r.kind === 'hardware'; });
+  assert(t302Bom.sections.length === 3 &&
+         t302FwHw.length === 2 && t302FwHw[0].qty === 9 && t302FwHw[1].qty === 1 &&
+         t302Bom.sectionsById.infra.rows.length === 4,
+    'T3-02 BOM must separate firewall (XGS 2100 x9 + XGS 3100 x1), endpoint, and infra (Switch x6 + AP6 x12)');
+
+  // A6. Add-on Prerequisite Matrix & Standalone NDR/ITDR
+  var prereqMissingCalc = licMod.calculate(cloneState({
+    selectedIds: ['sophos-xdr', 'sophos-managed-risk']
+  }));
+  assert(prereqMissingCalc.missingPrereqs.length === 1,
+    'Managed Risk with only XDR (no MDR) must emit 1 missing-prerequisite warning');
+  var prereq3Calc = licMod.calculate(cloneState({
+    selectedIds: ['sophos-managed-risk', 'sophos-next-gen-siem', 'sophos-ai-defense']
+  }));
+  assert(prereq3Calc.missingPrereqs.length === 3,
+    'Missing foundations for Managed Risk + SIEM + AI Defense must emit 3 warnings');
+  var standaloneNdrItdr = licMod.calculate(cloneState({
+    selectedIds: ['sophos-ndr', 'sophos-itdr', 'sophos-ciso-advantage']
+  }));
+  assert(standaloneNdrItdr.missingPrereqs.length === 0,
+    'Standalone NDR, ITDR, and CISO Advantage must emit 0 missing-prerequisite warnings');
+
+  // A7. BOM Sections Text/CSV Export + UTF-8 BOM + RFC 4180 Quote/Comma Escaping + Zero USD
+  var csvCalc = licMod.calculate(cloneState({
+    multiSite: true,
+    term: '3y',
+    hoUsers: 120,
+    hoHa: 'ha-ap',
+    fwPackage: 'standard',
+    branches: [{ id: 'x1', name: '=SUM(1,2), "CN Test"', users: 30, ha: 'single' }],
+    selectedIds: ['sophos-mdr', 'sophos-managed-risk', 'sophos-next-gen-siem', 'sophos-firewall'],
+    subOptions: { mdrTier: 'mdr-plus', emailTier: 'email-plus', mobileTier: 'full', siemRetention: '7y' }
+  }));
+  var csvBom = licMod.buildBom(csvCalc);
+  var bomText = licMod.formatBomText(csvBom, csvCalc);
+  var fwSectionText = licMod.formatBomSectionText(csvBom.sectionsById.firewall);
+  var bomCsv = licMod.formatBomCsv(csvBom, csvCalc);
+  assert(bomCsv.charCodeAt(0) === 0xFEFF, 'formatBomCsv must start with UTF-8 BOM \\uFEFF');
+  assert(bomText.indexOf('BOM ENDPOINT & SECOPS') !== -1 &&
+         bomText.indexOf('BOM FIREWALL XGS') !== -1 &&
+         bomText.indexOf('BOM FIREWALL XGS') < bomText.indexOf('BOM ENDPOINT & SECOPS') &&
+         bomText.indexOf('Mô tả sản phẩm:') !== -1 &&
+         bomText.indexOf('Ghi chú kỹ thuật:') === -1 &&
+         bomText.indexOf('1 Prot') === -1 &&
+         bomText.indexOf('1 Enh+') === -1 &&
+         bomText.indexOf('PHẦN A') === -1 && bomText.indexOf('PHẦN B') === -1,
+    'formatBomText must put BOM FIREWALL XGS before BOM ENDPOINT & SECOPS without Prot/Enh+');
+  assert(fwSectionText.indexOf('[BOM Firewall XGS]') !== -1 &&
+         fwSectionText.indexOf('2 x XGS 2100 Security Appliance - EU/UK power cord') !== -1 &&
+         fwSectionText.indexOf('1 x XGS 2100 Enhanced to Enhanced Plus Support Upgrade - 36 MOS') !== -1,
+    'formatBomSectionText must emit clean section copy format (XGS 2100 HO + XGS 128 branch)');
+  assert(bomCsv.indexOf('Nhóm BOM') !== -1 &&
+         bomCsv.indexOf('Dòng báo giá (SL x SKU)') !== -1 &&
+         bomCsv.indexOf('Mô tả sản phẩm') !== -1 &&
+         bomCsv.indexOf('Phạm vi / Site') !== -1 &&
+         bomCsv.indexOf('HO · 120 Users · HA Active-Passive') !== -1 &&
+         bomCsv.indexOf('1 Prot') === -1 &&
+         bomCsv.indexOf('2 Prot') === -1 &&
+         bomCsv.indexOf('HW /') === -1 &&
+         bomCsv.indexOf('Enh+') === -1 &&
+         bomCsv.indexOf('Ghi chú điều kiện triển khai') === -1,
+    'formatBomCsv must include 9-column headers, clean HO/site labels, and omit Prot/Enh+');
+  assert(bomText.indexOf('$') === -1 && bomText.indexOf('USD') === -1 &&
+         bomCsv.indexOf('$') === -1 && bomCsv.indexOf('USD') === -1,
+    'BOM exports must NOT embed hardcoded USD/$ pricing');
+  assert(bomCsv.indexOf('""CN Test""') !== -1,
+    'formatBomCsv must escape embedded double quotes as "" per RFC 4180');
+  assertNoForbidden(bomText + '\n' + fwSectionText + '\n' + bomCsv, 'Licensing BOM Text/CSV');
+
+  // A7b. Product Descriptions (19 XGS Hardware incl. xx80, Xstream Plus allocation, Protection, User+Server Full, Step 2A Add-ons)
+  xgsList.forEach(function (tier) {
+    assert(typeof tier.hwDescription === 'string' &&
+           tier.hwDescription.indexOf('Base License') !== -1 &&
+           tier.hwDescription.indexOf('EU/UK power cord') !== -1,
+      'XGS_TIERS hwDescription missing or malformed for ' + tier.model);
+  });
+  var tByModel = licData.XGS_TIERS_BY_MODEL || {};
+  assert(tByModel['XGS 88'] &&
+         tByModel['XGS 88'].hwDescription.indexOf('4 x 2.5GE copper') !== -1 &&
+         tByModel['XGS 88'].hwDescription.indexOf('SFP') === -1,
+    'XGS 88 hwDescription must specify 4 x 2.5GE copper with zero SFP port');
+  ['XGS 2380', 'XGS 3380', 'XGS 4580', 'XGS 5580'].forEach(function (xm) {
+    assert(!!tByModel[xm] && tByModel[xm].hwDescription.indexOf(xm + ' HW Appliance') !== -1,
+      'Missing or malformed new xx80 XGS_TIERS entry: ' + xm);
+  });
+  var calc2380 = licMod.calculate(cloneState({
+    users: 400, fwPackage: 'xstream-plus', hoModelOverride: 'XGS 2380', selectedIds: ['sophos-firewall']
+  }));
+  var bom2380 = licMod.buildBom(calc2380);
+  assert(calc2380.firewall.ho.model === 'XGS 2380' &&
+         calc2380.firewall.ho.recommendedModel === 'XGS 3300' &&
+         calc2380.firewall.ho.isUndersized === false &&
+         bom2380.sectionsById.firewall.rows[1].description.indexOf('100 included user licenses (XGS 2380)') !== -1,
+    'Manual XGS 2380 + Xstream Plus must size without undersized warning and emit 100 WS user allowance');
+  var bom5580 = licMod.buildBom(licMod.calculate(cloneState({
+    users: 2500, fwPackage: 'xstream-plus', hoModelOverride: 'XGS 5580', selectedIds: ['sophos-firewall']
+  })));
+  assert(bom5580.sectionsById.firewall.rows[1].description.indexOf('300 included user licenses (XGS 5580)') !== -1 &&
+         bom5580.sectionsById.firewall.rows[0].description.indexOf('dual hot-swap PSU') !== -1,
+    'Manual XGS 5580 + Xstream Plus must emit 300 WS user allowance and dual hot-swap PSU hwDescription');
+  ['sophos-endpoint', 'sophos-edr', 'sophos-xdr', 'sophos-mdr'].forEach(function (epId) {
+    var epCalc = licMod.calculate(cloneState({
+      users: 100,
+      servers: 10,
+      term: '3y',
+      selectedIds: [epId],
+      subOptions: { mdrTier: epId === 'sophos-mdr' ? 'mdr-plus' : 'mdr', emailTier: 'email', mobileTier: 'full', siemRetention: '13m' }
+    }));
+    var epBom = licMod.buildBom(epCalc);
+    var epRows = epBom.sectionsById.endpoint.rows;
+    assert(epRows.length === 2, epId + ' with 100U/10S must produce exactly User + Server rows');
+    for (var er = 0; er < epRows.length; er++) {
+      assert(epRows[er].description.indexOf('NGAV') !== -1 &&
+             epRows[er].description.indexOf('Cấp phép riêng') === -1,
+        'Split BOM row ' + epRows[er].skuName + ' must emit full English description');
+      if (epRows[er].unit === 'Server') {
+        assert(epRows[er].description.indexOf('Server protection: Server lockdown & Windows/Linux workload protection') !== -1,
+          'Server BOM row ' + epRows[er].skuName + ' must include Server protection add-on line');
+      }
+    }
+  });
+  var addonFwBom = licMod.buildBom(licMod.calculate(cloneState({
+    users: 100,
+    servers: 10,
+    term: '3y',
+    hoHa: 'ha-ap',
+    fwPackage: 'xstream',
+    fwAddons: { emailProtection: true, webServerProtection: true },
+    selectedIds: ['sophos-firewall']
+  })));
+  var addonFwRows = addonFwBom.sectionsById.firewall.rows;
+  assert(addonFwRows.length === 5 &&
+         addonFwRows[0].description.indexOf('XGS 2100 HW Appliance') !== -1 &&
+         addonFwRows[1].description.indexOf('Zero-Day Protection') !== -1 &&
+         addonFwRows[2].description.indexOf('Active/Passive HA') !== -1 &&
+         addonFwRows[3].kind === 'addon' &&
+         addonFwRows[3].skuName === 'XGS 2100 Email Protection - 36 MOS' &&
+         addonFwRows[3].description.indexOf('SPX Email Encryption') !== -1 &&
+         addonFwRows[4].kind === 'addon' &&
+         addonFwRows[4].skuName === 'XGS 2100 Web Server Protection - 36 MOS' &&
+         addonFwRows[4].description.indexOf('Web Application Firewall (WAF)') !== -1,
+    'Firewall Add-ons + XGS HA BOM rows must emit exact XGS 2100 SKUs and concise English descriptions');
+
+  // A8. M1 Isolated DOM Tests (Step 1 & Step 2 UX, Zero Endpoint 100 / MSP Flex / w, Group Copy BOM)
+  var m1FallbackSnap = {
+    products: (window.SP.PRODUCTS_RIGHT || []).concat(window.SP.PRODUCTS_LEFT || []),
+    categories: window.SP.CATEGORIES || [],
+    useCases: window.SP.USE_CASES || [],
+    coreLayers: window.SP.CORE_LAYERS || [],
+    fusionData: window.SP.FUSION_DATA || null
+  };
+  var m1Toasts = [];
+  var m1Callbacks = {
+    onOpenProduct: function (pid) {
+      if (window.SP.Drawer && typeof window.SP.Drawer.openProduct === 'function') {
+        window.SP.Drawer.openProduct(pid, m1FallbackSnap, {});
+      }
+    },
+    onToast: function (msg, type) {
+      m1Toasts.push({ msg: String(msg || ''), type: type || 'info' });
+    }
+  };
+  var m1Host = document.createElement('div');
+
+  // Corrupt JSON & removed msp-flex fallback check
+  window.localStorage.setItem('sp_portfolio_licensing_v1', '{broken_json');
+  licMod.render(m1Host, m1FallbackSnap, m1Callbacks);
+  var m1InitHtml = m1Host.innerHTML || '';
+  assert(m1InitHtml.indexOf('Sophos Endpoint') !== -1 &&
+         m1InitHtml.indexOf('Sophos Firewall') !== -1 &&
+         m1InitHtml.indexOf('XGS 2100') !== -1 &&
+         m1InitHtml.indexOf('>1. Cấu hình<') !== -1 &&
+         m1InitHtml.indexOf('1. Cấu hình &amp; Tính License') === -1 &&
+         m1InitHtml.indexOf('2A · Cấu hình') !== -1 &&
+         m1InitHtml.indexOf('2B · Yêu cầu Phần mềm') !== -1 &&
+         m1InitHtml.indexOf('2A · Cấu hình') < m1InitHtml.indexOf('2B · Yêu cầu Phần mềm') &&
+         m1InitHtml.indexOf('Endpoint 100') === -1 &&
+         m1InitHtml.indexOf('MSP Flex') === -1 &&
+         m1InitHtml.indexOf('128w') === -1 &&
+         m1InitHtml.indexOf('1 Prot') === -1 &&
+         m1InitHtml.indexOf('1 Enh+') === -1 &&
+         m1Host.querySelectorAll('[data-lic-step="1"]').length === 1 &&
+         m1Host.querySelectorAll('[data-lic-step="2"]').length === 1,
+    'Initial M1 DOM must show 1. Cấu hình, Firewall 2A before Endpoint 2B, 100U/10S XGS 2100, and omit Prot/Enh+/Endpoint 100/MSP Flex');
+  assertNoForbidden(m1InitHtml, 'Licensing M1 Initial DOM');
+
+  // Step 1 servers stepper button +1
+  var srvPlusBtns = findByAttr(m1Host, 'data-lic-scale-step', 'servers:1');
+  assert(srvPlusBtns.length >= 1, 'Missing Step 1 [data-lic-scale-step="servers:1"]');
+  srvPlusBtns[0].dispatchEvent({ type: 'click' });
+  assert((m1Host.innerHTML || '').indexOf('11 x Sophos Endpoint - Server - 12 MOS') !== -1,
+    'Clicking Servers +1 stepper must update live SKU preview to 11 x Sophos Endpoint - Server');
+
+  // Users input -> 250 -> XGS 3100, plus manual HO model override & reset
+  var m1UsersInputs = m1Host.querySelectorAll('[data-lic-input="users"]');
+  assert(m1UsersInputs.length >= 1, 'Missing [data-lic-input="users"] in M1 DOM');
+  m1UsersInputs[0].value = '250';
+  m1UsersInputs[0].dispatchEvent({ type: 'input' });
+  assert((m1Host.innerHTML || '').indexOf('XGS 3100') !== -1,
+    'Updating Users input to 250 must recalculate UI to XGS 3100 (xstream table)');
+
+  var m1ModelSelect = findByAttr(m1Host, 'data-lic-ho-model', 'ho')[0];
+  assert(!!m1ModelSelect, 'Missing [data-lic-ho-model="ho"] select in Step 2A');
+  assert((m1Host.innerHTML || '').indexOf('XGS 2380') !== -1 &&
+         (m1Host.innerHTML || '').indexOf('XGS 5580') !== -1 &&
+         (m1Host.innerHTML || '').indexOf('XGS 2380 · Mới') === -1 &&
+         (m1Host.innerHTML || '').indexOf('(Mới)') === -1,
+    'HO model dropdown must include XGS 2380..5580 without Mới label');
+  m1ModelSelect.value = 'XGS 4300';
+  m1ModelSelect.dispatchEvent({ type: 'change' });
+  assert((m1Host.innerHTML || '').indexOf('1 x XGS 4300 Security Appliance') !== -1,
+    'Changing [data-lic-ho-model] to XGS 4300 must update BOM preview immediately');
+  var m1ResetModelBtn = findByAttr(m1Host, 'data-lic-reset-ho-model', 'ho')[0];
+  assert(!!m1ResetModelBtn, 'Missing [data-lic-reset-ho-model="ho"] button when manual model selected');
+  m1ResetModelBtn.dispatchEvent({ type: 'click' });
+  assert((m1Host.innerHTML || '').indexOf('1 x XGS 3100 Security Appliance') !== -1,
+    'Clicking reset-ho-model must restore automatic sizing (XGS 3100)');
+
+  // DOM Endpoint tier mutual exclusion: clicking MDR turns off Endpoint, clicking XDR switches down
+  findByAttr(m1Host, 'data-lic-product', 'sophos-mdr')[0].dispatchEvent({ type: 'click' });
+  var afterMdrHtml = m1Host.innerHTML || '';
+  assert(findByAttr(m1Host, 'data-lic-product', 'sophos-mdr')[0].getAttribute('aria-pressed') === 'true' &&
+         findByAttr(m1Host, 'data-lic-product', 'sophos-endpoint')[0].getAttribute('aria-pressed') === 'false' &&
+         findByAttr(m1Host, 'data-lic-card', 'sophos-endpoint')[0].className.indexOf('is-included-in-higher') !== -1 &&
+         afterMdrHtml.indexOf('Sophos MDR - User - 12 MOS</span>') !== -1 &&
+         afterMdrHtml.indexOf('Sophos Endpoint - User - 12 MOS</span>') === -1 &&
+         afterMdrHtml.indexOf('Đã gồm trong Sophos MDR') !== -1,
+    'Selecting Sophos MDR must automatically deselect Sophos Endpoint and mark lower tiers included');
+  findByAttr(m1Host, 'data-lic-product', 'sophos-xdr')[0].dispatchEvent({ type: 'click' });
+  var afterXdrHtml = m1Host.innerHTML || '';
+  assert(findByAttr(m1Host, 'data-lic-product', 'sophos-xdr')[0].getAttribute('aria-pressed') === 'true' &&
+         findByAttr(m1Host, 'data-lic-product', 'sophos-mdr')[0].getAttribute('aria-pressed') === 'false' &&
+         afterXdrHtml.indexOf('Sophos XDR - User - 12 MOS</span>') !== -1 &&
+         afterXdrHtml.indexOf('Sophos MDR - User - 12 MOS</span>') === -1,
+    'Selecting Sophos XDR must switch cleanly from Sophos MDR');
+  findByAttr(m1Host, 'data-lic-product', 'sophos-endpoint')[0].dispatchEvent({ type: 'click' });
+
+  // Group filter & Switch qty DOM interactions
+  var m1SecOpsTab = findByAttr(m1Host, 'data-lic-group-filter', 'secops-addon');
+  assert(m1SecOpsTab.length >= 1, 'Missing [data-lic-group-filter="secops-addon"]');
+  m1SecOpsTab[0].dispatchEvent({ type: 'click' });
+  assert(m1Host.querySelectorAll('[data-lic-card]').length === 4,
+    'secops-addon group filter must narrow visible cards to 4');
+  var m1AllGroupTab = findByAttr(m1Host, 'data-lic-group-filter', 'all');
+  assert(m1AllGroupTab.length >= 1, 'Missing [data-lic-group-filter="all"]');
+  m1AllGroupTab[0].dispatchEvent({ type: 'click' });
+  assert(m1Host.querySelectorAll('[data-lic-card]').length === 15,
+    'all group filter must restore all 15 non-firewall product cards');
+
+  var m1SwitchInputs = m1Host.querySelectorAll('[data-lic-input="switchQty"]');
+  assert(m1SwitchInputs.length >= 1, 'Missing [data-lic-input="switchQty"] in M1 DOM');
+  m1SwitchInputs[0].value = '4';
+  m1SwitchInputs[0].dispatchEvent({ type: 'input' });
+  assert((m1Host.innerHTML || '').indexOf('4 Switch') !== -1,
+    'Updating switchQty input to 4 must recalculate Switch summary to 4 Switch');
+
+  // Step 1 Multi-Site radio + branch count stepper -> single site restore
+  var m1MultiBtns = findByAttr(m1Host, 'data-lic-multisite', 'multi');
+  assert(m1MultiBtns.length >= 1, 'Missing [data-lic-multisite="multi"] button in Step 1');
+  m1MultiBtns[0].dispatchEvent({ type: 'click' });
+  assert(m1Host.querySelectorAll('[data-lic-input="ho-users"]').length === 1 &&
+         m1Host.querySelectorAll('[data-lic-input="users"]').length === 0 &&
+         m1Host.querySelectorAll('[data-lic-input="branch-count"]').length === 1,
+    'Enabling Multi-Site must replace shared Users input with HO Users and show branch-count control');
+  var brPlusBtns = findByAttr(m1Host, 'data-lic-branch-count-step', '1');
+  assert(brPlusBtns.length >= 1, 'Missing [data-lic-branch-count-step="1"]');
+  brPlusBtns[0].dispatchEvent({ type: 'click' });
+  assert((m1Host.innerHTML || '').indexOf('Chi nhánh 2') !== -1,
+    'Clicking branch-count +1 must add Chi nhánh 2');
+  var m1SingleBtns = findByAttr(m1Host, 'data-lic-multisite', 'single');
+  assert(m1SingleBtns.length >= 1, 'Missing [data-lic-multisite="single"] button in Step 1');
+  m1SingleBtns[0].dispatchEvent({ type: 'click' });
+  assert(m1Host.querySelectorAll('[data-lic-input="users"]').length === 1 &&
+         m1Host.querySelectorAll('[data-lic-input="ho-users"]').length === 0,
+    'Switching back to single site must restore single shared Users input');
+
+  // Switch to BOM sub-view, verify product-line BOM sections (BOM Firewall XGS, Mô tả sản phẩm), desc toggle & Add-ons
+  var m1EmailAddonBtns = findByAttr(m1Host, 'data-lic-fw-addon', 'emailProtection');
+  assert(m1EmailAddonBtns.length === 1, 'Missing [data-lic-fw-addon="emailProtection"] button in Step 2B');
+  m1EmailAddonBtns[0].dispatchEvent({ type: 'click' });
+  assert((m1Host.innerHTML || '').indexOf('Email Protection - 12 MOS') !== -1,
+    'Clicking Step 2B Email Protection add-on must add Email Protection SKU to live preview');
+
+  var m1BomBtns = findByAttr(m1Host, 'data-lic-subview-btn', 'bom');
+  assert(m1BomBtns.length >= 1, 'Missing [data-lic-subview-btn="bom"] button');
+  m1BomBtns[0].dispatchEvent({ type: 'click' });
+  var m1BomHtml = m1Host.innerHTML || '';
+  assert(m1BomHtml.indexOf('BOM Endpoint &amp; SecOps') !== -1 &&
+         m1BomHtml.indexOf('BOM Firewall XGS') !== -1 &&
+         m1BomHtml.indexOf('Mô tả sản phẩm') !== -1 &&
+         m1BomHtml.indexOf('Ghi chú điều kiện triển khai') === -1 &&
+         m1BomHtml.indexOf('Phần A') === -1 && m1BomHtml.indexOf('Phần B') === -1 &&
+         m1BomHtml.indexOf('sp-lic-bom-table') !== -1,
+    'BOM sub-view must render BOM Endpoint & SecOps + BOM Firewall XGS with Mô tả sản phẩm column');
+
+  var m1CompactBtns = findByAttr(m1Host, 'data-lic-bom-desc-mode', 'compact');
+  assert(m1CompactBtns.length === 1, 'Missing [data-lic-bom-desc-mode="compact"] toggle in BOM view');
+  m1CompactBtns[0].dispatchEvent({ type: 'click' });
+  assert((m1Host.innerHTML || '').indexOf('is-desc-compact') !== -1,
+    'Clicking Rút gọn desc mode must apply is-desc-compact class on BOM shell');
+  var m1FullBtns = findByAttr(m1Host, 'data-lic-bom-desc-mode', 'full');
+  assert(m1FullBtns.length === 1, 'Missing [data-lic-bom-desc-mode="full"] toggle in BOM view');
+  m1FullBtns[0].dispatchEvent({ type: 'click' });
+  assert((m1Host.innerHTML || '').indexOf('is-desc-compact') === -1,
+    'Clicking Chi tiết desc mode must restore full BOM description view');
+
+  var m1EmailAddonReset = findByAttr(m1Host, 'data-lic-fw-addon', 'emailProtection');
+  if (m1EmailAddonReset.length > 0) {
+    m1EmailAddonReset[0].dispatchEvent({ type: 'click' });
+  }
+  m1BomBtns = findByAttr(m1Host, 'data-lic-subview-btn', 'bom');
+  m1BomBtns[0].dispatchEvent({ type: 'click' });
+  var prevToastLen = m1Toasts.length;
+  var fwCopySectionBtns = findByAttr(m1Host, 'data-lic-copy-section', 'firewall');
+  assert(fwCopySectionBtns.length >= 1, 'Missing [data-lic-copy-section="firewall"] button');
+  fwCopySectionBtns[0].dispatchEvent({ type: 'click' });
+  assert(m1Toasts.length > prevToastLen && m1Toasts[m1Toasts.length - 1].msg.indexOf('BOM Firewall') !== -1,
+    'Clicking Copy nhóm này on Firewall section must invoke onToast for BOM Firewall');
+
+  prevToastLen = m1Toasts.length;
+  var m1BomCopyBtns = findByAttr(m1Host, 'data-lic-action', 'copy-bom-text');
+  assert(m1BomCopyBtns.length >= 1, 'Missing [data-lic-action="copy-bom-text"] in BOM view');
+  m1BomCopyBtns[0].dispatchEvent({ type: 'click' });
+  assert(m1Toasts.length > prevToastLen && m1Toasts[m1Toasts.length - 1].msg.indexOf('BOM') !== -1,
+    'Copy BOM Text in BOM view must invoke onToast with BOM confirmation');
+
+  // Switch back to Calc sub-view, click Copy Text in top bar, open SP.Drawer, reset default
+  var m1CalcBtns = findByAttr(m1Host, 'data-lic-subview-btn', 'calc');
+  assert(m1CalcBtns.length >= 1, 'Missing [data-lic-subview-btn="calc"] button');
+  m1CalcBtns[0].dispatchEvent({ type: 'click' });
+  prevToastLen = m1Toasts.length;
+  var m1DockCopyBtns = findByAttr(m1Host, 'data-lic-action', 'copy-bom-text');
+  assert(m1DockCopyBtns.length >= 1, 'Missing [data-lic-action="copy-bom-text"] in Calc top bar');
+  m1DockCopyBtns[0].dispatchEvent({ type: 'click' });
+  assert(m1Toasts.length > prevToastLen && m1Toasts[m1Toasts.length - 1].msg.indexOf('BOM') !== -1,
+    'Copy BOM Text in Calc dock must invoke onToast with BOM confirmation');
+
+  var m1OpenEpBtns = findByAttr(m1Host, 'data-lic-open-product', 'sophos-endpoint');
+  assert(m1OpenEpBtns.length >= 1, 'Missing [data-lic-open-product="sophos-endpoint"] in calc sub-view');
+  m1OpenEpBtns[0].dispatchEvent({ type: 'click' });
+  assert(window.SP.Drawer.isOpen() &&
+         ((__domById['sp-drawer-root'] && __domById['sp-drawer-root'].innerHTML) || '').indexOf('Sophos Endpoint') !== -1,
+    'Clicking [data-lic-open-product="sophos-endpoint"] must open SP.Drawer with Sophos Endpoint');
+  window.SP.Drawer.close(true);
+
+  var m1ResetBtns = findByAttr(m1Host, 'data-lic-action', 'reset-default');
+  assert(m1ResetBtns.length >= 1, 'Missing [data-lic-action="reset-default"] button');
+  m1ResetBtns[0].dispatchEvent({ type: 'click' });
+  assert((m1Host.innerHTML || '').indexOf('XGS 2100') !== -1,
+    'Reset default must restore XGS 2100 (100U/10S)');
+
+  // DOM 1-click prerequisite fix (Managed Risk + SIEM + AI Defense -> click sophos-mdr clears all 3)
+  var prereqSnap = cloneState({
+    selectedIds: ['sophos-managed-risk', 'sophos-next-gen-siem', 'sophos-ai-defense']
+  });
+  licMod.render(m1Host, { licensingState: prereqSnap }, m1Callbacks);
+  var mdrFixBtns = findByAttr(m1Host, 'data-lic-add-prereq', 'sophos-mdr');
+  assert(mdrFixBtns.length >= 1, 'Missing 1-click prerequisite fix button [data-lic-add-prereq="sophos-mdr"]');
+  mdrFixBtns[0].dispatchEvent({ type: 'click' });
+  assert(m1Host.querySelectorAll('[data-lic-add-prereq]').length === 0 &&
+         (m1Host.innerHTML || '').indexOf('Sophos MDR') !== -1,
+    'Clicking [data-lic-add-prereq="sophos-mdr"] must clear all 3 add-on prerequisite warnings');
+
+  // Empty selection DOM state
+  licMod.render(m1Host, { licensingState: cloneState({ selectedIds: [], infra: { switchQty: 0, apQty: 0 } }) }, m1Callbacks);
+  assert((m1Host.innerHTML || '').indexOf('Chưa có giải pháp nào được chọn.') !== -1,
+    'Empty selectedIds DOM must render clean empty-state summary');
+
+  // XSS <script> escaping in branch name (DOM & BOM)
+  var xssState = cloneState({
+    multiSite: true,
+    hoUsers: 100,
+    branches: [{ id: 'xss1', name: '<script>alert(1)</script><img onerror=x>', users: 20, ha: 'single' }],
+    activeSubView: 'bom'
+  });
+  licMod.render(m1Host, { licensingState: xssState }, m1Callbacks);
+  var xssDomHtml = m1Host.innerHTML || '';
+  assert(xssDomHtml.indexOf('<script>') === -1 &&
+         xssDomHtml.indexOf('<img ') === -1 &&
+         xssDomHtml.indexOf('&lt;script&gt;') !== -1,
+    'Branch name XSS payload must be HTML-escaped in Licensing DOM and BOM');
+
+  // Restore clean default 'calc' state in SP.Licensing runtime before unmount()
+  licMod.render(m1Host, { licensingState: licMod.getDefaultState() }, {});
+  licMod.unmount();
+  window.localStorage.removeItem('sp_portfolio_licensing_v1');
+  report.counts.licensingProducts = licProdIds.length;
+  report.counts.licensingXgsTiers = xgsList.length;
+})();
+
+// ---------------------------------------------------------------------------
+// Block C (M3): 4-Tab App Shell Integration, Persistence, Toast & isEditableTarget
+// ---------------------------------------------------------------------------
+(function () {
+  var licData = window.SP.LICENSING_DATA;
+  var licMod = window.SP.Licensing;
+  if (!licData || !licMod || !window.SP.App) return;
+  var hdrHtml = (__domById['sp-header'] && __domById['sp-header'].innerHTML) || '';
+  if (hdrHtml.indexOf('data-tab="licensing"') === -1) return;
+
+  function findByAttr(root, attrName, attrVal) {
+    if (attrName === 'data-lic-input' && attrVal) {
+      return root.querySelectorAll('[' + attrName + '="' + attrVal + '"]');
+    }
+    var all = root.querySelectorAll('[' + attrName + ']');
+    var out = [];
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].getAttribute(attrName) === attrVal) out.push(all[i]);
+    }
+    return out;
+  }
+
+  window.SP.App.setActiveTab('licensing');
+  var viewEl = __domById['sp-view-container'];
+  assert(viewEl.className.indexOf('is-licensing-view') !== -1,
+    '#sp-view-container must have .is-licensing-view when licensing tab active');
+  var licHtml = viewEl.innerHTML || '';
+  assert(licHtml.indexOf('Sophos Endpoint') !== -1 && licHtml.indexOf('Sophos Firewall') !== -1,
+    'Licensing tab default render must display pre-selected Sophos Endpoint and Sophos Firewall');
+  assertNoForbidden(licHtml, 'Licensing App-Shell Initial DOM');
+
+  // Update Users input -> 250 -> XGS 3100
+  var usersInputs = viewEl.querySelectorAll('[data-lic-input="users"]');
+  assert(usersInputs.length >= 1, 'Missing [data-lic-input="users"] element');
+  usersInputs[0].value = '250';
+  usersInputs[0].dispatchEvent({ type: 'input' });
+  assert((viewEl.innerHTML || '').indexOf('XGS 3100') !== -1,
+    'Updating Users input to 250 must recalculate UI to XGS 3100');
+
+  // T3-07: State persistence across tab switches ('licensing' -> 'fusion' -> 'licensing')
+  window.SP.App.setActiveTab('fusion');
+  assert(window.SP.App.getState().activeTab === 'fusion', 'Expected switch to fusion');
+  window.SP.App.setActiveTab('licensing');
+  viewEl = __domById['sp-view-container'];
+  assert((viewEl.innerHTML || '').indexOf('XGS 3100') !== -1,
+    'Tab switch licensing -> fusion -> licensing must preserve 250U / XGS 3100 via localStorage');
+
+  // T3-05: Real rendered Licensing input must block global shortcut '1'
+  var liveUsersInputs = viewEl.querySelectorAll('[data-lic-input="users"]');
+  assert(liveUsersInputs.length >= 1, 'Missing live [data-lic-input="users"] after tab restore');
+  if (typeof dispatchKey === 'function') {
+    dispatchKey('1', { target: liveUsersInputs[0] });
+    assert(window.SP.App.getState().activeTab === 'licensing',
+      'Pressing shortcut 1 inside live Licensing Users input must NOT leave licensing tab');
+  }
+
+  // Switch sub-views: BOM (+ Copy Text toast check) -> Topology (+ Fusion drawer & T3-10 Presentation) -> Calc
+  var bomTabBtns = findByAttr(viewEl, 'data-lic-subview-btn', 'bom');
+  assert(bomTabBtns.length >= 1, 'Missing [data-lic-subview-btn="bom"] button');
+  bomTabBtns[0].dispatchEvent({ type: 'click' });
+  var bomDomHtml = viewEl.innerHTML || '';
+  assert(bomDomHtml.indexOf('BOM Endpoint &amp; SecOps') !== -1 &&
+         bomDomHtml.indexOf('BOM Firewall XGS') !== -1 &&
+         bomDomHtml.indexOf('Mô tả sản phẩm') !== -1 &&
+         bomDomHtml.indexOf('Phần A') === -1 && bomDomHtml.indexOf('Phần B') === -1 &&
+         bomDomHtml.indexOf('sp-lic-bom-table') !== -1,
+    'Switching to BOM sub-view must render product-line sections (BOM Endpoint & SecOps, BOM Firewall XGS) with Mô tả sản phẩm');
+
+  var toastRoot = __domById['sp-toast-root'];
+  var prevToasts = toastRoot && toastRoot.children ? toastRoot.children.length : 0;
+  var bomCopyBtns = findByAttr(viewEl, 'data-lic-action', 'copy-bom-text');
+  assert(bomCopyBtns.length >= 1, 'Missing [data-lic-action="copy-bom-text"] in BOM sub-view');
+  bomCopyBtns[0].dispatchEvent({ type: 'click' });
+  assert(toastRoot && toastRoot.children && toastRoot.children.length > prevToasts,
+    'Copy BOM Text in BOM sub-view must append a toast child in #sp-toast-root');
+
+  assert(findByAttr(viewEl, 'data-lic-subview-btn', 'topology').length === 0,
+    'Removed topology sub-view button must not be rendered');
+
+  // T3-10: Presentation Mode -> #sp-presentation-bar Licensing -> preserve BOM -> Escape exit
+  document.getElementById('sp-toggle-fullscreen-btn').dispatchEvent({ type: 'click' });
+  assert(document.body.classList.contains('sp-presentation-mode'),
+    'T3-10: Entering presentation mode must add sp-presentation-mode');
+  var presLicBtn = __domById['sp-presentation-bar'].querySelectorAll('[data-pres-tab]').filter(function (b) {
+    return b.getAttribute('data-pres-tab') === 'licensing';
+  })[0];
+  assert(!!presLicBtn, 'T3-10: Missing licensing button in #sp-presentation-bar');
+  presLicBtn.dispatchEvent({ type: 'click' });
+  viewEl = __domById['sp-view-container'];
+  assert(window.SP.App.getState().activeTab === 'licensing' && (viewEl.innerHTML || '').indexOf('sp-lic-bom-table') !== -1,
+    'T3-10: Presentation Licensing click must preserve BOM sub-view');
+  if (typeof dispatchKey === 'function') {
+    dispatchKey('Escape');
+    assert(!document.body.classList.contains('sp-presentation-mode') &&
+           window.SP.App.getState().activeTab === 'licensing',
+      'T3-10: Escape must exit presentation mode cleanly while staying on licensing');
+  }
+
+  var calcTabBtns = findByAttr(viewEl, 'data-lic-subview-btn', 'calc');
+  assert(calcTabBtns.length >= 1, 'Missing [data-lic-subview-btn="calc"] button');
+  calcTabBtns[0].dispatchEvent({ type: 'click' });
+  assert((viewEl.innerHTML || '').indexOf('Sophos Firewall XGS') !== -1,
+    'Switching back to Calc sub-view must restore Licensing product matrix');
+
+  prevToasts = toastRoot && toastRoot.children ? toastRoot.children.length : 0;
+  var dockCopyBtns = findByAttr(viewEl, 'data-lic-action', 'copy-bom-text');
+  assert(dockCopyBtns.length >= 1, 'Missing [data-lic-action="copy-bom-text"] in Calc dock');
+  dockCopyBtns[0].dispatchEvent({ type: 'click' });
+  assert(toastRoot && toastRoot.children && toastRoot.children.length > prevToasts,
+    'Copy BOM Text in Calc dock must append a toast child in #sp-toast-root');
+
+  // Open SP.Drawer from Licensing product detail button (no silent if-skip!)
+  var infoBtns = findByAttr(viewEl, 'data-lic-open-product', 'sophos-endpoint');
+  assert(infoBtns.length >= 1, 'Missing [data-lic-open-product="sophos-endpoint"] button in calc sub-view');
+  infoBtns[0].dispatchEvent({ type: 'click' });
+  assert(window.SP.Drawer.isOpen() &&
+         ((__domById['sp-drawer-root'] && __domById['sp-drawer-root'].innerHTML) || '').indexOf('Sophos Endpoint') !== -1,
+    'Clicking Licensing product info must open SP.Drawer with Sophos Endpoint');
+
+  // T2-F6-04: Escape priority on Tab 'licensing' (Drawer first, then Fullscreen)
+  var fsBtn = document.getElementById('sp-toggle-fullscreen-btn');
+  assert(!!fsBtn, 'Missing #sp-toggle-fullscreen-btn');
+  fsBtn.dispatchEvent({ type: 'click' });
+  assert(document.body.classList.contains('sp-presentation-mode') && window.SP.Drawer.isOpen(),
+    'Expected sp-presentation-mode and open SP.Drawer on licensing tab');
+  if (typeof dispatchKey === 'function') {
+    dispatchKey('Escape');
+    assert(!window.SP.Drawer.isOpen() && document.body.classList.contains('sp-presentation-mode'),
+      'First Escape on licensing must close SP.Drawer while staying in sp-presentation-mode');
+    dispatchKey('Escape');
+    assert(!document.body.classList.contains('sp-presentation-mode') &&
+           window.SP.App.getState().activeTab === 'licensing',
+      'Second Escape on licensing must exit sp-presentation-mode while keeping activeTab === licensing');
+  } else {
+    window.SP.Drawer.close(true);
+    fsBtn.dispatchEvent({ type: 'click' });
+  }
+
+  // Restore clean default Licensing state & assert restoration + restore activeTab = 'wheel'
+  var resetBtns = findByAttr(viewEl, 'data-lic-action', 'reset-default');
+  assert(resetBtns.length >= 1, 'Missing [data-lic-action="reset-default"] button');
+  resetBtns[0].dispatchEvent({ type: 'click' });
+  assert((viewEl.innerHTML || '').indexOf('XGS 2100') !== -1,
+    'Reset default must restore XGS 2100 (100U/10S) in DOM');
+  window.localStorage.removeItem('sp_portfolio_licensing_v1');
+
+  window.SP.App.setActiveTab('wheel');
+  assert(window.SP.App.getState().activeTab === 'wheel',
+    'Must restore activeTab to wheel after Licensing DOM suite');
+})();
+
+// ---------------------------------------------------------------------------
+// Block D (Tier 4): Real-World Vietnam Sales / Pre-Sales Workload Scenarios (T4-01..T4-06)
+// ---------------------------------------------------------------------------
+(function () {
+  var licMod = window.SP.Licensing;
+  if (!licMod) return;
+
+  function cloneState(overrides) {
+    var base = licMod.getDefaultState();
+    for (var k in overrides) {
+      if (Object.prototype.hasOwnProperty.call(overrides, k)) base[k] = overrides[k];
+    }
+    return base;
+  }
+
+  // T4-01: SMB Single-Site (45U / 4S)
+  var t401Calc = licMod.calculate(cloneState({
+    users: 45, servers: 4, term: '1y', multiSite: false, hoHa: 'single',
+    fwPackage: 'xstream', fwLoadProfile: 'standard',
+    selectedIds: ['sophos-endpoint', 'sophos-firewall', 'sophos-email'],
+    subOptions: { emailTier: 'email' }
+  }));
+  var t401Bom = licMod.buildBom(t401Calc);
+  assert(t401Calc.totalUsers === 45 && t401Calc.endpoint100Eligible === undefined &&
+         t401Calc.firewall.totalHw === 1 && t401Calc.firewall.totalLic === 1 && t401Calc.firewall.totalEnhancedPlus === 0 &&
+         t401Calc.firewall.ho.model === 'XGS 138' && t401Calc.missingPrereqs.length === 0 &&
+         t401Bom.sections.length === 3 &&
+         t401Bom.sections[0].id === 'firewall' &&
+         t401Bom.sections[1].id === 'endpoint' &&
+         t401Bom.sectionsById.endpoint.rows[0].quoteLine === '45 x Sophos Endpoint - User - 12 MOS',
+    'T4-01 SMB Single-Site (45U/4S -> XGS 138) failed');
+
+  // T4-02: Mid-Market 3-Site (HO 120U ha-ap Xstream + CN Hà Nội 65U + CN Đà Nẵng 65U, 12S, 2y)
+  var t402Calc = licMod.calculate(cloneState({
+    multiSite: true, hoUsers: 120, hoHa: 'ha-ap', servers: 12, term: '2y',
+    fwPackage: 'xstream',
+    branches: [
+      { id: 't4-hn', name: 'CN Hà Nội', users: 65, ha: 'single' },
+      { id: 't4-dn', name: 'CN Đà Nẵng', users: 65, ha: 'single' }
+    ],
+    selectedIds: ['sophos-xdr', 'sophos-firewall', 'sophos-switch', 'sophos-wireless'],
+    infra: { switchQty: 4, apQty: 8 }
+  }));
+  var t402Bom = licMod.buildBom(t402Calc);
+  assert(t402Calc.totalUsers === 250 && t402Calc.firewall.totalHw === 4 &&
+         t402Calc.firewall.totalLic === 3 && t402Calc.firewall.totalEnhancedPlus === 1 &&
+         t402Calc.termLabel === '2 năm' && t402Calc.mosLabel === '24 MOS' &&
+         t402Bom.sectionsById.infra.rows.some(function (r) { return r.productId === 'sophos-switch' && r.qty === 4; }) &&
+         t402Bom.sectionsById.infra.rows.some(function (r) { return r.productId === 'sophos-wireless' && r.qty === 8; }) &&
+         t402Bom.sectionsById.firewall.rows.some(function (r) { return r.quoteLine === '1 x XGS 2100 Enhanced to Enhanced Plus Support Upgrade - 24 MOS'; }),
+    'T4-02 Mid-Market 3-Site (250U/12S -> XGS 2100) failed');
+
+  // T4-03: Enterprise 9-Site (HO 600U ha-aa + 8 branches = 1500U, 80S, 3y, heavy-tls, xstream-plus, MDR Plus, SIEM 7y)
+  var t403Sizes = [150, 150, 120, 120, 100, 100, 80, 80];
+  var t403Branches = [];
+  for (var ebi = 0; ebi < t403Sizes.length; ebi++) {
+    t403Branches.push({
+      id: 't4-ent-' + (ebi + 1),
+      name: 'Chi nhánh ' + (ebi + 1),
+      users: t403Sizes[ebi],
+      ha: ebi === 0 ? 'ha-ap' : 'single'
+    });
+  }
+  var t403Calc = licMod.calculate(cloneState({
+    multiSite: true, hoUsers: 600, hoHa: 'ha-aa', servers: 80, term: '3y',
+    fwLoadProfile: 'heavy-tls', fwPackage: 'xstream-plus',
+    branches: t403Branches,
+    selectedIds: ['sophos-mdr', 'sophos-managed-risk', 'sophos-next-gen-siem', 'sophos-ndr', 'sophos-firewall', 'sophos-switch', 'sophos-wireless'],
+    subOptions: { mdrTier: 'mdr-plus', siemRetention: '7y' },
+    infra: { switchQty: 20, apQty: 50 }
+  }));
+  var t403Bom = licMod.buildBom(t403Calc);
+  var t403Text = licMod.formatBomText(t403Bom, t403Calc);
+  assert(t403Calc.totalUsers === 1500 && t403Calc.firewall.totalHw === 11 &&
+         t403Calc.firewall.totalLic === 10 && t403Calc.firewall.totalEnhancedPlus === 0 &&
+         t403Calc.missingPrereqs.length === 0 &&
+         t403Text.indexOf('MDR Plus') !== -1 && t403Text.indexOf('7 năm') !== -1 && t403Text.indexOf('SPAN/TAP') !== -1 &&
+         t403Text.indexOf('Enhanced to Enhanced Plus Support Upgrade') === -1,
+    'T4-03 Enterprise 9-Site (1500U/80S xstream-plus) failed');
+
+  // T4-04: SecOps Add-on Upgrade & 1-Click Fix (200U / 20S)
+  var t404Host = document.createElement('div');
+  var t404State = cloneState({
+    users: 200, servers: 20,
+    selectedIds: ['sophos-firewall', 'sophos-managed-risk', 'sophos-next-gen-siem', 'sophos-ai-defense']
+  });
+  assert(licMod.calculate(t404State).missingPrereqs.length === 3,
+    'T4-04 initial state must report 3 missing prerequisites');
+  licMod.render(t404Host, { licensingState: t404State }, {});
+  var t404FixBtns = t404Host.querySelectorAll('[data-lic-add-prereq]').filter(function (b) {
+    return b.getAttribute('data-lic-add-prereq') === 'sophos-mdr';
+  });
+  assert(t404FixBtns.length >= 1, 'T4-04 missing [data-lic-add-prereq="sophos-mdr"] button');
+  t404FixBtns[0].dispatchEvent({ type: 'click' });
+  assert(t404Host.querySelectorAll('[data-lic-add-prereq]').length === 0 &&
+         (t404Host.innerHTML || '').indexOf('Sophos MDR') !== -1,
+    'T4-04 1-click Sophos MDR fix must resolve all 3 prerequisites');
+  licMod.render(t404Host, { licensingState: licMod.getDefaultState() }, {});
+  licMod.unmount();
+
+  // T4-05: Zero-Trust Workspace & Remote Work (180U / 0S, 36 MOS, No Firewall/HW)
+  var t405Calc = licMod.calculate(cloneState({
+    users: 180, servers: 0, term: '3y', multiSite: false,
+    selectedIds: ['sophos-workspace-protection', 'sophos-itdr', 'sophos-mobile', 'sophos-ciso-advantage'],
+    subOptions: { mobileTier: 'full' },
+    infra: { switchQty: 0, apQty: 0 }
+  }));
+  var t405Bom = licMod.buildBom(t405Calc);
+  assert(t405Calc.termLabel === '3 năm' && t405Calc.mosLabel === '36 MOS' &&
+         t405Calc.firewall.enabled === false &&
+         t405Calc.firewall.totalHw === 0 && t405Calc.firewall.totalLic === 0 &&
+         t405Calc.missingPrereqs.length === 0 &&
+         t405Bom.sections.length === 1 && t405Bom.sections[0].id === 'workspace' &&
+         t405Bom.sections[0].rows.length === 4,
+    'T4-05 Zero-Trust Workspace (180U/0S 36 MOS no-FW) failed');
+
+  // T4-06: High-Throughput Edge Clamp & Adversarial CSV
+  var t406Calc = licMod.calculate(cloneState({
+    multiSite: true, hoUsers: 6000, hoHa: 'ha-aa', servers: 120, fwLoadProfile: 'heavy-tls',
+    branches: [{ id: 't4-clamp-cn1', name: '=SUM(1,2), "CN Thủ Đức"', users: 500, ha: 'single' }],
+    selectedIds: ['sophos-endpoint', 'sophos-firewall']
+  }));
+  var t406Bom = licMod.buildBom(t406Calc);
+  var t406Csv = licMod.formatBomCsv(t406Bom, t406Calc);
+  assert(t406Calc.totalUsers === 6500 &&
+         t406Calc.firewall.ho.tierIndex === 16 &&
+         String(t406Calc.firewall.ho.model || '').indexOf('6500') !== -1 &&
+         t406Calc.firewall.totalHw === 3 && t406Calc.firewall.totalLic === 3 &&
+         t406Csv.charCodeAt(0) === 0xFEFF && t406Csv.indexOf('""CN Thủ Đức""') !== -1,
+    'T4-06 High-Scale (6000U HO -> XGS 6500) & Adversarial CSV failed');
+  assertNoForbidden(t406Csv, 'T4-06 CSV');
+
+  window.localStorage.removeItem('sp_portfolio_licensing_v1');
+  if (window.SP.App) {
+    window.SP.App.setActiveTab('wheel');
+  }
+})();
+
+// ---------------------------------------------------------------------------
+// Block E (Tier 5): Adversarial Hardening Regressions & Full Licensing DOM Matrix
+// ---------------------------------------------------------------------------
+(function () {
+  var licData = window.SP.LICENSING_DATA;
+  var licMod = window.SP.Licensing;
+  if (!licData || !licMod || !window.SP.App) return;
+
+  function cloneState(overrides) {
+    var base = licMod.getDefaultState();
+    for (var k in overrides) {
+      if (Object.prototype.hasOwnProperty.call(overrides, k)) base[k] = overrides[k];
+    }
+    return base;
+  }
+
+  function findByAttr(root, attrName, attrVal) {
+    var all = root.querySelectorAll('[' + attrName + ']');
+    var out = [];
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].getAttribute(attrName) === attrVal) out.push(all[i]);
+    }
+    return out;
+  }
+
+  // E1. Scientific notation & invalid type sanitization in clampInt()
+  var sciCalc = licMod.calculate(cloneState({ users: '1e5', servers: '2e2' }));
+  assert(sciCalc.totalUsers === 100000 && sciCalc.servers === 200 &&
+         sciCalc.firewall.ho.model === 'XGS 8500',
+    'Tier 5 clampInt: calculate({ users: "1e5", servers: "2e2" }) must resolve 100000U / 200S / XGS 8500');
+  var sciFracCalc = licMod.calculate(cloneState({ users: '2.5e3', servers: '1e-5' }));
+  assert(sciFracCalc.totalUsers === 2500 && sciFracCalc.servers === 0,
+    'Tier 5 clampInt: calculate({ users: "2.5e3", servers: "1e-5" }) must resolve 2500U / 0S');
+  var badTypeCalc = licMod.calculate(cloneState({ users: null, servers: undefined }));
+  assert(badTypeCalc.totalUsers === 100 && badTypeCalc.servers === 10,
+    'Tier 5 clampInt: null/undefined must fall back cleanly to defaults');
+  var boolWsCalc = licMod.calculate(cloneState({ users: true, servers: '   ' }));
+  assert(boolWsCalc.totalUsers === 100 && boolWsCalc.servers === 10,
+    'Tier 5 clampInt: boolean/whitespace must fall back cleanly to defaults');
+
+  // E4. Full Licensing DOM Interaction Coverage
+  var origCreateEl = document.createElement;
+  var origPrint = window.print;
+  window.localStorage.removeItem('sp_portfolio_licensing_v1');
+  window.SP.App.setActiveTab('licensing');
+  var viewEl = __domById['sp-view-container'];
+
+  // DOM users='1e5' -> 100.000 & XGS 8500
+  var usersIn = viewEl.querySelectorAll('[data-lic-input="users"]')[0];
+  assert(!!usersIn, 'Tier 5: missing [data-lic-input="users"]');
+  usersIn.value = '1e5';
+  usersIn.dispatchEvent({ type: 'input' });
+  assert((viewEl.innerHTML || '').indexOf('100.000') !== -1 &&
+         (viewEl.innerHTML || '').indexOf('XGS 8500') !== -1,
+    'Tier 5: DOM [data-lic-input="users"]="1e5" must render 100.000 and XGS 8500');
+
+  // Presets: smb -> midmarket -> enterprise
+  findByAttr(viewEl, 'data-lic-preset', 'smb')[0].dispatchEvent({ type: 'click' });
+  assert((viewEl.innerHTML || '').indexOf('XGS 138') !== -1, 'Tier 5: preset smb (35U Xstream) must size XGS 138');
+
+  // Preset .is-active sync in updateDynamicSlotsInPlace() on manual input
+  var origGetComputedStyle = window.getComputedStyle;
+  try {
+    window.getComputedStyle = function () { return {}; };
+    var usersAfterPreset = viewEl.querySelectorAll('[data-lic-input="users"]')[0];
+    usersAfterPreset.value = '250';
+    usersAfterPreset.dispatchEvent({ type: 'input' });
+    var smbBtnAfterEdit = findByAttr(viewEl, 'data-lic-preset', 'smb')[0];
+    assert(smbBtnAfterEdit && !smbBtnAfterEdit.classList.contains('is-active'),
+      'Tier 5: manual Users change in real-browser path must clear .is-active on stale preset button');
+  } finally {
+    if (origGetComputedStyle === undefined) {
+      delete window.getComputedStyle;
+    } else {
+      window.getComputedStyle = origGetComputedStyle;
+    }
+  }
+
+  findByAttr(viewEl, 'data-lic-preset', 'midmarket')[0].dispatchEvent({ type: 'click' });
+  assert((viewEl.innerHTML || '').indexOf('Chi nhánh 1') !== -1 && (viewEl.innerHTML || '').indexOf('150') !== -1,
+    'Tier 5: preset midmarket must activate Multi-Site 150 Users');
+  findByAttr(viewEl, 'data-lic-preset', 'enterprise')[0].dispatchEvent({ type: 'click' });
+  assert((viewEl.innerHTML || '').indexOf('500') !== -1 && (viewEl.innerHTML || '').indexOf('Chi nhánh 4') !== -1,
+    'Tier 5: preset enterprise must activate Multi-Site 500 Users + 4 CN');
+
+  // Terms, FW package, Manual XGS Model Select, HO HA
+  findByAttr(viewEl, 'data-lic-preset', 'smb')[0].dispatchEvent({ type: 'click' });
+  findByAttr(viewEl, 'data-lic-term', '3y')[0].dispatchEvent({ type: 'click' });
+  assert((viewEl.innerHTML || '').indexOf('3 năm') !== -1, 'Tier 5: clicking term=3y failed');
+  findByAttr(viewEl, 'data-lic-fw-pkg', 'xstream-plus')[0].dispatchEvent({ type: 'click' });
+  assert((viewEl.innerHTML || '').indexOf('Xstream Protection Plus') !== -1, 'Tier 5: fw-pkg=xstream-plus failed');
+  var t5HoSel = findByAttr(viewEl, 'data-lic-ho-model', 'ho')[0];
+  assert(!!t5HoSel, 'Tier 5: missing [data-lic-ho-model="ho"] select');
+  t5HoSel.value = 'XGS 3100';
+  t5HoSel.dispatchEvent({ type: 'change' });
+  assert((viewEl.innerHTML || '').indexOf('1 x XGS 3100 Security Appliance') !== -1, 'Tier 5: manual XGS model select failed');
+  findByAttr(viewEl, 'data-lic-ho-ha', 'ha-aa')[0].dispatchEvent({ type: 'click' });
+  assert((viewEl.innerHTML || '').indexOf('2 thiết bị · 2 License') !== -1, 'Tier 5: ho-ha=ha-aa must render 2 thiết bị · 2 License');
+  findByAttr(viewEl, 'data-lic-ho-ha', 'single')[0].dispatchEvent({ type: 'click' });
+  findByAttr(viewEl, 'data-lic-reset-ho-model', 'ho')[0].dispatchEvent({ type: 'click' });
+
+  // Multi-Site CRUD: toggle multisite, add-branch, ho-users, branch-users, branch-name, branch-ha, apply-even-users, remove-branch
+  findByAttr(viewEl, 'data-lic-multisite', 'multi')[0].dispatchEvent({ type: 'click' });
+  assert((viewEl.innerHTML || '').indexOf('Chi nhánh 1') !== -1, 'Tier 5: toggling multisite ON must add Chi nhánh 1');
+  findByAttr(viewEl, 'data-lic-action', 'add-branch')[0].dispatchEvent({ type: 'click' });
+  assert((viewEl.innerHTML || '').indexOf('Chi nhánh 2') !== -1, 'Tier 5: add-branch must add Chi nhánh 2');
+
+  var hoUsersIn = viewEl.querySelectorAll('[data-lic-input="ho-users"]')[0];
+  hoUsersIn.value = '120';
+  hoUsersIn.dispatchEvent({ type: 'input' });
+  var br0UsersIn = findByAttr(viewEl, 'data-lic-branch-users', '0')[0];
+  br0UsersIn.value = '80';
+  br0UsersIn.dispatchEvent({ type: 'input' });
+  var br0NameIn = findByAttr(viewEl, 'data-lic-branch-name', '0')[0];
+  br0NameIn.value = 'CN Cần Thơ';
+  br0NameIn.dispatchEvent({ type: 'input' });
+  findByAttr(viewEl, 'data-lic-branch-ha', '0:ha-ap')[0].dispatchEvent({ type: 'click' });
+  assert((viewEl.innerHTML || '').indexOf('CN Cần Thơ') !== -1 &&
+         (viewEl.innerHTML || '').indexOf('225') !== -1,
+    'Tier 5: Multi-Site HO 120 + CN Cần Thơ 80 + CN2 25 must total 225 Users');
+
+  findByAttr(viewEl, 'data-lic-action', 'apply-even-users')[0].dispatchEvent({ type: 'click' });
+  assert((viewEl.innerHTML || '').indexOf('225') !== -1,
+    'Tier 5: apply-even-users must preserve total 225 Users across 3 sites');
+  findByAttr(viewEl, 'data-lic-remove-branch', '1')[0].dispatchEvent({ type: 'click' });
+  assert((viewEl.innerHTML || '').indexOf('Chi nhánh 2') === -1,
+    'Tier 5: remove-branch=1 must remove Chi nhánh 2');
+
+  // Servers input, product toggles, sub-option pills, Switch/AP stepper & input
+  var srvIn = viewEl.querySelectorAll('[data-lic-input="servers"]')[0];
+  srvIn.value = '2e2';
+  srvIn.dispatchEvent({ type: 'input' });
+  assert((viewEl.innerHTML || '').indexOf('200') !== -1, 'Tier 5: servers="2e2" must render 200 Servers');
+
+  findByAttr(viewEl, 'data-lic-product', 'sophos-mdr')[0].dispatchEvent({ type: 'click' });
+  findByAttr(viewEl, 'data-lic-opt-mdr', 'mdr-plus')[0].dispatchEvent({ type: 'click' });
+  findByAttr(viewEl, 'data-lic-product', 'sophos-email')[0].dispatchEvent({ type: 'click' });
+  findByAttr(viewEl, 'data-lic-opt-email', 'email-plus')[0].dispatchEvent({ type: 'click' });
+  findByAttr(viewEl, 'data-lic-product', 'sophos-mobile')[0].dispatchEvent({ type: 'click' });
+  findByAttr(viewEl, 'data-lic-opt-mobile', 'mtd')[0].dispatchEvent({ type: 'click' });
+  findByAttr(viewEl, 'data-lic-product', 'sophos-next-gen-siem')[0].dispatchEvent({ type: 'click' });
+  findByAttr(viewEl, 'data-lic-siem-pill', '7y')[0].dispatchEvent({ type: 'click' });
+  findByAttr(viewEl, 'data-lic-qty-step', 'switchQty:1')[0].dispatchEvent({ type: 'click' });
+  var apIn = viewEl.querySelectorAll('[data-lic-input="apQty"]')[0];
+  apIn.value = '12';
+  apIn.dispatchEvent({ type: 'input' });
+
+  var savedMultiJson = window.localStorage.getItem('sp_portfolio_licensing_v1');
+  assert(!!savedMultiJson && savedMultiJson.indexOf('CN Cần Thơ') !== -1 &&
+         savedMultiJson.indexOf('mdr-plus') !== -1 && savedMultiJson.indexOf('7y') !== -1,
+    'Tier 5: localStorage must persist Multi-Site branch & sub-option selections');
+
+  // DOM Export BOM CSV & Print BOM
+  var origBlob = typeof Blob !== 'undefined' ? Blob : undefined;
+  var origURL = typeof URL !== 'undefined' ? URL : undefined;
+  var domDownloads = [];
+  var domPrintCalls = 0;
+  try {
+    Blob = function (parts, opts) { this.parts = parts; this.type = opts && opts.type ? opts.type : ''; };
+    URL = {
+      createObjectURL: function () { return 'blob:dom-export-url'; },
+      revokeObjectURL: function () {}
+    };
+    window.print = function () { domPrintCalls++; };
+    document.createElement = function (tag) {
+      var t = String(tag || '').toLowerCase();
+      if (t === 'a') {
+        var anchor = origCreateEl('a');
+        anchor.click = function () {
+          domDownloads.push({
+            href: anchor.href || anchor.getAttribute('href'),
+            download: anchor.download || anchor.getAttribute('download')
+          });
+        };
+        return anchor;
+      }
+      return origCreateEl(tag);
+    };
+
+    findByAttr(viewEl, 'data-lic-subview-btn', 'bom')[0].dispatchEvent({ type: 'click' });
+    findByAttr(viewEl, 'data-lic-action', 'export-bom-csv')[0].dispatchEvent({ type: 'click' });
+    findByAttr(viewEl, 'data-lic-action', 'print-bom')[0].dispatchEvent({ type: 'click' });
+
+    assert(domPrintCalls === 1 &&
+           domDownloads.some(function (d) { return /\.csv$/i.test(d.download || ''); }),
+      'Tier 5: DOM export-bom-csv and print-bom must execute cleanly');
+  } finally {
+    if (origBlob === undefined) { try { delete globalThis.Blob; } catch (e) { Blob = undefined; } } else { Blob = origBlob; }
+    if (origURL === undefined) { try { delete globalThis.URL; } catch (e) { URL = undefined; } } else { URL = origURL; }
+    document.createElement = origCreateEl;
+    if (origPrint === undefined) { delete window.print; } else { window.print = origPrint; }
+  }
+
+  // #tab=licensing hashchange routing & persistence verification
+  window.SP.App.setActiveTab('wheel');
+  window.location.hash = '#tab=licensing';
+  (__winListeners['hashchange'] || []).forEach(function (fn) { fn({ type: 'hashchange' }); });
+  assert(window.SP.App.getState().activeTab === 'licensing' &&
+         (__domById['sp-view-container'].innerHTML || '').indexOf('BOM Firewall XGS') !== -1 &&
+         (__domById['sp-view-container'].innerHTML || '').indexOf('CN Cần Thơ') !== -1,
+    'Tier 5: hashchange #tab=licensing must switch to licensing tab and render restored state');
+
+  // Cleanup all test state
+  window.localStorage.removeItem('sp_portfolio_licensing_v1');
+  window.location.hash = '';
+  if (window.SP.Drawer && window.SP.Drawer.isOpen()) {
+    window.SP.Drawer.close(true);
+  }
+  if (__domById['sp-toast-root']) {
+    __domById['sp-toast-root'].innerHTML = '';
+    __domById['sp-toast-root'].children = [];
+  }
+  window.SP.App.setActiveTab('wheel');
+})();
+
+// Keyboard Shortcuts Verification (1 / 2 / 3 / 4 / M / ArrowRight / ArrowLeft / Escape + Guards + Presentation Bar)
 function dispatchKey(key, extra) {
   var list = (__listeners['keydown'] || []).slice();
   extra = extra || {};
@@ -4290,19 +5655,27 @@ assert(window.SP.App.getState().activeTab === 'wheel', 'Shortcut 1 must switch t
 dispatchKey('2');
 assert(window.SP.App.getState().activeTab === 'fusion', 'Shortcut 2 must switch to fusion');
 dispatchKey('3');
-assert(window.SP.App.getState().activeTab === 'network3d', 'Shortcut 3 must switch to network3d');
+assert(window.SP.App.getState().activeTab === 'licensing', 'Shortcut 3 must switch to licensing');
 dispatchKey('4');
-assert(window.SP.App.getState().activeTab === 'network3d', 'Shortcut 4 must be ignored in 3-tab layout');
+assert(window.SP.App.getState().activeTab === 'network3d', 'Shortcut 4 must switch to network3d');
+dispatchKey('5');
+assert(window.SP.App.getState().activeTab === 'network3d', 'Shortcut 5 must be ignored in 4-tab layout');
 
-// Editable target and modifier keys must be ignored by global shortcuts
-dispatchKey('2');
-assert(window.SP.App.getState().activeTab === 'fusion', 'Expected fusion tab before modifier guard check');
+// Editable target and modifier keys must be ignored by global shortcuts (including Tab 3 Licensing inputs)
+dispatchKey('3');
+assert(window.SP.App.getState().activeTab === 'licensing', 'Expected licensing tab before editable target guard check');
 dispatchKey('1', { target: { tagName: 'INPUT' } });
-assert(window.SP.App.getState().activeTab === 'fusion', 'Shortcuts must be ignored on INPUT targets');
+dispatchKey('2', { target: { tagName: 'TEXTAREA' } });
+dispatchKey('4', { target: { tagName: 'SELECT' } });
+dispatchKey('1', { target: { tagName: 'DIV', isContentEditable: true } });
+assert(window.SP.App.getState().activeTab === 'licensing',
+  'Shortcuts 1-4 must be ignored on INPUT, TEXTAREA, SELECT, and contentEditable targets');
 dispatchKey('1', { metaKey: true });
-dispatchKey('1', { ctrlKey: true });
-dispatchKey('1', { altKey: true });
-assert(window.SP.App.getState().activeTab === 'fusion', 'Shortcuts must be ignored with meta/ctrl/alt modifiers');
+dispatchKey('2', { ctrlKey: true });
+dispatchKey('4', { altKey: true });
+assert(window.SP.App.getState().activeTab === 'licensing', 'Shortcuts must be ignored with meta/ctrl/alt modifiers');
+dispatchKey('4');
+assert(window.SP.App.getState().activeTab === 'network3d', 'Shortcut 4 on document.body must switch licensing -> network3d');
 
 // Tab 1 (wheel) shortcuts: M, ArrowRight/ArrowLeft, and 4-level Escape chain
 dispatchKey('1');
@@ -4386,18 +5759,30 @@ dispatchKey('Escape');
 assert(window.SP.App.getState().fusionSelectedId === null,
   'Escape in Fusion presentation must close Spotlight modal');
 
-// Drawer-on-tab-switch: opening Drawer on Tab 2 and switching to Tab 3 (network3d) must close Drawer
+// Drawer-on-tab-switch: opening Drawer and switching tabs must close Drawer unconditionally
 window.SP.App.openProduct('sophos-endpoint');
 assert(window.SP.Drawer.isOpen(), 'Expected Drawer open on fusion tab');
 dispatchKey('3');
+assert(window.SP.App.getState().activeTab === 'licensing' && !window.SP.Drawer.isOpen(),
+  'Switching to licensing must unconditionally close open SP.Drawer');
+window.SP.App.openProduct('sophos-firewall');
+assert(window.SP.Drawer.isOpen(), 'Expected Drawer open on licensing tab');
+dispatchKey('4');
 assert(window.SP.App.getState().activeTab === 'network3d' && !window.SP.Drawer.isOpen(),
-  'Switching to network3d must unconditionally close open SP.Drawer');
+  'Switching from licensing to network3d must unconditionally close open SP.Drawer');
 
 // Header .sp-tab-btn click switching
 var headerTabBtns = __domById['sp-header'].querySelectorAll('.sp-tab-btn');
-assert(headerTabBtns.length === 3, 'Expected 3 .sp-tab-btn buttons in header');
+assert(headerTabBtns.length === 4, 'Expected 4 .sp-tab-btn buttons in header');
+headerTabBtns[2].dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().activeTab === 'licensing', 'Clicking Header Tab 3 must switch to licensing');
+headerTabBtns = __domById['sp-header'].querySelectorAll('.sp-tab-btn');
+headerTabBtns[3].dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().activeTab === 'network3d', 'Clicking Header Tab 4 must switch to network3d');
+headerTabBtns = __domById['sp-header'].querySelectorAll('.sp-tab-btn');
 headerTabBtns[1].dispatchEvent({ type: 'click' });
 assert(window.SP.App.getState().activeTab === 'fusion', 'Clicking Header Tab 2 must switch to fusion');
+headerTabBtns = __domById['sp-header'].querySelectorAll('.sp-tab-btn');
 headerTabBtns[0].dispatchEvent({ type: 'click' });
 assert(window.SP.App.getState().activeTab === 'wheel', 'Clicking Header Tab 1 must switch to wheel');
 
@@ -4408,7 +5793,11 @@ assert(document.body.classList.contains('sp-presentation-mode') &&
        presBarEl && presBarEl.classList.contains('is-revealed'),
   'Entering Fullscreen must add sp-presentation-mode and reveal #sp-presentation-bar');
 var presTabButtons = presBarEl.querySelectorAll('[data-pres-tab]');
-assert(presTabButtons.length === 3, 'Expected 3 [data-pres-tab] buttons in #sp-presentation-bar');
+assert(presTabButtons.length === 4, 'Expected 4 [data-pres-tab] buttons in #sp-presentation-bar');
+presTabButtons.filter(function (b) { return b.getAttribute('data-pres-tab') === 'licensing'; })[0].dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().activeTab === 'licensing', '#sp-presentation-bar licensing tab click failed');
+presBarEl = __domById['sp-presentation-bar'];
+presTabButtons = presBarEl.querySelectorAll('[data-pres-tab]');
 presTabButtons.filter(function (b) { return b.getAttribute('data-pres-tab') === 'fusion'; })[0].dispatchEvent({ type: 'click' });
 assert(window.SP.App.getState().activeTab === 'fusion', '#sp-presentation-bar fusion tab click failed');
 presBarEl = __domById['sp-presentation-bar'];
@@ -4454,13 +5843,19 @@ report.isStandalone = !!window.SP_IS_STANDALONE;
 report.errors = errors;
 JSON.stringify(report);
 """
-    checks_js = checks_js.replace("__EXPECTED_IDS__", json.dumps(EXPECTED_PRODUCT_IDS)).replace(
+    active_checks_js = custom_checks_js if custom_checks_js is not None else checks_js
+    active_checks_js = active_checks_js.replace("__EXPECTED_IDS__", json.dumps(EXPECTED_PRODUCT_IDS)).replace(
         "__EXPECTED_EXTRA_ICONS__", json.dumps(EXPECTED_EXTRA_ICONS)
     ).replace("__FORBIDDEN_TOKENS__", json.dumps(FORBIDDEN_MODE_TOKENS)).replace(
         "__FORBIDDEN_HEXES__", json.dumps(FORBIDDEN_DARK_HEXES)
     )
 
-    return mock_dom_js + "\n" + "\n".join(eval_lines) + "\n" + checks_js
+    parts = [mock_dom_js]
+    if pre_boot_js:
+        parts.append(pre_boot_js)
+    parts.extend(eval_lines)
+    parts.append(active_checks_js)
+    return "\n".join(parts)
 
 
 def run_jxa_check(label: str, jxa_source: str, failures: list[str]) -> dict:
@@ -4507,6 +5902,7 @@ def check_js_and_bundle_runtime(failures: list[str]) -> list[str]:
             f"{counts.get('coreLayers')} coreLayers, {counts.get('iconsTotal')} icons, "
             f"{counts.get('matrices')} matrices, {counts.get('bundles')} bundles, "
             f"{counts.get('models')} registered models + synthetic test-autolayout, "
+            f"{counts.get('licensingProducts')}/16 licensing products ({counts.get('licensingXgsTiers')} XGS tiers), "
             f"N=17 wheel step={src_report.get('wheel17StepDeg')}°"
         )
 
@@ -4521,6 +5917,45 @@ def check_js_and_bundle_runtime(failures: list[str]) -> list[str]:
             f"Offline Bundle Runtime (osascript): {len(inline_scripts)} script blocks evaluated, "
             f"isStandalone={bundle_report.get('isStandalone')}, N=16 & N=17 verified"
         )
+    cold_boot_pre_js = r"""
+window.location.hash = '#tab=licensing';
+window.localStorage.setItem('sp_portfolio_licensing_v1', JSON.stringify({
+  multiSite: true,
+  hoUsers: 140,
+  hoHa: 'ha-ap',
+  servers: 16,
+  term: '2y',
+  branches: [{ id: 'cb-1', name: 'CN Hải Phòng', users: 60, ha: 'single' }],
+  fwPackage: 'xstream',
+  fwLoadProfile: 'standard',
+  selectedIds: ['sophos-endpoint', 'sophos-firewall']
+}));
+"""
+    cold_boot_checks_js = r"""
+var errors = [];
+function assert(cond, msg) {
+  if (!cond) errors.push(msg);
+}
+var st = window.SP.App ? window.SP.App.getState() : null;
+var viewHtml = (__domById['sp-view-container'] && __domById['sp-view-container'].innerHTML) || '';
+assert(st && st.activeTab === 'licensing', 'Cold boot #tab=licensing failed: activeTab=' + (st && st.activeTab));
+assert(viewHtml.indexOf('CN Hải Phòng') !== -1 && viewHtml.indexOf('200') !== -1,
+  'Cold boot #tab=licensing must restore localStorage Multi-Site branch (CN Hải Phòng) and total 200 Users');
+JSON.stringify({ errors: errors, activeTab: st && st.activeTab });
+"""
+
+    src_cold = run_jxa_check(
+        "Source JS cold-boot #tab=licensing",
+        build_jxa_runner(js_paths=js_paths, pre_boot_js=cold_boot_pre_js, custom_checks_js=cold_boot_checks_js),
+        failures,
+    )
+    bundle_cold = run_jxa_check(
+        "Offline bundle cold-boot #tab=licensing",
+        build_jxa_runner(inline_scripts=inline_scripts, pre_boot_js=cold_boot_pre_js, custom_checks_js=cold_boot_checks_js),
+        failures,
+    )
+    if src_cold and bundle_cold and not failures:
+        summaries.append("Cold Boot (#tab=licensing + localStorage Multi-Site reload): Source JS & Offline Bundle verified")
     return summaries
 
 
