@@ -141,23 +141,26 @@ window.SP = window.SP || {};
 
   function renderLicIcon(iconKey, size) {
     var sz = typeof size === 'number' && size > 0 ? size : 20;
-    if (LIC_EXTRA_ICONS[iconKey]) {
+    var safeKey = typeof iconKey === 'string' && iconKey ? iconKey : 'shield';
+    if (Object.prototype.hasOwnProperty.call(LIC_EXTRA_ICONS, safeKey)) {
       return (
-        '<svg class="sp-icon sp-icon--' + escapeHtml(iconKey) + '" ' +
+        '<svg class="sp-icon sp-icon--' + escapeHtml(safeKey) + '" ' +
         'width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" ' +
         'fill="none" stroke="currentColor" stroke-width="1.6" ' +
         'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        LIC_EXTRA_ICONS[iconKey] +
+        LIC_EXTRA_ICONS[safeKey] +
         '</svg>'
       );
     }
     if (typeof SP.renderIcon === 'function') {
-      return SP.renderIcon(iconKey, sz);
+      return SP.renderIcon(safeKey, sz);
     }
     var glyphs = SP.ICONS || {};
-    var body = glyphs[iconKey] || glyphs.shield || '<circle cx="12" cy="12" r="8"/>';
+    var body = Object.prototype.hasOwnProperty.call(glyphs, safeKey)
+      ? glyphs[safeKey]
+      : (glyphs.shield || '<circle cx="12" cy="12" r="8"/>');
     return (
-      '<svg class="sp-icon sp-icon--' + escapeHtml(iconKey || 'shield') + '" ' +
+      '<svg class="sp-icon sp-icon--' + escapeHtml(safeKey) + '" ' +
       'width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" ' +
       'fill="none" stroke="currentColor" stroke-width="1.6" ' +
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -409,6 +412,20 @@ window.SP = window.SP || {};
     return 'Xstream Protection';
   }
 
+  function getTierMaxForSizingKey(tier, sizingTierKey) {
+    if (!tier || typeof tier !== 'object') return null;
+    if (sizingTierKey === 'standard' && typeof tier.maxStandard === 'number') {
+      return tier.maxStandard;
+    }
+    if (sizingTierKey === 'xwaf' && typeof tier.maxFullStack === 'number') {
+      return tier.maxFullStack;
+    }
+    if (sizingTierKey !== 'standard' && sizingTierKey !== 'xwaf' && typeof tier.maxXstream === 'number') {
+      return tier.maxXstream;
+    }
+    return typeof tier.maxUsers === 'number' ? tier.maxUsers : null;
+  }
+
   function sizeFirewallSite(siteId, siteName, isHo, usersCount, haId, sizingTierKey, fwPkgObj, modelOverride) {
     var data = getData();
     var tiers = Array.isArray(data.XGS_TIERS) ? data.XGS_TIERS : [];
@@ -466,7 +483,12 @@ window.SP = window.SP || {};
       : null;
     var finalTier = manualTier || recTier;
     var isManualModel = Boolean(manualTier);
-    var isUndersized = isManualModel && (finalTier.index < recTier.index);
+    var finalTierMax = getTierMaxForSizingKey(finalTier, sizingTierKey);
+    var isUndersized = isManualModel && (
+      typeof finalTierMax === 'number'
+        ? (usersCount > finalTierMax && finalTier.index < recTier.index)
+        : (finalTier.index < recTier.index)
+    );
     var stdCapLimit = sizingTierKey === 'standard' ? 7000 : (sizingTierKey === 'xwaf' ? 6000 : 6500);
     var exceedsStandardTable = usersCount > stdCapLimit;
 
@@ -492,7 +514,9 @@ window.SP = window.SP || {};
       recommendedModel: recTier.model,
       isManualModel: isManualModel,
       modelOverride: isManualModel ? finalTier.model : '',
+      selectedModelMaxUsers: finalTierMax,
       isUndersized: isUndersized,
+      stdCapLimit: stdCapLimit,
       exceedsStandardTable: exceedsStandardTable,
       tierIndex: finalTier.index,
       model: finalTier.model,
@@ -749,6 +773,15 @@ window.SP = window.SP || {};
         activeEndpointTierId = epCandidate.id;
         activeEndpointTierName = epCandidate.activePackageLabel || epCandidate.name;
       }
+    }
+    for (i = 0; i < items.length; i++) {
+      var epIdx = endpointTierOrder.indexOf(items[i].id);
+      items[i].coveredByHigherTier = Boolean(
+        epIdx !== -1 &&
+        !items[i].selected &&
+        activeEndpointTierRank > epIdx &&
+        activeEndpointTierName
+      );
     }
 
     var calcResult = {
@@ -1301,10 +1334,33 @@ window.SP = window.SP || {};
 
   function csvEscape(val) {
     var str = String(val == null ? '' : val);
+    if (/^\s*[=+\-@|]/.test(str) || /^[\t\r\n]/.test(str)) {
+      str = "'" + str;
+    }
     if (/[",\r\n]/.test(str)) {
       return '"' + str.replace(/"/g, '""') + '"';
     }
     return str;
+  }
+
+  function formatBomRowCsvDescription(r) {
+    if (!r) return '';
+    if (Array.isArray(r.descriptionLines) && r.descriptionLines.length > 0) {
+      var lines = normalizeDescLines(r.descriptionLines);
+      var out = [];
+      for (var i = 0; i < lines.length; i++) {
+        var d = lines[i];
+        var rawPrefix = d.prefix;
+        if (rawPrefix === '+' || rawPrefix === '-' || rawPrefix === '=' || rawPrefix === '@') {
+          rawPrefix = '•';
+        }
+        var prefix = rawPrefix ? (rawPrefix + ' ') : '';
+        var head = d.heading ? (d.heading + (d.text ? ': ' : '')) : '';
+        out.push(prefix + head + (d.text || ''));
+      }
+      return out.join('\n');
+    }
+    return String(r.description || '').replace(/^[+\-=@]\s+/gm, '• ');
   }
 
   function formatBomCsv(bomInput, calcInput) {
@@ -1339,7 +1395,7 @@ window.SP = window.SP || {};
           r.unit,
           r.termLabel,
           r.quoteLine,
-          r.description || '',
+          formatBomRowCsvDescription(r),
           r.sitesMeta || ''
         ].map(csvEscape).join(','));
       }
@@ -1348,43 +1404,80 @@ window.SP = window.SP || {};
     return '\uFEFF' + rows.join('\r\n');
   }
 
+  function execCopyFallback(text) {
+    if (typeof document === 'undefined' || typeof document.createElement !== 'function' || typeof document.execCommand !== 'function') {
+      return false;
+    }
+    var ta = null;
+    try {
+      ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', 'readonly');
+      if (ta.style) {
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.left = '-9999px';
+      }
+      if (!document.body || typeof document.body.appendChild !== 'function') {
+        return false;
+      }
+      document.body.appendChild(ta);
+      if (typeof ta.focus === 'function') ta.focus();
+      if (typeof ta.select === 'function') ta.select();
+      return Boolean(document.execCommand('copy'));
+    } catch (err) {
+      return false;
+    } finally {
+      if (ta && ta.parentNode && typeof ta.parentNode.removeChild === 'function') {
+        try {
+          ta.parentNode.removeChild(ta);
+        } catch (e2) {}
+      }
+    }
+  }
+
   function copyStringSafe(text, okMsg, fallbackMsg) {
-    var copied = false;
-
-    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      try {
-        navigator.clipboard.writeText(text).catch(function () {});
-        copied = true;
-      } catch (e) {}
+    var fallbackText = fallbackMsg || 'Đã tạo nội dung BOM (trình duyệt hiện tại không hỗ trợ sao chép tự động).';
+    var isFileOrInsecure = false;
+    try {
+      isFileOrInsecure = Boolean(
+        (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') ||
+        (typeof window !== 'undefined' && window.isSecureContext === false)
+      );
+    } catch (e) {
+      isFileOrInsecure = false;
     }
 
-    if (!copied && typeof document !== 'undefined' && typeof document.createElement === 'function' && typeof document.execCommand === 'function') {
-      try {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', 'readonly');
-        if (ta.style) {
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          ta.style.left = '-9999px';
-        }
-        if (document.body && typeof document.body.appendChild === 'function') {
-          document.body.appendChild(ta);
-          if (typeof ta.select === 'function') ta.select();
-          copied = Boolean(document.execCommand('copy'));
-          if (typeof document.body.removeChild === 'function') {
-            document.body.removeChild(ta);
-          }
-        }
-      } catch (err) {}
-    }
-
-    showToastSafe(
-      copied
-        ? okMsg
-        : (fallbackMsg || 'Đã tạo nội dung BOM (trình duyệt hiện tại không hỗ trợ sao chép tự động).'),
-      copied ? 'success' : 'info'
+    var canAsyncClipboard = Boolean(
+      typeof navigator !== 'undefined' &&
+      navigator.clipboard &&
+      typeof navigator.clipboard.writeText === 'function'
     );
+
+    if (isFileOrInsecure && execCopyFallback(text)) {
+      showToastSafe(okMsg, 'success');
+      return text;
+    }
+
+    if (canAsyncClipboard) {
+      try {
+        var p = navigator.clipboard.writeText(text);
+        if (p && typeof p.then === 'function') {
+          p.then(function () {
+            showToastSafe(okMsg, 'success');
+          }, function () {
+            var fbOk = execCopyFallback(text);
+            showToastSafe(fbOk ? okMsg : fallbackText, fbOk ? 'success' : 'info');
+          });
+          return text;
+        }
+        showToastSafe(okMsg, 'success');
+        return text;
+      } catch (e2) {}
+    }
+
+    var syncOk = execCopyFallback(text);
+    showToastSafe(syncOk ? okMsg : fallbackText, syncOk ? 'success' : 'info');
     return text;
   }
 
@@ -1452,17 +1545,40 @@ window.SP = window.SP || {};
   }
 
   function matchesPreset(state, preset) {
-    var p = preset.state;
-    if (!p) return false;
+    var p = preset && preset.state;
+    if (!p || !state) return false;
     if (state.users !== p.users || state.servers !== p.servers || state.term !== p.term) return false;
     if (Boolean(state.multiSite) !== Boolean(p.multiSite)) return false;
     if (state.fwPackage !== p.fwPackage) return false;
+    if ((state.hoHa || 'single') !== (p.hoHa || 'single')) return false;
     if ((state.hoModelOverride || '') !== (p.hoModelOverride || '')) return false;
     var sAddons = state.fwAddons || {};
     var pAddons = p.fwAddons || {};
     if (Boolean(sAddons.emailProtection) !== Boolean(pAddons.emailProtection)) return false;
     if (Boolean(sAddons.webServerProtection) !== Boolean(pAddons.webServerProtection)) return false;
-    if (state.branches.length !== (p.branches ? p.branches.length : 0)) return false;
+    var sBranches = Array.isArray(state.branches) ? state.branches : [];
+    var pBranches = Array.isArray(p.branches) ? p.branches : [];
+    if (Boolean(p.multiSite)) {
+      if (state.hoUsers !== p.hoUsers) return false;
+      if (sBranches.length !== pBranches.length) return false;
+      for (var bi = 0; bi < pBranches.length; bi++) {
+        var sb = sBranches[bi] || {};
+        var pb = pBranches[bi] || {};
+        if (sb.users !== pb.users) return false;
+        if ((sb.ha || 'single') !== (pb.ha || 'single')) return false;
+        if ((sb.modelOverride || '') !== (pb.modelOverride || '')) return false;
+      }
+    }
+    var sInfra = state.infra || {};
+    var pInfra = p.infra || {};
+    if ((sInfra.switchQty || 0) !== (pInfra.switchQty || 0)) return false;
+    if ((sInfra.apQty || 0) !== (pInfra.apQty || 0)) return false;
+    var sSub = state.subOptions || {};
+    var pSub = p.subOptions || {};
+    if ((sSub.mdrTier || 'mdr') !== (pSub.mdrTier || 'mdr')) return false;
+    if ((sSub.emailTier || 'email') !== (pSub.emailTier || 'email')) return false;
+    if ((sSub.mobileTier || 'full') !== (pSub.mobileTier || 'full')) return false;
+    if ((sSub.siemRetention || '13m') !== (pSub.siemRetention || '13m')) return false;
     if (state.selectedIds.length !== p.selectedIds.length) return false;
     for (var i = 0; i < p.selectedIds.length; i++) {
       if (state.selectedIds.indexOf(p.selectedIds[i]) === -1) return false;
@@ -1646,7 +1762,7 @@ window.SP = window.SP || {};
       (fwHo.isUndersized
         ? ('<div class="sp-lic-model-hint is-warn">Đang chọn thấp hơn đề xuất (' + escapeHtml(fwHo.recommendedModel) + ' cho ' + formatNumber(fwHo.users) + ' Users)</div>')
         : (fwHo.exceedsStandardTable
-          ? '<div class="sp-lic-model-hint">Quy mô &gt; 6.500 Users: khuyến nghị rà soát băng thông thực tế cùng Sophos SE</div>'
+          ? ('<div class="sp-lic-model-hint">Quy mô &gt; ' + formatNumber(fwHo.stdCapLimit || 6500) + ' Users: khuyến nghị rà soát băng thông thực tế cùng Sophos SE</div>')
           : ''))
     );
   }
@@ -2100,13 +2216,15 @@ window.SP = window.SP || {};
       ? data.ENDPOINT_TIER_ORDER
       : ['sophos-endpoint', 'sophos-edr', 'sophos-xdr', 'sophos-mdr'];
     var epRank = endpointTierOrder.indexOf(item.id);
-    var coveredByHigherTier = Boolean(
-      epRank !== -1 &&
-      !item.selected &&
-      typeof calc.activeEndpointTierRank === 'number' &&
-      calc.activeEndpointTierRank > epRank &&
-      calc.activeEndpointTierName
-    );
+    var coveredByHigherTier = item.coveredByHigherTier !== undefined
+      ? Boolean(item.coveredByHigherTier)
+      : Boolean(
+          epRank !== -1 &&
+          !item.selected &&
+          typeof calc.activeEndpointTierRank === 'number' &&
+          calc.activeEndpointTierRank > epRank &&
+          calc.activeEndpointTierName
+        );
 
     var cardClasses = 'sp-lic-prod-card';
     if (item.selected) cardClasses += ' is-selected';
@@ -2453,6 +2571,14 @@ window.SP = window.SP || {};
     });
   }
 
+  function escapeAttrSelectorVal(val) {
+    var s = String(val == null ? '' : val);
+    if (isRealBrowser()) {
+      return s.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    }
+    return s.replace(/"/g, '');
+  }
+
   function bindControlList(root, selector, eventType, handler) {
     if (!root || typeof root.querySelectorAll !== 'function') return;
     var list = root.querySelectorAll(selector);
@@ -2466,7 +2592,7 @@ window.SP = window.SP || {};
         var attrVal = list[i].getAttribute(attrName);
         if (attrVal != null && !seenVals[attrVal]) {
           seenVals[attrVal] = true;
-          var exactList = root.querySelectorAll('[' + attrName + '="' + attrVal + '"]');
+          var exactList = root.querySelectorAll('[' + attrName + '="' + escapeAttrSelectorVal(attrVal) + '"]');
           for (var j = 0; j < exactList.length; j++) {
             attachBoundListener(exactList[j], eventType, handler);
           }
@@ -2578,7 +2704,7 @@ window.SP = window.SP || {};
   }
 
   function updateSlot(root, slotName, html, rebindFn) {
-    var slotEl = root.querySelector('[data-lic-slot="' + slotName + '"]');
+    var slotEl = root.querySelector('[data-lic-slot="' + escapeAttrSelectorVal(slotName) + '"]');
     if (!slotEl) return;
     slotEl.innerHTML = html;
     if (typeof rebindFn === 'function') {
@@ -2707,11 +2833,19 @@ window.SP = window.SP || {};
         if (toggleBtn) {
           setClass(toggleBtn, 'is-selected', item.selected);
           toggleBtn.setAttribute('aria-pressed', item.selected ? 'true' : 'false');
-          toggleBtn.textContent = item.selected ? 'Đã chọn' : '+ Chọn';
+          toggleBtn.textContent = item.selected ? 'Đã chọn' : (item.coveredByHigherTier ? 'Chuyển sang' : '+ Chọn');
         }
         setClass(cards[i], 'is-selected', item.selected);
-        var mVal = cards[i].querySelector('.sp-lic-card-metric-val');
-        if (mVal) mVal.textContent = item.metricSummary;
+        setClass(cards[i], 'is-included-in-higher', Boolean(item.coveredByHigherTier));
+        var mBox = cards[i].querySelector('.sp-lic-card-metric-box');
+        if (mBox) {
+          mBox.innerHTML =
+            '<div class="sp-lic-card-metric-val">' + escapeHtml(item.metricSummary) + '</div>' +
+            buildProductSkuPreviewHtml(item, calc);
+        } else {
+          var mVal = cards[i].querySelector('.sp-lic-card-metric-val');
+          if (mVal) mVal.textContent = item.metricSummary;
+        }
       }
     }
 
@@ -2958,11 +3092,6 @@ window.SP = window.SP || {};
 
     bindControlList(root, '[data-lic-fw-pkg]', 'click', function (el) {
       runtime.state.fwPackage = el.getAttribute('data-lic-fw-pkg') || 'xstream';
-      commitUpdate({ structural: true });
-    });
-
-    bindControlList(root, '[data-lic-fw-load]', 'click', function (el) {
-      runtime.state.fwLoadProfile = el.getAttribute('data-lic-fw-load') || 'standard';
       commitUpdate({ structural: true });
     });
 

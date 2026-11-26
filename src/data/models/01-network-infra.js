@@ -678,7 +678,7 @@ window.SP = window.SP || {};
         role:
           'Thay thế VPN bằng vi-đường hầm cấp ứng dụng (Web, SSH, RDP) theo danh tính & sức khỏe máy.',
         protectsOrMonitors:
-          'Ẩn hoàn toàn port WAN, chặn di chuyển ngang và bảo vệ phiên trình duyệt trước rò rỉ dữ liệu.',
+          'Ẩn hoàn toàn port WAN, chặn lây lan ngang và bảo vệ phiên trình duyệt trước rò rỉ dữ liệu.',
         connectedComponents: [
           {
             nodeId: 'firewall',
@@ -906,7 +906,7 @@ window.SP = window.SP || {};
         deploymentLocation:
           'Đặt inline giữa Core Switch và Server Zone (Data Center) để bảo vệ vùng máy chủ lõi.',
         role:
-          'Vi-phân đoạn Đông–Tây (IPS, App Control, FastPath) chặn di chuyển ngang vào App & DB.',
+          'Vi-phân đoạn Đông–Tây (IPS, App Control, FastPath) chặn lây lan ngang vào App & DB.',
         protectsOrMonitors:
           'Kiểm soát SMB/RDP/SSH/SQL vào Server Zone và tự cô lập phiên từ máy báo Heartbeat Đỏ.',
         connectedComponents: [
@@ -997,7 +997,7 @@ window.SP = window.SP || {};
           'Sophos NDR soi lưu lượng Đông–Tây qua SPAN, vận hành độc lập hoặc kết nối XDR/MDR.',
         highlights: [
           'Out-of-band qua SPAN: Độ trễ bằng 0, hoàn toàn không ảnh hưởng hiệu năng đường truyền.',
-          'Soi lưu lượng mã hóa & IoT/OT: Phát hiện di chuyển ngang SMB/RDP, C2 TLS và botnet.',
+          'Soi lưu lượng mã hóa & IoT/OT: Phát hiện lây lan ngang SMB/RDP, C2 TLS và botnet.',
           'Triển khai độc lập: Không cần XDR/MDR trước; phối hợp Firewall/Switch cô lập tự động.'
         ],
         extensionSlots: ['xdr-mdr', 'siem']
@@ -1027,7 +1027,7 @@ window.SP = window.SP || {};
         role:
           'Chạy ERP, CRM, Active Directory và Database — mục tiêu trọng yếu của ransomware.',
         protectsOrMonitors:
-          'Được bảo vệ inline bởi ISFW chống di chuyển ngang và giám sát qua SPAN bởi Sophos NDR.',
+          'Được bảo vệ inline bởi ISFW chống lây lan ngang và giám sát qua SPAN bởi Sophos NDR.',
         connectedComponents: [
           {
             nodeId: 'internal-firewall',

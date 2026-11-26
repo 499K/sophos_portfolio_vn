@@ -213,11 +213,24 @@ window.SP = window.SP || {};
       '<path d="M9.2 12.2l2 2 3.8-4"/>'
   };
 
+  function escapeAttr(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   window.SP.renderIcon = function (iconKey, size) {
-    var sz = typeof size === 'number' && size > 0 ? size : 26;
-    var markup = window.SP.ICONS[iconKey] || window.SP.ICONS.shield;
+    var sz = typeof size === 'number' && isFinite(size) && size > 0 ? size : 26;
+    var safeKey = typeof iconKey === 'string' && iconKey ? iconKey : 'shield';
+    var iconsMap = window.SP.ICONS || {};
+    var markup = Object.prototype.hasOwnProperty.call(iconsMap, safeKey)
+      ? iconsMap[safeKey]
+      : iconsMap.shield;
     return (
-      '<svg class="sp-icon sp-icon--' + (iconKey || 'shield') + '" ' +
+      '<svg class="sp-icon sp-icon--' + escapeAttr(safeKey) + '" ' +
       'width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" ' +
       'fill="none" stroke="currentColor" stroke-width="1.6" ' +
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +

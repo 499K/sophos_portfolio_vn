@@ -2,7 +2,7 @@
 
 > Ứng dụng web tương tác giới thiệu **Hệ sinh thái Bảo mật Sophos Fusion (2026)** dành cho đội ngũ **Sales / Pre-Sales / Partner Sophos tại Việt Nam** — hỗ trợ trình chiếu trực tiếp online hoặc chạy hoàn toàn offline trong 1 tệp HTML duy nhất.
 
-**Truy cập ngay:** [https://499k.github.io/sophos_portfolio_vn/](https://499k.github.io/sophos_portfolio_vn/) · **Phiên bản:** `v2.7.2` · **Lịch sử thay đổi:** [CHANGELOG.md](CHANGELOG.md)
+**Truy cập ngay:** [https://499k.github.io/sophos_portfolio_vn/](https://499k.github.io/sophos_portfolio_vn/) · **Phiên bản:** `v2.7.3` · **Lịch sử thay đổi:** [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
@@ -59,15 +59,17 @@ Sau khi chỉnh sửa `src/` hoặc `index.html`:
 python3 scripts/build_offline.py
 python3 scripts/validate.py
 ```
-- `build_offline.py` đóng gói toàn bộ CSS/JS nội bộ (`7` CSS + `23` JS) vào `dist/Sophos-Portfolio-VN-Offline.html` (`0` phụ thuộc CDN ngoài), đồng thời tự nhúng siêu dữ liệu phiên bản (`window.SP_APP_VERSION`, `SP_APP_META`) để hiển thị ở thẻ tag nhỏ trên Header.
-- `validate.py` kiểm tra toàn vẹn `34` tệp dự án, đồng bộ phiên bản (`src/app.js` · `CHANGELOG.md` · `README.md`), Offline Purity, runtime JS/DOM cho đủ 5 phân hệ (bao gồm 46 nút & 2 chế độ của Tab `Sophos Fusion`, động cơ tính License Sophos 2026 cho `16` sản phẩm & `19` model XGS của Tab `Licensing`, bảng đối chiếu `74` tính năng / `8` nhóm / `5` cấp độ của Tab `Tư vấn & So sánh`), Multi-Model Linter (3 mô hình) và `33` endpoint HTTP (`200 OK`).
+- `build_offline.py` đóng gói toàn bộ CSS/JS nội bộ (`7` CSS + `23` JS) vào `dist/Sophos-Portfolio-VN-Offline.html` (`0` phụ thuộc CDN ngoài, kiểm tra chặt ranh giới đường dẫn `is_relative_to`, thoát thẻ `</script>` chuẩn HTML5 và giữ nguyên chính sách `Content-Security-Policy` khóa `connect-src 'none'`), đồng thời tự nhúng siêu dữ liệu phiên bản (`window.SP_APP_VERSION`, `SP_APP_META`) để hiển thị ở thẻ tag nhỏ trên Header.
+- `validate.py` kiểm tra toàn vẹn `34` tệp dự án, chính sách CSP & Offline Purity, quy chuẩn thuật ngữ R3 trên toàn bộ `23` mô-đun JS, đồng bộ phiên bản (`src/app.js` · `CHANGELOG.md` · `README.md`), runtime JS/DOM cho đủ 5 phân hệ (bao gồm 46 nút & 2 chế độ của Tab `Sophos Fusion`, động cơ tính License Sophos 2026 cho `16` sản phẩm & `19` model XGS kèm chống CSV Formula Injection của Tab `Licensing`, bảng đối chiếu `74` tính năng / `8` nhóm / `5` cấp độ của Tab `Tư vấn & So sánh`), Multi-Model Linter (3 mô hình) và `33` endpoint HTTP (`200 OK`).
 
-### Deploy web mới cho team (GitHub Pages CI/CD)
-Workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) tự động xuất bản `index.html` (kèm cache-busting `?v=<tag>` và tự nhúng siêu dữ liệu phiên bản Online) và `src/` lên GitHub Pages mỗi khi push tag `v*` (hoặc bấm **Run workflow** trong tab **Actions**):
+### Deploy web mới cho team (GitHub Pages & Cloudflare Pages Dual-Deploy)
+Workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) tự động xuất bản đồng thời bản web (`index.html` kèm cache-busting `?v=<tag>` + siêu dữ liệu phiên bản Online và `src/`) lên cả **GitHub Pages** và **Cloudflare Pages** (kèm `_headers` tối ưu cache HTTP/3 & bảo mật) mỗi khi push tag `v*` (hoặc bấm **Run workflow** trong tab **Actions**):
 ```bash
 git tag v2.x.x
 git push origin v2.x.x
 ```
+- **Secrets bắt buộc để bật nhánh Cloudflare Pages**: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (quyền `Cloudflare Pages: Edit`). Nếu chưa khai báo 2 secret này, job Cloudflare sẽ tự bỏ qua êm ái mà không làm gián đoạn deploy GitHub Pages.
+- **Tùy chọn đổi tên Project Cloudflare**: Mặc định workflow dùng tên `sophos-portfolio-vn`; có thể ghi đè qua biến Repository Variable `CLOUDFLARE_PROJECT_NAME` hoặc tham số `cloudflare_project` khi chạy **Run workflow**.
 
 ### Cấu trúc thư mục chính
 ```text

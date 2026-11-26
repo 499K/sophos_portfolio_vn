@@ -5,7 +5,7 @@ window.SP = window.SP || {};
 
   var STORAGE_WHEEL_VIEW_KEY = 'sp_portfolio_wheel_view_v1';
   var STORAGE_FUSION_VIEW_KEY = 'sp_portfolio_fusion_view_v1';
-  var DEFAULT_APP_VERSION = 'v2.7.2';
+  var DEFAULT_APP_VERSION = 'v2.7.3';
   var _vtEpoch = 0;
   var _tabEnterTimer = null;
 
@@ -133,19 +133,27 @@ window.SP = window.SP || {};
     var ref = typeof meta.ref === 'string' ? meta.ref.trim() : '';
 
     var isGithubPages = false;
+    var isCloudflarePages = false;
     try {
-      isGithubPages = Boolean(
-        typeof window !== 'undefined' &&
-        window.location &&
-        /github\.io$/i.test(window.location.hostname || '')
-      );
+      var curHost = (typeof window !== 'undefined' && window.location && window.location.hostname)
+        ? String(window.location.hostname)
+        : '';
+      isGithubPages = /github\.io$/i.test(curHost);
+      isCloudflarePages = /\.pages\.dev$/i.test(curHost);
     } catch (e) {
       isGithubPages = false;
+      isCloudflarePages = false;
     }
 
     var envLabel = 'Bản Local';
     if (env === 'online') {
-      envLabel = (isGithubPages || meta.env === 'online') ? 'Online (GitHub Pages)' : 'Online';
+      if (isGithubPages || meta.host === 'github-pages') {
+        envLabel = 'Online (GitHub Pages)';
+      } else if (isCloudflarePages || meta.host === 'cloudflare-pages') {
+        envLabel = 'Online (Cloudflare Pages)';
+      } else {
+        envLabel = 'Online';
+      }
     } else if (env === 'offline') {
       envLabel = 'Bản Offline HTML';
     }

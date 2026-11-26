@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; font-src 'self' file: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#FFFFFF">
   <meta name="description" content="Sophos Portfolio — Hệ sinh thái bảo mật tương tác Sophos Fusion dành cho khách hàng, Partner và đội ngũ Sales tại Việt Nam.">
   <title>Sophos Portfolio — Hệ sinh thái giải pháp Sophos</title>
@@ -11472,7 +11473,7 @@ body.sp-presentation-mode .sp-view-container.is-epp-compare-view {
   <div id="sp-drawer-root"></div>
   <div id="sp-toast-root" aria-live="polite" aria-atomic="true"></div>
 
-  <script id="sp-seed-override">window.SP_IS_STANDALONE = true; window.SP_APP_VERSION = "v2.7.2"; window.SP_APP_META = {"version": "v2.7.2", "env": "offline", "commit": "", "dirty": false};</script>
+  <script id="sp-seed-override">window.SP_IS_STANDALONE = true; window.SP_APP_VERSION = "v2.7.3"; window.SP_APP_META = {"version": "v2.7.3", "env": "offline", "commit": "", "dirty": false};</script>
 
   <script data-src="src/data/taxonomy.js">
 /* === src/data/taxonomy.js === */
@@ -12863,7 +12864,7 @@ window.SP.COMPARISONS = {
           values: {
             endpoint:
               "Sự kiện ngăn chặn mối đe dọa tại thiết bị đầu cuối (Windows, macOS, Linux, Server).",
-            edr: "Lịch sử tiến trình, tập tin, registry và chuỗi thực thi trên thiết bị đầu cuối.",
+            edr: "Lịch sử tiến trình, tệp, registry và chuỗi thực thi trên thiết bị đầu cuối.",
             xdr: "Unified Context Lake hợp nhất dữ liệu mạng, email, danh tính, đám mây và thiết bị với 500+ tích hợp đa hãng.",
             mdr: "Dữ liệu XDR kết hợp trí tuệ đe dọa toàn cầu từ hơn 625.000 tổ chức được bảo vệ."
           }
@@ -13035,7 +13036,7 @@ window.SP.COMPARISONS = {
           criteria: "Tích hợp Synchronized Security",
           values: {
             firewall:
-              "Nhận Security Heartbeat từ Sophos Endpoint để hạn chế di chuyển ngang và cô lập máy nhiễm mã độc.",
+              "Nhận Security Heartbeat từ Sophos Endpoint để hạn chế lây lan ngang và cô lập máy nhiễm mã độc.",
             workspace:
               "Khi dùng cùng Sophos Endpoint hoặc Mobile, kết hợp thêm trạng thái thiết bị cho chính sách truy cập ZTNA."
           }
@@ -13127,7 +13128,7 @@ window.SP.COMPARISONS = {
         "Giảm thiểu rủi ro từ ba bề mặt tấn công phổ biến: email lừa đảo (Phishing/BEC), mã hóa ransomware trên máy trạm/máy chủ và xâm nhập qua biên mạng.",
       productIds: ["sophos-endpoint", "sophos-firewall", "sophos-email"],
       synergyHighlight:
-        "Ba giải pháp triển khai độc lập nhưng chia sẻ cảnh báo trên Sophos Fusion (trước đây là Sophos Central): Sophos Email lọc tệp và liên kết độc hại trước khi vào hộp thư; nếu mã độc xuất hiện trên thiết bị, Sophos Endpoint (CryptoGuard) khóa tiến trình mã hóa và gửi Security Heartbeat để Sophos Firewall hạn chế lưu lượng ra ngoài."
+        "Ba giải pháp triển khai độc lập nhưng chia sẻ cảnh báo trên Sophos Fusion: Sophos Email lọc tệp và liên kết độc hại trước khi vào hộp thư; nếu mã độc xuất hiện trên thiết bị, Sophos Endpoint (CryptoGuard) khóa tiến trình mã hóa và gửi Security Heartbeat để Sophos Firewall hạn chế lưu lượng ra ngoài."
     },
     {
       id: "bundle-hybrid-shadow-ai",
@@ -13151,7 +13152,7 @@ window.SP.COMPARISONS = {
       targetAudience:
         "Chuỗi bán lẻ, nhà máy sản xuất, trường học, phòng khám hoặc doanh nghiệp có nhiều chi nhánh",
       problemSolved:
-        "Hợp nhất quản trị hạ tầng mạng (Firewall, Switch, Wi-Fi AP6) trên đám mây Sophos Fusion (trước đây là Sophos Central) và bổ sung giám sát lưu lượng nội bộ đối với các thiết bị không cài được agent.",
+        "Hợp nhất quản trị hạ tầng mạng (Firewall, Switch, Wi-Fi AP6) trên đám mây Sophos Fusion và bổ sung giám sát lưu lượng nội bộ đối với các thiết bị không cài được agent.",
       productIds: [
         "sophos-firewall",
         "sophos-switch",
@@ -13159,7 +13160,7 @@ window.SP.COMPARISONS = {
         "sophos-ndr"
       ],
       synergyHighlight:
-        "Firewall, Switch và AP6 Wireless quản trị tập trung qua Sophos Fusion; kết hợp Sophos NDR giám sát thụ động lưu lượng Đông–Tây trong mạng nội bộ (bao gồm hệ thống OT/IoT/camera) để phát hiện sớm hành vi di chuyển ngang."
+        "Firewall, Switch và AP6 Wireless quản trị tập trung qua Sophos Fusion; kết hợp Sophos NDR giám sát thụ động lưu lượng Đông–Tây trong mạng nội bộ (bao gồm hệ thống OT/IoT/camera) để phát hiện sớm hành vi lây lan ngang."
     },
     {
       id: "bundle-enterprise-secops",
@@ -16200,7 +16201,7 @@ window.SP = window.SP || {};
         role:
           'Thay thế VPN bằng vi-đường hầm cấp ứng dụng (Web, SSH, RDP) theo danh tính & sức khỏe máy.',
         protectsOrMonitors:
-          'Ẩn hoàn toàn port WAN, chặn di chuyển ngang và bảo vệ phiên trình duyệt trước rò rỉ dữ liệu.',
+          'Ẩn hoàn toàn port WAN, chặn lây lan ngang và bảo vệ phiên trình duyệt trước rò rỉ dữ liệu.',
         connectedComponents: [
           {
             nodeId: 'firewall',
@@ -16428,7 +16429,7 @@ window.SP = window.SP || {};
         deploymentLocation:
           'Đặt inline giữa Core Switch và Server Zone (Data Center) để bảo vệ vùng máy chủ lõi.',
         role:
-          'Vi-phân đoạn Đông–Tây (IPS, App Control, FastPath) chặn di chuyển ngang vào App & DB.',
+          'Vi-phân đoạn Đông–Tây (IPS, App Control, FastPath) chặn lây lan ngang vào App & DB.',
         protectsOrMonitors:
           'Kiểm soát SMB/RDP/SSH/SQL vào Server Zone và tự cô lập phiên từ máy báo Heartbeat Đỏ.',
         connectedComponents: [
@@ -16519,7 +16520,7 @@ window.SP = window.SP || {};
           'Sophos NDR soi lưu lượng Đông–Tây qua SPAN, vận hành độc lập hoặc kết nối XDR/MDR.',
         highlights: [
           'Out-of-band qua SPAN: Độ trễ bằng 0, hoàn toàn không ảnh hưởng hiệu năng đường truyền.',
-          'Soi lưu lượng mã hóa & IoT/OT: Phát hiện di chuyển ngang SMB/RDP, C2 TLS và botnet.',
+          'Soi lưu lượng mã hóa & IoT/OT: Phát hiện lây lan ngang SMB/RDP, C2 TLS và botnet.',
           'Triển khai độc lập: Không cần XDR/MDR trước; phối hợp Firewall/Switch cô lập tự động.'
         ],
         extensionSlots: ['xdr-mdr', 'siem']
@@ -16549,7 +16550,7 @@ window.SP = window.SP || {};
         role:
           'Chạy ERP, CRM, Active Directory và Database — mục tiêu trọng yếu của ransomware.',
         protectsOrMonitors:
-          'Được bảo vệ inline bởi ISFW chống di chuyển ngang và giám sát qua SPAN bởi Sophos NDR.',
+          'Được bảo vệ inline bởi ISFW chống lây lan ngang và giám sát qua SPAN bởi Sophos NDR.',
         connectedComponents: [
           {
             nodeId: 'internal-firewall',
@@ -18435,7 +18436,7 @@ window.SP = window.SP || {};
           }
         ],
         highlights: [
-          'MAC Layer-2 Proxy: Chặn di chuyển ngang cùng subnet LAN mà không cần lưu lượng đi qua Firewall.',
+          'MAC Layer-2 Proxy: Chặn lây lan ngang cùng subnet LAN mà không cần lưu lượng đi qua Firewall.',
           'Chốt chặn SD-WAN & WAN: Cắt gói tin từ máy Đỏ ngay tại Branch trước khi vào tunnel về HO.',
           'Auto-Restore: Tự gỡ khóa ngay khi Endpoint sạch báo lại Heartbeat™ Xanh.'
         ],
@@ -18562,7 +18563,7 @@ window.SP = window.SP || {};
         role:
           'Nhận thông báo MAC máy Đỏ từ Branch Firewall (MAC Layer-2 Proxy) và chặn mọi gói tin đến/đi từ máy nhiễm ở cấp Endpoint.',
         protectsOrMonitors:
-          'Chặn tuyệt đối di chuyển ngang (SMB, RDP, PsExec, ARP/L2) từ Branch Users Đỏ sang các máy cùng LAN sạch.',
+          'Chặn tuyệt đối lây lan ngang (SMB, RDP, PsExec, ARP/L2) từ Branch Users Đỏ sang các máy cùng LAN sạch.',
         summary:
           'Máy sạch cùng LAN nhận MAC máy Đỏ từ Firewall Proxy và tự chặn toàn bộ traffic P2P với máy nhiễm.',
         shortDescription:
@@ -18775,7 +18776,7 @@ window.SP = window.SP || {};
           'Ngăn máy trạm văn phòng thành bàn đạp tấn công vào máy chủ lõi.'
         ],
         useCases: [
-          'Bảo vệ toàn bộ nhân sự HO trước phishing và mã độc không tập tin.',
+          'Bảo vệ toàn bộ nhân sự HO trước phishing và mã độc không tệp.',
           'Demo HO Red: L2 peer isolation + ISFW chặn sang HO Server Zone.'
         ],
         recommendedBundle: 'Sophos EDR (User) + Sophos Firewall',
@@ -18833,7 +18834,7 @@ window.SP = window.SP || {};
           },
           {
             nodeId: 'ho-users',
-            linkType: 'Ranh giới Chống Di chuyển Ngang',
+            linkType: 'Ranh giới Chống Lây lan Ngang',
             direction: 'HO Users ✕→ HO Server Zone',
             description:
               'Khóa luồng tấn công từ máy trạm bằng Server Lockdown và ISFW.'
@@ -19447,7 +19448,7 @@ window.SP = window.SP || {};
       },
       {
         id: 'flow-ho-lateral-guard',
-        label: 'Bảo vệ Di chuyển Ngang L2 & ISFW (HO Users ↔ HO Server Zone)',
+        label: 'Chống Lây lan Ngang L2 & ISFW (HO Users ↔ HO Server Zone)',
         kind: 'normal',
         color: '#0F766E',
         connectionIds: ['conn-ho-lateral-guard'],
@@ -19824,7 +19825,7 @@ window.SP = window.SP || {};
         cells: [
           'ZTNA vs. VPN',
           'Sophos ZTNA: Ẩn IP/cổng, cấp quyền đúng từng App, tự ngắt ngay khi Health Đỏ.',
-          'VPN cũ: Mở dải LAN phẳng, lộ cổng WAN, dễ bị di chuyển ngang.'
+          'VPN cũ: Mở dải LAN phẳng, lộ cổng WAN, dễ bị lây lan ngang.'
         ]
       }
     ]
@@ -21185,14 +21186,14 @@ window.SP = window.SP || {};
       label: 'Tiêu chuẩn',
       shortLabel: 'Tiêu chuẩn',
       tierOffset: 0,
-      note: 'Định cỡ chuẩn theo quy mô User & lưu lượng doanh nghiệp thông thường'
+      note: 'Định cỡ chuẩn theo 3 bảng ngưỡng User Sophos (Standard / Xstream / Xstream + Mail-WAF)'
     },
     {
       id: 'heavy-tls',
       label: 'Full TLS / VPN nặng',
-      shortLabel: 'Full TLS / VPN nặng (+1 bậc)',
-      tierOffset: 1,
-      note: 'Tăng +1 bậc model XGS Gen 2 để giữ thông lượng giải mã HTTPS/TLS 1.3 & VPN dày đặc'
+      shortLabel: 'Full TLS / VPN nặng',
+      tierOffset: 0,
+      note: 'Áp dụng bảng định cỡ Xstream / Full-Stack; khuyến nghị rà soát thông lượng thực tế nếu lưu lượng giải mã TLS đặc biệt lớn'
     }
   ];
 
@@ -22746,11 +22747,24 @@ window.SP = window.SP || {};
       '<path d="M9.2 12.2l2 2 3.8-4"/>'
   };
 
+  function escapeAttr(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   window.SP.renderIcon = function (iconKey, size) {
-    var sz = typeof size === 'number' && size > 0 ? size : 26;
-    var markup = window.SP.ICONS[iconKey] || window.SP.ICONS.shield;
+    var sz = typeof size === 'number' && isFinite(size) && size > 0 ? size : 26;
+    var safeKey = typeof iconKey === 'string' && iconKey ? iconKey : 'shield';
+    var iconsMap = window.SP.ICONS || {};
+    var markup = Object.prototype.hasOwnProperty.call(iconsMap, safeKey)
+      ? iconsMap[safeKey]
+      : iconsMap.shield;
     return (
-      '<svg class="sp-icon sp-icon--' + (iconKey || 'shield') + '" ' +
+      '<svg class="sp-icon sp-icon--' + escapeAttr(safeKey) + '" ' +
       'width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" ' +
       'fill="none" stroke="currentColor" stroke-width="1.6" ' +
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -28030,7 +28044,8 @@ window.SP = window.SP || {};
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function iso(u, v, z, ox, oy) {
@@ -30975,7 +30990,22 @@ window.SP = window.SP || {};
       html.push('<circle cx="' + outB[0] + '" cy="' + outB[1] + '" r="2.2" fill="#10B981" stroke="#1F1E1B" stroke-width="0.9"/>');
 
       // Front Ethernet ports + LED strip
-      html.push(renderIsoPorts(-30, -2, d, 3.2, 6.4, 5, 4.4, ox, oy));
+      html.push(renderIsoPorts({
+        cols: 5,
+        rows: 1,
+        uStart: -34,
+        uStep: 5.6,
+        uWidth: 4.1,
+        v: d,
+        zTop: 9.4,
+        portH: 3.6,
+        ox: ox,
+        oy: oy,
+        bezelStroke: '#94A3B8',
+        ledFn: function (_r, c) {
+          return c === 4 ? '#60A5FA' : '#10B981';
+        }
+      }));
       html.push(renderSideVents(w, -8, 8, h - 2.8, 3, 2.5, ox, oy, '#64748B'));
 
       // 0-Inbound Outbound-443 pill + Zero Trust lock seal
@@ -31222,7 +31252,8 @@ window.SP = window.SP || {};
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function deepClone(val) {
@@ -32333,7 +32364,7 @@ window.SP = window.SP || {};
     licenseModel: 'Mô hình Cấp phép',
     telemetryFlow: 'Luồng Telemetry',
     sameSingleAgent: 'Same Single Agent',
-    lateralGuard: 'Chống Di chuyển Ngang',
+    lateralGuard: 'Chống Lây lan Ngang',
     detectionScope: 'Phạm vi Phát hiện',
     deploymentMode: 'Phương thức Triển khai',
     dataRetention: 'Lưu trữ Nhật ký',
@@ -35215,6 +35246,46 @@ window.SP = window.SP || {};
     }
   }
 
+  function execEngineCopyFallback(text) {
+    if (typeof document === 'undefined' || typeof document.createElement !== 'function' || typeof document.execCommand !== 'function') {
+      return false;
+    }
+    var ta = null;
+    try {
+      ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', 'readonly');
+      if (ta.style) {
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.left = '-9999px';
+      }
+      if (!document.body || typeof document.body.appendChild !== 'function') {
+        return false;
+      }
+      document.body.appendChild(ta);
+      if (typeof ta.focus === 'function') ta.focus();
+      if (typeof ta.select === 'function') ta.select();
+      return Boolean(document.execCommand('copy'));
+    } catch (e) {
+      return false;
+    } finally {
+      if (ta && ta.parentNode && typeof ta.parentNode.removeChild === 'function') {
+        try {
+          ta.parentNode.removeChild(ta);
+        } catch (e2) {}
+      }
+    }
+  }
+
+  function escapeEngineAttrVal(val) {
+    var s = String(val == null ? '' : val);
+    if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+      return s.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    }
+    return s.replace(/"/g, '');
+  }
+
   function copyDemoLink() {
     var hash = buildShareHash(getRouteParams());
     var urlToCopy = hash;
@@ -35226,36 +35297,53 @@ window.SP = window.SP || {};
       // Fallback to hash
     }
 
-    var copied = false;
+    var okMsg = 'Đã sao chép liên kết mô hình: ' + hash;
+    var fallbackMsg = 'Liên kết mô hình: ' + hash + ' (trình duyệt hiện tại không hỗ trợ sao chép tự động).';
+    var isFileOrInsecure = false;
     try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        var p = navigator.clipboard.writeText(urlToCopy);
-        if (p && typeof p.catch === 'function') {
-          p.catch(function () {});
-        }
-        copied = true;
-      }
+      isFileOrInsecure = Boolean(
+        (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') ||
+        (typeof window !== 'undefined' && window.isSecureContext === false)
+      );
     } catch (e) {
-      // Fallback to execCommand
+      isFileOrInsecure = false;
     }
 
-    if (!copied && typeof document !== 'undefined' && typeof document.createElement === 'function' && typeof document.execCommand === 'function') {
+    var canAsyncClipboard = Boolean(
+      typeof navigator !== 'undefined' &&
+      navigator.clipboard &&
+      typeof navigator.clipboard.writeText === 'function'
+    );
+
+    if (isFileOrInsecure && execEngineCopyFallback(urlToCopy)) {
+      showEngineToast(okMsg, 'success');
+      notifyRouteChange();
+      return urlToCopy;
+    }
+
+    if (canAsyncClipboard) {
       try {
-        var ta = document.createElement('textarea');
-        ta.value = urlToCopy;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        if (typeof ta.select === 'function') ta.select();
-        copied = document.execCommand('copy');
-        document.body.removeChild(ta);
-      } catch (e) {
-        // Ignore
+        var p = navigator.clipboard.writeText(urlToCopy);
+        if (p && typeof p.then === 'function') {
+          p.then(function () {
+            showEngineToast(okMsg, 'success');
+          }, function () {
+            var fbOk = execEngineCopyFallback(urlToCopy);
+            showEngineToast(fbOk ? okMsg : fallbackMsg, fbOk ? 'success' : 'info');
+          });
+          notifyRouteChange();
+          return urlToCopy;
+        }
+        showEngineToast(okMsg, 'success');
+        notifyRouteChange();
+        return urlToCopy;
+      } catch (e2) {
+        // Fallback to execCommand
       }
     }
 
-    showEngineToast('Đã sao chép liên kết mô hình: ' + hash, 'success');
+    var syncOk = execEngineCopyFallback(urlToCopy);
+    showEngineToast(syncOk ? okMsg : fallbackMsg, syncOk ? 'success' : 'info');
     notifyRouteChange();
     return urlToCopy;
   }
@@ -35658,7 +35746,7 @@ window.SP = window.SP || {};
       var bEl = allBadgeEls[bi];
       var bCid = bEl.getAttribute('data-badge-conn-id');
       if (!bCid) continue;
-      var attrMatches = root.querySelectorAll('[data-badge-conn-id="' + bCid + '"]');
+      var attrMatches = root.querySelectorAll('[data-badge-conn-id="' + escapeEngineAttrVal(bCid) + '"]');
       var shadowEl = (typeof bEl.querySelector === 'function' && bEl.querySelector('.sp-iso-conn-badge-shadow')) ||
         (allBadgeShadows.length === allBadgeEls.length ? allBadgeShadows[bi] : null);
       var bgEl = (typeof bEl.querySelector === 'function' && bEl.querySelector('.sp-iso-conn-badge-bg')) ||
@@ -36364,23 +36452,26 @@ window.SP = window.SP || {};
 
   function renderLicIcon(iconKey, size) {
     var sz = typeof size === 'number' && size > 0 ? size : 20;
-    if (LIC_EXTRA_ICONS[iconKey]) {
+    var safeKey = typeof iconKey === 'string' && iconKey ? iconKey : 'shield';
+    if (Object.prototype.hasOwnProperty.call(LIC_EXTRA_ICONS, safeKey)) {
       return (
-        '<svg class="sp-icon sp-icon--' + escapeHtml(iconKey) + '" ' +
+        '<svg class="sp-icon sp-icon--' + escapeHtml(safeKey) + '" ' +
         'width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" ' +
         'fill="none" stroke="currentColor" stroke-width="1.6" ' +
         'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        LIC_EXTRA_ICONS[iconKey] +
+        LIC_EXTRA_ICONS[safeKey] +
         '</svg>'
       );
     }
     if (typeof SP.renderIcon === 'function') {
-      return SP.renderIcon(iconKey, sz);
+      return SP.renderIcon(safeKey, sz);
     }
     var glyphs = SP.ICONS || {};
-    var body = glyphs[iconKey] || glyphs.shield || '<circle cx="12" cy="12" r="8"/>';
+    var body = Object.prototype.hasOwnProperty.call(glyphs, safeKey)
+      ? glyphs[safeKey]
+      : (glyphs.shield || '<circle cx="12" cy="12" r="8"/>');
     return (
-      '<svg class="sp-icon sp-icon--' + escapeHtml(iconKey || 'shield') + '" ' +
+      '<svg class="sp-icon sp-icon--' + escapeHtml(safeKey) + '" ' +
       'width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" ' +
       'fill="none" stroke="currentColor" stroke-width="1.6" ' +
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -36632,6 +36723,20 @@ window.SP = window.SP || {};
     return 'Xstream Protection';
   }
 
+  function getTierMaxForSizingKey(tier, sizingTierKey) {
+    if (!tier || typeof tier !== 'object') return null;
+    if (sizingTierKey === 'standard' && typeof tier.maxStandard === 'number') {
+      return tier.maxStandard;
+    }
+    if (sizingTierKey === 'xwaf' && typeof tier.maxFullStack === 'number') {
+      return tier.maxFullStack;
+    }
+    if (sizingTierKey !== 'standard' && sizingTierKey !== 'xwaf' && typeof tier.maxXstream === 'number') {
+      return tier.maxXstream;
+    }
+    return typeof tier.maxUsers === 'number' ? tier.maxUsers : null;
+  }
+
   function sizeFirewallSite(siteId, siteName, isHo, usersCount, haId, sizingTierKey, fwPkgObj, modelOverride) {
     var data = getData();
     var tiers = Array.isArray(data.XGS_TIERS) ? data.XGS_TIERS : [];
@@ -36689,7 +36794,12 @@ window.SP = window.SP || {};
       : null;
     var finalTier = manualTier || recTier;
     var isManualModel = Boolean(manualTier);
-    var isUndersized = isManualModel && (finalTier.index < recTier.index);
+    var finalTierMax = getTierMaxForSizingKey(finalTier, sizingTierKey);
+    var isUndersized = isManualModel && (
+      typeof finalTierMax === 'number'
+        ? (usersCount > finalTierMax && finalTier.index < recTier.index)
+        : (finalTier.index < recTier.index)
+    );
     var stdCapLimit = sizingTierKey === 'standard' ? 7000 : (sizingTierKey === 'xwaf' ? 6000 : 6500);
     var exceedsStandardTable = usersCount > stdCapLimit;
 
@@ -36715,7 +36825,9 @@ window.SP = window.SP || {};
       recommendedModel: recTier.model,
       isManualModel: isManualModel,
       modelOverride: isManualModel ? finalTier.model : '',
+      selectedModelMaxUsers: finalTierMax,
       isUndersized: isUndersized,
+      stdCapLimit: stdCapLimit,
       exceedsStandardTable: exceedsStandardTable,
       tierIndex: finalTier.index,
       model: finalTier.model,
@@ -36972,6 +37084,15 @@ window.SP = window.SP || {};
         activeEndpointTierId = epCandidate.id;
         activeEndpointTierName = epCandidate.activePackageLabel || epCandidate.name;
       }
+    }
+    for (i = 0; i < items.length; i++) {
+      var epIdx = endpointTierOrder.indexOf(items[i].id);
+      items[i].coveredByHigherTier = Boolean(
+        epIdx !== -1 &&
+        !items[i].selected &&
+        activeEndpointTierRank > epIdx &&
+        activeEndpointTierName
+      );
     }
 
     var calcResult = {
@@ -37524,10 +37645,33 @@ window.SP = window.SP || {};
 
   function csvEscape(val) {
     var str = String(val == null ? '' : val);
+    if (/^\s*[=+\-@|]/.test(str) || /^[\t\r\n]/.test(str)) {
+      str = "'" + str;
+    }
     if (/[",\r\n]/.test(str)) {
       return '"' + str.replace(/"/g, '""') + '"';
     }
     return str;
+  }
+
+  function formatBomRowCsvDescription(r) {
+    if (!r) return '';
+    if (Array.isArray(r.descriptionLines) && r.descriptionLines.length > 0) {
+      var lines = normalizeDescLines(r.descriptionLines);
+      var out = [];
+      for (var i = 0; i < lines.length; i++) {
+        var d = lines[i];
+        var rawPrefix = d.prefix;
+        if (rawPrefix === '+' || rawPrefix === '-' || rawPrefix === '=' || rawPrefix === '@') {
+          rawPrefix = '•';
+        }
+        var prefix = rawPrefix ? (rawPrefix + ' ') : '';
+        var head = d.heading ? (d.heading + (d.text ? ': ' : '')) : '';
+        out.push(prefix + head + (d.text || ''));
+      }
+      return out.join('\n');
+    }
+    return String(r.description || '').replace(/^[+\-=@]\s+/gm, '• ');
   }
 
   function formatBomCsv(bomInput, calcInput) {
@@ -37562,7 +37706,7 @@ window.SP = window.SP || {};
           r.unit,
           r.termLabel,
           r.quoteLine,
-          r.description || '',
+          formatBomRowCsvDescription(r),
           r.sitesMeta || ''
         ].map(csvEscape).join(','));
       }
@@ -37571,43 +37715,80 @@ window.SP = window.SP || {};
     return '\uFEFF' + rows.join('\r\n');
   }
 
+  function execCopyFallback(text) {
+    if (typeof document === 'undefined' || typeof document.createElement !== 'function' || typeof document.execCommand !== 'function') {
+      return false;
+    }
+    var ta = null;
+    try {
+      ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', 'readonly');
+      if (ta.style) {
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.left = '-9999px';
+      }
+      if (!document.body || typeof document.body.appendChild !== 'function') {
+        return false;
+      }
+      document.body.appendChild(ta);
+      if (typeof ta.focus === 'function') ta.focus();
+      if (typeof ta.select === 'function') ta.select();
+      return Boolean(document.execCommand('copy'));
+    } catch (err) {
+      return false;
+    } finally {
+      if (ta && ta.parentNode && typeof ta.parentNode.removeChild === 'function') {
+        try {
+          ta.parentNode.removeChild(ta);
+        } catch (e2) {}
+      }
+    }
+  }
+
   function copyStringSafe(text, okMsg, fallbackMsg) {
-    var copied = false;
-
-    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      try {
-        navigator.clipboard.writeText(text).catch(function () {});
-        copied = true;
-      } catch (e) {}
+    var fallbackText = fallbackMsg || 'Đã tạo nội dung BOM (trình duyệt hiện tại không hỗ trợ sao chép tự động).';
+    var isFileOrInsecure = false;
+    try {
+      isFileOrInsecure = Boolean(
+        (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') ||
+        (typeof window !== 'undefined' && window.isSecureContext === false)
+      );
+    } catch (e) {
+      isFileOrInsecure = false;
     }
 
-    if (!copied && typeof document !== 'undefined' && typeof document.createElement === 'function' && typeof document.execCommand === 'function') {
-      try {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', 'readonly');
-        if (ta.style) {
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          ta.style.left = '-9999px';
-        }
-        if (document.body && typeof document.body.appendChild === 'function') {
-          document.body.appendChild(ta);
-          if (typeof ta.select === 'function') ta.select();
-          copied = Boolean(document.execCommand('copy'));
-          if (typeof document.body.removeChild === 'function') {
-            document.body.removeChild(ta);
-          }
-        }
-      } catch (err) {}
-    }
-
-    showToastSafe(
-      copied
-        ? okMsg
-        : (fallbackMsg || 'Đã tạo nội dung BOM (trình duyệt hiện tại không hỗ trợ sao chép tự động).'),
-      copied ? 'success' : 'info'
+    var canAsyncClipboard = Boolean(
+      typeof navigator !== 'undefined' &&
+      navigator.clipboard &&
+      typeof navigator.clipboard.writeText === 'function'
     );
+
+    if (isFileOrInsecure && execCopyFallback(text)) {
+      showToastSafe(okMsg, 'success');
+      return text;
+    }
+
+    if (canAsyncClipboard) {
+      try {
+        var p = navigator.clipboard.writeText(text);
+        if (p && typeof p.then === 'function') {
+          p.then(function () {
+            showToastSafe(okMsg, 'success');
+          }, function () {
+            var fbOk = execCopyFallback(text);
+            showToastSafe(fbOk ? okMsg : fallbackText, fbOk ? 'success' : 'info');
+          });
+          return text;
+        }
+        showToastSafe(okMsg, 'success');
+        return text;
+      } catch (e2) {}
+    }
+
+    var syncOk = execCopyFallback(text);
+    showToastSafe(syncOk ? okMsg : fallbackText, syncOk ? 'success' : 'info');
     return text;
   }
 
@@ -37675,17 +37856,40 @@ window.SP = window.SP || {};
   }
 
   function matchesPreset(state, preset) {
-    var p = preset.state;
-    if (!p) return false;
+    var p = preset && preset.state;
+    if (!p || !state) return false;
     if (state.users !== p.users || state.servers !== p.servers || state.term !== p.term) return false;
     if (Boolean(state.multiSite) !== Boolean(p.multiSite)) return false;
     if (state.fwPackage !== p.fwPackage) return false;
+    if ((state.hoHa || 'single') !== (p.hoHa || 'single')) return false;
     if ((state.hoModelOverride || '') !== (p.hoModelOverride || '')) return false;
     var sAddons = state.fwAddons || {};
     var pAddons = p.fwAddons || {};
     if (Boolean(sAddons.emailProtection) !== Boolean(pAddons.emailProtection)) return false;
     if (Boolean(sAddons.webServerProtection) !== Boolean(pAddons.webServerProtection)) return false;
-    if (state.branches.length !== (p.branches ? p.branches.length : 0)) return false;
+    var sBranches = Array.isArray(state.branches) ? state.branches : [];
+    var pBranches = Array.isArray(p.branches) ? p.branches : [];
+    if (Boolean(p.multiSite)) {
+      if (state.hoUsers !== p.hoUsers) return false;
+      if (sBranches.length !== pBranches.length) return false;
+      for (var bi = 0; bi < pBranches.length; bi++) {
+        var sb = sBranches[bi] || {};
+        var pb = pBranches[bi] || {};
+        if (sb.users !== pb.users) return false;
+        if ((sb.ha || 'single') !== (pb.ha || 'single')) return false;
+        if ((sb.modelOverride || '') !== (pb.modelOverride || '')) return false;
+      }
+    }
+    var sInfra = state.infra || {};
+    var pInfra = p.infra || {};
+    if ((sInfra.switchQty || 0) !== (pInfra.switchQty || 0)) return false;
+    if ((sInfra.apQty || 0) !== (pInfra.apQty || 0)) return false;
+    var sSub = state.subOptions || {};
+    var pSub = p.subOptions || {};
+    if ((sSub.mdrTier || 'mdr') !== (pSub.mdrTier || 'mdr')) return false;
+    if ((sSub.emailTier || 'email') !== (pSub.emailTier || 'email')) return false;
+    if ((sSub.mobileTier || 'full') !== (pSub.mobileTier || 'full')) return false;
+    if ((sSub.siemRetention || '13m') !== (pSub.siemRetention || '13m')) return false;
     if (state.selectedIds.length !== p.selectedIds.length) return false;
     for (var i = 0; i < p.selectedIds.length; i++) {
       if (state.selectedIds.indexOf(p.selectedIds[i]) === -1) return false;
@@ -37869,7 +38073,7 @@ window.SP = window.SP || {};
       (fwHo.isUndersized
         ? ('<div class="sp-lic-model-hint is-warn">Đang chọn thấp hơn đề xuất (' + escapeHtml(fwHo.recommendedModel) + ' cho ' + formatNumber(fwHo.users) + ' Users)</div>')
         : (fwHo.exceedsStandardTable
-          ? '<div class="sp-lic-model-hint">Quy mô &gt; 6.500 Users: khuyến nghị rà soát băng thông thực tế cùng Sophos SE</div>'
+          ? ('<div class="sp-lic-model-hint">Quy mô &gt; ' + formatNumber(fwHo.stdCapLimit || 6500) + ' Users: khuyến nghị rà soát băng thông thực tế cùng Sophos SE</div>')
           : ''))
     );
   }
@@ -38323,13 +38527,15 @@ window.SP = window.SP || {};
       ? data.ENDPOINT_TIER_ORDER
       : ['sophos-endpoint', 'sophos-edr', 'sophos-xdr', 'sophos-mdr'];
     var epRank = endpointTierOrder.indexOf(item.id);
-    var coveredByHigherTier = Boolean(
-      epRank !== -1 &&
-      !item.selected &&
-      typeof calc.activeEndpointTierRank === 'number' &&
-      calc.activeEndpointTierRank > epRank &&
-      calc.activeEndpointTierName
-    );
+    var coveredByHigherTier = item.coveredByHigherTier !== undefined
+      ? Boolean(item.coveredByHigherTier)
+      : Boolean(
+          epRank !== -1 &&
+          !item.selected &&
+          typeof calc.activeEndpointTierRank === 'number' &&
+          calc.activeEndpointTierRank > epRank &&
+          calc.activeEndpointTierName
+        );
 
     var cardClasses = 'sp-lic-prod-card';
     if (item.selected) cardClasses += ' is-selected';
@@ -38676,6 +38882,14 @@ window.SP = window.SP || {};
     });
   }
 
+  function escapeAttrSelectorVal(val) {
+    var s = String(val == null ? '' : val);
+    if (isRealBrowser()) {
+      return s.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    }
+    return s.replace(/"/g, '');
+  }
+
   function bindControlList(root, selector, eventType, handler) {
     if (!root || typeof root.querySelectorAll !== 'function') return;
     var list = root.querySelectorAll(selector);
@@ -38689,7 +38903,7 @@ window.SP = window.SP || {};
         var attrVal = list[i].getAttribute(attrName);
         if (attrVal != null && !seenVals[attrVal]) {
           seenVals[attrVal] = true;
-          var exactList = root.querySelectorAll('[' + attrName + '="' + attrVal + '"]');
+          var exactList = root.querySelectorAll('[' + attrName + '="' + escapeAttrSelectorVal(attrVal) + '"]');
           for (var j = 0; j < exactList.length; j++) {
             attachBoundListener(exactList[j], eventType, handler);
           }
@@ -38801,7 +39015,7 @@ window.SP = window.SP || {};
   }
 
   function updateSlot(root, slotName, html, rebindFn) {
-    var slotEl = root.querySelector('[data-lic-slot="' + slotName + '"]');
+    var slotEl = root.querySelector('[data-lic-slot="' + escapeAttrSelectorVal(slotName) + '"]');
     if (!slotEl) return;
     slotEl.innerHTML = html;
     if (typeof rebindFn === 'function') {
@@ -38930,11 +39144,19 @@ window.SP = window.SP || {};
         if (toggleBtn) {
           setClass(toggleBtn, 'is-selected', item.selected);
           toggleBtn.setAttribute('aria-pressed', item.selected ? 'true' : 'false');
-          toggleBtn.textContent = item.selected ? 'Đã chọn' : '+ Chọn';
+          toggleBtn.textContent = item.selected ? 'Đã chọn' : (item.coveredByHigherTier ? 'Chuyển sang' : '+ Chọn');
         }
         setClass(cards[i], 'is-selected', item.selected);
-        var mVal = cards[i].querySelector('.sp-lic-card-metric-val');
-        if (mVal) mVal.textContent = item.metricSummary;
+        setClass(cards[i], 'is-included-in-higher', Boolean(item.coveredByHigherTier));
+        var mBox = cards[i].querySelector('.sp-lic-card-metric-box');
+        if (mBox) {
+          mBox.innerHTML =
+            '<div class="sp-lic-card-metric-val">' + escapeHtml(item.metricSummary) + '</div>' +
+            buildProductSkuPreviewHtml(item, calc);
+        } else {
+          var mVal = cards[i].querySelector('.sp-lic-card-metric-val');
+          if (mVal) mVal.textContent = item.metricSummary;
+        }
       }
     }
 
@@ -39184,11 +39406,6 @@ window.SP = window.SP || {};
       commitUpdate({ structural: true });
     });
 
-    bindControlList(root, '[data-lic-fw-load]', 'click', function (el) {
-      runtime.state.fwLoadProfile = el.getAttribute('data-lic-fw-load') || 'standard';
-      commitUpdate({ structural: true });
-    });
-
     bindControlList(root, '[data-lic-fw-addon]', 'click', function (el) {
       var addonKey = el.getAttribute('data-lic-fw-addon');
       if (!addonKey) return;
@@ -39419,117 +39636,34 @@ window.SP = window.SP || {};
     return html;
   }
 
-  function renderSocComparisonHtml() {
-    var data = getData();
-    var socCfg = data.socComparison || {};
-    var st = runtime.state;
-    var calc = typeof data.calculateSocVsMdr === 'function'
-      ? data.calculateSocVsMdr({
-          users: st.socUsers,
-          logProfile: st.socLogProfile,
-          horizon: st.socHorizon
-        })
-      : null;
+  function isRealBrowser() {
+    return typeof window !== 'undefined' && typeof window.getComputedStyle === 'function';
+  }
 
-    if (!calc) {
-      return '<div class="sp-epc-workspace">' + renderSubNavHtml(st.subView) + '<div class="sp-empty-state">Đang tải mô hình đối chiếu SOC Nội bộ và Sophos MDR...</div></div>';
-    }
-
-    var presets = Array.isArray(socCfg.presets) ? socCfg.presets : [];
-    var logProfiles = Array.isArray(socCfg.logProfiles) ? socCfg.logProfiles : [];
-    var horizons = Array.isArray(socCfg.horizons) ? socCfg.horizons : [];
-    var pairs = Array.isArray(calc.comparisonPairs) ? calc.comparisonPairs : [];
-    var bd = calc.socBreakdownPct;
-    var siemHigh = bd.siemInfraPct >= 34;
-
-    var parts = [];
-    parts.push('<div class="sp-epc-workspace is-soc-subview">');
-    parts.push(renderSubNavHtml(st.subView));
-
-    // Hero Banner for MDR vs In-House SOC
-    parts.push(
-      '<section class="sp-epc-hero is-soc-hero" aria-label="Tổng quan bài toán đầu tư SOC Nội bộ và Sophos MDR">',
-      '  <div class="sp-epc-hero-top">',
-      '    <div class="sp-epc-hero-copy">',
-      '      <span class="sp-epc-kicker">SOPHOS · ĐỐI CHIẾU HIỆU QUẢ ĐẦU TƯ &amp; VẬN HÀNH 24/7</span>',
-      '      <h2 class="sp-epc-title">Bài toán Đầu tư: Tự xây dựng SOC Nội bộ vs. Dịch vụ Sophos MDR 24/7</h2>',
-      '      <p class="sp-epc-subtitle">Đối chiếu tỷ trọng chi phí (%) &amp; năng lực vận hành theo quy mô người dùng.</p>',
-      '    </div>',
-      '    <div class="sp-epc-hero-stats" aria-label="Mốc quy mô đang mô phỏng">',
+  function buildSocHeroStatsInnerHtml(calc) {
+    return [
       '      <div class="sp-epc-stat-pill"><strong>' + formatIntVi(calc.users) + '</strong><span>Users đang chọn</span></div>',
       '      <div class="sp-epc-stat-pill"><strong>' + escapeHtml(calc.savingsRangeLabel) + '</strong><span>Ngân sách tối ưu</span></div>',
-      '      <div class="sp-epc-stat-pill"><strong>' + escapeHtml(calc.dailyLogLabel) + '</strong><span>Lưu lượng Log ước tính</span></div>',
-      '    </div>',
-      '  </div>',
-      '</section>'
-    );
+      '      <div class="sp-epc-stat-pill"><strong>' + escapeHtml(calc.dailyLogLabel) + '</strong><span>Lưu lượng Log ước tính</span></div>'
+    ].join('\n');
+  }
 
-    // Input Controls
-    parts.push(
-      '<section class="sp-epc-soc-controls" aria-label="Cấu hình quy mô mô phỏng">',
-      '  <div class="sp-epc-soc-ctrl-main">',
-      '    <div class="sp-epc-soc-user-head">',
-      '      <label class="sp-epc-soc-label" for="sp-epc-soc-user-input">Quy mô người dùng (Users)</label>',
-      '      <div class="sp-epc-soc-input-wrap">',
-      '        <input id="sp-epc-soc-user-input" type="number" min="50" max="5000" step="10" class="sp-epc-soc-number" data-epc-soc-input="users" value="' + calc.users + '" aria-label="Nhập số lượng User từ 50 đến 5000" />',
-      '        <span class="sp-epc-soc-unit">Users</span>',
-      '      </div>',
-      '    </div>',
-      '    <input type="range" min="50" max="5000" step="10" class="sp-epc-soc-slider" data-epc-soc-range="users" value="' + calc.users + '" aria-label="Thanh trượt số lượng User" />',
-      '    <div class="sp-epc-soc-presets" role="group" aria-label="Chọn nhanh quy mô doanh nghiệp">'
-    );
-
-    var i;
-    for (i = 0; i < presets.length; i++) {
-      var pr = presets[i];
-      parts.push(
-        '      <button type="button" class="sp-epc-soc-pill' + (calc.users === pr.users ? ' is-active' : '') + '" data-epc-soc-preset="' + pr.users + '">' +
-        '        <strong>' + escapeHtml(pr.label) + '</strong> <span>(' + escapeHtml(pr.sub) + ')</span>' +
-        '      </button>'
-      );
-    }
-    parts.push('    </div>', '  </div>');
-
-    parts.push('  <div class="sp-epc-soc-ctrl-side">');
-    parts.push('    <div class="sp-epc-soc-opt-block">');
-    parts.push('      <span class="sp-epc-soc-opt-title">Mật độ Hạ tầng &amp; Lưu lượng Log</span>');
-    parts.push('      <div class="sp-epc-soc-seg" role="group" aria-label="Mật độ hạ tầng log">');
-    for (i = 0; i < logProfiles.length; i++) {
-      var lp = logProfiles[i];
-      parts.push(
-        '        <button type="button" class="sp-epc-soc-pill' + (calc.logProfile === lp.id ? ' is-active' : '') + '" data-epc-soc-log="' + escapeHtml(lp.id) + '" title="' + escapeHtml(lp.desc) + '">' + escapeHtml(lp.label) + '</button>'
-      );
-    }
-    parts.push('      </div>');
-    parts.push('    </div>');
-
-    parts.push('    <div class="sp-epc-soc-opt-block">');
-    parts.push('      <span class="sp-epc-soc-opt-title">Khung thời gian đối chiếu TCO</span>');
-    parts.push('      <div class="sp-epc-soc-seg" role="group" aria-label="Khung thời gian TCO">');
-    for (i = 0; i < horizons.length; i++) {
-      var hz = horizons[i];
-      parts.push(
-        '        <button type="button" class="sp-epc-soc-pill' + (calc.horizon === hz.id ? ' is-active' : '') + '" data-epc-soc-horizon="' + escapeHtml(hz.id) + '">' + escapeHtml(hz.label) + '</button>'
-      );
-    }
-    parts.push('      </div>');
-    parts.push('    </div>');
-    parts.push('  </div>');
-    parts.push('</section>');
-
-    // Executive Verdict Banner
-    parts.push(
-      '<section class="sp-epc-soc-verdict" aria-label="Tổng hợp nhanh hiệu quả đầu tư">',
+  function buildSocVerdictInnerHtml(calc) {
+    return [
       '  <div class="sp-epc-soc-verdict-copy">',
       '    <span class="sp-epc-soc-verdict-kicker">KẾT LUẬN TỔNG QUAN TẠI QUY MÔ ' + formatIntVi(calc.users) + ' USERS</span>',
       '    <p class="sp-epc-soc-verdict-text">Sử dụng dịch vụ <strong>Sophos MDR 24/7</strong> chỉ chiếm khoảng <strong>' + calc.mdrTotalPct + '%</strong> ngân sách so với tự xây dựng SOC nội bộ tương đương (tối ưu <strong>' + escapeHtml(calc.savingsRangeLabel) + '</strong> chi phí sở hữu), không cần tuyển dụng đội ngũ trực ca đêm (' + escapeHtml(calc.socFteLabel) + ') và sẵn sàng bảo vệ trong <strong>' + escapeHtml(calc.mdrTimeToValue) + '</strong>.</p>',
       '  </div>',
-      '  <button type="button" class="sp-btn sp-btn-primary" data-epc-open-product="sophos-mdr">Xem chi tiết Sophos MDR</button>',
-      '</section>'
-    );
+      '  <button type="button" class="sp-btn sp-btn-primary" data-epc-open-product="sophos-mdr">Xem chi tiết Sophos MDR</button>'
+    ].join('\n');
+  }
 
-    // Split Board: Side-by-Side Header Scale + 4 Pairs (Left = In-House SOC | Right = Sophos MDR)
-    parts.push('<section class="sp-epc-split-board" aria-label="Đối chiếu song song SOC Nội bộ và Sophos MDR">');
+  function buildSocBoardInnerHtml(calc) {
+    var pairs = Array.isArray(calc.comparisonPairs) ? calc.comparisonPairs : [];
+    var bd = calc.socBreakdownPct;
+    var siemHigh = bd.siemInfraPct >= 34;
+    var parts = [];
+    var i;
 
     parts.push('<div class="sp-epc-split-head-grid">');
 
@@ -39642,6 +39776,116 @@ window.SP = window.SP || {};
     }
     parts.push('</div>');
 
+    return parts.join('\n');
+  }
+
+  function buildSocFooterMetaHtml(calc) {
+    return 'Mô phỏng ' + formatIntVi(calc.users) + ' Users · Quy đổi phần trăm (%) trung lập';
+  }
+
+  function renderSocComparisonHtml() {
+    var data = getData();
+    var socCfg = data.socComparison || {};
+    var st = runtime.state;
+    var calc = typeof data.calculateSocVsMdr === 'function'
+      ? data.calculateSocVsMdr({
+          users: st.socUsers,
+          logProfile: st.socLogProfile,
+          horizon: st.socHorizon
+        })
+      : null;
+
+    if (!calc) {
+      return '<div class="sp-epc-workspace">' + renderSubNavHtml(st.subView) + '<div class="sp-empty-state">Đang tải mô hình đối chiếu SOC Nội bộ và Sophos MDR...</div></div>';
+    }
+
+    var presets = Array.isArray(socCfg.presets) ? socCfg.presets : [];
+    var logProfiles = Array.isArray(socCfg.logProfiles) ? socCfg.logProfiles : [];
+    var horizons = Array.isArray(socCfg.horizons) ? socCfg.horizons : [];
+
+    var parts = [];
+    parts.push('<div class="sp-epc-workspace is-soc-subview">');
+    parts.push(renderSubNavHtml(st.subView));
+
+    // Hero Banner for MDR vs In-House SOC
+    parts.push(
+      '<section class="sp-epc-hero is-soc-hero" aria-label="Tổng quan bài toán đầu tư SOC Nội bộ và Sophos MDR">',
+      '  <div class="sp-epc-hero-top">',
+      '    <div class="sp-epc-hero-copy">',
+      '      <span class="sp-epc-kicker">SOPHOS · ĐỐI CHIẾU HIỆU QUẢ ĐẦU TƯ &amp; VẬN HÀNH 24/7</span>',
+      '      <h2 class="sp-epc-title">Bài toán Đầu tư: Tự xây dựng SOC Nội bộ vs. Dịch vụ Sophos MDR 24/7</h2>',
+      '      <p class="sp-epc-subtitle">Đối chiếu tỷ trọng chi phí (%) &amp; năng lực vận hành theo quy mô người dùng.</p>',
+      '    </div>',
+      '    <div class="sp-epc-hero-stats" data-epc-slot="soc-hero-stats" aria-label="Mốc quy mô đang mô phỏng">',
+      buildSocHeroStatsInnerHtml(calc),
+      '    </div>',
+      '  </div>',
+      '</section>'
+    );
+
+    // Input Controls
+    parts.push(
+      '<section class="sp-epc-soc-controls" aria-label="Cấu hình quy mô mô phỏng">',
+      '  <div class="sp-epc-soc-ctrl-main">',
+      '    <div class="sp-epc-soc-user-head">',
+      '      <label class="sp-epc-soc-label" for="sp-epc-soc-user-input">Quy mô người dùng (Users)</label>',
+      '      <div class="sp-epc-soc-input-wrap">',
+      '        <input id="sp-epc-soc-user-input" type="number" min="50" max="5000" step="10" class="sp-epc-soc-number" data-epc-soc-input="users" value="' + calc.users + '" aria-label="Nhập số lượng User từ 50 đến 5000" />',
+      '        <span class="sp-epc-soc-unit">Users</span>',
+      '      </div>',
+      '    </div>',
+      '    <input type="range" min="50" max="5000" step="10" class="sp-epc-soc-slider" data-epc-soc-range="users" value="' + calc.users + '" aria-label="Thanh trượt số lượng User" />',
+      '    <div class="sp-epc-soc-presets" role="group" aria-label="Chọn nhanh quy mô doanh nghiệp">'
+    );
+
+    var i;
+    for (i = 0; i < presets.length; i++) {
+      var pr = presets[i];
+      parts.push(
+        '      <button type="button" class="sp-epc-soc-pill' + (calc.users === pr.users ? ' is-active' : '') + '" data-epc-soc-preset="' + pr.users + '">' +
+        '        <strong>' + escapeHtml(pr.label) + '</strong> <span>(' + escapeHtml(pr.sub) + ')</span>' +
+        '      </button>'
+      );
+    }
+    parts.push('    </div>', '  </div>');
+
+    parts.push('  <div class="sp-epc-soc-ctrl-side">');
+    parts.push('    <div class="sp-epc-soc-opt-block">');
+    parts.push('      <span class="sp-epc-soc-opt-title">Mật độ Hạ tầng &amp; Lưu lượng Log</span>');
+    parts.push('      <div class="sp-epc-soc-seg" role="group" aria-label="Mật độ hạ tầng log">');
+    for (i = 0; i < logProfiles.length; i++) {
+      var lp = logProfiles[i];
+      parts.push(
+        '        <button type="button" class="sp-epc-soc-pill' + (calc.logProfile === lp.id ? ' is-active' : '') + '" data-epc-soc-log="' + escapeHtml(lp.id) + '" title="' + escapeHtml(lp.desc) + '">' + escapeHtml(lp.label) + '</button>'
+      );
+    }
+    parts.push('      </div>');
+    parts.push('    </div>');
+
+    parts.push('    <div class="sp-epc-soc-opt-block">');
+    parts.push('      <span class="sp-epc-soc-opt-title">Khung thời gian đối chiếu TCO</span>');
+    parts.push('      <div class="sp-epc-soc-seg" role="group" aria-label="Khung thời gian TCO">');
+    for (i = 0; i < horizons.length; i++) {
+      var hz = horizons[i];
+      parts.push(
+        '        <button type="button" class="sp-epc-soc-pill' + (calc.horizon === hz.id ? ' is-active' : '') + '" data-epc-soc-horizon="' + escapeHtml(hz.id) + '">' + escapeHtml(hz.label) + '</button>'
+      );
+    }
+    parts.push('      </div>');
+    parts.push('    </div>');
+    parts.push('  </div>');
+    parts.push('</section>');
+
+    // Executive Verdict Banner
+    parts.push(
+      '<section class="sp-epc-soc-verdict" data-epc-slot="soc-verdict" aria-label="Tổng hợp nhanh hiệu quả đầu tư">',
+      buildSocVerdictInnerHtml(calc),
+      '</section>'
+    );
+
+    // Split Board: Side-by-Side Header Scale + 4 Pairs (Left = In-House SOC | Right = Sophos MDR)
+    parts.push('<section class="sp-epc-split-board" data-epc-slot="soc-board" aria-label="Đối chiếu song song SOC Nội bộ và Sophos MDR">');
+    parts.push(buildSocBoardInnerHtml(calc));
     parts.push('</section>');
 
     if (socCfg.methodologyNote) {
@@ -39655,7 +39899,7 @@ window.SP = window.SP || {};
     parts.push(
       '<footer class="sp-epc-footer">',
       '  <span>Nguồn: Phân tích cấu trúc nhân sự SOC VN (NCA, ITviec, TopDev, Robert Walters) &amp; TCO ngành (Gartner, Forrester, ESG, Sophos)</span>',
-      '  <span>Mô phỏng ' + formatIntVi(calc.users) + ' Users · Quy đổi phần trăm (%) trung lập</span>',
+      '  <span data-epc-slot="soc-footer-meta">' + buildSocFooterMetaHtml(calc) + '</span>',
       '</footer>',
       '</div>'
     );
@@ -39844,22 +40088,85 @@ window.SP = window.SP || {};
     return renderMatrixHtml();
   }
 
-  function rerender(opts) {
-    if (!runtime.containerEl) return;
-    runtime.containerEl.innerHTML = renderHtml();
-    bindEvents(runtime.containerEl);
+  function bindProductButtons(scope) {
+    if (!scope || typeof scope.querySelectorAll !== 'function') return;
+    var productBtns = scope.querySelectorAll('[data-epc-open-product]');
+    for (var i = 0; i < productBtns.length; i++) {
+      productBtns[i].addEventListener('click', function () {
+        var pid = this.getAttribute('data-epc-open-product');
+        openProduct(pid);
+      });
+    }
+  }
 
-    if (opts && opts.restoreSocInputFocus && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
-      var nextIn = runtime.containerEl.querySelector('[data-epc-soc-input]');
-      if (nextIn && typeof nextIn.focus === 'function') {
-        nextIn.focus();
-        if (typeof opts.selStart === 'number' && typeof nextIn.setSelectionRange === 'function') {
-          try {
-            nextIn.setSelectionRange(opts.selStart, opts.selEnd != null ? opts.selEnd : opts.selStart);
-          } catch (e) {}
+  function updateSocInPlace(sourceKind) {
+    var root = runtime.containerEl;
+    if (!root || !isRealBrowser()) {
+      rerender();
+      return;
+    }
+    var data = getData();
+    if (typeof data.calculateSocVsMdr !== 'function') {
+      rerender();
+      return;
+    }
+    var calc = data.calculateSocVsMdr({
+      users: runtime.state.socUsers,
+      logProfile: runtime.state.socLogProfile,
+      horizon: runtime.state.socHorizon
+    });
+    if (!calc) {
+      rerender();
+      return;
+    }
+
+    var heroStatsEl = root.querySelector('[data-epc-slot="soc-hero-stats"]');
+    var verdictEl = root.querySelector('[data-epc-slot="soc-verdict"]');
+    var boardEl = root.querySelector('[data-epc-slot="soc-board"]');
+    var footerMetaEl = root.querySelector('[data-epc-slot="soc-footer-meta"]');
+    if (!heroStatsEl || !verdictEl || !boardEl) {
+      rerender();
+      return;
+    }
+
+    heroStatsEl.innerHTML = buildSocHeroStatsInnerHtml(calc);
+    verdictEl.innerHTML = buildSocVerdictInnerHtml(calc);
+    bindProductButtons(verdictEl);
+    boardEl.innerHTML = buildSocBoardInnerHtml(calc);
+    if (footerMetaEl) {
+      footerMetaEl.innerHTML = buildSocFooterMetaHtml(calc);
+    }
+
+    var i;
+    if (sourceKind !== 'number') {
+      var numIns = root.querySelectorAll('[data-epc-soc-input]');
+      for (i = 0; i < numIns.length; i++) {
+        numIns[i].value = String(calc.users);
+      }
+    }
+    if (sourceKind !== 'range') {
+      var rangeIns = root.querySelectorAll('[data-epc-soc-range]');
+      for (i = 0; i < rangeIns.length; i++) {
+        rangeIns[i].value = String(calc.users);
+      }
+    }
+    var presetBtns = root.querySelectorAll('[data-epc-soc-preset]');
+    for (i = 0; i < presetBtns.length; i++) {
+      var pUsers = Number(presetBtns[i].getAttribute('data-epc-soc-preset'));
+      if (presetBtns[i].classList) {
+        if (pUsers === calc.users) {
+          presetBtns[i].classList.add('is-active');
+        } else {
+          presetBtns[i].classList.remove('is-active');
         }
       }
     }
+  }
+
+  function rerender() {
+    if (!runtime.containerEl) return;
+    runtime.containerEl.innerHTML = renderHtml();
+    bindEvents(runtime.containerEl);
   }
 
   function bindEvents(container) {
@@ -39908,13 +40215,8 @@ window.SP = window.SP || {};
       numInputs[i].addEventListener('input', function () {
         var raw = Number(this.value);
         if (!isFinite(raw) || raw < 50) return;
-        var clamped = Math.min(5000, Math.round(raw));
-        runtime.state.socUsers = clamped;
-        rerender({
-          restoreSocInputFocus: true,
-          selStart: typeof this.selectionStart === 'number' ? this.selectionStart : null,
-          selEnd: typeof this.selectionEnd === 'number' ? this.selectionEnd : null
-        });
+        runtime.state.socUsers = Math.min(5000, Math.round(raw));
+        updateSocInPlace('number');
       });
       numInputs[i].addEventListener('change', function () {
         var raw = Number(this.value);
@@ -39930,23 +40232,17 @@ window.SP = window.SP || {};
         var raw = Number(this.value);
         if (!isFinite(raw)) return;
         runtime.state.socUsers = Math.max(50, Math.min(5000, Math.round(raw)));
-        rerender();
+        updateSocInPlace('range');
       });
       rangeInputs[i].addEventListener('change', function () {
         var raw = Number(this.value);
         if (!isFinite(raw)) return;
         runtime.state.socUsers = Math.max(50, Math.min(5000, Math.round(raw)));
-        rerender();
+        updateSocInPlace('range');
       });
     }
 
-    var productBtns = container.querySelectorAll('[data-epc-open-product]');
-    for (i = 0; i < productBtns.length; i++) {
-      productBtns[i].addEventListener('click', function () {
-        var pid = this.getAttribute('data-epc-open-product');
-        openProduct(pid);
-      });
-    }
+    bindProductButtons(container);
   }
 
   function setSubView(mode) {
@@ -39996,7 +40292,7 @@ window.SP = window.SP || {};
 
   var STORAGE_WHEEL_VIEW_KEY = 'sp_portfolio_wheel_view_v1';
   var STORAGE_FUSION_VIEW_KEY = 'sp_portfolio_fusion_view_v1';
-  var DEFAULT_APP_VERSION = 'v2.7.2';
+  var DEFAULT_APP_VERSION = 'v2.7.3';
   var _vtEpoch = 0;
   var _tabEnterTimer = null;
 
@@ -40124,19 +40420,27 @@ window.SP = window.SP || {};
     var ref = typeof meta.ref === 'string' ? meta.ref.trim() : '';
 
     var isGithubPages = false;
+    var isCloudflarePages = false;
     try {
-      isGithubPages = Boolean(
-        typeof window !== 'undefined' &&
-        window.location &&
-        /github\.io$/i.test(window.location.hostname || '')
-      );
+      var curHost = (typeof window !== 'undefined' && window.location && window.location.hostname)
+        ? String(window.location.hostname)
+        : '';
+      isGithubPages = /github\.io$/i.test(curHost);
+      isCloudflarePages = /\.pages\.dev$/i.test(curHost);
     } catch (e) {
       isGithubPages = false;
+      isCloudflarePages = false;
     }
 
     var envLabel = 'Bản Local';
     if (env === 'online') {
-      envLabel = (isGithubPages || meta.env === 'online') ? 'Online (GitHub Pages)' : 'Online';
+      if (isGithubPages || meta.host === 'github-pages') {
+        envLabel = 'Online (GitHub Pages)';
+      } else if (isCloudflarePages || meta.host === 'cloudflare-pages') {
+        envLabel = 'Online (Cloudflare Pages)';
+      } else {
+        envLabel = 'Online';
+      }
     } else if (env === 'offline') {
       envLabel = 'Bản Offline HTML';
     }

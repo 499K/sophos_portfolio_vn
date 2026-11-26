@@ -1034,7 +1034,7 @@ window.SP = window.SP || {};
           }
         ],
         highlights: [
-          'MAC Layer-2 Proxy: Chặn di chuyển ngang cùng subnet LAN mà không cần lưu lượng đi qua Firewall.',
+          'MAC Layer-2 Proxy: Chặn lây lan ngang cùng subnet LAN mà không cần lưu lượng đi qua Firewall.',
           'Chốt chặn SD-WAN & WAN: Cắt gói tin từ máy Đỏ ngay tại Branch trước khi vào tunnel về HO.',
           'Auto-Restore: Tự gỡ khóa ngay khi Endpoint sạch báo lại Heartbeat™ Xanh.'
         ],
@@ -1161,7 +1161,7 @@ window.SP = window.SP || {};
         role:
           'Nhận thông báo MAC máy Đỏ từ Branch Firewall (MAC Layer-2 Proxy) và chặn mọi gói tin đến/đi từ máy nhiễm ở cấp Endpoint.',
         protectsOrMonitors:
-          'Chặn tuyệt đối di chuyển ngang (SMB, RDP, PsExec, ARP/L2) từ Branch Users Đỏ sang các máy cùng LAN sạch.',
+          'Chặn tuyệt đối lây lan ngang (SMB, RDP, PsExec, ARP/L2) từ Branch Users Đỏ sang các máy cùng LAN sạch.',
         summary:
           'Máy sạch cùng LAN nhận MAC máy Đỏ từ Firewall Proxy và tự chặn toàn bộ traffic P2P với máy nhiễm.',
         shortDescription:
@@ -1374,7 +1374,7 @@ window.SP = window.SP || {};
           'Ngăn máy trạm văn phòng thành bàn đạp tấn công vào máy chủ lõi.'
         ],
         useCases: [
-          'Bảo vệ toàn bộ nhân sự HO trước phishing và mã độc không tập tin.',
+          'Bảo vệ toàn bộ nhân sự HO trước phishing và mã độc không tệp.',
           'Demo HO Red: L2 peer isolation + ISFW chặn sang HO Server Zone.'
         ],
         recommendedBundle: 'Sophos EDR (User) + Sophos Firewall',
@@ -1432,7 +1432,7 @@ window.SP = window.SP || {};
           },
           {
             nodeId: 'ho-users',
-            linkType: 'Ranh giới Chống Di chuyển Ngang',
+            linkType: 'Ranh giới Chống Lây lan Ngang',
             direction: 'HO Users ✕→ HO Server Zone',
             description:
               'Khóa luồng tấn công từ máy trạm bằng Server Lockdown và ISFW.'
@@ -2046,7 +2046,7 @@ window.SP = window.SP || {};
       },
       {
         id: 'flow-ho-lateral-guard',
-        label: 'Bảo vệ Di chuyển Ngang L2 & ISFW (HO Users ↔ HO Server Zone)',
+        label: 'Chống Lây lan Ngang L2 & ISFW (HO Users ↔ HO Server Zone)',
         kind: 'normal',
         color: '#0F766E',
         connectionIds: ['conn-ho-lateral-guard'],

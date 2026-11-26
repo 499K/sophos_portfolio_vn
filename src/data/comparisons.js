@@ -29,7 +29,7 @@ window.SP.COMPARISONS = {
           values: {
             endpoint:
               "Sự kiện ngăn chặn mối đe dọa tại thiết bị đầu cuối (Windows, macOS, Linux, Server).",
-            edr: "Lịch sử tiến trình, tập tin, registry và chuỗi thực thi trên thiết bị đầu cuối.",
+            edr: "Lịch sử tiến trình, tệp, registry và chuỗi thực thi trên thiết bị đầu cuối.",
             xdr: "Unified Context Lake hợp nhất dữ liệu mạng, email, danh tính, đám mây và thiết bị với 500+ tích hợp đa hãng.",
             mdr: "Dữ liệu XDR kết hợp trí tuệ đe dọa toàn cầu từ hơn 625.000 tổ chức được bảo vệ."
           }
@@ -201,7 +201,7 @@ window.SP.COMPARISONS = {
           criteria: "Tích hợp Synchronized Security",
           values: {
             firewall:
-              "Nhận Security Heartbeat từ Sophos Endpoint để hạn chế di chuyển ngang và cô lập máy nhiễm mã độc.",
+              "Nhận Security Heartbeat từ Sophos Endpoint để hạn chế lây lan ngang và cô lập máy nhiễm mã độc.",
             workspace:
               "Khi dùng cùng Sophos Endpoint hoặc Mobile, kết hợp thêm trạng thái thiết bị cho chính sách truy cập ZTNA."
           }
@@ -293,7 +293,7 @@ window.SP.COMPARISONS = {
         "Giảm thiểu rủi ro từ ba bề mặt tấn công phổ biến: email lừa đảo (Phishing/BEC), mã hóa ransomware trên máy trạm/máy chủ và xâm nhập qua biên mạng.",
       productIds: ["sophos-endpoint", "sophos-firewall", "sophos-email"],
       synergyHighlight:
-        "Ba giải pháp triển khai độc lập nhưng chia sẻ cảnh báo trên Sophos Fusion (trước đây là Sophos Central): Sophos Email lọc tệp và liên kết độc hại trước khi vào hộp thư; nếu mã độc xuất hiện trên thiết bị, Sophos Endpoint (CryptoGuard) khóa tiến trình mã hóa và gửi Security Heartbeat để Sophos Firewall hạn chế lưu lượng ra ngoài."
+        "Ba giải pháp triển khai độc lập nhưng chia sẻ cảnh báo trên Sophos Fusion: Sophos Email lọc tệp và liên kết độc hại trước khi vào hộp thư; nếu mã độc xuất hiện trên thiết bị, Sophos Endpoint (CryptoGuard) khóa tiến trình mã hóa và gửi Security Heartbeat để Sophos Firewall hạn chế lưu lượng ra ngoài."
     },
     {
       id: "bundle-hybrid-shadow-ai",
@@ -317,7 +317,7 @@ window.SP.COMPARISONS = {
       targetAudience:
         "Chuỗi bán lẻ, nhà máy sản xuất, trường học, phòng khám hoặc doanh nghiệp có nhiều chi nhánh",
       problemSolved:
-        "Hợp nhất quản trị hạ tầng mạng (Firewall, Switch, Wi-Fi AP6) trên đám mây Sophos Fusion (trước đây là Sophos Central) và bổ sung giám sát lưu lượng nội bộ đối với các thiết bị không cài được agent.",
+        "Hợp nhất quản trị hạ tầng mạng (Firewall, Switch, Wi-Fi AP6) trên đám mây Sophos Fusion và bổ sung giám sát lưu lượng nội bộ đối với các thiết bị không cài được agent.",
       productIds: [
         "sophos-firewall",
         "sophos-switch",
@@ -325,7 +325,7 @@ window.SP.COMPARISONS = {
         "sophos-ndr"
       ],
       synergyHighlight:
-        "Firewall, Switch và AP6 Wireless quản trị tập trung qua Sophos Fusion; kết hợp Sophos NDR giám sát thụ động lưu lượng Đông–Tây trong mạng nội bộ (bao gồm hệ thống OT/IoT/camera) để phát hiện sớm hành vi di chuyển ngang."
+        "Firewall, Switch và AP6 Wireless quản trị tập trung qua Sophos Fusion; kết hợp Sophos NDR giám sát thụ động lưu lượng Đông–Tây trong mạng nội bộ (bao gồm hệ thống OT/IoT/camera) để phát hiện sớm hành vi lây lan ngang."
     },
     {
       id: "bundle-enterprise-secops",

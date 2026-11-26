@@ -115,7 +115,7 @@ window.SP = window.SP || {};
     licenseModel: 'Mô hình Cấp phép',
     telemetryFlow: 'Luồng Telemetry',
     sameSingleAgent: 'Same Single Agent',
-    lateralGuard: 'Chống Di chuyển Ngang',
+    lateralGuard: 'Chống Lây lan Ngang',
     detectionScope: 'Phạm vi Phát hiện',
     deploymentMode: 'Phương thức Triển khai',
     dataRetention: 'Lưu trữ Nhật ký',

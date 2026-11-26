@@ -329,14 +329,14 @@ window.SP = window.SP || {};
       label: 'Tiêu chuẩn',
       shortLabel: 'Tiêu chuẩn',
       tierOffset: 0,
-      note: 'Định cỡ chuẩn theo quy mô User & lưu lượng doanh nghiệp thông thường'
+      note: 'Định cỡ chuẩn theo 3 bảng ngưỡng User Sophos (Standard / Xstream / Xstream + Mail-WAF)'
     },
     {
       id: 'heavy-tls',
       label: 'Full TLS / VPN nặng',
-      shortLabel: 'Full TLS / VPN nặng (+1 bậc)',
-      tierOffset: 1,
-      note: 'Tăng +1 bậc model XGS Gen 2 để giữ thông lượng giải mã HTTPS/TLS 1.3 & VPN dày đặc'
+      shortLabel: 'Full TLS / VPN nặng',
+      tierOffset: 0,
+      note: 'Áp dụng bảng định cỡ Xstream / Full-Stack; khuyến nghị rà soát thông lượng thực tế nếu lưu lượng giải mã TLS đặc biệt lớn'
     }
   ];
 

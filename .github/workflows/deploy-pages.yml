@@ -1,22 +1,26 @@
-name: Deploy GitHub Pages on Tag
+name: Deploy GitHub Pages & Cloudflare Pages on Tag
 
 on:
   push:
     tags:
       - "v*"
   workflow_dispatch:
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
+    inputs:
+      cloudflare_project:
+        description: "Tên project Cloudflare Pages (để trống dùng vars.CLOUDFLARE_PROJECT_NAME hoặc sophos-portfolio-vn)"
+        required: false
+        default: ""
 
 jobs:
-  deploy:
+  deploy-github-pages:
+    name: Deploy to GitHub Pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: "github-pages"
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -26,41 +30,58 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Stage static web files with cache-busting
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          FULL_SHA: ${{ github.sha }}
         run: |
           mkdir -p _site
           cp index.html _site/
           cp -r src _site/src
           touch _site/.nojekyll
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            VER="${GITHUB_REF_NAME}"
-          else
-            VER="${GITHUB_SHA:0:7}"
-          fi
-          echo "Applying cache-busting query ?v=${VER}"
-          sed -E -i "s#((href|src)=\"src/[^\"]+\.(css|js))\"#\1?v=${VER}\"#g" _site/index.html
-          grep -q "?v=${VER}" _site/index.html
-          SHORT_SHA="${GITHUB_SHA:0:7}"
-          export VER SHORT_SHA
           python3 - <<'PY'
-          import json, os, pathlib
+          import json
+          import os
+          import pathlib
+          import re
+          import urllib.parse
+
+          ref_type = os.environ.get("REF_TYPE", "")
+          ref_name = os.environ.get("REF_NAME", "")
+          short_sha = os.environ.get("FULL_SHA", "")[:7]
+          ver = ref_name if ref_type == "tag" else short_sha
+          if not ver or not re.fullmatch(r"[A-Za-z0-9._-]+", ver):
+              raise ValueError(f"Invalid version identifier for cache-busting: {ver!r}")
+
+          encoded_ver = urllib.parse.quote(ver, safe="._-")
           p = pathlib.Path("_site/index.html")
           html = p.read_text(encoding="utf-8")
-          ver = os.environ["VER"]
+
+          html, count = re.subn(
+              r'((?:href|src)="src/[^"]+\.(?:css|js))"',
+              rf'\1?v={encoded_ver}"',
+              html,
+          )
+          assert count > 0, "No local CSS/JS assets matched for cache-busting in _site/index.html"
+
           meta = {
               "version": ver,
               "env": "online",
-              "commit": os.environ["SHORT_SHA"],
-              "ref": os.environ.get("GITHUB_REF_NAME", ""),
+              "host": "github-pages",
+              "commit": short_sha,
+              "ref": ref_name,
           }
           marker = '<script id="sp-seed-override"></script>'
           assert marker in html, "Missing sp-seed-override marker in _site/index.html"
-          payload = (
-              '<script id="sp-seed-override">'
-              f'window.SP_APP_VERSION = {json.dumps(ver)}; '
-              f'window.SP_APP_META = {json.dumps(meta)};'
-              '</script>'
+          seed_js = re.sub(
+              r"</script",
+              r"<\\/script",
+              f"window.SP_APP_VERSION = {json.dumps(ver)}; window.SP_APP_META = {json.dumps(meta)};",
+              flags=re.IGNORECASE,
           )
+          payload = f'<script id="sp-seed-override">{seed_js}</script>'
           p.write_text(html.replace(marker, payload, 1), encoding="utf-8")
+          print(f"Staged _site/index.html for GitHub Pages with ?v={encoded_ver} ({count} assets)")
           PY
           grep -q "window.SP_APP_VERSION" _site/index.html
 
@@ -75,3 +96,143 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  deploy-cloudflare-pages:
+    name: Deploy to Cloudflare Pages
+    permissions:
+      contents: read
+      deployments: write
+    concurrency:
+      group: "cloudflare-pages"
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check Cloudflare credentials & resolve project name
+        id: cf_cfg
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          INPUT_PROJECT: ${{ inputs.cloudflare_project }}
+          VAR_PROJECT: ${{ vars.CLOUDFLARE_PROJECT_NAME }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+
+          token = os.environ.get("CF_TOKEN", "").strip()
+          account = os.environ.get("CF_ACCOUNT", "").strip()
+          out_path = os.environ["GITHUB_OUTPUT"]
+
+          if not token or not account:
+              print("CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set; skipping Cloudflare Pages deploy.")
+              with open(out_path, "a", encoding="utf-8") as fh:
+                  fh.write("enabled=false\n")
+              raise SystemExit(0)
+
+          project = (
+              os.environ.get("INPUT_PROJECT", "").strip()
+              or os.environ.get("VAR_PROJECT", "").strip()
+              or "sophos-portfolio-vn"
+          )
+          if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,56}[a-z0-9])?", project):
+              raise ValueError(f"Invalid Cloudflare Pages project name: {project!r}")
+
+          with open(out_path, "a", encoding="utf-8") as fh:
+              fh.write("enabled=true\n")
+              fh.write(f"project_name={project}\n")
+          print(f"Cloudflare Pages deploy enabled for project: {project}")
+          PY
+
+      - name: Stage static web files & _headers for Cloudflare Pages
+        if: steps.cf_cfg.outputs.enabled == 'true'
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          FULL_SHA: ${{ github.sha }}
+        run: |
+          mkdir -p _site_cf
+          cp index.html _site_cf/
+          cp -r src _site_cf/src
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import re
+          import urllib.parse
+
+          ref_type = os.environ.get("REF_TYPE", "")
+          ref_name = os.environ.get("REF_NAME", "")
+          short_sha = os.environ.get("FULL_SHA", "")[:7]
+          ver = ref_name if ref_type == "tag" else short_sha
+          if not ver or not re.fullmatch(r"[A-Za-z0-9._-]+", ver):
+              raise ValueError(f"Invalid version identifier for cache-busting: {ver!r}")
+
+          encoded_ver = urllib.parse.quote(ver, safe="._-")
+          p = pathlib.Path("_site_cf/index.html")
+          html = p.read_text(encoding="utf-8")
+
+          html, count = re.subn(
+              r'((?:href|src)="src/[^"]+\.(?:css|js))"',
+              rf'\1?v={encoded_ver}"',
+              html,
+          )
+          assert count > 0, "No local CSS/JS assets matched for cache-busting in _site_cf/index.html"
+
+          meta = {
+              "version": ver,
+              "env": "online",
+              "host": "cloudflare-pages",
+              "commit": short_sha,
+              "ref": ref_name,
+          }
+          marker = '<script id="sp-seed-override"></script>'
+          assert marker in html, "Missing sp-seed-override marker in _site_cf/index.html"
+          seed_js = re.sub(
+              r"</script",
+              r"<\\/script",
+              f"window.SP_APP_VERSION = {json.dumps(ver)}; window.SP_APP_META = {json.dumps(meta)};",
+              flags=re.IGNORECASE,
+          )
+          payload = f'<script id="sp-seed-override">{seed_js}</script>'
+          p.write_text(html.replace(marker, payload, 1), encoding="utf-8")
+
+          headers_text = "\n".join([
+              "/*",
+              "  X-Content-Type-Options: nosniff",
+              "  Referrer-Policy: strict-origin-when-cross-origin",
+              "  X-Frame-Options: SAMEORIGIN",
+              "",
+              "/",
+              "  Cache-Control: public, max-age=0, must-revalidate",
+              "",
+              "/index.html",
+              "  Cache-Control: public, max-age=0, must-revalidate",
+              "",
+              "/src/*",
+              "  Cache-Control: public, max-age=31536000, immutable",
+              "",
+          ])
+          pathlib.Path("_site_cf/_headers").write_text(headers_text, encoding="utf-8")
+          print(f"Staged _site_cf/index.html + _headers for Cloudflare Pages with ?v={encoded_ver} ({count} assets)")
+          PY
+          grep -q "window.SP_APP_VERSION" _site_cf/index.html
+
+      - name: Ensure Cloudflare Pages project exists
+        if: steps.cf_cfg.outputs.enabled == 'true'
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create ${{ steps.cf_cfg.outputs.project_name }} --production-branch=main
+
+      - name: Deploy to Cloudflare Pages
+        if: steps.cf_cfg.outputs.enabled == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy _site_cf --project-name=${{ steps.cf_cfg.outputs.project_name }} --branch=main --commit-dirty=true

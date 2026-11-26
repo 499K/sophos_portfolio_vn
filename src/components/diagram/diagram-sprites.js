@@ -107,7 +107,8 @@ window.SP = window.SP || {};
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function iso(u, v, z, ox, oy) {
@@ -3052,7 +3053,22 @@ window.SP = window.SP || {};
       html.push('<circle cx="' + outB[0] + '" cy="' + outB[1] + '" r="2.2" fill="#10B981" stroke="#1F1E1B" stroke-width="0.9"/>');
 
       // Front Ethernet ports + LED strip
-      html.push(renderIsoPorts(-30, -2, d, 3.2, 6.4, 5, 4.4, ox, oy));
+      html.push(renderIsoPorts({
+        cols: 5,
+        rows: 1,
+        uStart: -34,
+        uStep: 5.6,
+        uWidth: 4.1,
+        v: d,
+        zTop: 9.4,
+        portH: 3.6,
+        ox: ox,
+        oy: oy,
+        bezelStroke: '#94A3B8',
+        ledFn: function (_r, c) {
+          return c === 4 ? '#60A5FA' : '#10B981';
+        }
+      }));
       html.push(renderSideVents(w, -8, 8, h - 2.8, 3, 2.5, ox, oy, '#64748B'));
 
       // 0-Inbound Outbound-443 pill + Zero Trust lock seal

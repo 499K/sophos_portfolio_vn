@@ -254,7 +254,7 @@ window.SP = window.SP || {};
         cells: [
           'ZTNA vs. VPN',
           'Sophos ZTNA: Ẩn IP/cổng, cấp quyền đúng từng App, tự ngắt ngay khi Health Đỏ.',
-          'VPN cũ: Mở dải LAN phẳng, lộ cổng WAN, dễ bị di chuyển ngang.'
+          'VPN cũ: Mở dải LAN phẳng, lộ cổng WAN, dễ bị lây lan ngang.'
         ]
       }
     ]

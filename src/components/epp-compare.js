@@ -151,117 +151,34 @@ window.SP = window.SP || {};
     return html;
   }
 
-  function renderSocComparisonHtml() {
-    var data = getData();
-    var socCfg = data.socComparison || {};
-    var st = runtime.state;
-    var calc = typeof data.calculateSocVsMdr === 'function'
-      ? data.calculateSocVsMdr({
-          users: st.socUsers,
-          logProfile: st.socLogProfile,
-          horizon: st.socHorizon
-        })
-      : null;
+  function isRealBrowser() {
+    return typeof window !== 'undefined' && typeof window.getComputedStyle === 'function';
+  }
 
-    if (!calc) {
-      return '<div class="sp-epc-workspace">' + renderSubNavHtml(st.subView) + '<div class="sp-empty-state">Đang tải mô hình đối chiếu SOC Nội bộ và Sophos MDR...</div></div>';
-    }
-
-    var presets = Array.isArray(socCfg.presets) ? socCfg.presets : [];
-    var logProfiles = Array.isArray(socCfg.logProfiles) ? socCfg.logProfiles : [];
-    var horizons = Array.isArray(socCfg.horizons) ? socCfg.horizons : [];
-    var pairs = Array.isArray(calc.comparisonPairs) ? calc.comparisonPairs : [];
-    var bd = calc.socBreakdownPct;
-    var siemHigh = bd.siemInfraPct >= 34;
-
-    var parts = [];
-    parts.push('<div class="sp-epc-workspace is-soc-subview">');
-    parts.push(renderSubNavHtml(st.subView));
-
-    // Hero Banner for MDR vs In-House SOC
-    parts.push(
-      '<section class="sp-epc-hero is-soc-hero" aria-label="Tổng quan bài toán đầu tư SOC Nội bộ và Sophos MDR">',
-      '  <div class="sp-epc-hero-top">',
-      '    <div class="sp-epc-hero-copy">',
-      '      <span class="sp-epc-kicker">SOPHOS · ĐỐI CHIẾU HIỆU QUẢ ĐẦU TƯ &amp; VẬN HÀNH 24/7</span>',
-      '      <h2 class="sp-epc-title">Bài toán Đầu tư: Tự xây dựng SOC Nội bộ vs. Dịch vụ Sophos MDR 24/7</h2>',
-      '      <p class="sp-epc-subtitle">Đối chiếu tỷ trọng chi phí (%) &amp; năng lực vận hành theo quy mô người dùng.</p>',
-      '    </div>',
-      '    <div class="sp-epc-hero-stats" aria-label="Mốc quy mô đang mô phỏng">',
+  function buildSocHeroStatsInnerHtml(calc) {
+    return [
       '      <div class="sp-epc-stat-pill"><strong>' + formatIntVi(calc.users) + '</strong><span>Users đang chọn</span></div>',
       '      <div class="sp-epc-stat-pill"><strong>' + escapeHtml(calc.savingsRangeLabel) + '</strong><span>Ngân sách tối ưu</span></div>',
-      '      <div class="sp-epc-stat-pill"><strong>' + escapeHtml(calc.dailyLogLabel) + '</strong><span>Lưu lượng Log ước tính</span></div>',
-      '    </div>',
-      '  </div>',
-      '</section>'
-    );
+      '      <div class="sp-epc-stat-pill"><strong>' + escapeHtml(calc.dailyLogLabel) + '</strong><span>Lưu lượng Log ước tính</span></div>'
+    ].join('\n');
+  }
 
-    // Input Controls
-    parts.push(
-      '<section class="sp-epc-soc-controls" aria-label="Cấu hình quy mô mô phỏng">',
-      '  <div class="sp-epc-soc-ctrl-main">',
-      '    <div class="sp-epc-soc-user-head">',
-      '      <label class="sp-epc-soc-label" for="sp-epc-soc-user-input">Quy mô người dùng (Users)</label>',
-      '      <div class="sp-epc-soc-input-wrap">',
-      '        <input id="sp-epc-soc-user-input" type="number" min="50" max="5000" step="10" class="sp-epc-soc-number" data-epc-soc-input="users" value="' + calc.users + '" aria-label="Nhập số lượng User từ 50 đến 5000" />',
-      '        <span class="sp-epc-soc-unit">Users</span>',
-      '      </div>',
-      '    </div>',
-      '    <input type="range" min="50" max="5000" step="10" class="sp-epc-soc-slider" data-epc-soc-range="users" value="' + calc.users + '" aria-label="Thanh trượt số lượng User" />',
-      '    <div class="sp-epc-soc-presets" role="group" aria-label="Chọn nhanh quy mô doanh nghiệp">'
-    );
-
-    var i;
-    for (i = 0; i < presets.length; i++) {
-      var pr = presets[i];
-      parts.push(
-        '      <button type="button" class="sp-epc-soc-pill' + (calc.users === pr.users ? ' is-active' : '') + '" data-epc-soc-preset="' + pr.users + '">' +
-        '        <strong>' + escapeHtml(pr.label) + '</strong> <span>(' + escapeHtml(pr.sub) + ')</span>' +
-        '      </button>'
-      );
-    }
-    parts.push('    </div>', '  </div>');
-
-    parts.push('  <div class="sp-epc-soc-ctrl-side">');
-    parts.push('    <div class="sp-epc-soc-opt-block">');
-    parts.push('      <span class="sp-epc-soc-opt-title">Mật độ Hạ tầng &amp; Lưu lượng Log</span>');
-    parts.push('      <div class="sp-epc-soc-seg" role="group" aria-label="Mật độ hạ tầng log">');
-    for (i = 0; i < logProfiles.length; i++) {
-      var lp = logProfiles[i];
-      parts.push(
-        '        <button type="button" class="sp-epc-soc-pill' + (calc.logProfile === lp.id ? ' is-active' : '') + '" data-epc-soc-log="' + escapeHtml(lp.id) + '" title="' + escapeHtml(lp.desc) + '">' + escapeHtml(lp.label) + '</button>'
-      );
-    }
-    parts.push('      </div>');
-    parts.push('    </div>');
-
-    parts.push('    <div class="sp-epc-soc-opt-block">');
-    parts.push('      <span class="sp-epc-soc-opt-title">Khung thời gian đối chiếu TCO</span>');
-    parts.push('      <div class="sp-epc-soc-seg" role="group" aria-label="Khung thời gian TCO">');
-    for (i = 0; i < horizons.length; i++) {
-      var hz = horizons[i];
-      parts.push(
-        '        <button type="button" class="sp-epc-soc-pill' + (calc.horizon === hz.id ? ' is-active' : '') + '" data-epc-soc-horizon="' + escapeHtml(hz.id) + '">' + escapeHtml(hz.label) + '</button>'
-      );
-    }
-    parts.push('      </div>');
-    parts.push('    </div>');
-    parts.push('  </div>');
-    parts.push('</section>');
-
-    // Executive Verdict Banner
-    parts.push(
-      '<section class="sp-epc-soc-verdict" aria-label="Tổng hợp nhanh hiệu quả đầu tư">',
+  function buildSocVerdictInnerHtml(calc) {
+    return [
       '  <div class="sp-epc-soc-verdict-copy">',
       '    <span class="sp-epc-soc-verdict-kicker">KẾT LUẬN TỔNG QUAN TẠI QUY MÔ ' + formatIntVi(calc.users) + ' USERS</span>',
       '    <p class="sp-epc-soc-verdict-text">Sử dụng dịch vụ <strong>Sophos MDR 24/7</strong> chỉ chiếm khoảng <strong>' + calc.mdrTotalPct + '%</strong> ngân sách so với tự xây dựng SOC nội bộ tương đương (tối ưu <strong>' + escapeHtml(calc.savingsRangeLabel) + '</strong> chi phí sở hữu), không cần tuyển dụng đội ngũ trực ca đêm (' + escapeHtml(calc.socFteLabel) + ') và sẵn sàng bảo vệ trong <strong>' + escapeHtml(calc.mdrTimeToValue) + '</strong>.</p>',
       '  </div>',
-      '  <button type="button" class="sp-btn sp-btn-primary" data-epc-open-product="sophos-mdr">Xem chi tiết Sophos MDR</button>',
-      '</section>'
-    );
+      '  <button type="button" class="sp-btn sp-btn-primary" data-epc-open-product="sophos-mdr">Xem chi tiết Sophos MDR</button>'
+    ].join('\n');
+  }
 
-    // Split Board: Side-by-Side Header Scale + 4 Pairs (Left = In-House SOC | Right = Sophos MDR)
-    parts.push('<section class="sp-epc-split-board" aria-label="Đối chiếu song song SOC Nội bộ và Sophos MDR">');
+  function buildSocBoardInnerHtml(calc) {
+    var pairs = Array.isArray(calc.comparisonPairs) ? calc.comparisonPairs : [];
+    var bd = calc.socBreakdownPct;
+    var siemHigh = bd.siemInfraPct >= 34;
+    var parts = [];
+    var i;
 
     parts.push('<div class="sp-epc-split-head-grid">');
 
@@ -374,6 +291,116 @@ window.SP = window.SP || {};
     }
     parts.push('</div>');
 
+    return parts.join('\n');
+  }
+
+  function buildSocFooterMetaHtml(calc) {
+    return 'Mô phỏng ' + formatIntVi(calc.users) + ' Users · Quy đổi phần trăm (%) trung lập';
+  }
+
+  function renderSocComparisonHtml() {
+    var data = getData();
+    var socCfg = data.socComparison || {};
+    var st = runtime.state;
+    var calc = typeof data.calculateSocVsMdr === 'function'
+      ? data.calculateSocVsMdr({
+          users: st.socUsers,
+          logProfile: st.socLogProfile,
+          horizon: st.socHorizon
+        })
+      : null;
+
+    if (!calc) {
+      return '<div class="sp-epc-workspace">' + renderSubNavHtml(st.subView) + '<div class="sp-empty-state">Đang tải mô hình đối chiếu SOC Nội bộ và Sophos MDR...</div></div>';
+    }
+
+    var presets = Array.isArray(socCfg.presets) ? socCfg.presets : [];
+    var logProfiles = Array.isArray(socCfg.logProfiles) ? socCfg.logProfiles : [];
+    var horizons = Array.isArray(socCfg.horizons) ? socCfg.horizons : [];
+
+    var parts = [];
+    parts.push('<div class="sp-epc-workspace is-soc-subview">');
+    parts.push(renderSubNavHtml(st.subView));
+
+    // Hero Banner for MDR vs In-House SOC
+    parts.push(
+      '<section class="sp-epc-hero is-soc-hero" aria-label="Tổng quan bài toán đầu tư SOC Nội bộ và Sophos MDR">',
+      '  <div class="sp-epc-hero-top">',
+      '    <div class="sp-epc-hero-copy">',
+      '      <span class="sp-epc-kicker">SOPHOS · ĐỐI CHIẾU HIỆU QUẢ ĐẦU TƯ &amp; VẬN HÀNH 24/7</span>',
+      '      <h2 class="sp-epc-title">Bài toán Đầu tư: Tự xây dựng SOC Nội bộ vs. Dịch vụ Sophos MDR 24/7</h2>',
+      '      <p class="sp-epc-subtitle">Đối chiếu tỷ trọng chi phí (%) &amp; năng lực vận hành theo quy mô người dùng.</p>',
+      '    </div>',
+      '    <div class="sp-epc-hero-stats" data-epc-slot="soc-hero-stats" aria-label="Mốc quy mô đang mô phỏng">',
+      buildSocHeroStatsInnerHtml(calc),
+      '    </div>',
+      '  </div>',
+      '</section>'
+    );
+
+    // Input Controls
+    parts.push(
+      '<section class="sp-epc-soc-controls" aria-label="Cấu hình quy mô mô phỏng">',
+      '  <div class="sp-epc-soc-ctrl-main">',
+      '    <div class="sp-epc-soc-user-head">',
+      '      <label class="sp-epc-soc-label" for="sp-epc-soc-user-input">Quy mô người dùng (Users)</label>',
+      '      <div class="sp-epc-soc-input-wrap">',
+      '        <input id="sp-epc-soc-user-input" type="number" min="50" max="5000" step="10" class="sp-epc-soc-number" data-epc-soc-input="users" value="' + calc.users + '" aria-label="Nhập số lượng User từ 50 đến 5000" />',
+      '        <span class="sp-epc-soc-unit">Users</span>',
+      '      </div>',
+      '    </div>',
+      '    <input type="range" min="50" max="5000" step="10" class="sp-epc-soc-slider" data-epc-soc-range="users" value="' + calc.users + '" aria-label="Thanh trượt số lượng User" />',
+      '    <div class="sp-epc-soc-presets" role="group" aria-label="Chọn nhanh quy mô doanh nghiệp">'
+    );
+
+    var i;
+    for (i = 0; i < presets.length; i++) {
+      var pr = presets[i];
+      parts.push(
+        '      <button type="button" class="sp-epc-soc-pill' + (calc.users === pr.users ? ' is-active' : '') + '" data-epc-soc-preset="' + pr.users + '">' +
+        '        <strong>' + escapeHtml(pr.label) + '</strong> <span>(' + escapeHtml(pr.sub) + ')</span>' +
+        '      </button>'
+      );
+    }
+    parts.push('    </div>', '  </div>');
+
+    parts.push('  <div class="sp-epc-soc-ctrl-side">');
+    parts.push('    <div class="sp-epc-soc-opt-block">');
+    parts.push('      <span class="sp-epc-soc-opt-title">Mật độ Hạ tầng &amp; Lưu lượng Log</span>');
+    parts.push('      <div class="sp-epc-soc-seg" role="group" aria-label="Mật độ hạ tầng log">');
+    for (i = 0; i < logProfiles.length; i++) {
+      var lp = logProfiles[i];
+      parts.push(
+        '        <button type="button" class="sp-epc-soc-pill' + (calc.logProfile === lp.id ? ' is-active' : '') + '" data-epc-soc-log="' + escapeHtml(lp.id) + '" title="' + escapeHtml(lp.desc) + '">' + escapeHtml(lp.label) + '</button>'
+      );
+    }
+    parts.push('      </div>');
+    parts.push('    </div>');
+
+    parts.push('    <div class="sp-epc-soc-opt-block">');
+    parts.push('      <span class="sp-epc-soc-opt-title">Khung thời gian đối chiếu TCO</span>');
+    parts.push('      <div class="sp-epc-soc-seg" role="group" aria-label="Khung thời gian TCO">');
+    for (i = 0; i < horizons.length; i++) {
+      var hz = horizons[i];
+      parts.push(
+        '        <button type="button" class="sp-epc-soc-pill' + (calc.horizon === hz.id ? ' is-active' : '') + '" data-epc-soc-horizon="' + escapeHtml(hz.id) + '">' + escapeHtml(hz.label) + '</button>'
+      );
+    }
+    parts.push('      </div>');
+    parts.push('    </div>');
+    parts.push('  </div>');
+    parts.push('</section>');
+
+    // Executive Verdict Banner
+    parts.push(
+      '<section class="sp-epc-soc-verdict" data-epc-slot="soc-verdict" aria-label="Tổng hợp nhanh hiệu quả đầu tư">',
+      buildSocVerdictInnerHtml(calc),
+      '</section>'
+    );
+
+    // Split Board: Side-by-Side Header Scale + 4 Pairs (Left = In-House SOC | Right = Sophos MDR)
+    parts.push('<section class="sp-epc-split-board" data-epc-slot="soc-board" aria-label="Đối chiếu song song SOC Nội bộ và Sophos MDR">');
+    parts.push(buildSocBoardInnerHtml(calc));
     parts.push('</section>');
 
     if (socCfg.methodologyNote) {
@@ -387,7 +414,7 @@ window.SP = window.SP || {};
     parts.push(
       '<footer class="sp-epc-footer">',
       '  <span>Nguồn: Phân tích cấu trúc nhân sự SOC VN (NCA, ITviec, TopDev, Robert Walters) &amp; TCO ngành (Gartner, Forrester, ESG, Sophos)</span>',
-      '  <span>Mô phỏng ' + formatIntVi(calc.users) + ' Users · Quy đổi phần trăm (%) trung lập</span>',
+      '  <span data-epc-slot="soc-footer-meta">' + buildSocFooterMetaHtml(calc) + '</span>',
       '</footer>',
       '</div>'
     );
@@ -576,22 +603,85 @@ window.SP = window.SP || {};
     return renderMatrixHtml();
   }
 
-  function rerender(opts) {
-    if (!runtime.containerEl) return;
-    runtime.containerEl.innerHTML = renderHtml();
-    bindEvents(runtime.containerEl);
+  function bindProductButtons(scope) {
+    if (!scope || typeof scope.querySelectorAll !== 'function') return;
+    var productBtns = scope.querySelectorAll('[data-epc-open-product]');
+    for (var i = 0; i < productBtns.length; i++) {
+      productBtns[i].addEventListener('click', function () {
+        var pid = this.getAttribute('data-epc-open-product');
+        openProduct(pid);
+      });
+    }
+  }
 
-    if (opts && opts.restoreSocInputFocus && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
-      var nextIn = runtime.containerEl.querySelector('[data-epc-soc-input]');
-      if (nextIn && typeof nextIn.focus === 'function') {
-        nextIn.focus();
-        if (typeof opts.selStart === 'number' && typeof nextIn.setSelectionRange === 'function') {
-          try {
-            nextIn.setSelectionRange(opts.selStart, opts.selEnd != null ? opts.selEnd : opts.selStart);
-          } catch (e) {}
+  function updateSocInPlace(sourceKind) {
+    var root = runtime.containerEl;
+    if (!root || !isRealBrowser()) {
+      rerender();
+      return;
+    }
+    var data = getData();
+    if (typeof data.calculateSocVsMdr !== 'function') {
+      rerender();
+      return;
+    }
+    var calc = data.calculateSocVsMdr({
+      users: runtime.state.socUsers,
+      logProfile: runtime.state.socLogProfile,
+      horizon: runtime.state.socHorizon
+    });
+    if (!calc) {
+      rerender();
+      return;
+    }
+
+    var heroStatsEl = root.querySelector('[data-epc-slot="soc-hero-stats"]');
+    var verdictEl = root.querySelector('[data-epc-slot="soc-verdict"]');
+    var boardEl = root.querySelector('[data-epc-slot="soc-board"]');
+    var footerMetaEl = root.querySelector('[data-epc-slot="soc-footer-meta"]');
+    if (!heroStatsEl || !verdictEl || !boardEl) {
+      rerender();
+      return;
+    }
+
+    heroStatsEl.innerHTML = buildSocHeroStatsInnerHtml(calc);
+    verdictEl.innerHTML = buildSocVerdictInnerHtml(calc);
+    bindProductButtons(verdictEl);
+    boardEl.innerHTML = buildSocBoardInnerHtml(calc);
+    if (footerMetaEl) {
+      footerMetaEl.innerHTML = buildSocFooterMetaHtml(calc);
+    }
+
+    var i;
+    if (sourceKind !== 'number') {
+      var numIns = root.querySelectorAll('[data-epc-soc-input]');
+      for (i = 0; i < numIns.length; i++) {
+        numIns[i].value = String(calc.users);
+      }
+    }
+    if (sourceKind !== 'range') {
+      var rangeIns = root.querySelectorAll('[data-epc-soc-range]');
+      for (i = 0; i < rangeIns.length; i++) {
+        rangeIns[i].value = String(calc.users);
+      }
+    }
+    var presetBtns = root.querySelectorAll('[data-epc-soc-preset]');
+    for (i = 0; i < presetBtns.length; i++) {
+      var pUsers = Number(presetBtns[i].getAttribute('data-epc-soc-preset'));
+      if (presetBtns[i].classList) {
+        if (pUsers === calc.users) {
+          presetBtns[i].classList.add('is-active');
+        } else {
+          presetBtns[i].classList.remove('is-active');
         }
       }
     }
+  }
+
+  function rerender() {
+    if (!runtime.containerEl) return;
+    runtime.containerEl.innerHTML = renderHtml();
+    bindEvents(runtime.containerEl);
   }
 
   function bindEvents(container) {
@@ -640,13 +730,8 @@ window.SP = window.SP || {};
       numInputs[i].addEventListener('input', function () {
         var raw = Number(this.value);
         if (!isFinite(raw) || raw < 50) return;
-        var clamped = Math.min(5000, Math.round(raw));
-        runtime.state.socUsers = clamped;
-        rerender({
-          restoreSocInputFocus: true,
-          selStart: typeof this.selectionStart === 'number' ? this.selectionStart : null,
-          selEnd: typeof this.selectionEnd === 'number' ? this.selectionEnd : null
-        });
+        runtime.state.socUsers = Math.min(5000, Math.round(raw));
+        updateSocInPlace('number');
       });
       numInputs[i].addEventListener('change', function () {
         var raw = Number(this.value);
@@ -662,23 +747,17 @@ window.SP = window.SP || {};
         var raw = Number(this.value);
         if (!isFinite(raw)) return;
         runtime.state.socUsers = Math.max(50, Math.min(5000, Math.round(raw)));
-        rerender();
+        updateSocInPlace('range');
       });
       rangeInputs[i].addEventListener('change', function () {
         var raw = Number(this.value);
         if (!isFinite(raw)) return;
         runtime.state.socUsers = Math.max(50, Math.min(5000, Math.round(raw)));
-        rerender();
+        updateSocInPlace('range');
       });
     }
 
-    var productBtns = container.querySelectorAll('[data-epc-open-product]');
-    for (i = 0; i < productBtns.length; i++) {
-      productBtns[i].addEventListener('click', function () {
-        var pid = this.getAttribute('data-epc-open-product');
-        openProduct(pid);
-      });
-    }
+    bindProductButtons(container);
   }
 
   function setSubView(mode) {

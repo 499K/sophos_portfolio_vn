@@ -6,6 +6,25 @@ Tệp phân phối độc lập chạy Offline: `dist/Sophos-Portfolio-VN-Offlin
 
 ---
 
+## [2.7.3] - 2026-11-26
+
+*(Gắn tag `v2.7.3`, phát triển tiếp sau bản `v2.7.2`)*
+
+### Thay đổi & Cải tiến (Changed)
+- **Gia cố bảo mật chiều sâu cho HTML, đóng gói Offline, DOM XSS & CI/CD (`index.html`, `scripts/build_offline.py`, `src/components/icons.js`, `src/components/diagram/*.js`, `.github/workflows/deploy-pages.yml`)**:
+  - Bổ sung `<meta http-equiv="Content-Security-Policy">` tự chứa (`connect-src 'none'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`) cho cả bản Online và Offline.
+  - Chuyển kiểm tra ranh giới đường dẫn trong `scripts/build_offline.py` sang `Path.is_relative_to()`, thoát thẻ `</script>` vô điều kiện theo chuẩn HTML5 script-data và kiểm tra cân bằng cặp thẻ `<script>`.
+  - Escape đầy đủ thuộc tính và chặn truy xuất khóa `Object.prototype` trong `SP.renderIcon`, `renderLicIcon` cùng các hàm `esc()` của sơ đồ 2.5D; thay thế `sed` nội suy biến shell trong `deploy-pages.yml` bằng bước Python kiểm tra định dạng phiên bản nghiêm ngặt.
+- **Mở rộng bộ kiểm thử QA & đồng bộ quy chuẩn thuật ngữ R3 toàn kho mã (`scripts/validate.py`, `src/components/diagram/diagram-inspector.js`, `src/data/models/*.js`, `src/data/comparisons.js`, `README.md`)**: Mở rộng quét thuật ngữ R3 lên toàn bộ `23` tệp JS (chuẩn hóa `lây lan ngang`, `tệp`, gỡ chú thích lịch sử thừa), xử lý gọn lỗi socket trong `check_live_http` và bổ sung bộ kiểm thử hồi quy bảo mật/logic (`F-01` → `F-11`).
+- **Hỗ trợ Dual-Deploy song song lên GitHub Pages & Cloudflare Pages theo tag `v*` (`.github/workflows/deploy-pages.yml`, `src/app.js`, `scripts/validate.py`, `README.md`)**: Tách workflow thành 2 job độc lập `deploy-github-pages` và `deploy-cloudflare-pages` (`cloudflare/wrangler-action@v3` với `_headers` cache/bảo mật, dùng `secrets.CLOUDFLARE_ACCOUNT_ID`, `secrets.CLOUDFLARE_API_TOKEN`, mặc định `sophos-portfolio-vn` hoặc `vars.CLOUDFLARE_PROJECT_NAME`), đồng thời bổ sung nhận diện `Online (Cloudflare Pages)` trong `getBuildInfo()` khi chạy trên `*.pages.dev` hoặc `meta.host === 'cloudflare-pages'`.
+
+### Sửa lỗi (Fixed)
+- **Chống CSV Formula Injection (CWE-1236) & khắc phục lỗi `#NAME?` trên Microsoft Excel khi xuất BOM `.csv` (`src/components/licensing.js`)**: Trung hòa các ô bắt đầu bằng `=`, `+`, `-`, `@`, `\t`, `\r` trong `csvEscape()` và chuyển ký tự đầu dòng mô tả Firewall trong CSV sang dấu `•` thay vì `+`.
+- **Khắc phục cảnh báo thiếu tải sai trên 4 dòng phần cứng 1U 2026 (`XGS 2380`, `XGS 3380`, `XGS 4580`, `XGS 5580`) & đồng bộ giao diện Licensing (`src/components/licensing.js`, `src/data/licensing.js`)**: Đối chiếu trực tiếp trần chịu tải thực tế theo từng chế độ (`maxStandard`, `maxXstream`, `maxFullStack`) khi chọn tay model, hiển thị động ngưỡng `> 6.000 / 6.500 / 7.000 Users`, cập nhật tức thời danh sách SKU Switch/AP6 kèm bảo toàn nhãn `'Chuyển sang'`, đối chiếu sâu trạng thái mẫu nhanh (`matchesPreset`) và dọn listener `fwLoadProfile` không dùng.
+- **Khôi phục cổng Ethernet & đèn LED mặt trước của `ztna-gateway`, sửa Clipboard trên `file://` & giữ con trỏ máy tính SOC (`src/components/diagram/diagram-sprites.js`, `src/components/diagram/diagram-engine.js`, `src/components/licensing.js`, `src/components/epp-compare.js`, `src/app.js`)**: Truyền đúng cấu hình object vào `renderIsoPorts()` cho `ztna-gateway` trên Mô hình 3; bổ sung fallback `document.execCommand('copy')` khi `navigator.clipboard.writeText` từ chối bất đồng bộ hoặc chạy qua `file://`; cập nhật tại chỗ kết quả máy tính SOC ở Tab `(4)` để không làm mất con trỏ/thanh trượt khi đang nhập liệu; và làm chính xác nhãn môi trường `Online` trong `getBuildInfo()`.
+
+---
+
 ## [2.7.2] - 2026-11-26
 
 *(Gắn tag `v2.7.2`, phát triển tiếp sau bản `v2.7.1`)*

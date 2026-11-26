@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -259,6 +260,19 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
 
     if not re.search(r'<meta\s+name=["\']theme-color["\']\s+content=["\']#FFFFFF["\']', index_html, flags=re.IGNORECASE):
         failures.append('index.html missing <meta name="theme-color" content="#FFFFFF">')
+    for csp_label, csp_doc in [("index.html", index_html), ("dist/Sophos-Portfolio-VN-Offline.html", offline_html)]:
+        m_csp = re.search(
+            r'<meta\s+http-equiv=["\']Content-Security-Policy["\']\s+content=(["\'])(.*?)\1',
+            csp_doc,
+            flags=re.IGNORECASE,
+        )
+        if not m_csp:
+            failures.append(f"{csp_label} missing <meta http-equiv='Content-Security-Policy'>")
+        else:
+            csp_val = m_csp.group(2)
+            for req_dir in ("connect-src 'none'", "object-src 'none'", "base-uri 'none'", "form-action 'none'"):
+                if req_dir not in csp_val:
+                    failures.append(f"{csp_label} CSP missing directive '{req_dir}'")
     if not re.search(r'<link\s+[^>]*rel=["\']preload["\'][^>]*href=["\']src/styles/base\.css["\']', index_html, flags=re.IGNORECASE):
         failures.append('index.html missing HTTP/2 preload for src/styles/base.css')
     if not re.search(r'<link\s+[^>]*rel=["\']preload["\'][^>]*href=["\']src/app\.js["\']', index_html, flags=re.IGNORECASE):
@@ -322,7 +336,7 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
                     f"Forbidden {leg_label} '{leg_match.group(0)}' found in {path.relative_to(ROOT_DIR)}"
                 )
 
-    # Scoped R3 Vietnamese copy regression guards (Tab 1 + Tab 2 + shared UI only; excludes models/* and dormant comparisons.js)
+    # Full-repo R3 Vietnamese copy regression guards across index.html and all JS modules/models
     r3_patterns = [
         ("R3 redundant hơn before + number", re.compile(r"\bhơn\s+\d[\d.,]*\+", re.IGNORECASE)),
         ("R3 non-standard hòm thư", re.compile(r"hòm\s+thư", re.IGNORECASE)),
@@ -332,23 +346,7 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
         ("R3 redundant trước đây là Sophos Central", re.compile(r"trước\s+đây\s+là\s+Sophos\s+Central", re.IGNORECASE)),
         ("R3 non-standard tệp tin / tập tin", re.compile(r"\bt[ệậ]p\s+tin\b", re.IGNORECASE)),
     ]
-    r3_scan_paths = [INDEX_PATH] + [
-        ROOT_DIR / rel
-        for rel in (
-            "src/app.js",
-            "src/components/wheel.js",
-            "src/components/drawer.js",
-            "src/components/fusion.js",
-            "src/data/taxonomy.js",
-            "src/data/products-right.js",
-            "src/data/products-left.js",
-            "src/data/fusion.js",
-            "src/data/licensing.js",
-            "src/data/epp-compare.js",
-            "src/components/licensing.js",
-            "src/components/epp-compare.js",
-        )
-    ]
+    r3_scan_paths = [INDEX_PATH] + [ROOT_DIR / rel for rel in EXPECTED_JS_ORDER]
     for path in r3_scan_paths:
         content = path.read_text(encoding="utf-8")
         for r3_label, r3_rx in r3_patterns:
@@ -570,6 +568,41 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
         if epc_tok not in epp_compare_css:
             failures.append(f"src/styles/epp-compare.css: missing {epc_tok} styling")
 
+    workflow_path = ROOT_DIR / ".github/workflows/deploy-pages.yml"
+    if not workflow_path.is_file():
+        failures.append("Missing .github/workflows/deploy-pages.yml CI/CD workflow")
+    else:
+        wf_text = workflow_path.read_text(encoding="utf-8")
+        for wf_tok in (
+            "actions/deploy-pages@v4",
+            "cloudflare/wrangler-action@v3",
+            "pages deploy _site_cf",
+            "_headers",
+            "CLOUDFLARE_API_TOKEN",
+            "CLOUDFLARE_ACCOUNT_ID",
+        ):
+            if wf_tok not in wf_text:
+                failures.append(f".github/workflows/deploy-pages.yml: missing '{wf_tok}'")
+        in_run_block = False
+        run_indent = 0
+        for line_no, raw_line in enumerate(wf_text.splitlines(), start=1):
+            stripped = raw_line.strip()
+            indent = len(raw_line) - len(raw_line.lstrip(" "))
+            if in_run_block:
+                if stripped and indent <= run_indent:
+                    in_run_block = False
+                elif "${{" in raw_line:
+                    failures.append(
+                        f".github/workflows/deploy-pages.yml:{line_no}: unsafe direct expression '${{{{' inside run: block"
+                    )
+            if not in_run_block and re.match(r"^run:\s*\|", stripped):
+                in_run_block = True
+                run_indent = indent
+            elif not in_run_block and re.match(r"^run:\s+", stripped) and "${{" in raw_line:
+                failures.append(
+                    f".github/workflows/deploy-pages.yml:{line_no}: unsafe direct expression '${{{{' on single-line run:"
+                )
+
     return [
         f"HTML/IDs: CSS({len(css_refs)}) & JS({len(js_refs)}) order exact; HTTP/2 preloads verified & stripped in bundle; 2x2 metrics grid; 0 dark/legacy-2025/arc/NĐ-13 tokens"
     ]
@@ -606,6 +639,25 @@ def check_offline_purity(failures: list[str]) -> list[str]:
         failures.append("dist/Sophos-Portfolio-VN-Offline.html missing window.SP_APP_VERSION or window.SP_APP_META injection")
 
     size_kb = OFFLINE_PATH.stat().st_size / 1024.0
+
+    # Verify build_offline.py path-traversal prefix boundary & HTML5 </script> escaping guards
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_offline_mod", ROOT_DIR / "scripts" / "build_offline.py")
+    if spec and spec.loader:
+        bo_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bo_mod)
+        sibling_dir_name = ROOT_DIR.resolve().name + "-evil"
+        traversal_blocked = False
+        try:
+            bo_mod.read_local_asset(f"../{sibling_dir_name}/leak.js")
+        except ValueError:
+            traversal_blocked = True
+        if not traversal_blocked:
+            failures.append("build_offline.read_local_asset failed to block sibling-prefix path traversal")
+        escaped_probe = bo_mod.escape_inline_script(r'var s = "\\</script><script>alert(1)</script>";')
+        if re.search(r"</script", escaped_probe, flags=re.IGNORECASE):
+            failures.append("build_offline.escape_inline_script left unescaped </script in output")
+
     return [f"Offline Purity: 0 external CDNs/URLs across source + bundle ({size_kb:.1f} KB standalone)"]
 
 
@@ -6025,6 +6077,349 @@ if (window.SP_IS_STANDALONE) {
     'Offline bundle getBuildInfo() must report env=offline and Offline tooltip');
 }
 
+// Dual-deploy host label detection (GitHub Pages vs Cloudflare Pages) in getBuildInfo()
+(function () {
+  var origMeta = window.SP_APP_META;
+  var origVer = window.SP_APP_VERSION;
+  var origStandalone = window.SP_IS_STANDALONE;
+  var origHost = window.location.hostname;
+  try {
+    window.SP_IS_STANDALONE = false;
+    window.SP_APP_VERSION = 'v2.7.2';
+    window.location.hostname = '499k.github.io';
+    window.SP_APP_META = { version: 'v2.7.2', env: 'online', host: 'github-pages', commit: 'abc1234' };
+    var ghInfo = window.SP.App.getBuildInfo();
+    assert(ghInfo.env === 'online' && ghInfo.tooltip.indexOf('Online (GitHub Pages)') !== -1,
+      'getBuildInfo() must label github-pages host as Online (GitHub Pages)');
+
+    window.location.hostname = 'portfolio.custom.vn';
+    window.SP_APP_META = { version: 'v2.7.2', env: 'online', host: 'cloudflare-pages', commit: 'abc1234' };
+    var cfMetaInfo = window.SP.App.getBuildInfo();
+    assert(cfMetaInfo.env === 'online' && cfMetaInfo.tooltip.indexOf('Online (Cloudflare Pages)') !== -1,
+      'getBuildInfo() must label cloudflare-pages meta.host as Online (Cloudflare Pages)');
+
+    window.location.hostname = 'sophos-portfolio-vn.pages.dev';
+    window.SP_APP_META = { version: 'v2.7.2', env: 'online', commit: 'abc1234' };
+    var cfDomInfo = window.SP.App.getBuildInfo();
+    assert(cfDomInfo.env === 'online' && cfDomInfo.tooltip.indexOf('Online (Cloudflare Pages)') !== -1,
+      'getBuildInfo() must detect *.pages.dev hostname as Online (Cloudflare Pages)');
+  } finally {
+    window.SP_APP_META = origMeta;
+    window.SP_APP_VERSION = origVer;
+    window.SP_IS_STANDALONE = origStandalone;
+    window.location.hostname = origHost;
+  }
+})();
+
+// ---------------------------------------------------------------------------
+// Deep Security & Logic Audit Regression Suite (F-01 .. F-11)
+// ---------------------------------------------------------------------------
+(function () {
+  // F-04: SP.renderIcon attribute escaping & prototype-key safety
+  var xssIconSvg = window.SP.renderIcon('"><img src=x onerror=1>\'', 20);
+  assert(xssIconSvg.indexOf('<img') === -1 &&
+         xssIconSvg.indexOf('onerror=1"') === -1 &&
+         xssIconSvg.indexOf('&quot;&gt;&lt;img') !== -1 &&
+         xssIconSvg.indexOf('&#39;') !== -1,
+    'F-04: SP.renderIcon must escape quotes/angle brackets in iconKey attribute');
+  var protoIconSvg = window.SP.renderIcon('toString', 20);
+  var ctorIconSvg = window.SP.renderIcon('constructor', 20);
+  assert(protoIconSvg.indexOf('function') === -1 && protoIconSvg.indexOf('native code') === -1 &&
+         ctorIconSvg.indexOf('function') === -1 && ctorIconSvg.indexOf('native code') === -1,
+    'F-04: SP.renderIcon must ignore Object.prototype keys and fall back to shield glyph');
+
+  // F-07: ztna-gateway 2.5D sprite front Ethernet ports & LEDs within hardware bounds
+  var ztnaGwSvg = window.SP.DiagramSprites.MODEL_RENDERERS['ztna-gateway']();
+  var ztnaGwBounds = window.SP.DiagramSprites.getHardwareBounds('ztna-gateway');
+  var ztnaPortCount = (ztnaGwSvg.match(/fill="#0F172A"/g) || []).length;
+  assert(ztnaPortCount >= 5 && ztnaGwSvg.indexOf('#60A5FA') !== -1 && ztnaGwSvg.indexOf('#10B981') !== -1,
+    'F-07: ztna-gateway sprite must render >= 5 front Ethernet ports and status LEDs');
+  var ptMatches = ztnaGwSvg.match(/points="([^"]+)"/g) || [];
+  for (var pmi = 0; pmi < ptMatches.length; pmi++) {
+    var coords = ptMatches[pmi].slice(8, -1).trim().split(/\s+/);
+    for (var pci = 0; pci < coords.length; pci++) {
+      var xy = coords[pci].split(',');
+      var px = parseFloat(xy[0]);
+      var py = parseFloat(xy[1]);
+      if (isFinite(px) && isFinite(py)) {
+        assert(px >= ztnaGwBounds.minX && px <= ztnaGwBounds.maxX &&
+               py >= ztnaGwBounds.minY && py <= ztnaGwBounds.maxY,
+          'F-07: ztna-gateway polygon point (' + px + ',' + py + ') out of hardware bounds');
+      }
+    }
+  }
+
+  // F-01: RFC 4180 CSV parser + CWE-1236 formula injection & default Excel #NAME? guard
+  function parseRfc4180Csv(rawCsv) {
+    var s = rawCsv.charCodeAt(0) === 0xFEFF ? rawCsv.slice(1) : rawCsv;
+    var rows = [];
+    var row = [];
+    var cur = '';
+    var inQuotes = false;
+    for (var ci = 0; ci < s.length; ci++) {
+      var ch = s[ci];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (s[ci + 1] === '"') {
+            cur += '"';
+            ci++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          cur += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(cur);
+        cur = '';
+      } else if (ch === '\r' && s[ci + 1] === '\n') {
+        row.push(cur);
+        rows.push(row);
+        row = [];
+        cur = '';
+        ci++;
+      } else if (ch === '\n') {
+        row.push(cur);
+        rows.push(row);
+        row = [];
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur.length > 0 || row.length > 0) {
+      row.push(cur);
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  var licMod = window.SP.Licensing;
+  var defCalc = licMod.calculate(licMod.getDefaultState());
+  var defBom = licMod.buildBom(defCalc);
+  var defCsvRows = parseRfc4180Csv(licMod.formatBomCsv(defBom, defCalc));
+  assert(defCsvRows.length >= 4, 'F-01: default BOM CSV must have header + >= 3 data rows');
+  for (var dri = 0; dri < defCsvRows.length; dri++) {
+    for (var dci = 0; dci < defCsvRows[dri].length; dci++) {
+      var cell = defCsvRows[dri][dci];
+      assert(!(/^[\t\r ]*[=+\-@]/.test(cell) || /^[\t\r]/.test(cell)),
+        'F-01: unneutralized formula trigger at default CSV [' + dri + ',' + dci + ']: ' + cell.slice(0, 30));
+    }
+  }
+  assert(defCsvRows[2][7].indexOf('• Network Protection:') === 0,
+    'F-01: default Firewall Protection CSV description must use clean bullet "• " instead of "+ "');
+
+  var injState = licMod.getDefaultState();
+  injState.multiSite = true;
+  injState.hoUsers = 80;
+  injState.fwAddons = { emailProtection: true, webServerProtection: true };
+  injState.branches = [
+    { id: 'inj1', name: '=HYPERLINK("https://evil.example","CN1")', users: 20, ha: 'single' },
+    { id: 'inj2', name: '+cmd|\'/C calc\'!A0', users: 25, ha: 'single' },
+    { id: 'inj3', name: '-Chi nhánh Đà Nẵng', users: 30, ha: 'single' },
+    { id: 'inj4', name: '  @SUM(1,2)', users: 35, ha: 'single' },
+    { id: 'inj5', name: '\t=1+1', users: 45, ha: 'single' },
+    { id: 'inj6', name: '\n=HYPERLINK("https://evil.example","CN6")', users: 50, ha: 'single' },
+    { id: 'inj7', name: '|/usr/bin/id', users: 55, ha: 'single' }
+  ];
+  var injCalc = licMod.calculate(injState);
+  var injCsvRows = parseRfc4180Csv(licMod.formatBomCsv(licMod.buildBom(injCalc), injCalc));
+  for (var iri = 0; iri < injCsvRows.length; iri++) {
+    for (var ici = 0; ici < injCsvRows[iri].length; ici++) {
+      var icell = injCsvRows[iri][ici];
+      assert(!(/^\s*[=+\-@|]/.test(icell) || /^[\t\r\n]/.test(icell)),
+        'F-01: CSV formula injection bypassed at [' + iri + ',' + ici + ']: ' + icell);
+    }
+  }
+
+  // F-02: 2026 1U XGS xx80 manual sizing capacity checks & dynamic stdCapLimit hint
+  function checkManualSizing(users, pkg, addons, overrideModel) {
+    var s = licMod.getDefaultState();
+    s.users = users;
+    s.fwPackage = pkg;
+    s.fwAddons = addons || { emailProtection: false, webServerProtection: false };
+    s.hoModelOverride = overrideModel;
+    return licMod.calculate(s).firewall.ho;
+  }
+  assert(checkManualSizing(500, 'xstream', null, 'XGS 2380').isUndersized === false,
+    'F-02: XGS 2380 (maxXstream=600) must NOT be undersized at 500U xstream');
+  assert(checkManualSizing(700, 'standard', null, 'XGS 2380').isUndersized === false,
+    'F-02: XGS 2380 (maxStandard=750) must NOT be undersized at 700U standard');
+  assert(checkManualSizing(480, 'xstream', { emailProtection: true, webServerProtection: false }, 'XGS 2380').isUndersized === false,
+    'F-02: XGS 2380 (maxFullStack=500) must NOT be undersized at 480U xwaf');
+  assert(checkManualSizing(650, 'xstream', null, 'XGS 2380').isUndersized === true,
+    'F-02: XGS 2380 (maxXstream=600) MUST be undersized at 650U xstream');
+  assert(checkManualSizing(1100, 'xstream', null, 'XGS 3380').isUndersized === false &&
+         checkManualSizing(2100, 'xstream', null, 'XGS 4580').isUndersized === false &&
+         checkManualSizing(2900, 'xstream', null, 'XGS 5580').isUndersized === false,
+    'F-02: XGS 3380 / 4580 / 5580 must NOT be flagged undersized within rated capacity');
+
+  var capHost = makeEl('div');
+  var xwafHighState = licMod.getDefaultState();
+  xwafHighState.users = 6200;
+  xwafHighState.fwAddons = { emailProtection: true, webServerProtection: false };
+  licMod.render(capHost, { licensingState: xwafHighState }, {});
+  assert((capHost.innerHTML || '').indexOf('Quy mô &gt; 6.000 Users') !== -1,
+    'F-02: xwaf > 6000U must display dynamic "Quy mô > 6.000 Users" hint');
+  licMod.unmount();
+
+  // F-08 & F-11: Real-browser in-place Switch SKU preview, Chuyển sang label & deep preset match
+  var origGcs = window.getComputedStyle;
+  try {
+    window.getComputedStyle = function () { return {}; };
+    var rbHost = makeEl('div');
+    var origRbQsa = rbHost.querySelectorAll;
+    var cachedCardNodes = null;
+    var cachedCardSource = '';
+    rbHost.querySelectorAll = function (sel) {
+      if (sel === '[data-lic-card]') {
+        var curHtml = rbHost.innerHTML || '';
+        if (!cachedCardNodes || cachedCardSource !== curHtml) {
+          cachedCardSource = curHtml;
+          cachedCardNodes = [];
+          var artRe = /<article\s+([^>]*data-lic-card="([^"]+)"[^>]*)>([\s\S]*?)<\/article>/g;
+          var am;
+          while ((am = artRe.exec(curHtml)) !== null) {
+            var cardNode = makeEl('article');
+            cardNode.setAttribute('data-lic-card', am[2]);
+            var clsM = am[1].match(/class="([^"]*)"/);
+            if (clsM) cardNode.className = clsM[1];
+            cardNode.innerHTML = am[3];
+            var btnM = am[3].match(/<button[^>]*data-lic-product="([^"]+)"[^>]*>([\s\S]*?)<\/button>/);
+            var boxM = am[3].match(/<div class="sp-lic-card-metric-box">([\s\S]*?)<\/div>\s*(?:<div class="sp-lic-subopt-row"|<div class="sp-lic-card-note")/);
+            var btnEl = makeEl('button');
+            if (btnM) {
+              btnEl.setAttribute('data-lic-product', btnM[1]);
+              btnEl.textContent = btnM[2];
+            }
+            var boxEl = makeEl('div');
+            boxEl.className = 'sp-lic-card-metric-box';
+            if (boxM) boxEl.innerHTML = boxM[1];
+            cardNode.querySelector = function ( b, bx ) {
+              return function (subSel) {
+                if (subSel === '[data-lic-product]') return b;
+                if (subSel === '.sp-lic-card-metric-box') return bx;
+                return null;
+              };
+            }(btnEl, boxEl);
+            cachedCardNodes.push(cardNode);
+          }
+        }
+        return cachedCardNodes;
+      }
+      return origRbQsa.call(rbHost, sel);
+    };
+    var rbState = licMod.getDefaultState();
+    rbState.selectedIds = ['sophos-mdr', 'sophos-firewall', 'sophos-switch'];
+    rbState.infra = { switchQty: 1, apQty: 0 };
+    licMod.render(rbHost, { licensingState: rbState }, {});
+    var swIn = rbHost.querySelectorAll('[data-lic-input="switchQty"]')[0];
+    assert(!!swIn, 'F-08: missing switchQty input');
+    swIn.value = '6';
+    swIn.dispatchEvent({ type: 'input' });
+    var cardsNow = rbHost.querySelectorAll('[data-lic-card]');
+    var epCardEl = cardsNow.filter(function (c) { return c.getAttribute('data-lic-card') === 'sophos-endpoint'; })[0];
+    var swCardEl = cardsNow.filter(function (c) { return c.getAttribute('data-lic-card') === 'sophos-switch'; })[0];
+    var epBtnEl = epCardEl && epCardEl.querySelector('[data-lic-product]');
+    var swBoxEl = swCardEl && swCardEl.querySelector('.sp-lic-card-metric-box');
+    assert(epBtnEl && epBtnEl.textContent === 'Chuyển sang',
+      'F-08: switchQty in-place update must preserve "Chuyển sang" on covered Endpoint tier');
+    assert(swBoxEl && swBoxEl.innerHTML.indexOf('6 x Sophos Switch') !== -1,
+      'F-08: switchQty in-place update must refresh live SKU preview to 6 x Sophos Switch');
+
+    var mmPresetBtn = rbHost.querySelectorAll('[data-lic-preset]').filter(function (b) {
+      return b.getAttribute('data-lic-preset') === 'midmarket';
+    })[0];
+    mmPresetBtn.dispatchEvent({ type: 'click' });
+    var mmAfterApply = rbHost.querySelectorAll('[data-lic-preset]').filter(function (b) {
+      return b.getAttribute('data-lic-preset') === 'midmarket';
+    })[0];
+    assert(mmAfterApply && mmAfterApply.classList.contains('is-active'),
+      'F-11: midmarket preset must be .is-active right after apply');
+    var hoSingleBtn = rbHost.querySelectorAll('[data-lic-ho-ha]').filter(function (b) {
+      return b.getAttribute('data-lic-ho-ha') === 'single';
+    })[0];
+    hoSingleBtn.dispatchEvent({ type: 'click' });
+    var mmAfterHaEdit = rbHost.querySelectorAll('[data-lic-preset]').filter(function (b) {
+      return b.getAttribute('data-lic-preset') === 'midmarket';
+    })[0];
+    assert(mmAfterHaEdit && !mmAfterHaEdit.classList.contains('is-active'),
+      'F-11: changing hoHa from ha-ap to single must clear .is-active on midmarket preset');
+    licMod.unmount();
+
+    // F-10: Real-browser Tab 4 SOC calculator input/slider in-place update without replacing input element
+    var epcHost = makeEl('div');
+    window.SP.EppCompare.render(epcHost, null, {});
+    window.SP.EppCompare.setSubView('mdr-vs-soc');
+    var socNumBefore = epcHost.querySelectorAll('[data-epc-soc-input]')[0];
+    var socRangeBefore = epcHost.querySelectorAll('[data-epc-soc-range]')[0];
+    assert(!!socNumBefore && !!socRangeBefore, 'F-10: missing SOC number/range inputs');
+    socNumBefore.value = '2400';
+    socNumBefore.dispatchEvent({ type: 'input' });
+    var socBoardSlot = epcHost.querySelector('[data-epc-slot="soc-board"]');
+    var socVerdictSlot = epcHost.querySelector('[data-epc-slot="soc-verdict"]');
+    assert(window.SP.EppCompare.getState().socUsers === 2400 &&
+           socRangeBefore.value === '2400' &&
+           socVerdictSlot && socVerdictSlot.innerHTML.indexOf('2.400 USERS') !== -1 &&
+           socBoardSlot && socBoardSlot.innerHTML.indexOf('sp-epc-split-head-grid') !== -1,
+      'F-10: real-browser SOC input must update slots and sync slider without replacing input element');
+    window.SP.EppCompare.setSubView('matrix');
+    window.SP.EppCompare.unmount();
+  } finally {
+    if (origGcs === undefined) { delete window.getComputedStyle; } else { window.getComputedStyle = origGcs; }
+    window.localStorage.removeItem('sp_portfolio_licensing_v1');
+  }
+
+  // F-09: Async clipboard rejection fallback & honest toast status
+  var origNav = typeof navigator !== 'undefined' ? navigator : undefined;
+  var origExec = document.execCommand;
+  var origProto = window.location.protocol;
+  try {
+    var execCalls = 0;
+    var clipToasts = [];
+    window.location.protocol = 'https:';
+    globalThis.navigator = {
+      clipboard: {
+        writeText: function () {
+          return {
+            then: function (_onOk, onErr) {
+              if (typeof onErr === 'function') onErr(new Error('NotAllowedError'));
+            }
+          };
+        }
+      }
+    };
+    document.execCommand = function (cmd) {
+      if (cmd === 'copy') { execCalls++; return true; }
+      return false;
+    };
+    var clipHost = makeEl('div');
+    licMod.render(clipHost, { licensingState: licMod.getDefaultState() }, {
+      onToast: function (msg, kind) { clipToasts.push({ msg: msg, kind: kind }); }
+    });
+    clipHost.querySelectorAll('[data-lic-action]').filter(function (b) {
+      return b.getAttribute('data-lic-action') === 'copy-bom-text';
+    })[0].dispatchEvent({ type: 'click' });
+    assert(execCalls === 1 && clipToasts.length === 1 && clipToasts[0].kind === 'success',
+      'F-09: rejected navigator.clipboard.writeText must fall back to document.execCommand("copy")');
+
+    document.execCommand = function () { return false; };
+    clipHost.querySelectorAll('[data-lic-action]').filter(function (b) {
+      return b.getAttribute('data-lic-action') === 'copy-bom-text';
+    })[0].dispatchEvent({ type: 'click' });
+    assert(clipToasts.length === 2 && clipToasts[1].kind === 'info',
+      'F-09: when both clipboard API and execCommand fail, toast kind must be info (not false-positive success)');
+    licMod.unmount();
+  } finally {
+    window.location.protocol = origProto;
+    if (origExec === undefined) { delete document.execCommand; } else { document.execCommand = origExec; }
+    if (origNav === undefined) { try { delete globalThis.navigator; } catch (e) { globalThis.navigator = undefined; } } else { globalThis.navigator = origNav; }
+    window.localStorage.removeItem('sp_portfolio_licensing_v1');
+  }
+})();
+
 report.wheel17StepDeg = Number(expectedStep17.toFixed(4));
 report.isStandalone = !!window.SP_IS_STANDALONE;
 report.errors = errors;
@@ -6177,7 +6572,11 @@ JSON.stringify({ errors: errors, activeTab: st && st.activeTab });
 
 def check_live_http(failures: list[str]) -> list[str]:
     handler = functools.partial(QuietHandler, directory=str(ROOT_DIR))
-    server = ReusableTCPServer(("127.0.0.1", 0), handler)
+    try:
+        server = ReusableTCPServer(("127.0.0.1", 0), handler)
+    except OSError as exc:
+        failures.append(f"Live HTTP server bind failed on 127.0.0.1: {exc}")
+        return []
     port = server.server_address[1]
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -6191,24 +6590,30 @@ def check_live_http(failures: list[str]) -> list[str]:
         for path in checked_paths:
             url = f"http://127.0.0.1:{port}{path}"
             req = urllib.request.Request(url, method="GET")
-            with opener.open(req, timeout=5) as resp:
-                status = resp.status
-                body = resp.read().decode("utf-8")
-                if status != 200 or not body:
-                    failures.append(f"HTTP GET {path} returned status={status}, len={len(body)}")
-                    continue
-                if path in ("/", "/index.html") and 'id="app"' not in body:
-                    failures.append(f"HTTP GET {path} missing id='app'")
-                    continue
-                if path == "/dist/Sophos-Portfolio-VN-Offline.html" and "window.SP_IS_STANDALONE = true;" not in body:
-                    failures.append("HTTP GET offline bundle missing window.SP_IS_STANDALONE")
-                    continue
-                ok_count += 1
+            try:
+                with opener.open(req, timeout=5) as resp:
+                    status = resp.status
+                    body = resp.read().decode("utf-8")
+            except (urllib.error.URLError, OSError) as exc:
+                failures.append(f"HTTP GET {path} failed: {exc}")
+                break
+            if status != 200 or not body:
+                failures.append(f"HTTP GET {path} returned status={status}, len={len(body)}")
+                continue
+            if path in ("/", "/index.html") and 'id="app"' not in body:
+                failures.append(f"HTTP GET {path} missing id='app'")
+                continue
+            if path == "/dist/Sophos-Portfolio-VN-Offline.html" and "window.SP_IS_STANDALONE = true;" not in body:
+                failures.append("HTTP GET offline bundle missing window.SP_IS_STANDALONE")
+                continue
+            ok_count += 1
     finally:
         server.shutdown()
         server.server_close()
 
-    return [f"Live HTTP Check (127.0.0.1:{port}): {ok_count}/{len(checked_paths)} endpoints returned 200 OK"]
+    if ok_count == len(checked_paths):
+        return [f"Live HTTP Check (127.0.0.1:{port}): {ok_count}/{len(checked_paths)} endpoints returned 200 OK"]
+    return []
 
 
 def main() -> int:

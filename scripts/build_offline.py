@@ -42,8 +42,9 @@ def is_external_url(url: str) -> bool:
 def read_local_asset(rel_path: str) -> str:
     if is_external_url(rel_path):
         raise ValueError(f"External asset URL is forbidden in offline bundle: {rel_path}")
-    asset_path = (ROOT_DIR / rel_path).resolve()
-    if not str(asset_path).startswith(str(ROOT_DIR.resolve())):
+    root_resolved = ROOT_DIR.resolve()
+    asset_path = (root_resolved / rel_path).resolve()
+    if not asset_path.is_relative_to(root_resolved) or asset_path == root_resolved:
         raise ValueError(f"Path traversal detected: {rel_path}")
     if not asset_path.is_file():
         raise FileNotFoundError(f"Missing local asset referenced in index.html: {rel_path}")
@@ -51,8 +52,8 @@ def read_local_asset(rel_path: str) -> str:
 
 
 def escape_inline_script(js_text: str) -> str:
-    # Prevent premature </script> termination inside JS strings or comments.
-    return re.sub(r'(?<!\\)</script', r'<\\/script', js_text, flags=re.IGNORECASE)
+    # HTML5 script-data parsing ignores backslashes and closes on any </script sequence.
+    return re.sub(r"</script", r"<\\/script", js_text, flags=re.IGNORECASE)
 
 
 def run_git(*args: str) -> tuple[int, str]:
@@ -179,6 +180,13 @@ def build_offline_bundle(release: bool = False) -> tuple[Path, int, int, dict[st
     if remaining_links or remaining_scripts:
         raise RuntimeError(
             f"Un-inlined or unstripped tags remain: links={remaining_links}, js={remaining_scripts}"
+        )
+
+    open_scripts = len(re.findall(r"<script\b", bundled, flags=re.IGNORECASE))
+    close_scripts = len(re.findall(r"</script", bundled, flags=re.IGNORECASE))
+    if open_scripts != close_scripts:
+        raise RuntimeError(
+            f"Inline <script> tag imbalance detected (open={open_scripts}, close={close_scripts})"
         )
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)

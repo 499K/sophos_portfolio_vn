@@ -2035,6 +2035,46 @@ window.SP = window.SP || {};
     }
   }
 
+  function execEngineCopyFallback(text) {
+    if (typeof document === 'undefined' || typeof document.createElement !== 'function' || typeof document.execCommand !== 'function') {
+      return false;
+    }
+    var ta = null;
+    try {
+      ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', 'readonly');
+      if (ta.style) {
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.left = '-9999px';
+      }
+      if (!document.body || typeof document.body.appendChild !== 'function') {
+        return false;
+      }
+      document.body.appendChild(ta);
+      if (typeof ta.focus === 'function') ta.focus();
+      if (typeof ta.select === 'function') ta.select();
+      return Boolean(document.execCommand('copy'));
+    } catch (e) {
+      return false;
+    } finally {
+      if (ta && ta.parentNode && typeof ta.parentNode.removeChild === 'function') {
+        try {
+          ta.parentNode.removeChild(ta);
+        } catch (e2) {}
+      }
+    }
+  }
+
+  function escapeEngineAttrVal(val) {
+    var s = String(val == null ? '' : val);
+    if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+      return s.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    }
+    return s.replace(/"/g, '');
+  }
+
   function copyDemoLink() {
     var hash = buildShareHash(getRouteParams());
     var urlToCopy = hash;
@@ -2046,36 +2086,53 @@ window.SP = window.SP || {};
       // Fallback to hash
     }
 
-    var copied = false;
+    var okMsg = 'Đã sao chép liên kết mô hình: ' + hash;
+    var fallbackMsg = 'Liên kết mô hình: ' + hash + ' (trình duyệt hiện tại không hỗ trợ sao chép tự động).';
+    var isFileOrInsecure = false;
     try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        var p = navigator.clipboard.writeText(urlToCopy);
-        if (p && typeof p.catch === 'function') {
-          p.catch(function () {});
-        }
-        copied = true;
-      }
+      isFileOrInsecure = Boolean(
+        (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') ||
+        (typeof window !== 'undefined' && window.isSecureContext === false)
+      );
     } catch (e) {
-      // Fallback to execCommand
+      isFileOrInsecure = false;
     }
 
-    if (!copied && typeof document !== 'undefined' && typeof document.createElement === 'function' && typeof document.execCommand === 'function') {
+    var canAsyncClipboard = Boolean(
+      typeof navigator !== 'undefined' &&
+      navigator.clipboard &&
+      typeof navigator.clipboard.writeText === 'function'
+    );
+
+    if (isFileOrInsecure && execEngineCopyFallback(urlToCopy)) {
+      showEngineToast(okMsg, 'success');
+      notifyRouteChange();
+      return urlToCopy;
+    }
+
+    if (canAsyncClipboard) {
       try {
-        var ta = document.createElement('textarea');
-        ta.value = urlToCopy;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        if (typeof ta.select === 'function') ta.select();
-        copied = document.execCommand('copy');
-        document.body.removeChild(ta);
-      } catch (e) {
-        // Ignore
+        var p = navigator.clipboard.writeText(urlToCopy);
+        if (p && typeof p.then === 'function') {
+          p.then(function () {
+            showEngineToast(okMsg, 'success');
+          }, function () {
+            var fbOk = execEngineCopyFallback(urlToCopy);
+            showEngineToast(fbOk ? okMsg : fallbackMsg, fbOk ? 'success' : 'info');
+          });
+          notifyRouteChange();
+          return urlToCopy;
+        }
+        showEngineToast(okMsg, 'success');
+        notifyRouteChange();
+        return urlToCopy;
+      } catch (e2) {
+        // Fallback to execCommand
       }
     }
 
-    showEngineToast('Đã sao chép liên kết mô hình: ' + hash, 'success');
+    var syncOk = execEngineCopyFallback(urlToCopy);
+    showEngineToast(syncOk ? okMsg : fallbackMsg, syncOk ? 'success' : 'info');
     notifyRouteChange();
     return urlToCopy;
   }
@@ -2478,7 +2535,7 @@ window.SP = window.SP || {};
       var bEl = allBadgeEls[bi];
       var bCid = bEl.getAttribute('data-badge-conn-id');
       if (!bCid) continue;
-      var attrMatches = root.querySelectorAll('[data-badge-conn-id="' + bCid + '"]');
+      var attrMatches = root.querySelectorAll('[data-badge-conn-id="' + escapeEngineAttrVal(bCid) + '"]');
       var shadowEl = (typeof bEl.querySelector === 'function' && bEl.querySelector('.sp-iso-conn-badge-shadow')) ||
         (allBadgeShadows.length === allBadgeEls.length ? allBadgeShadows[bi] : null);
       var bgEl = (typeof bEl.querySelector === 'function' && bEl.querySelector('.sp-iso-conn-badge-bg')) ||
