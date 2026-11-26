@@ -488,7 +488,8 @@ window.SP.PRODUCTS_RIGHT = [
     licensing: {
       model: "Độc lập (Standalone) hoặc Bổ sung cho XDR/MDR",
       packages: [
-        "Sophos NDR (Sensor máy ảo VMware/Hyper-V/KVM/AWS hoặc thiết bị phần cứng)"
+        "Sophos NDR (Sensor máy ảo VMware/Hyper-V/KVM/AWS hoặc thiết bị phần cứng)",
+        "Phần cứng Sophos NDR 5500 (Copper / Fiber) + Enhanced Support & tùy chọn License IDS/IPS (Active Inline)"
       ],
       prerequisites:
         "Độc lập, không bắt buộc XDR/MDR trước; cần hạ tầng sensor & cổng SPAN/TAP.",

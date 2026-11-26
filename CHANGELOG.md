@@ -6,6 +6,30 @@ Tệp phân phối độc lập chạy Offline: `dist/Sophos-Portfolio-VN-Offlin
 
 ---
 
+## [Unreleased]
+
+### Tính năng mới (Added)
+- **Tùy chọn phần cứng `Sophos NDR 5500` & `License IDS/IPS` trên thẻ `Sophos NDR` (`src/data/licensing.js`, `src/components/licensing.js`, `src/styles/licensing.css`, `src/data/products-right.js`)**:
+  - Bổ sung chọn cảm biến `Sensor VM` | `NDR 5500 Copper` | `NDR 5500 Fiber`, bộ đếm số lượng thiết bị `1..100` (tự động xuất `Sophos NDR 5500 Appliance - EU/UK power cord` và `Enhanced Support` khớp thời hạn `12/24/36 MOS`), nút bật **License IDS/IPS** (*Active Inline*) và hỗ trợ gỡ nhanh từng hạng mục trực tiếp trên khung *Xem trước BOM*.
+- **Bộ mẫu Giải pháp theo Ngành dọc (`INDUSTRY_PRESETS`) trên Tab `3` (`Licensing`) (`src/data/licensing.js`, `src/components/licensing.js`, `src/styles/licensing.css`)**:
+  - Bổ sung dải 5 mẫu Ngành dọc đặc thù tại Việt Nam ngay dưới Bước 1 (cạnh hàng nút mẫu nhanh *Theo quy mô*): **Tài chính – Chứng khoán**, **Sản xuất – Khu công nghiệp**, **Chuỗi Bán lẻ Đa điểm**, **Công nghệ & Hybrid SaaS** và **Y tế – Giáo dục**.
+  - Mỗi mẫu được kiểm chứng khớp 100% điều kiện tiên quyết cấp phép Sophos 2026 (`0` cảnh báo thiếu nền tảng), tự động điền quy mô tham chiếu, hiển thị khung tóm tắt *Thách thức trọng tâm* & *Kiến trúc Sophos khuyến nghị* ngay tại Bước 1 và tự động truyền ngữ cảnh ngành sang Hồ sơ Đề xuất PDF.
+- **Mục con `3. Hồ sơ Đề xuất (PDF)` (`1-Page Executive Proposal`) trên Tab `3` (`src/components/licensing.js`, `src/styles/licensing.css`)**:
+  - Thêm chế độ xem trước chuẩn khổ A4 ngay trên thanh điều hướng Tab `3`, đi kèm thanh tùy biến thông tin không in (*Tên Khách hàng / Dự án*, *Đơn vị tư vấn*, *Ghi chú trọng tâm*) và nút `In / Lưu PDF Hồ sơ Đề xuất`.
+  - Mặc định tối ưu gọn trên 1 trang A4 (Tiêu đề khách hàng, KPI quy mô, Bối cảnh/Thách thức, Trụ cột kiến trúc, Khối điểm nhấn tối ưu TCO `%` `Sophos MDR 24/7 vs. SOC Nội bộ` tự động hiện khi chọn `Sophos MDR`, và Bảng BOM rút gọn), kèm công tắc tùy chọn **`+ Kèm Phụ lục mô tả kỹ thuật SKU (Trang 2)`** ngắt trang sạch sẽ cho bộ phận Kỹ thuật.
+- **PWA Offline Cache đầy đủ cho bản Online (`manifest.webmanifest`, `sw.js`, `index.html`, `src/app.js`, `.github/workflows/deploy-pages.yml`)**:
+  - Bổ sung `manifest.webmanifest` (icon khiên Sophos SVG nội bộ không CDN) và Service Worker `sw.js` (`Network-First` cho app shell & HTML, `Cache-First` cho tài nguyên tĩnh gắn mã phiên bản `?v=`, tự động dọn cache cũ khi nâng cấp), cùng chính sách CSP mở hẹp nội bộ cho bản Online (`connect-src 'self'; worker-src 'self'; manifest-src 'self'`) trong khi vẫn giữ `connect-src 'none'` và gỡ manifest ở bản đơn tệp Offline (`scripts/build_offline.py`).
+
+### Thay đổi & Cải tiến (Changed)
+- **Thêm nút xóa nhanh `✕` trên khung `Xem trước BOM` & cân đối 5 thẻ `Theo ngành dọc` (`src/components/licensing.js`, `src/data/licensing.js`, `src/styles/licensing.css`)**:
+  - Đặt nút `✕` nhỏ ngang hàng bên phải từng dòng trong khung **Xem trước BOM** giúp loại bỏ nhanh sản phẩm (hoặc tách riêng từng Firewall Add-on mà không xóa nhầm Firewall XGS) ngay tại Bước 1–2.
+  - Chuẩn hóa độ dài nhãn quy mô 5 thẻ ngành dọc (`23–26` ký tự) kèm lớp `.sp-lic-ind-tok` (`white-space: nowrap`) và `height: 100%; align-items: center` giúp cả 5 thẻ cân đối đều nhau trên 1 dòng.
+
+### Loại bỏ (Removed)
+- **Dọn mã nguồn cũ `catalog.js`, `comparisons.js` và CSS không còn dùng (`src/components/catalog.js`, `src/data/comparisons.js`, `src/styles/catalog.css`, `index.html`, `src/app.js`)**: Gỡ bỏ vĩnh viễn 2 mô-đun JS đã ngừng sử dụng và cắt gọn `1.024` dòng CSS dư thừa của giao diện Catalog/Comparisons cũ khỏi `src/styles/catalog.css` (giữ nguyên style dùng chung cho `SP.Drawer`, `Inspector` và huy hiệu).
+
+---
+
 ## [2.7.3] - 2026-11-26
 
 *(Gắn tag `v2.7.3`, phát triển tiếp sau bản `v2.7.2`)*
@@ -151,7 +175,7 @@ Tệp phân phối độc lập chạy Offline: `dist/Sophos-Portfolio-VN-Offlin
   - Rút gọn câu chữ và gom Mục `05 Cấp phép (Licensing)` thành bố cục tinh gọn với `.sp-lic-header-row` và lưới 2 cột `.sp-lic-meta-grid` (*Điều kiện* | *Tính phí*, responsive `< 560px`).
 - **Đóng gói & Kiểm thử**: Cập nhật `README.md` và `scripts/validate.py` để kiểm tra cấu trúc 5 mục, `.sp-lic-meta-grid`, `viewBox="120 26 1000 748"`, tràn viền `100vh`, Auto-Reveal bar, thẻ phiên bản `.sp-version-tag` / đồng bộ 3 nguồn phiên bản / `SP.App.getBuildInfo()`, và assert âm toàn bộ khối nhắc bài đã gỡ.
 
-### Loại bỏ (Removed)
+
 - **Gỡ bỏ đồng bộ toàn bộ các khối nội dung kiểu "gợi ý / nhắc bài" trên toàn ứng dụng**:
   - Xóa Mục `06 Tư vấn Mở rộng & Câu hỏi Khai thác` (`.sp-advisory-section`) và dữ liệu `partnerKit` (`crossSellUpsell`, `discoveryQuestions`, `licensingNote`) khỏi 16 giải pháp.
   - Xóa Mục `04 Lưu ý khi giới thiệu kiến trúc` (`.sp-partner-kit-card`) và `partnerPitch` khỏi 4 vòng lõi Sophos Fusion.

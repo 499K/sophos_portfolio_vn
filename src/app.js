@@ -184,7 +184,6 @@ window.SP = window.SP || {};
     categories: [],
     useCases: [],
     segments: [],
-    comparisons: { matrices: [], bundles: [] },
     fusionData: null,
     activeTab: 'wheel',
     wheelViewMode: 'detail',
@@ -323,7 +322,6 @@ window.SP = window.SP || {};
       categories: appState.categories,
       useCases: appState.useCases,
       segments: appState.segments,
-      comparisons: appState.comparisons,
       fusionData: appState.fusionData,
       activeTab: appState.activeTab,
       wheelViewMode: appState.wheelViewMode,
@@ -1223,12 +1221,23 @@ window.SP = window.SP || {};
     });
   }
 
+  function registerServiceWorkerSafe() {
+    try {
+      if (typeof window === 'undefined' || window.SP_IS_STANDALONE) return;
+      if (typeof navigator === 'undefined' || !navigator.serviceWorker || typeof navigator.serviceWorker.register !== 'function') return;
+      var proto = window.location ? String(window.location.protocol || '').toLowerCase() : '';
+      var host = window.location ? String(window.location.hostname || '').toLowerCase() : '';
+      var isLocalHttp = proto === 'http:' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(host);
+      if (proto !== 'https:' && !isLocalHttp) return;
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+    } catch (e) {}
+  }
+
   function init() {
     appState.categories = Array.isArray(window.SP.CATEGORIES) ? window.SP.CATEGORIES : [];
     appState.useCases = Array.isArray(window.SP.USE_CASES) ? window.SP.USE_CASES : [];
     appState.coreLayers = Array.isArray(window.SP.CORE_LAYERS) ? window.SP.CORE_LAYERS : [];
     appState.segments = Array.isArray(window.SP.SEGMENTS) ? window.SP.SEGMENTS : ['SMB', 'Mid-Market', 'Enterprise', 'MSP'];
-    appState.comparisons = window.SP.COMPARISONS || { matrices: [], bundles: [] };
     appState.fusionData = window.SP.FUSION_DATA || null;
     appState.products = mergeDefaultSeed();
     var savedWheelView = safeStorageGet(STORAGE_WHEEL_VIEW_KEY);
@@ -1266,6 +1275,8 @@ window.SP = window.SP || {};
     } finally {
       isApplyingHash = false;
     }
+
+    registerServiceWorkerSafe();
   }
 
   window.SP.App = {

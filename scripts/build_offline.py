@@ -20,6 +20,14 @@ PRELOAD_RE = re.compile(
     r'[ \t]*<link\b[^>]*rel=["\']preload["\'][^>]*>[ \t]*\r?\n?',
     re.IGNORECASE,
 )
+MANIFEST_RE = re.compile(
+    r'[ \t]*<link\b[^>]*rel=["\']manifest["\'][^>]*>[ \t]*\r?\n?',
+    re.IGNORECASE,
+)
+CSP_CONNECT_ONLINE_RE = re.compile(
+    r"connect-src\s+'self'\s*;\s*worker-src\s+'self'\s*;\s*manifest-src\s+'self'",
+    re.IGNORECASE,
+)
 LINK_RE = re.compile(
     r'<link\s+[^>]*rel=["\']stylesheet["\'][^>]*href=["\']([^"\']+)["\'][^>]*>',
     re.IGNORECASE,
@@ -148,6 +156,8 @@ def build_offline_bundle(release: bool = False) -> tuple[Path, int, int, dict[st
         return f"<script data-src=\"{src}\">\n/* === {src} === */\n{js_text}\n</script>"
 
     bundled = PRELOAD_RE.sub("", html)
+    bundled = MANIFEST_RE.sub("", bundled)
+    bundled = CSP_CONNECT_ONLINE_RE.sub("connect-src 'none'", bundled)
     bundled = LINK_RE.sub(replace_css, bundled)
 
     if not SEED_OVERRIDE_RE.search(bundled):

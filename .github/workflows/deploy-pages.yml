@@ -37,6 +37,8 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html _site/
+          cp manifest.webmanifest _site/
+          cp sw.js _site/
           cp -r src _site/src
           touch _site/.nojekyll
           python3 - <<'PY'
@@ -64,6 +66,23 @@ jobs:
           )
           assert count > 0, "No local CSS/JS assets matched for cache-busting in _site/index.html"
 
+          sw_p = pathlib.Path("_site/sw.js")
+          sw_txt = sw_p.read_text(encoding="utf-8")
+          sw_txt, ver_cnt = re.subn(
+              r"(var\s+CACHE_VERSION\s*=\s*')[^']+(';)",
+              rf"\g<1>{ver}\g<2>",
+              sw_txt,
+              count=1,
+          )
+          assert ver_cnt == 1, "Failed to stamp CACHE_VERSION in _site/sw.js"
+          sw_txt, sw_cnt = re.subn(
+              r"(\./src/[^'\"]+\.(?:css|js))'",
+              rf"\1?v={encoded_ver}'",
+              sw_txt,
+          )
+          assert sw_cnt > 0, "No CORE_ASSETS matched for cache-busting in _site/sw.js"
+          sw_p.write_text(sw_txt, encoding="utf-8")
+
           meta = {
               "version": ver,
               "env": "online",
@@ -81,7 +100,7 @@ jobs:
           )
           payload = f'<script id="sp-seed-override">{seed_js}</script>'
           p.write_text(html.replace(marker, payload, 1), encoding="utf-8")
-          print(f"Staged _site/index.html for GitHub Pages with ?v={encoded_ver} ({count} assets)")
+          print(f"Staged _site/index.html + sw.js for GitHub Pages with ?v={encoded_ver} ({count} HTML / {sw_cnt} SW assets)")
           PY
           grep -q "window.SP_APP_VERSION" _site/index.html
 
@@ -155,6 +174,8 @@ jobs:
         run: |
           mkdir -p _site_cf
           cp index.html _site_cf/
+          cp manifest.webmanifest _site_cf/
+          cp sw.js _site_cf/
           cp -r src _site_cf/src
           python3 - <<'PY'
           import json
@@ -180,6 +201,23 @@ jobs:
               html,
           )
           assert count > 0, "No local CSS/JS assets matched for cache-busting in _site_cf/index.html"
+
+          sw_p = pathlib.Path("_site_cf/sw.js")
+          sw_txt = sw_p.read_text(encoding="utf-8")
+          sw_txt, ver_cnt = re.subn(
+              r"(var\s+CACHE_VERSION\s*=\s*')[^']+(';)",
+              rf"\g<1>{ver}\g<2>",
+              sw_txt,
+              count=1,
+          )
+          assert ver_cnt == 1, "Failed to stamp CACHE_VERSION in _site_cf/sw.js"
+          sw_txt, sw_cnt = re.subn(
+              r"(\./src/[^'\"]+\.(?:css|js))'",
+              rf"\1?v={encoded_ver}'",
+              sw_txt,
+          )
+          assert sw_cnt > 0, "No CORE_ASSETS matched for cache-busting in _site_cf/sw.js"
+          sw_p.write_text(sw_txt, encoding="utf-8")
 
           meta = {
               "version": ver,
@@ -211,12 +249,18 @@ jobs:
               "/index.html",
               "  Cache-Control: public, max-age=0, must-revalidate",
               "",
+              "/sw.js",
+              "  Cache-Control: public, max-age=0, must-revalidate",
+              "",
+              "/manifest.webmanifest",
+              "  Cache-Control: public, max-age=0, must-revalidate",
+              "",
               "/src/*",
               "  Cache-Control: public, max-age=31536000, immutable",
               "",
           ])
           pathlib.Path("_site_cf/_headers").write_text(headers_text, encoding="utf-8")
-          print(f"Staged _site_cf/index.html + _headers for Cloudflare Pages with ?v={encoded_ver} ({count} assets)")
+          print(f"Staged _site_cf/index.html + sw.js + _headers for Cloudflare Pages with ?v={encoded_ver} ({count} HTML / {sw_cnt} SW assets)")
           PY
           grep -q "window.SP_APP_VERSION" _site_cf/index.html
 

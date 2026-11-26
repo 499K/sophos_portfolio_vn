@@ -23,11 +23,21 @@ window.SP = window.SP || {};
       mdrTier: 'mdr',
       emailTier: 'email',
       mobileTier: 'full',
-      siemRetention: '13m'
+      siemRetention: '13m',
+      ndrSensor: 'vm',
+      ndrHwQty: 1,
+      ndrIdsIps: false
     },
     infra: {
       switchQty: 0,
       apQty: 0
+    },
+    industryPresetId: '',
+    proposalMeta: {
+      customerName: '',
+      consultantName: '',
+      projectNote: '',
+      includeTechAppendix: false
     },
     activeSubView: 'calc',
     activeGroup: 'all'
@@ -147,6 +157,272 @@ window.SP = window.SP || {};
         infra: {
           switchQty: 0,
           apQty: 0
+        }
+      }
+    }
+  ];
+
+  var INDUSTRY_PRESETS = [
+    {
+      id: 'bfsi',
+      label: 'Tài chính – Chứng khoán',
+      shortScale: '300U/40S · 3 CN · 3 năm',
+      iconKey: 'shield',
+      sectorBadge: 'Kiểm soát 24/7 & Kiểm toán Log',
+      standardsHint: 'ISO 27001 · PCI-DSS · SOC 2',
+      challenge:
+        'Bảo vệ giao dịch trực tuyến và dữ liệu khách hàng độ nhạy cao, chống tấn công có chủ đích nhắm vào tài khoản đặc quyền đồng thời đáp ứng lưu trữ log kiểm toán nhiều năm.',
+      architectureSummary:
+        'Giám sát 24/7 với Sophos MDR Plus kết hợp Next-Gen SIEM lưu trữ 3 năm, rà soát bề mặt tấn công (Managed Risk), bảo vệ danh tính (ITDR) và Firewall XGS HA tải giải mã TLS.',
+      valueHighlights: [
+        'Giám sát & ứng cứu sự cố 24/7 qua Sophos MDR Plus, giảm tải áp lực trực ca đêm cho đội ngũ nội bộ.',
+        'Lưu giữ log kiểm toán 3 năm trên Next-Gen SIEM tính theo User/Server, dự toán ổn định không phụ thuộc GB log/ngày.',
+        'Cụm Firewall XGS HA Active-Passive gói Xstream Protection Plus tối ưu thông lượng giải mã TLS.'
+      ],
+      state: {
+        users: 300,
+        servers: 40,
+        term: '3y',
+        multiSite: true,
+        hoUsers: 200,
+        hoHa: 'ha-ap',
+        hoModelOverride: '',
+        branches: [
+          { id: 'bfsi-cn-1', name: 'Chi nhánh Hà Nội', users: 60, ha: 'ha-ap', modelOverride: '' },
+          { id: 'bfsi-cn-2', name: 'Trung tâm Giao dịch', users: 40, ha: 'single', modelOverride: '' }
+        ],
+        fwPackage: 'xstream-plus',
+        fwLoadProfile: 'heavy-tls',
+        fwAddons: {
+          emailProtection: false,
+          webServerProtection: false
+        },
+        selectedIds: [
+          'sophos-mdr',
+          'sophos-firewall',
+          'sophos-next-gen-siem',
+          'sophos-managed-risk',
+          'sophos-itdr',
+          'sophos-email'
+        ],
+        subOptions: {
+          mdrTier: 'mdr-plus',
+          emailTier: 'email-plus',
+          mobileTier: 'full',
+          siemRetention: '3y'
+        },
+        infra: {
+          switchQty: 0,
+          apQty: 0
+        }
+      }
+    },
+    {
+      id: 'manufacturing',
+      label: 'Sản xuất – Khu công nghiệp',
+      shortScale: '250U/30S · Nhà máy · 3 năm',
+      iconKey: 'ndr',
+      sectorBadge: 'Mạng OT / IoT & Nhà máy',
+      standardsHint: 'ISO 27001 · Zero Trust OT/IT',
+      challenge:
+        'Hệ thống dây chuyền tại nhà máy có nhiều thiết bị OT/PLC, máy công nghiệp và camera không thể cài đặt agent bảo mật trực tiếp, tiềm ẩn rủi ro lây lan giữa vùng văn phòng IT và phân xưởng OT.',
+      architectureSummary:
+        'Kết hợp Sophos MDR 24/7 bảo vệ máy trạm/máy chủ với Sophos NDR giám sát thụ động lưu lượng Đông–Tây qua SPAN/TAP, đồng bộ cụm Firewall XGS HA, Switch và Wi-Fi AP6 tại phân xưởng.',
+      valueHighlights: [
+        'Phát hiện bất thường lưu lượng mạng nội bộ tại vùng OT/IoT không cài agent nhờ cảm biến Sophos NDR.',
+        'Cụm Firewall XGS HA Active-Passive bảo vệ liên kết SD-WAN giữa khối văn phòng HO và nhà máy KCN.',
+        'Hợp nhất quản trị Switch, Access Point AP6 và Endpoint trên một bảng điều khiển Sophos Central.'
+      ],
+      state: {
+        users: 250,
+        servers: 30,
+        term: '3y',
+        multiSite: true,
+        hoUsers: 90,
+        hoHa: 'ha-ap',
+        hoModelOverride: '',
+        branches: [
+          { id: 'mfg-plant-1', name: 'Nhà máy KCN', users: 160, ha: 'ha-ap', modelOverride: '' }
+        ],
+        fwPackage: 'xstream',
+        fwLoadProfile: 'standard',
+        fwAddons: {
+          emailProtection: false,
+          webServerProtection: false
+        },
+        selectedIds: [
+          'sophos-mdr',
+          'sophos-firewall',
+          'sophos-ndr',
+          'sophos-switch',
+          'sophos-wireless'
+        ],
+        subOptions: {
+          mdrTier: 'mdr',
+          emailTier: 'email',
+          mobileTier: 'full',
+          siemRetention: '13m'
+        },
+        infra: {
+          switchQty: 4,
+          apQty: 8
+        }
+      }
+    },
+    {
+      id: 'retail',
+      label: 'Chuỗi Bán lẻ Đa điểm',
+      shortScale: '200U/15S · 6 điểm · 1 năm',
+      iconKey: 'firewall',
+      sectorBadge: 'SD-WAN & Quản trị Tập trung',
+      standardsHint: 'PCI-DSS POS · SD-WAN Cloud',
+      challenge:
+        'Vận hành đồng bộ nhiều cửa hàng/kho hàng phân tán với nhân sự IT mỏng tại chi nhánh, cần kết nối VPN/SD-WAN ổn định về trụ sở và tự động cô lập thiết bị POS nhiễm mã độc.',
+      architectureSummary:
+        'Triển khai Firewall XGS từ Trụ sở (HA Active-Passive) tới 5 điểm bán, đồng bộ Switch, Wi-Fi AP6 và Sophos Endpoint với cơ chế Security Heartbeat™ quản trị tập trung trên đám mây.',
+      valueHighlights: [
+        'Cấu hình đồng bộ SD-WAN và chính sách mạng cho HO cùng 5 cửa hàng từ xa qua Sophos Central.',
+        'Tự động cách ly máy trạm hoặc máy thu ngân gặp sự cố qua cơ chế Security Heartbeat™.',
+        'Đơn giản hóa vận hành hạ tầng mạng cửa hàng gồm Firewall XGS, Switch PoE và Wi-Fi AP6 trên cùng hệ sinh thái.'
+      ],
+      state: {
+        users: 200,
+        servers: 15,
+        term: '1y',
+        multiSite: true,
+        hoUsers: 75,
+        hoHa: 'ha-ap',
+        hoModelOverride: '',
+        branches: [
+          { id: 'ret-1', name: 'Cửa hàng 1', users: 25, ha: 'single', modelOverride: '' },
+          { id: 'ret-2', name: 'Cửa hàng 2', users: 25, ha: 'single', modelOverride: '' },
+          { id: 'ret-3', name: 'Cửa hàng 3', users: 25, ha: 'single', modelOverride: '' },
+          { id: 'ret-4', name: 'Cửa hàng 4', users: 25, ha: 'single', modelOverride: '' },
+          { id: 'ret-5', name: 'Cửa hàng 5', users: 25, ha: 'single', modelOverride: '' }
+        ],
+        fwPackage: 'xstream',
+        fwLoadProfile: 'standard',
+        fwAddons: {
+          emailProtection: false,
+          webServerProtection: false
+        },
+        selectedIds: [
+          'sophos-endpoint',
+          'sophos-firewall',
+          'sophos-switch',
+          'sophos-wireless'
+        ],
+        subOptions: {
+          mdrTier: 'mdr',
+          emailTier: 'email',
+          mobileTier: 'full',
+          siemRetention: '13m'
+        },
+        infra: {
+          switchQty: 6,
+          apQty: 10
+        }
+      }
+    },
+    {
+      id: 'tech-hybrid',
+      label: 'Công nghệ & Hybrid SaaS',
+      shortScale: '150U/20S · 1 Site · 1 năm',
+      iconKey: 'ai-defense',
+      sectorBadge: 'Hybrid Work & Kiểm soát GenAI',
+      standardsHint: 'ISO 27001 · SOC 2 · Zero Trust',
+      challenge:
+        'Đội ngũ làm việc linh hoạt truy cập ứng dụng đám mây, sử dụng rộng rãi công cụ AI tạo sinh và tài khoản Microsoft Entra ID, dễ phát sinh rủi ro rò rỉ mã nguồn, Shadow AI và tấn công Phishing.',
+      architectureSummary:
+        'Tổ hợp Sophos XDR, Workspace Protection (Protected Browser, ZTNA, DNS), AI Defense, Email Plus và ITDR tạo lớp bảo vệ danh tính, dữ liệu trình duyệt và tương quan điều tra đa tầng.',
+      valueHighlights: [
+        'Nhận diện và kiểm soát rủi ro sử dụng công cụ AI tạo sinh ngoài luồng thông qua Sophos AI Defense.',
+        'Thay thế VPN truyền thống bằng ZTNA và trình duyệt bảo vệ Sophos Protected Browser cho nhân sự làm việc từ xa.',
+        'Giám sát liên tục cấu hình danh tính Microsoft Entra ID / AD cùng lớp lọc Email Plus chống giả mạo.'
+      ],
+      state: {
+        users: 150,
+        servers: 20,
+        term: '1y',
+        multiSite: false,
+        hoUsers: 150,
+        hoHa: 'single',
+        hoModelOverride: '',
+        branches: [],
+        fwPackage: 'xstream',
+        fwLoadProfile: 'standard',
+        fwAddons: {
+          emailProtection: false,
+          webServerProtection: false
+        },
+        selectedIds: [
+          'sophos-xdr',
+          'sophos-workspace-protection',
+          'sophos-ai-defense',
+          'sophos-email',
+          'sophos-itdr'
+        ],
+        subOptions: {
+          mdrTier: 'mdr',
+          emailTier: 'email-plus',
+          mobileTier: 'full',
+          siemRetention: '13m'
+        },
+        infra: {
+          switchQty: 0,
+          apQty: 0
+        }
+      }
+    },
+    {
+      id: 'healthcare-edu',
+      label: 'Y tế – Giáo dục',
+      shortScale: '300U/25S · 2 Cơ sở · 1 năm',
+      iconKey: 'advisory',
+      sectorBadge: 'Hồ sơ Số & Thiết bị Di động',
+      standardsHint: 'Bảo vệ Dữ liệu & Wi-Fi Campus',
+      challenge:
+        'Mật độ người dùng truy cập Wi-Fi và thiết bị cá nhân/di động cao, hệ thống lưu trữ hồ sơ bệnh án hoặc học liệu số thường xuyên trở thành mục tiêu của ransomware và email giả mạo.',
+      architectureSummary:
+        'Kết hợp dịch vụ Sophos MDR 24/7 bảo vệ máy trạm/máy chủ với Firewall XGS HA tại cơ sở chính, Sophos Email, quản trị thiết bị di động (Mobile MDM + MTD) và phủ sóng Wi-Fi AP6.',
+      valueHighlights: [
+        'Chủ động ngăn chặn ransomware ngoài giờ hành chính 24/7 thông qua đội ngũ chuyên gia Sophos MDR.',
+        'Kiểm soát an toàn thiết bị di động, máy tính bảng chuyên môn bằng Sophos Mobile (UEM + MTD).',
+        'Bảo vệ hộp thư nội bộ trước lừa đảo mạo danh và tối ưu hạ tầng truy cập không dây AP6 giữa 2 cơ sở.'
+      ],
+      state: {
+        users: 300,
+        servers: 25,
+        term: '1y',
+        multiSite: true,
+        hoUsers: 220,
+        hoHa: 'ha-ap',
+        hoModelOverride: '',
+        branches: [
+          { id: 'he-cs-2', name: 'Cơ sở 2 / Phân hiệu', users: 80, ha: 'single', modelOverride: '' }
+        ],
+        fwPackage: 'xstream',
+        fwLoadProfile: 'standard',
+        fwAddons: {
+          emailProtection: false,
+          webServerProtection: false
+        },
+        selectedIds: [
+          'sophos-mdr',
+          'sophos-firewall',
+          'sophos-email',
+          'sophos-mobile',
+          'sophos-wireless'
+        ],
+        subOptions: {
+          mdrTier: 'mdr',
+          emailTier: 'email',
+          mobileTier: 'full',
+          siemRetention: '13m'
+        },
+        infra: {
+          switchQty: 0,
+          apQty: 12
         }
       }
     }
@@ -651,6 +927,11 @@ window.SP = window.SP || {};
       { id: '5y', label: '5 năm (Data Retention Add-on)', shortLabel: '5 năm' },
       { id: '7y', label: '7 năm (Data Retention Add-on)', shortLabel: '7 năm' },
       { id: '10y', label: '10 năm (Data Retention Add-on)', shortLabel: '10 năm' }
+    ],
+    ndrSensor: [
+      { id: 'vm', label: 'Sensor VM (Ảo hóa)', shortLabel: 'Sensor VM' },
+      { id: 'ndr-5500-copper', label: 'Sophos NDR 5500 (Copper)', shortLabel: 'NDR 5500 Copper' },
+      { id: 'ndr-5500-fiber', label: 'Sophos NDR 5500 (Fiber)', shortLabel: 'NDR 5500 Fiber' }
     ]
   };
 
@@ -824,9 +1105,10 @@ window.SP = window.SP || {};
       metricType: 'user-server-sum',
       unitLabel: 'User + Server',
       requiresAny: [],
+      subOptionKey: 'ndrSensor',
       fusionNodeId: 'secops-ndr',
-      formulaText: 'Tổng Users + Tổng Servers (triển khai độc lập hoặc đồng bộ cùng XDR / MDR)',
-      conditionNote: 'Triển khai độc lập hoặc ghép XDR/MDR; cần hạ tầng sensor (VM/Appliance) nhận bản sao lưu lượng qua cổng SPAN/TAP tại Core Switch.'
+      formulaText: 'Tổng Users + Tổng Servers + tùy chọn Sensor VM hoặc phần cứng Sophos NDR 5500 (Copper/Fiber) & Lic IDS/IPS',
+      conditionNote: 'Triển khai độc lập hoặc ghép XDR/MDR; chọn Sensor VM (SPAN/TAP) hoặc thiết bị Sophos NDR 5500 (kèm Enhanced Support và tùy chọn License IDS/IPS hỗ trợ Active Inline).'
     },
     {
       id: 'sophos-workspace-protection',
@@ -1065,6 +1347,30 @@ window.SP = window.SP || {};
         text: '5 AI detection engines for encrypted threats & east-west traffic via SPAN/TAP sensor (VM/Appliance)'
       }
     ],
+    'sophos-ndr-5500-copper': [
+      {
+        heading: 'Sophos NDR 5500 Hardware Appliance (Copper)',
+        text: '1U rackmount appliance (XGS 5580 platform), 2 x 2 TB NVMe SSD, dual hot-swap PSU, 2 x Flexi Port bypass modules (4 x 1-GbE copper ports each) + EU/UK power cord'
+      }
+    ],
+    'sophos-ndr-5500-fiber': [
+      {
+        heading: 'Sophos NDR 5500 Hardware Appliance (Fiber)',
+        text: '1U rackmount appliance (XGS 5580 platform), 2 x 2 TB NVMe SSD, dual hot-swap PSU, 2 x Flexi Port bypass modules (2 x 10-GbE SFP+/LC fiber ports each) + EU/UK power cord'
+      }
+    ],
+    'sophos-ndr-5500-support': [
+      {
+        heading: 'Enhanced Support for NDR 5500',
+        text: '24/7 support, firmware & security updates, advanced replacement hardware warranty for term'
+      }
+    ],
+    'sophos-ndr-5500-ids-ips': [
+      {
+        heading: 'NDR 5500 IDS/IPS Subscription',
+        text: 'Signature-based intrusion detection (IDS) & Active Inline blocking (IPS) via hardware bypass pairs; supports SPAN/TAP, Passive Inline & Active Inline modes'
+      }
+    ],
     'sophos-workspace-protection': [
       {
         heading: 'Secure Hybrid Workspace',
@@ -1154,6 +1460,8 @@ window.SP = window.SP || {};
     TERMS_BY_ID: indexById(TERMS),
     PRESETS: PRESETS,
     PRESETS_BY_ID: indexById(PRESETS),
+    INDUSTRY_PRESETS: INDUSTRY_PRESETS,
+    INDUSTRY_PRESETS_BY_ID: indexById(INDUSTRY_PRESETS),
     FIREWALL_PACKAGES: FIREWALL_PACKAGES,
     FIREWALL_PACKAGES_BY_ID: indexById(FIREWALL_PACKAGES),
     FIREWALL_SUPPORT_DESCS: FIREWALL_SUPPORT_DESCS,

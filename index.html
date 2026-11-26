@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; font-src 'self' file: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; font-src 'self' file: data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#FFFFFF">
+  <link rel="manifest" href="manifest.webmanifest">
   <meta name="description" content="Sophos Portfolio — Hệ sinh thái bảo mật tương tác Sophos Fusion dành cho khách hàng, Partner và đội ngũ Sales tại Việt Nam.">
   <title>Sophos Portfolio — Hệ sinh thái giải pháp Sophos</title>
   <link rel="preload" href="src/styles/base.css" as="style">
@@ -27,7 +28,6 @@
   <script defer src="src/data/taxonomy.js"></script>
   <script defer src="src/data/products-right.js"></script>
   <script defer src="src/data/products-left.js"></script>
-  <script defer src="src/data/comparisons.js"></script>
   <script defer src="src/data/fusion.js"></script>
   <script defer src="src/data/models/registry.js"></script>
   <script defer src="src/data/models/01-network-infra.js"></script>
@@ -38,7 +38,6 @@
   <script defer src="src/components/icons.js"></script>
   <script defer src="src/components/wheel.js"></script>
   <script defer src="src/components/drawer.js"></script>
-  <script defer src="src/components/catalog.js"></script>
   <script defer src="src/components/fusion.js"></script>
   <script defer src="src/components/diagram/diagram-sprites.js"></script>
   <script defer src="src/components/diagram/diagram-layout.js"></script>

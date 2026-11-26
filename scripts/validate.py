@@ -25,6 +25,8 @@ OSASCRIPT_BIN = "/usr/bin/osascript"
 
 EXPECTED_FILES = [
     "index.html",
+    "manifest.webmanifest",
+    "sw.js",
     "README.md",
     "scripts/build_offline.py",
     "dist/Sophos-Portfolio-VN-Offline.html",
@@ -38,7 +40,6 @@ EXPECTED_FILES = [
     "src/data/taxonomy.js",
     "src/data/products-right.js",
     "src/data/products-left.js",
-    "src/data/comparisons.js",
     "src/data/fusion.js",
     "src/data/models/registry.js",
     "src/data/models/01-network-infra.js",
@@ -49,7 +50,6 @@ EXPECTED_FILES = [
     "src/components/icons.js",
     "src/components/wheel.js",
     "src/components/drawer.js",
-    "src/components/catalog.js",
     "src/components/fusion.js",
     "src/components/diagram/diagram-sprites.js",
     "src/components/diagram/diagram-layout.js",
@@ -66,6 +66,8 @@ LEGACY_REMOVED_FILES = [
     "src/components/network3d-models.js",
     "src/components/network3d.js",
     "src/components/studio.js",
+    "src/data/comparisons.js",
+    "src/components/catalog.js",
 ]
 
 EXPECTED_CSS_ORDER = [
@@ -82,7 +84,6 @@ EXPECTED_JS_ORDER = [
     "src/data/taxonomy.js",
     "src/data/products-right.js",
     "src/data/products-left.js",
-    "src/data/comparisons.js",
     "src/data/fusion.js",
     "src/data/models/registry.js",
     "src/data/models/01-network-infra.js",
@@ -93,7 +94,6 @@ EXPECTED_JS_ORDER = [
     "src/components/icons.js",
     "src/components/wheel.js",
     "src/components/drawer.js",
-    "src/components/catalog.js",
     "src/components/fusion.js",
     "src/components/diagram/diagram-sprites.js",
     "src/components/diagram/diagram-layout.js",
@@ -270,9 +270,16 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
             failures.append(f"{csp_label} missing <meta http-equiv='Content-Security-Policy'>")
         else:
             csp_val = m_csp.group(2)
-            for req_dir in ("connect-src 'none'", "object-src 'none'", "base-uri 'none'", "form-action 'none'"):
+            req_dirs = (
+                ("connect-src 'self'", "worker-src 'self'", "manifest-src 'self'", "object-src 'none'", "base-uri 'none'", "form-action 'none'")
+                if csp_label == "index.html"
+                else ("connect-src 'none'", "object-src 'none'", "base-uri 'none'", "form-action 'none'")
+            )
+            for req_dir in req_dirs:
                 if req_dir not in csp_val:
                     failures.append(f"{csp_label} CSP missing directive '{req_dir}'")
+    if not re.search(r'<link\s+[^>]*rel=["\']manifest["\'][^>]*href=["\']manifest\.webmanifest["\']', index_html, flags=re.IGNORECASE):
+        failures.append('index.html missing <link rel="manifest" href="manifest.webmanifest">')
     if not re.search(r'<link\s+[^>]*rel=["\']preload["\'][^>]*href=["\']src/styles/base\.css["\']', index_html, flags=re.IGNORECASE):
         failures.append('index.html missing HTTP/2 preload for src/styles/base.css')
     if not re.search(r'<link\s+[^>]*rel=["\']preload["\'][^>]*href=["\']src/app\.js["\']', index_html, flags=re.IGNORECASE):
@@ -434,9 +441,6 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
         ".sp-lic-prereq-box",
         ".sp-lic-meta-grid",
         ".sp-prereq-chip",
-        ".sp-mini-chip-prereq",
-        ".sp-filter-reset-wrap",
-        ".sp-card-segments",
         ".sp-seg-tag",
         ".sp-tag-segment",
     ):
@@ -550,8 +554,35 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
     licensing_css = (ROOT_DIR / "src/styles/licensing.css").read_text(encoding="utf-8")
     if "@media print" not in licensing_css:
         failures.append("src/styles/licensing.css: missing @media print rules for BOM PDF export")
+    for lic_tok in (
+        ".sp-lic-industry-cards",
+        ".sp-lic-industry-callout",
+        ".sp-lic-prop-sheet",
+        ".sp-lic-prop-tco-box",
+        ".sp-lic-prop-appendix",
+    ):
+        if lic_tok not in licensing_css:
+            failures.append(f"src/styles/licensing.css: missing {lic_tok} styling")
     if ".sp-view-container.is-licensing-view" not in (base_css + "\n" + licensing_css):
         failures.append("Missing .sp-view-container.is-licensing-view styling (must be separate from base.css wheel/network3d rule)")
+
+    # PWA manifest & Service Worker checks
+    manifest_text = (ROOT_DIR / "manifest.webmanifest").read_text(encoding="utf-8")
+    try:
+        manifest_obj = json.loads(manifest_text)
+        if manifest_obj.get("display") != "standalone":
+            failures.append("manifest.webmanifest: display must equal 'standalone'")
+        if not isinstance(manifest_obj.get("icons"), list) or len(manifest_obj["icons"]) < 1:
+            failures.append("manifest.webmanifest: icons must be a non-empty list")
+    except json.JSONDecodeError as exc:
+        failures.append(f"manifest.webmanifest invalid JSON: {exc}")
+
+    sw_text = (ROOT_DIR / "sw.js").read_text(encoding="utf-8")
+    if "CACHE_VERSION" not in sw_text:
+        failures.append("sw.js: missing CACHE_VERSION")
+    for req_asset in EXPECTED_CSS_ORDER + EXPECTED_JS_ORDER:
+        if f"'./{req_asset}'" not in sw_text:
+            failures.append(f"sw.js: CORE_ASSETS missing './{req_asset}'")
 
     epp_compare_css = (ROOT_DIR / "src/styles/epp-compare.css").read_text(encoding="utf-8")
     for epc_tok in (
@@ -578,6 +609,8 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
             "cloudflare/wrangler-action@v3",
             "pages deploy _site_cf",
             "_headers",
+            "manifest.webmanifest",
+            "sw.js",
             "CLOUDFLARE_API_TOKEN",
             "CLOUDFLARE_ACCOUNT_ID",
         ):
@@ -616,7 +649,9 @@ def check_offline_purity(failures: list[str]) -> list[str]:
         ("external CSS url()", re.compile(r'url\(\s*["\']?\s*(?:https?:|//)', re.IGNORECASE)),
     ]
 
-    targets = [INDEX_PATH, OFFLINE_PATH] + [ROOT_DIR / p for p in EXPECTED_CSS_ORDER + EXPECTED_JS_ORDER]
+    targets = [INDEX_PATH, OFFLINE_PATH, ROOT_DIR / "manifest.webmanifest", ROOT_DIR / "sw.js"] + [
+        ROOT_DIR / p for p in EXPECTED_CSS_ORDER + EXPECTED_JS_ORDER
+    ]
     hits = []
     for path in targets:
         text = path.read_text(encoding="utf-8")
@@ -983,7 +1018,7 @@ var layers = window.SP.CORE_LAYERS || [];
 var segs = window.SP.SEGMENTS || [];
 var right = window.SP.PRODUCTS_RIGHT || [];
 var left = window.SP.PRODUCTS_LEFT || [];
-var comparisons = window.SP.COMPARISONS || {};
+var licDataMeta = window.SP.LICENSING_DATA || {};
 var icons = window.SP.ICONS || {};
 
 var allProducts = right.concat(left);
@@ -1000,8 +1035,7 @@ report.counts = {
   productsLeft: left.length,
   productsTotal: allProducts.length,
   iconsTotal: Object.keys(icons).length,
-  matrices: (comparisons.matrices || []).length,
-  bundles: (comparisons.bundles || []).length
+  industryPresets: (licDataMeta.INDUSTRY_PRESETS || []).length
 };
 
 var errors = [];
@@ -1186,28 +1220,9 @@ sortedProducts.forEach(function (p) { prodJsonById[p.id] = JSON.stringify(p); })
     pid + ': missing 2026 verified string "' + expectedSub + '"');
 });
 
-assert((comparisons.matrices || []).length === 4, 'COMPARISONS.matrices expected 4');
-(comparisons.matrices || []).forEach(function (m) {
-  assert(Array.isArray(m.columns) && m.columns.length >= 2, m.id + ': columns invalid');
-  assert(Array.isArray(m.rows) && m.rows.length >= 3, m.id + ': rows invalid');
-  assert(!m.partnerTakeaway, m.id + ': partnerTakeaway must be removed');
-  (m.rows || []).forEach(function (r) {
-    m.columns.forEach(function (c) {
-      assert(r.values && typeof r.values[c.key] === 'string' && r.values[c.key].trim().length > 0,
-        m.id + ': missing cell value for row "' + r.criteria + '" col "' + c.key + '"');
-    });
-  });
-});
-
-assert((comparisons.bundles || []).length === 4, 'COMPARISONS.bundles expected 4');
-(comparisons.bundles || []).forEach(function (b) {
-  assert(Array.isArray(b.productIds) && b.productIds.length >= 3, b.id + ': bundle productIds < 3');
-  (b.productIds || []).forEach(function (pid) {
-    assert(!!prodIdSet[pid], b.id + ': invalid bundle productId ' + pid);
-  });
-  assert(!!b.synergyHighlight, b.id + ': missing synergyHighlight');
-  assert(!b.partnerTip, b.id + ': partnerTip must be removed');
-});
+// Retired catalog.js & comparisons.js modules must stay completely removed
+assert(!window.SP.COMPARISONS && !window.SP.Catalog,
+  'Retired window.SP.COMPARISONS and window.SP.Catalog must not exist');
 
 // Logo geometry assertions (2025/2026 Sophos Shield + Extended Wordmark)
 var logoSvg = window.SP.renderSophosLogo(20);
@@ -1722,45 +1737,9 @@ assert(drawerLayerHtml.indexOf('Giá trị cho khách hàng') !== -1 &&
 assertNoForbidden(drawerLayerHtml, 'Drawer core layer');
 window.SP.Drawer.close();
 
-// Catalog & Comparisons smoke (unified full-info mode)
-var catContainer = makeEl('div');
-window.SP.Catalog.renderCatalog(catContainer, {
-  products: sortedProducts, categories: cats, useCases: ucs, segments: segs
-}, {});
-assert(catContainer.innerHTML.indexOf('sp-catalog-shell') !== -1, 'Catalog render missing sp-catalog-shell');
-assert(catContainer.innerHTML.indexOf('data-role="cat-pills"') !== -1 &&
-       catContainer.innerHTML.indexOf('data-role="filter-reset-wrap"') !== -1,
-  'Catalog toolbar missing data-role="cat-pills" or data-role="filter-reset-wrap"');
-var gridSlot = catContainer.querySelector('.sp-catalog-shell').querySelector('[data-role="catalog-grid-slot"]');
-assert(gridSlot && (gridSlot.innerHTML.match(/class="sp-prod-card/g) || []).length === 16, 'Catalog expected 16 rendered product cards');
-assert(gridSlot && (gridSlot.innerHTML.match(/class="sp-card-segments"/g) || []).length === 16 &&
-       (gridSlot.innerHTML.match(/class="sp-seg-tag"/g) || []).length >= 16,
-  'Catalog cards must preserve 16 .sp-card-segments containers and .sp-seg-tag badges');
-assert(gridSlot && gridSlot.innerHTML.indexOf('sp-lic-model-badge') !== -1 &&
-       gridSlot.innerHTML.indexOf('sp-lic-model-badge is-addon') !== -1 &&
-       gridSlot.innerHTML.indexOf('sp-card-lic-note') !== -1 &&
-       gridSlot.innerHTML.indexOf('Yêu cầu / Cấp phép:') !== -1,
-  'Catalog cards must display structured .sp-lic-model-badge and .sp-card-lic-note');
-assertNoForbidden(catContainer.innerHTML + (gridSlot ? gridSlot.innerHTML : ''), 'Catalog');
-
-var cmpContainer = makeEl('div');
-window.SP.Catalog.renderComparisons(cmpContainer, {
-  products: sortedProducts, categories: cats, useCases: ucs, comparisons: comparisons
-}, {});
-assert(cmpContainer.innerHTML.indexOf('Điểm mạnh cốt lõi') !== -1, 'Comparisons custom table missing Điểm mạnh cốt lõi row');
-assert(cmpContainer.innerHTML.indexOf('Use Cases thực tế') !== -1 &&
-       cmpContainer.innerHTML.indexOf(escHtmlForCheck(sortedProducts[0].productUseCases[0].title)) !== -1,
-  'Comparisons custom table missing per-product productUseCases rendering');
-assert(cmpContainer.innerHTML.indexOf('Cấp phép &amp; Điều kiện (Licensing)') !== -1, 'Comparisons missing Licensing & Prerequisites comparator row');
-assert(cmpContainer.innerHTML.indexOf('Lưu ý tư vấn') === -1 &&
-       cmpContainer.innerHTML.indexOf('Gợi ý kết hợp &amp; mở rộng') === -1 &&
-       cmpContainer.innerHTML.indexOf('Gợi ý triển khai') === -1 &&
-       cmpContainer.innerHTML.indexOf('is-partner-row') === -1,
-  'Comparisons must NOT render removed advisory callouts or Cross-sell row');
-assertNoForbidden(cmpContainer.innerHTML, 'Comparisons');
-
-// R1 Negative Assertions: Product Management / Studio completely removed while core views remain intact
-assert(!window.SP.Studio, 'window.SP.Studio must not exist after R1 removal');
+// R1 Negative Assertions: Product Management / Studio & retired Catalog/Comparisons completely removed
+assert(!window.SP.Studio && !window.SP.Catalog && !window.SP.COMPARISONS,
+  'window.SP.Studio, window.SP.Catalog and window.SP.COMPARISONS must not exist');
 assert(!window.SP.App.openStudio, 'window.SP.App.openStudio must not exist after R1 removal');
 assert(wheelPinnedProd.innerHTML.indexOf('edit-product') === -1 &&
        wheelPinnedProd.innerHTML.indexOf('Chỉnh sửa') === -1,
@@ -1768,10 +1747,6 @@ assert(wheelPinnedProd.innerHTML.indexOf('edit-product') === -1 &&
 assert(drawerProdHtml.indexOf('edit-product') === -1 &&
        drawerProdHtml.indexOf('Chỉnh sửa') === -1,
   'Drawer product view must NOT render Chỉnh sửa / edit-product button');
-assert(catContainer.innerHTML.indexOf('add-new') === -1 &&
-       catContainer.innerHTML.indexOf('Thêm sản phẩm mới') === -1 &&
-       gridSlot.innerHTML.indexOf('data-card-action="edit"') === -1,
-  'Catalog must NOT render + Thêm sản phẩm mới or card Sửa buttons');
 
 // App public API, Split-Screen Wiring & Header/Presentation bar smoke
 assert(window.SP.App && window.SP.App.getState().products.length === 16, 'App.getState().products length != 16');
@@ -4589,13 +4564,53 @@ assert(((__domById['sp-header'] && __domById['sp-header'].innerHTML) || '').inde
       'siemRetention ' + siemRets[sri] + ' failed or SIEM BOM description mismatch');
   }
   var badSubCalc = licMod.calculate(cloneState({
-    subOptions: { mdrTier: 'bad', emailTier: 'bad', mobileTier: 'bad', siemRetention: 'bad' }
+    subOptions: { mdrTier: 'bad', emailTier: 'bad', mobileTier: 'bad', siemRetention: 'bad', ndrSensor: 'bad', ndrHwQty: 0, ndrIdsIps: true }
   }));
   assert(badSubCalc.input.subOptions.mdrTier === 'mdr' &&
          badSubCalc.input.subOptions.emailTier === 'email' &&
          badSubCalc.input.subOptions.mobileTier === 'full' &&
-         badSubCalc.input.subOptions.siemRetention === '13m',
-    'Invalid subOptions must fall back to defaults (mdr, email, full, 13m)');
+         badSubCalc.input.subOptions.siemRetention === '13m' &&
+         badSubCalc.input.subOptions.ndrSensor === 'vm' &&
+         badSubCalc.input.subOptions.ndrHwQty === 1 &&
+         badSubCalc.input.subOptions.ndrIdsIps === false,
+    'Invalid subOptions must fall back to defaults (mdr, email, full, 13m, vm, qty=1, idsIps=false)');
+
+  // Sophos NDR 5500 (Copper/Fiber) Hardware + Enhanced Support + optional IDS/IPS License
+  var ndrVmCalc = licMod.calculate(cloneState({
+    selectedIds: ['sophos-ndr'],
+    subOptions: { ndrSensor: 'vm', ndrHwQty: 2, ndrIdsIps: true }
+  }));
+  var ndrVmBom = licMod.buildBom(ndrVmCalc);
+  assert(ndrVmCalc.input.subOptions.ndrIdsIps === false &&
+         ndrVmBom.sectionsById.endpoint.rows.length === 1 &&
+         ndrVmBom.sectionsById.endpoint.rows[0].quoteLine === '110 x Sophos NDR - User & Server - 12 MOS',
+    'NDR Sensor VM must emit 1 software line and ignore physical IDS/IPS add-on');
+
+  var ndrCopperCalc = licMod.calculate(cloneState({
+    term: '2y',
+    selectedIds: ['sophos-ndr'],
+    subOptions: { ndrSensor: 'ndr-5500-copper', ndrHwQty: 2, ndrIdsIps: true }
+  }));
+  var ndrCopperBom = licMod.buildBom(ndrCopperCalc);
+  var ndrCopperRows = ndrCopperBom.sectionsById.endpoint.rows;
+  assert(ndrCopperRows.length === 4 &&
+         ndrCopperRows[0].quoteLine === '110 x Sophos NDR - User & Server - 24 MOS' &&
+         ndrCopperRows[1].quoteLine === '2 x Sophos NDR 5500 Appliance (Copper) - EU/UK power cord' &&
+         ndrCopperRows[2].quoteLine === '2 x Sophos NDR 5500 Enhanced Support - 24 MOS' &&
+         ndrCopperRows[3].quoteLine === '2 x Sophos NDR 5500 IDS/IPS - 24 MOS',
+    'NDR 5500 Copper + IDS/IPS (qty=2, 24 MOS) must emit exact 4 BOM rows');
+
+  var ndrFiberCalc = licMod.calculate(cloneState({
+    term: '3y',
+    selectedIds: ['sophos-ndr'],
+    subOptions: { ndrSensor: 'ndr-5500-fiber', ndrHwQty: 1, ndrIdsIps: false }
+  }));
+  var ndrFiberBom = licMod.buildBom(ndrFiberCalc);
+  var ndrFiberRows = ndrFiberBom.sectionsById.endpoint.rows;
+  assert(ndrFiberRows.length === 3 &&
+         ndrFiberRows[1].quoteLine === '1 x Sophos NDR 5500 Appliance (Fiber) - EU/UK power cord' &&
+         ndrFiberRows[2].quoteLine === '1 x Sophos NDR 5500 Enhanced Support - 36 MOS',
+    'NDR 5500 Fiber without IDS/IPS (36 MOS) must emit exact 3 BOM rows');
 
   // Empty selection, servers: 0 BOM, Firewall-only section, Multi-Site 0 branches, Infra clamping
   var emptySelCalc = licMod.calculate(cloneState({ selectedIds: [], infra: { switchQty: 0, apQty: 0 } }));
@@ -5642,6 +5657,11 @@ assert(((__domById['sp-header'] && __domById['sp-header'].innerHTML) || '').inde
   findByAttr(viewEl, 'data-lic-opt-mobile', 'mtd')[0].dispatchEvent({ type: 'click' });
   findByAttr(viewEl, 'data-lic-product', 'sophos-next-gen-siem')[0].dispatchEvent({ type: 'click' });
   findByAttr(viewEl, 'data-lic-siem-pill', '7y')[0].dispatchEvent({ type: 'click' });
+  findByAttr(viewEl, 'data-lic-opt-ndr-sensor', 'ndr-5500-fiber')[0].dispatchEvent({ type: 'click' });
+  findByAttr(viewEl, 'data-lic-opt-ndr-idsips', 'toggle')[0].dispatchEvent({ type: 'click' });
+  assert((viewEl.innerHTML || '').indexOf('Sophos NDR 5500 Appliance (Fiber)') !== -1 &&
+         (viewEl.innerHTML || '').indexOf('Sophos NDR 5500 IDS/IPS') !== -1,
+    'Tier 5: DOM NDR 5500 Fiber + IDS/IPS selection must emit hardware, support, and IDS/IPS SKUs');
   findByAttr(viewEl, 'data-lic-qty-step', 'switchQty:1')[0].dispatchEvent({ type: 'click' });
   var apIn = viewEl.querySelectorAll('[data-lic-input="apQty"]')[0];
   apIn.value = '12';
@@ -6420,6 +6440,138 @@ if (window.SP_IS_STANDALONE) {
   }
 })();
 
+// ---------------------------------------------------------------------------
+// Block G: Industry Presets (3.1) & 1-Page Executive Proposal (2.2) Verification
+// ---------------------------------------------------------------------------
+(function () {
+  var licData = window.SP.LICENSING_DATA;
+  var licMod = window.SP.Licensing;
+  assert(licData && Array.isArray(licData.INDUSTRY_PRESETS) && licData.INDUSTRY_PRESETS.length === 5,
+    'INDUSTRY_PRESETS must contain exact 5 Vietnamese industry playbooks');
+
+  var expectedIndIds = ['bfsi', 'manufacturing', 'retail', 'tech-hybrid', 'healthcare-edu'];
+  expectedIndIds.forEach(function (eid) {
+    var ind = licData.INDUSTRY_PRESETS_BY_ID && licData.INDUSTRY_PRESETS_BY_ID[eid];
+    assert(!!ind, 'Missing industry preset: ' + eid);
+    assert(String(ind.shortScale || '').length <= 27,
+      'Industry preset ' + eid + ' shortScale too long (risk of line wrap): ' + ind.shortScale);
+    var indCalc = licMod.calculate(ind.state);
+    assert(indCalc.counts.missingPrereqCount === 0 && indCalc.counts.bomTotalLines >= 4,
+      'Industry preset ' + eid + ' must satisfy all Sophos prerequisites cleanly');
+    assertNoForbidden([ind.label, ind.challenge, ind.architectureSummary, (ind.valueHighlights || []).join(' ')].join('\n'),
+      'IndustryPreset:' + eid);
+  });
+
+  var pHost = makeEl('div');
+  licMod.render(pHost, { licensingState: licMod.getDefaultState() }, {});
+  assert((pHost.innerHTML || '').indexOf('sp-lic-ind-tok') !== -1,
+    'Industry cards must wrap scale tokens in .sp-lic-ind-tok to prevent orphaned unit wrapping');
+  var bfsiBtn = pHost.querySelectorAll('[data-lic-industry]').filter(function (b) {
+    return b.getAttribute('data-lic-industry') === 'bfsi';
+  })[0];
+  assert(!!bfsiBtn, 'Missing [data-lic-industry="bfsi"] button in Step 1');
+  bfsiBtn.dispatchEvent({ type: 'click' });
+  assert((pHost.innerHTML || '').indexOf('sp-lic-industry-callout') !== -1 &&
+         (pHost.innerHTML || '').indexOf('sp-lic-industry-card is-active') !== -1 &&
+         (pHost.innerHTML || '').indexOf('Cấu hình chuẩn ngành') !== -1,
+    'Clicking industry card must keep Step 1 calc view and render industry context callout');
+
+  // Verify quick-remove '✕' button on BOM summary rail (product removal & firewall add-on removal)
+  assert((pHost.innerHTML || '').indexOf('Mở Bảng BOM (10)') !== -1,
+    'BFSI preset must start with 10 BOM lines before quick-remove test');
+  var rmItdrBtn = pHost.querySelectorAll('[data-lic-rail-remove]').filter(function (b) {
+    return b.getAttribute('data-lic-rail-remove') === 'product:sophos-itdr';
+  })[0];
+  assert(!!rmItdrBtn, 'Summary rail missing [data-lic-rail-remove="product:sophos-itdr"] button');
+  rmItdrBtn.dispatchEvent({ type: 'click' });
+  assert((pHost.innerHTML || '').indexOf('product:sophos-itdr') === -1 &&
+         (pHost.innerHTML || '').indexOf('Mở Bảng BOM (9)') !== -1,
+    'Clicking rail remove button for sophos-itdr must remove ITDR from BOM preview');
+
+  // Re-test firewall add-on removal keeps Sophos Firewall while removing the add-on line
+  var fwAddonBtn = pHost.querySelectorAll('[data-lic-fw-addon]').filter(function (b) {
+    return b.getAttribute('data-lic-fw-addon') === 'emailProtection';
+  })[0];
+  assert(!!fwAddonBtn, 'Missing [data-lic-fw-addon="emailProtection"] button');
+  fwAddonBtn.dispatchEvent({ type: 'click' });
+  var rmAddonBtn = pHost.querySelectorAll('[data-lic-rail-remove]').filter(function (b) {
+    return b.getAttribute('data-lic-rail-remove') === 'addon:emailProtection';
+  })[0];
+  assert(!!rmAddonBtn, 'Summary rail missing [data-lic-rail-remove="addon:emailProtection"] button');
+  rmAddonBtn.dispatchEvent({ type: 'click' });
+  assert((pHost.innerHTML || '').indexOf('addon:emailProtection') === -1 &&
+         (pHost.innerHTML || '').indexOf('Xstream Protection Plus') !== -1,
+    'Clicking rail remove button for Firewall add-on must remove only the add-on and keep Firewall');
+
+  // Restore exact BFSI preset before switching to Proposal view
+  pHost.querySelectorAll('[data-lic-industry]').filter(function (b) {
+    return b.getAttribute('data-lic-industry') === 'bfsi';
+  })[0].dispatchEvent({ type: 'click' });
+
+  var propNavBtns = pHost.querySelectorAll('[data-lic-subview-btn]').filter(function (b) {
+    return b.getAttribute('data-lic-subview-btn') === 'proposal';
+  });
+  assert(propNavBtns.length >= 1, 'Missing [data-lic-subview-btn="proposal"] button');
+  propNavBtns[0].dispatchEvent({ type: 'click' });
+  var propHtml = pHost.innerHTML || '';
+  assert(propHtml.indexOf('sp-lic-prop-sheet') !== -1 &&
+         propHtml.indexOf('sp-lic-prop-tco-box') !== -1 &&
+         propHtml.indexOf('sp-lic-prop-table') !== -1 &&
+         propHtml.indexOf('sp-lic-prop-appendix') === -1 &&
+         propHtml.indexOf(' dòng<') === -1 &&
+         propHtml.indexOf(' dòng)') === -1,
+    'Proposal view with MDR industry must render 1-page sheet + TCO highlight without "dòng" suffix and hide appendix by default');
+  assertNoForbidden(propHtml, 'Proposal Sheet (bfsi)');
+
+  // Toggle Technical Appendix (Page 2) on and off
+  var appToggleBtn = pHost.querySelectorAll('[data-lic-prop-toggle]')[0];
+  assert(!!appToggleBtn, 'Missing [data-lic-prop-toggle="appendix"] button');
+  appToggleBtn.dispatchEvent({ type: 'click' });
+  assert((pHost.innerHTML || '').indexOf('sp-lic-prop-appendix') !== -1,
+    'Toggling technical appendix on must render .sp-lic-prop-appendix');
+  pHost.querySelectorAll('[data-lic-prop-toggle]')[0].dispatchEvent({ type: 'click' });
+  assert((pHost.innerHTML || '').indexOf('sp-lic-prop-appendix') === -1,
+    'Toggling technical appendix off must remove .sp-lic-prop-appendix');
+
+  // Verify customerName XSS escaping + clear industry preserves user edits cleanly
+  var custInput = pHost.querySelectorAll('[data-lic-prop-input]').filter(function (inp) {
+    return inp.getAttribute('data-lic-prop-input') === 'customerName';
+  })[0];
+  assert(!!custInput, 'Missing [data-lic-prop-input="customerName"]');
+  custInput.value = '<img src=x onerror=alert(1)> Ngân hàng ABC';
+  custInput.dispatchEvent({ type: 'input' });
+  assert((pHost.innerHTML || '').indexOf('&lt;img src=x onerror=alert(1)&gt; Ngân hàng ABC') !== -1 &&
+         (pHost.innerHTML || '').indexOf('<img src=x') === -1,
+    'Proposal customerName must escape HTML payload safely');
+
+  // Switch back to Calc & check clear-industry + TCO box hidden when non-MDR preset (retail)
+  pHost.querySelectorAll('[data-lic-subview-btn]').filter(function (b) {
+    return b.getAttribute('data-lic-subview-btn') === 'calc';
+  })[0].dispatchEvent({ type: 'click' });
+  pHost.querySelectorAll('[data-lic-industry]').filter(function (b) {
+    return b.getAttribute('data-lic-industry') === 'retail';
+  })[0].dispatchEvent({ type: 'click' });
+  pHost.querySelectorAll('[data-lic-subview-btn]').filter(function (b) {
+    return b.getAttribute('data-lic-subview-btn') === 'proposal';
+  })[0].dispatchEvent({ type: 'click' });
+  assert((pHost.innerHTML || '').indexOf('sp-lic-prop-tco-box') === -1,
+    'Proposal view for non-MDR preset (retail) must NOT render MDR TCO highlight box');
+
+  pHost.querySelectorAll('[data-lic-subview-btn]').filter(function (b) {
+    return b.getAttribute('data-lic-subview-btn') === 'calc';
+  })[0].dispatchEvent({ type: 'click' });
+  var clrIndBtn = pHost.querySelectorAll('[data-lic-action]').filter(function (b) {
+    return b.getAttribute('data-lic-action') === 'clear-industry';
+  })[0];
+  assert(!!clrIndBtn, 'Missing [data-lic-action="clear-industry"] button');
+  clrIndBtn.dispatchEvent({ type: 'click' });
+  assert((pHost.innerHTML || '').indexOf('sp-lic-industry-callout') === -1,
+    'Clicking clear-industry must remove .sp-lic-industry-callout');
+
+  licMod.unmount();
+  window.localStorage.removeItem('sp_portfolio_licensing_v1');
+})();
+
 report.wheel17StepDeg = Number(expectedStep17.toFixed(4));
 report.isStandalone = !!window.SP_IS_STANDALONE;
 report.errors = errors;
@@ -6482,7 +6634,7 @@ def check_js_and_bundle_runtime(failures: list[str]) -> list[str]:
             f"{counts.get('productsTotal')}/16 products (0..15 clockwise exact), "
             f"{counts.get('categories')} cats, {counts.get('useCases')} useCases, "
             f"{counts.get('coreLayers')} coreLayers, {counts.get('iconsTotal')} icons, "
-            f"{counts.get('matrices')} matrices, {counts.get('bundles')} bundles, "
+            f"{counts.get('industryPresets')} industryPresets, "
             f"{counts.get('models')} registered models + synthetic test-autolayout, "
             f"{counts.get('licensingProducts')}/16 licensing products ({counts.get('licensingXgsTiers')} XGS tiers), "
             f"{counts.get('eppCompareFeatures')} EPP-compare features, "
@@ -6581,7 +6733,13 @@ def check_live_http(failures: list[str]) -> list[str]:
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
 
-    checked_paths = ["/", "/index.html", "/dist/Sophos-Portfolio-VN-Offline.html"] + [
+    checked_paths = [
+        "/",
+        "/index.html",
+        "/manifest.webmanifest",
+        "/sw.js",
+        "/dist/Sophos-Portfolio-VN-Offline.html",
+    ] + [
         "/" + p for p in EXPECTED_CSS_ORDER + EXPECTED_JS_ORDER
     ]
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))

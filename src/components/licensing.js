@@ -134,7 +134,6 @@ window.SP = window.SP || {};
       useCases: SP.USE_CASES || [],
       coreLayers: SP.CORE_LAYERS || [],
       segments: SP.SEGMENTS || [],
-      comparisons: SP.COMPARISONS || [],
       fusionData: SP.FUSION_DATA || null
     };
   }
@@ -206,15 +205,34 @@ window.SP = window.SP || {};
         mdrTier: 'mdr',
         emailTier: 'email',
         mobileTier: 'full',
-        siemRetention: '13m'
+        siemRetention: '13m',
+        ndrSensor: 'vm',
+        ndrHwQty: 1,
+        ndrIdsIps: false
       },
       infra: {
         switchQty: 0,
         apQty: 0
       },
+      industryPresetId: '',
+      proposalMeta: {
+        customerName: '',
+        consultantName: '',
+        projectNote: '',
+        includeTechAppendix: false
+      },
       activeSubView: 'calc',
       activeGroup: 'all'
     };
+  }
+
+  function clampStr(val, maxLen) {
+    if (val == null) return '';
+    var s = String(val).replace(/[\u0000-\u001F\u007F]/g, ' ').trim();
+    if (maxLen && s.length > maxLen) {
+      return s.slice(0, maxLen);
+    }
+    return s;
   }
 
   function findOptionById(list, id, fallbackId) {
@@ -291,6 +309,10 @@ window.SP = window.SP || {};
     var emailTierObj = findOptionById(subMeta.emailTier, rawSub.emailTier, def.subOptions.emailTier);
     var mobileTierObj = findOptionById(subMeta.mobileTier, rawSub.mobileTier, def.subOptions.mobileTier);
     var siemRetObj = findOptionById(subMeta.siemRetention, rawSub.siemRetention, def.subOptions.siemRetention);
+    var ndrSensorObj = findOptionById(subMeta.ndrSensor, rawSub.ndrSensor, def.subOptions.ndrSensor || 'vm');
+    var ndrSensorId = ndrSensorObj ? ndrSensorObj.id : 'vm';
+    var ndrHwQty = clampInt(rawSub.ndrHwQty, 1, 100, def.subOptions.ndrHwQty || 1);
+    var ndrIdsIps = (ndrSensorId !== 'vm') && Boolean(rawSub.ndrIdsIps);
 
     var rawInfra = raw.infra && typeof raw.infra === 'object' ? raw.infra : {};
     var switchQty = clampInt(rawInfra.switchQty, 0, 10000, 0);
@@ -342,8 +364,19 @@ window.SP = window.SP || {};
       apQty = 1;
     }
 
-    var activeSubView = raw.activeSubView === 'bom' ? 'bom' : 'calc';
+    var activeSubView = (raw.activeSubView === 'bom' || raw.activeSubView === 'proposal') ? raw.activeSubView : 'calc';
     var activeGroup = groupMap[raw.activeGroup] ? raw.activeGroup : 'all';
+    var industryMap = data.INDUSTRY_PRESETS_BY_ID || {};
+    var industryPresetId = (typeof raw.industryPresetId === 'string' && industryMap[raw.industryPresetId])
+      ? raw.industryPresetId
+      : '';
+    var rawProp = raw.proposalMeta && typeof raw.proposalMeta === 'object' ? raw.proposalMeta : {};
+    var proposalMeta = {
+      customerName: rawProp.customerName != null ? String(rawProp.customerName).slice(0, 140) : '',
+      consultantName: rawProp.consultantName != null ? String(rawProp.consultantName).slice(0, 100) : '',
+      projectNote: rawProp.projectNote != null ? String(rawProp.projectNote).slice(0, 360) : '',
+      includeTechAppendix: Boolean(rawProp.includeTechAppendix)
+    };
 
     var rawAddons = raw.fwAddons && typeof raw.fwAddons === 'object' ? raw.fwAddons : {};
     var defAddons = def.fwAddons || {};
@@ -372,12 +405,17 @@ window.SP = window.SP || {};
         mdrTier: mdrTierObj ? mdrTierObj.id : 'mdr',
         emailTier: emailTierObj ? emailTierObj.id : 'email',
         mobileTier: mobileTierObj ? mobileTierObj.id : 'full',
-        siemRetention: siemRetObj ? siemRetObj.id : '13m'
+        siemRetention: siemRetObj ? siemRetObj.id : '13m',
+        ndrSensor: ndrSensorId,
+        ndrHwQty: ndrHwQty,
+        ndrIdsIps: ndrIdsIps
       },
       infra: {
         switchQty: switchQty,
         apQty: apQty
       },
+      industryPresetId: industryPresetId,
+      proposalMeta: proposalMeta,
       activeSubView: activeSubView,
       activeGroup: activeGroup
     };
@@ -675,7 +713,23 @@ window.SP = window.SP || {};
         if (prod.id === 'sophos-next-gen-siem') {
           activePackageLabel = 'Sophos Next-Gen SIEM (' + getSubOptionLabel('siemRetention', input.subOptions.siemRetention) + ')';
         }
-        metricSummary = formatNumber(totalUnits) + ' (' + formatNumber(userQty) + 'U + ' + formatNumber(serverQty) + 'S)';
+        if (prod.id === 'sophos-ndr') {
+          var ndrSensorOpt = input.subOptions.ndrSensor || 'vm';
+          var isNdr5500 = ndrSensorOpt === 'ndr-5500-copper' || ndrSensorOpt === 'ndr-5500-fiber';
+          var ndrQtyVal = isNdr5500 ? clampInt(input.subOptions.ndrHwQty, 1, 100, 1) : 0;
+          var hasNdrIds = isNdr5500 && Boolean(input.subOptions.ndrIdsIps);
+          hwQty = ndrQtyVal;
+          var ndrVariant = ndrSensorOpt === 'ndr-5500-fiber' ? 'Fiber' : 'Copper';
+          activePackageLabel = isNdr5500
+            ? ('Sophos NDR + NDR 5500 (' + ndrVariant + ')' + (hasNdrIds ? ' + IDS/IPS' : ''))
+            : 'Sophos NDR (Sensor VM)';
+          metricSummary = formatNumber(totalUnits) + ' (' + formatNumber(userQty) + 'U + ' + formatNumber(serverQty) + 'S)' +
+            (isNdr5500
+              ? (' + ' + formatNumber(ndrQtyVal) + ' NDR 5500' + (hasNdrIds ? ' + IDS/IPS' : ''))
+              : ' · Sensor VM');
+        } else {
+          metricSummary = formatNumber(totalUnits) + ' (' + formatNumber(userQty) + 'U + ' + formatNumber(serverQty) + 'S)';
+        }
       } else if (prod.metricType === 'user-only') {
         userQty = totalUsers;
         serverQty = 0;
@@ -732,7 +786,14 @@ window.SP = window.SP || {};
         conditionNote: prod.conditionNote,
         fusionNodeId: prod.fusionNodeId || '',
         subOptionKey: prod.subOptionKey || '',
-        infraKey: prod.infraKey || ''
+        infraKey: prod.infraKey || '',
+        ndrSensor: prod.id === 'sophos-ndr' ? (input.subOptions.ndrSensor || 'vm') : 'vm',
+        ndrHwQty: prod.id === 'sophos-ndr' && (input.subOptions.ndrSensor === 'ndr-5500-copper' || input.subOptions.ndrSensor === 'ndr-5500-fiber')
+          ? clampInt(input.subOptions.ndrHwQty, 1, 100, 1)
+          : 0,
+        ndrIdsIps: prod.id === 'sophos-ndr' &&
+          (input.subOptions.ndrSensor === 'ndr-5500-copper' || input.subOptions.ndrSensor === 'ndr-5500-fiber') &&
+          Boolean(input.subOptions.ndrIdsIps)
       };
 
       items.push(item);
@@ -1002,6 +1063,71 @@ window.SP = window.SP || {};
         description: sumDescText,
         sitesMeta: ''
       });
+      if (item.id === 'sophos-ndr') {
+        var ndrSensorMode = item.ndrSensor || (calc.input && calc.input.subOptions && calc.input.subOptions.ndrSensor) || 'vm';
+        var ndrHasHw = ndrSensorMode === 'ndr-5500-copper' || ndrSensorMode === 'ndr-5500-fiber';
+        var ndrApplianceQty = ndrHasHw ? Math.max(1, clampInt(item.ndrHwQty || (calc.input && calc.input.subOptions && calc.input.subOptions.ndrHwQty), 1, 100, 1)) : 0;
+        var ndrHasIdsIps = ndrHasHw && Boolean(item.ndrIdsIps || (calc.input && calc.input.subOptions && calc.input.subOptions.ndrIdsIps));
+        if (ndrHasHw && ndrApplianceQty > 0) {
+          var isFiber = ndrSensorMode === 'ndr-5500-fiber';
+          var variantLabel = isFiber ? 'Fiber' : 'Copper';
+          var hwDescKey = isFiber ? 'sophos-ndr-5500-fiber' : 'sophos-ndr-5500-copper';
+          var ndrHwSku = 'Sophos NDR 5500 Appliance (' + variantLabel + ') - EU/UK power cord';
+          var ndrHwDescLines = normalizeDescLines(prodDescs[hwDescKey]);
+          rows.push({
+            productId: item.id,
+            categoryLabel: 'NDR Hardware Appliance',
+            skuName: ndrHwSku,
+            quoteLine: ndrApplianceQty + ' x ' + ndrHwSku,
+            unit: 'Appliance',
+            qty: ndrApplianceQty,
+            termLabel: 'Hardware',
+            kind: 'hardware',
+            railRemoveToken: 'ndr-hw:reset',
+            descriptionLines: ndrHwDescLines,
+            description: formatDescLinesToText(ndrHwDescLines),
+            sitesMeta: ''
+          });
+
+          var ndrSupSku = 'Sophos NDR 5500 Enhanced Support - ' + mos;
+          var ndrSupDescLines = normalizeDescLines(prodDescs['sophos-ndr-5500-support']);
+          rows.push({
+            productId: item.id,
+            categoryLabel: 'NDR Hardware Support',
+            skuName: ndrSupSku,
+            quoteLine: ndrApplianceQty + ' x ' + ndrSupSku,
+            unit: 'License',
+            qty: ndrApplianceQty,
+            termLabel: mos,
+            kind: 'support',
+            railRemoveToken: 'ndr-hw:reset',
+            descriptionLines: ndrSupDescLines,
+            description: formatDescLinesToText(ndrSupDescLines),
+            sitesMeta: ''
+          });
+
+          if (ndrHasIdsIps) {
+            var ndrIdsSku = 'Sophos NDR 5500 IDS/IPS - ' + mos;
+            var ndrIdsDescLines = normalizeDescLines(prodDescs['sophos-ndr-5500-ids-ips']);
+            rows.push({
+              productId: item.id,
+              addonId: 'ndrIdsIps',
+              addonLabel: 'Sophos NDR 5500 IDS/IPS',
+              categoryLabel: 'NDR Inline Intrusion Prevention Add-on',
+              skuName: ndrIdsSku,
+              quoteLine: ndrApplianceQty + ' x ' + ndrIdsSku,
+              unit: 'License',
+              qty: ndrApplianceQty,
+              termLabel: mos,
+              kind: 'addon',
+              railRemoveToken: 'ndr-addon:ndrIdsIps',
+              descriptionLines: ndrIdsDescLines,
+              description: formatDescLinesToText(ndrIdsDescLines),
+              sitesMeta: ''
+            });
+          }
+        }
+      }
       return rows;
     }
 
@@ -1119,6 +1245,8 @@ window.SP = window.SP || {};
             var addonDescLines = normalizeDescLines(addon.bomDescLines);
             rows.push({
               productId: item.id,
+              addonId: addon.id,
+              addonLabel: addon.label,
               categoryLabel: 'Firewall Add-on Module',
               skuName: addonSku,
               quoteLine: grp.licQty + ' x ' + addonSku,
@@ -1303,7 +1431,7 @@ window.SP = window.SP || {};
       var prodDescsOut = [];
       for (i = 0; i < bom.sections.length; i++) {
         var sec = bom.sections[i];
-        lines.push('--- ' + sec.title.toUpperCase() + ' (' + sec.rows.length + ' dòng) ---');
+        lines.push('--- ' + sec.title.toUpperCase() + ' (' + sec.rows.length + ') ---');
         for (j = 0; j < sec.rows.length; j++) {
           var r = sec.rows[j];
           lines.push(r.quoteLine);
@@ -1497,8 +1625,8 @@ window.SP = window.SP || {};
     var text = formatBomSectionText(sec);
     return copyStringSafe(
       text,
-      'Đã sao chép ' + sec.title + ' (' + sec.rows.length + ' dòng).',
-      'Đã tạo nội dung ' + sec.title + ' (' + sec.rows.length + ' dòng).'
+      'Đã sao chép ' + sec.title + ' (' + sec.rows.length + ').',
+      'Đã tạo nội dung ' + sec.title + ' (' + sec.rows.length + ').'
     );
   }
 
@@ -1646,7 +1774,8 @@ window.SP = window.SP || {};
     var i;
     var subViews = [
       { id: 'calc', label: '1. Cấu hình' },
-      { id: 'bom', label: '2. Bảng BOM (' + calc.counts.bomTotalLines + ')' }
+      { id: 'bom', label: '2. Bảng BOM (' + calc.counts.bomTotalLines + ')' },
+      { id: 'proposal', label: '3. Hồ sơ Đề xuất (PDF)' }
     ];
     var subViewHtml = '';
     for (i = 0; i < subViews.length; i++) {
@@ -1835,6 +1964,82 @@ window.SP = window.SP || {};
     );
   }
 
+  function buildIndustryCalloutHtml(state) {
+    var data = getData();
+    var indMap = data.INDUSTRY_PRESETS_BY_ID || {};
+    var ind = state && state.industryPresetId ? indMap[state.industryPresetId] : null;
+    if (!ind) return '';
+    var isExact = matchesPreset(state, ind);
+    var statusBadge = isExact
+      ? '<span class="sp-lic-industry-status is-exact">Cấu hình chuẩn ngành</span>'
+      : '<span class="sp-lic-industry-status is-edited">Đã tùy chỉnh quy mô</span>';
+    return (
+      '<div class="sp-lic-industry-callout">' +
+        '<div class="sp-lic-industry-callout-top">' +
+          '<div class="sp-lic-industry-callout-title">' +
+            '<span class="sp-lic-industry-callout-icon">' + renderLicIcon(ind.iconKey || 'shield', 18) + '</span>' +
+            '<div>' +
+              '<strong>Ngành ' + escapeHtml(ind.label) + '</strong>' +
+              '<span class="sp-lic-industry-standards">' + escapeHtml(ind.sectorBadge + (ind.standardsHint ? ' · ' + ind.standardsHint : '')) + '</span>' +
+            '</div>' +
+            statusBadge +
+          '</div>' +
+          '<div class="sp-lic-industry-callout-actions">' +
+            '<button type="button" class="sp-btn sp-btn-sm sp-btn-primary" data-lic-subview-btn="proposal">Mở Hồ sơ Đề xuất (PDF) →</button>' +
+            '<button type="button" class="sp-btn sp-btn-sm sp-btn-ghost" data-lic-action="clear-industry" title="Xóa ngữ cảnh ngành dọc đang gắn">✕ Bỏ ngữ cảnh</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sp-lic-industry-callout-grid">' +
+          '<div class="sp-lic-industry-callout-item">' +
+            '<span>Thách thức trọng tâm</span>' +
+            '<p>' + escapeHtml(ind.challenge) + '</p>' +
+          '</div>' +
+          '<div class="sp-lic-industry-callout-item">' +
+            '<span>Kiến trúc Sophos khuyến nghị</span>' +
+            '<p>' + escapeHtml(ind.architectureSummary) + '</p>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function buildIndustryPresetsSectionHtml(state) {
+    var data = getData();
+    var list = Array.isArray(data.INDUSTRY_PRESETS) ? data.INDUSTRY_PRESETS : [];
+    if (list.length === 0) return '';
+    var cardsHtml = '';
+    for (var i = 0; i < list.length; i++) {
+      var ind = list[i];
+      var act = state.industryPresetId === ind.id;
+      var scaleParts = String(ind.shortScale || '').split(' · ');
+      var scaleHtml = '';
+      for (var spIdx = 0; spIdx < scaleParts.length; spIdx++) {
+        if (spIdx > 0) scaleHtml += ' · ';
+        scaleHtml += '<span class="sp-lic-ind-tok">' + escapeHtml(scaleParts[spIdx]) + '</span>';
+      }
+      cardsHtml +=
+        '<button type="button" class="sp-lic-industry-card' + (act ? ' is-active' : '') + '" ' +
+        'data-lic-industry="' + escapeHtml(ind.id) + '" aria-pressed="' + (act ? 'true' : 'false') + '" ' +
+        'title="' + escapeHtml(ind.architectureSummary || ind.label) + '">' +
+          '<span class="sp-lic-industry-card-icon">' + renderLicIcon(ind.iconKey || 'shield', 17) + '</span>' +
+          '<span class="sp-lic-industry-card-body">' +
+            '<strong>' + escapeHtml(ind.label) + '</strong>' +
+            '<small>' + scaleHtml + '</small>' +
+          '</span>' +
+        '</button>';
+    }
+    return (
+      '<div class="sp-lic-industry-bar" aria-label="Bộ mẫu giải pháp theo Ngành dọc">' +
+        '<div class="sp-lic-industry-bar-head">' +
+          '<span class="sp-lic-presets-label">Theo ngành dọc:</span>' +
+          '<span class="sp-lic-industry-bar-hint">Chọn 1 chạm để nạp kiến trúc mẫu &amp; đưa vào Hồ sơ Đề xuất (PDF)</span>' +
+        '</div>' +
+        '<div class="sp-lic-industry-cards">' + cardsHtml + '</div>' +
+        '<div data-lic-slot="industry-callout">' + buildIndustryCalloutHtml(state) + '</div>' +
+      '</div>'
+    );
+  }
+
   function buildStep1CardHtml(state, calc) {
     var data = getData();
     var terms = Array.isArray(data.TERMS) ? data.TERMS : [];
@@ -1855,7 +2060,7 @@ window.SP = window.SP || {};
     var presetBtns = '';
     for (i = 0; i < presets.length; i++) {
       var p = presets[i];
-      var isActivePreset = matchesPreset(state, p);
+      var isActivePreset = !state.industryPresetId && matchesPreset(state, p);
       presetBtns +=
         '<button type="button" class="sp-lic-preset-btn' + (isActivePreset ? ' is-active' : '') + '" ' +
         'data-lic-preset="' + escapeHtml(p.id) + '" title="' + escapeHtml(p.description || p.label) + '">' +
@@ -1898,10 +2103,11 @@ window.SP = window.SP || {};
             '</div>' +
           '</div>' +
           '<div class="sp-lic-presets">' +
-            '<span class="sp-lic-presets-label">Mẫu nhanh:</span>' +
+            '<span class="sp-lic-presets-label">Theo quy mô:</span>' +
             presetBtns +
           '</div>' +
         '</div>' +
+        buildIndustryPresetsSectionHtml(state) +
         '<div class="sp-lic-step1-grid">' +
           '<div class="sp-lic-scale-card">' +
             '<div class="sp-lic-scale-label">Người dùng (Users)</div>' +
@@ -2166,6 +2372,46 @@ window.SP = window.SP || {};
           '</button>';
       }
       html += '</div></div>';
+    } else if (item.id === 'sophos-ndr') {
+      var ndrOpts = subMeta.ndrSensor || [];
+      var curNdrSensor = (state.subOptions && state.subOptions.ndrSensor) || 'vm';
+      var isNdrHw = curNdrSensor === 'ndr-5500-copper' || curNdrSensor === 'ndr-5500-fiber';
+      var curNdrQty = clampInt(state.subOptions && state.subOptions.ndrHwQty, 1, 100, 1);
+      var curNdrIds = isNdrHw && Boolean(state.subOptions && state.subOptions.ndrIdsIps);
+
+      html += '<div class="sp-lic-subopt-stack">';
+      html += '<div class="sp-lic-subopt-row"><span class="sp-lic-subopt-label">Cảm biến:</span><div class="sp-lic-seg-group is-sm">';
+      for (i = 0; i < ndrOpts.length; i++) {
+        var no = ndrOpts[i];
+        var nAct = curNdrSensor === no.id;
+        html +=
+          '<button type="button" class="sp-lic-seg-btn' + (nAct ? ' is-active' : '') + '" ' +
+          'data-lic-opt-ndr-sensor="' + escapeHtml(no.id) + '" aria-pressed="' + (nAct ? 'true' : 'false') + '">' +
+          escapeHtml(no.shortLabel) +
+          '</button>';
+      }
+      html += '</div></div>';
+      if (isNdrHw) {
+        html +=
+          '<div class="sp-lic-subopt-row">' +
+            '<span class="sp-lic-subopt-label">Số thiết bị NDR 5500:</span>' +
+            '<div class="sp-lic-qty-stepper">' +
+              '<button type="button" class="sp-lic-step-btn" data-lic-ndr-qty-step="-1" aria-label="Giảm số lượng NDR 5500">−</button>' +
+              '<input type="number" class="sp-lic-num-input is-stepper" data-lic-input="ndrHwQty" min="1" max="100" step="1" value="' + escapeHtml(curNdrQty) + '" aria-label="Số thiết bị Sophos NDR 5500" />' +
+              '<button type="button" class="sp-lic-step-btn" data-lic-ndr-qty-step="1" aria-label="Tăng số lượng NDR 5500">+</button>' +
+            '</div>' +
+          '</div>';
+      }
+      html +=
+        '<div class="sp-lic-subopt-row">' +
+          '<span class="sp-lic-subopt-label">License bổ sung:</span>' +
+          '<button type="button" class="sp-lic-subopt-toggle' + (curNdrIds ? ' is-active' : '') + '" ' +
+          'data-lic-opt-ndr-idsips="toggle" aria-pressed="' + (curNdrIds ? 'true' : 'false') + '" ' +
+          'title="Bật License IDS/IPS cho thiết bị Sophos NDR 5500 (hỗ trợ Passive & Active Inline)">' +
+          (curNdrIds ? '✓ Lic IDS/IPS (Active Inline)' : '+ Lic IDS/IPS (NDR 5500)') +
+          '</button>' +
+        '</div>';
+      html += '</div>';
     } else if (item.metricType === 'device-qty') {
       var key = item.infraKey;
       var val = key === 'switchQty' ? state.infra.switchQty : state.infra.apQty;
@@ -2204,7 +2450,7 @@ window.SP = window.SP || {};
     var missingPrereq = item.selected && !item.prereqMet;
 
     var typeBadge = '';
-    if (item.metricType === 'device-qty' || item.metricType === 'firewall-site') {
+    if (item.metricType === 'device-qty' || item.metricType === 'firewall-site' || (item.id === 'sophos-ndr' && item.hwQty > 0)) {
       typeBadge = '<span class="sp-lic-badge sp-lic-badge--hardware">Phần cứng + Support</span>';
     } else if (isAddon) {
       typeBadge = '<span class="sp-lic-badge sp-lic-badge--addon">Add-on SecOps</span>';
@@ -2263,7 +2509,7 @@ window.SP = window.SP || {};
           '<span class="sp-lic-note-label">Điều kiện:</span> ' + escapeHtml(item.conditionNote) +
         '</div>' +
         '<div class="sp-lic-card-footer">' +
-          '<span class="sp-lic-card-term">' + escapeHtml(item.metricType === 'device-qty' ? ('HW + ' + calc.mosLabel) : ('Thời hạn: ' + calc.mosLabel)) + '</span>' +
+          '<span class="sp-lic-card-term">' + escapeHtml((item.metricType === 'device-qty' || (item.id === 'sophos-ndr' && item.hwQty > 0)) ? ('HW + ' + calc.mosLabel) : ('Thời hạn: ' + calc.mosLabel)) + '</span>' +
           '<button type="button" class="sp-lic-info-btn" data-lic-open-product="' + escapeHtml(item.id) + '">Chi tiết sản phẩm</button>' +
         '</div>' +
       '</article>'
@@ -2354,19 +2600,29 @@ window.SP = window.SP || {};
       var linesHtml = '';
       for (j = 0; j < sec.rows.length; j++) {
         var r = sec.rows[j];
+        var removeTarget = r.railRemoveToken
+          ? r.railRemoveToken
+          : ((r.kind === 'addon' && r.addonId)
+            ? ('addon:' + r.addonId)
+            : ('product:' + r.productId));
+        var removeLabel = (r.kind === 'addon' && r.addonLabel)
+          ? r.addonLabel
+          : r.skuName;
         linesHtml +=
           '<li class="sp-lic-rail-item">' +
             '<button type="button" class="sp-lic-rail-link" data-lic-open-product="' + escapeHtml(r.productId) + '" title="Xem chi tiết giải pháp">' +
               '<span class="sp-lic-rail-qty">' + formatNumber(r.qty) + ' ×</span>' +
               '<span class="sp-lic-rail-sku">' + escapeHtml(r.skuName) + '</span>' +
             '</button>' +
+            '<button type="button" class="sp-lic-rail-remove" data-lic-rail-remove="' + escapeHtml(removeTarget) + '" ' +
+            'title="Loại khỏi BOM" aria-label="Loại ' + escapeHtml(removeLabel) + ' khỏi BOM">✕</button>' +
           '</li>';
       }
       groupedHtml +=
         '<div class="sp-lic-rail-group is-sec-' + escapeHtml(sec.id) + '">' +
           '<div class="sp-lic-rail-group-head">' +
             '<span>' + escapeHtml(sec.shortTitle || sec.title) + '</span>' +
-            '<small>' + sec.rows.length + ' dòng</small>' +
+            '<small>' + sec.rows.length + '</small>' +
           '</div>' +
           '<ul class="sp-lic-rail-list">' + linesHtml + '</ul>' +
         '</div>';
@@ -2392,13 +2648,14 @@ window.SP = window.SP || {};
             '<strong>' + formatNumber(calc.servers) + '</strong>' +
           '</div>' +
           '<div class="sp-lic-rail-kpi">' +
-            '<span>Dòng BOM</span>' +
+            '<span>Hạng mục BOM</span>' +
             '<strong>' + bom.totalLines + '</strong>' +
           '</div>' +
         '</div>' +
         '<div class="sp-lic-rail-groups">' + groupedHtml + '</div>' +
         '<div class="sp-lic-rail-actions">' +
           '<button type="button" class="sp-btn sp-btn-primary" data-lic-subview-btn="bom">Mở Bảng BOM (' + bom.totalLines + ')</button>' +
+          '<button type="button" class="sp-btn sp-btn-ghost" data-lic-subview-btn="proposal">Hồ sơ Đề xuất (PDF)</button>' +
         '</div>' +
       '</aside>'
     );
@@ -2483,7 +2740,7 @@ window.SP = window.SP || {};
               (sec.description ? '<p class="sp-lic-bom-part-desc">' + escapeHtml(sec.description) + '</p>' : '') +
             '</div>' +
             '<div class="sp-lic-bom-part-actions">' +
-              '<span class="sp-lic-badge ' + badgeClass + '">' + sec.rows.length + ' dòng</span>' +
+              '<span class="sp-lic-badge ' + badgeClass + '">' + sec.rows.length + '</span>' +
               '<button type="button" class="sp-btn sp-btn-sm sp-btn-ghost" data-lic-copy-section="' + escapeHtml(sec.id) + '">Copy nhóm này</button>' +
             '</div>' +
           '</div>' +
@@ -2521,13 +2778,14 @@ window.SP = window.SP || {};
               '<span class="sp-lic-kpi-chip"><strong>' + formatNumber(calc.totalUsers) + '</strong> Users</span>' +
               '<span class="sp-lic-kpi-chip"><strong>' + formatNumber(calc.servers) + '</strong> Servers</span>' +
               '<span class="sp-lic-kpi-chip">Thời hạn: <strong>' + escapeHtml(calc.termLabel) + ' (' + escapeHtml(calc.mosLabel) + ')</strong></span>' +
-              '<span class="sp-lic-kpi-chip is-blue"><strong>' + sections.length + '</strong> nhóm · <strong>' + bom.totalLines + '</strong> dòng BOM</span>' +
+              '<span class="sp-lic-kpi-chip is-blue">Nhóm: <strong>' + sections.length + '</strong> · Hạng mục BOM: <strong>' + bom.totalLines + '</strong></span>' +
             '</div>' +
           '</div>' +
           '<div class="sp-lic-bom-actions">' +
             '<button type="button" class="sp-btn sp-btn-sm sp-btn-primary" data-lic-action="copy-bom-text">Copy toàn bộ BOM</button>' +
             '<button type="button" class="sp-btn sp-btn-sm sp-btn-ghost" data-lic-action="export-bom-csv">Xuất Excel (.csv)</button>' +
             '<button type="button" class="sp-btn sp-btn-sm sp-btn-ghost" data-lic-action="print-bom">In / Lưu PDF</button>' +
+            '<button type="button" class="sp-btn sp-btn-sm sp-btn-ghost" data-lic-subview-btn="proposal">Hồ sơ Đề xuất (PDF)</button>' +
           '</div>' +
         '</div>' +
         '<div data-lic-slot="alerts">' + buildPrereqAlertsHtml(calc) + '</div>' +
@@ -2536,10 +2794,350 @@ window.SP = window.SP || {};
     );
   }
 
+  function buildProposalPillarsHtml(calc) {
+    var pillars = [];
+    var i;
+    if (calc.firewall && calc.firewall.enabled) {
+      var siteTexts = [];
+      for (i = 0; i < calc.firewall.sites.length; i++) {
+        var stItem = calc.firewall.sites[i];
+        siteTexts.push((stItem.isHo ? 'HO' : stItem.name) + ': ' + stItem.model + (stItem.ha !== 'single' ? ' (' + stItem.haLabel + ')' : ''));
+      }
+      pillars.push({
+        badge: 'Mạng & Biên (Network)',
+        title: 'Sophos Firewall XGS · ' + (calc.firewall.pkgLabel || 'Xstream'),
+        detail: siteTexts.join(' · ')
+      });
+    }
+    var epSelected = calc.activeEndpointTierId && calc.itemsById ? calc.itemsById[calc.activeEndpointTierId] : null;
+    if (epSelected && epSelected.selected) {
+      pillars.push({
+        badge: 'Đầu cuối & SecOps',
+        title: epSelected.activePackageLabel || epSelected.name,
+        detail: formatNumber(calc.totalUsers) + ' Users · ' + formatNumber(calc.servers) + ' Servers' +
+          (calc.itemsById['sophos-next-gen-siem'] && calc.itemsById['sophos-next-gen-siem'].selected ? ' + Next-Gen SIEM' : '') +
+          (calc.itemsById['sophos-managed-risk'] && calc.itemsById['sophos-managed-risk'].selected ? ' + Managed Risk' : '') +
+          (calc.itemsById['sophos-ndr'] && calc.itemsById['sophos-ndr'].selected ? ' + NDR' : '')
+      });
+    } else if (
+      (calc.itemsById['sophos-ndr'] && calc.itemsById['sophos-ndr'].selected) ||
+      (calc.itemsById['sophos-next-gen-siem'] && calc.itemsById['sophos-next-gen-siem'].selected)
+    ) {
+      pillars.push({
+        badge: 'Giám sát & Phát hiện',
+        title: 'Phân hệ SecOps / NDR / SIEM',
+        detail: formatNumber(calc.totalUsers + calc.servers) + ' đối tượng quản lý hợp nhất trên Sophos Central'
+      });
+    }
+
+    var wsNames = [];
+    var wsIds = ['sophos-workspace-protection', 'sophos-email', 'sophos-itdr', 'sophos-mobile', 'sophos-ai-defense', 'sophos-ciso-advantage'];
+    for (i = 0; i < wsIds.length; i++) {
+      var wsItem = calc.itemsById && calc.itemsById[wsIds[i]];
+      if (wsItem && wsItem.selected) {
+        wsNames.push(wsItem.activePackageLabel || wsItem.name);
+      }
+    }
+    if (wsNames.length > 0) {
+      pillars.push({
+        badge: 'Workspace, Email & Danh tính',
+        title: wsNames.join(' · '),
+        detail: 'Bảo vệ người dùng làm việc số, hộp thư đám mây & kiểm soát danh tính cho ' + formatNumber(calc.totalUsers) + ' Users'
+      });
+    }
+
+    var infraParts = [];
+    if (calc.itemsById['sophos-switch'] && calc.itemsById['sophos-switch'].selected) {
+      infraParts.push(formatNumber(calc.itemsById['sophos-switch'].deviceQty) + ' Switch');
+    }
+    if (calc.itemsById['sophos-wireless'] && calc.itemsById['sophos-wireless'].selected) {
+      infraParts.push(formatNumber(calc.itemsById['sophos-wireless'].deviceQty) + ' Wi-Fi AP6');
+    }
+    if (infraParts.length > 0) {
+      pillars.push({
+        badge: 'Hạ tầng Truy cập Mạng',
+        title: infraParts.join(' + '),
+        detail: 'Quản trị đồng bộ trên Sophos Central & phối hợp Security Heartbeat™ tại lớp truy cập'
+      });
+    }
+
+    if (pillars.length === 0) {
+      return '<div class="sp-lic-prop-empty">Chưa có giải pháp nào được chọn để tổng hợp trụ cột kiến trúc.</div>';
+    }
+
+    var html = '<div class="sp-lic-prop-pillars">';
+    for (i = 0; i < pillars.length; i++) {
+      html +=
+        '<div class="sp-lic-prop-pillar">' +
+          '<span class="sp-lic-prop-pillar-badge">' + escapeHtml(pillars[i].badge) + '</span>' +
+          '<strong>' + escapeHtml(pillars[i].title) + '</strong>' +
+          '<p>' + escapeHtml(pillars[i].detail) + '</p>' +
+        '</div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function buildProposalTcoBoxHtml(calc) {
+    var mdrSelected = Boolean(calc.itemsById && calc.itemsById['sophos-mdr'] && calc.itemsById['sophos-mdr'].selected);
+    if (!mdrSelected) return '';
+    var epcData = SP.EPP_COMPARE_DATA;
+    if (!epcData || typeof epcData.calculateSocVsMdr !== 'function') return '';
+    var rawUsers = calc.totalUsers || 100;
+    var simUsers = Math.max(50, Math.min(5000, rawUsers));
+    var isClamped = rawUsers < 50 || rawUsers > 5000;
+    var sim = epcData.calculateSocVsMdr({
+      users: simUsers,
+      logProfile: calc.fwLoadProfile === 'heavy-tls' ? 'heavy' : 'standard',
+      horizon: calc.term === '1y' ? '1y' : '3y'
+    });
+    if (!sim) return '';
+
+    return (
+      '<section class="sp-lic-prop-tco-box" aria-label="Điểm nhấn hiệu quả đầu tư Sophos MDR">' +
+        '<div class="sp-lic-prop-tco-head">' +
+          '<span class="sp-lic-prop-tco-kicker">ĐIỂM NHẤN HIỆU QUẢ ĐẦU TƯ · VẬN HÀNH SOC 24/7</span>' +
+          '<span class="sp-lic-prop-tco-pill">Tối ưu ' + escapeHtml(sim.savingsRangeLabel) + ' TCO</span>' +
+        '</div>' +
+        '<p class="sp-lic-prop-tco-text">' +
+          'Với quy mô <strong>' + formatNumber(rawUsers) + ' Users</strong>, phương án sử dụng dịch vụ <strong>Sophos MDR 24/7</strong> chỉ chiếm khoảng <strong>' + sim.mdrTotalPct + '%</strong> ngân sách so với mô hình tự xây dựng SOC nội bộ tương đương (tối ưu <strong>' + escapeHtml(sim.savingsRangeLabel) + '</strong> tổng chi phí sở hữu), không cần tuyển dụng ca trực đêm (' + escapeHtml(sim.socFteLabel) + ') và sẵn sàng bảo vệ trong <strong>' + escapeHtml(sim.mdrTimeToValue) + '</strong>.' +
+          (isClamped ? ' <span class="sp-lic-prop-tco-note">(Ước lượng tham chiếu theo ngưỡng mô hình 50–5.000 Users)</span>' : '') +
+        '</p>' +
+        '<div class="sp-lic-prop-tco-metrics">' +
+          '<span>Tỷ trọng ngân sách MDR: <strong>~' + sim.mdrTotalPct + '%</strong> (so với 100% SOC nội bộ)</span>' +
+          '<span>Ca trực đêm nội bộ: <strong>0 FTE</strong></span>' +
+          '<span>Thời gian kích hoạt: <strong>' + escapeHtml(sim.mdrTimeToValue) + '</strong></span>' +
+        '</div>' +
+      '</section>'
+    );
+  }
+
+  function buildProposalAppendixHtml(bom) {
+    var sections = Array.isArray(bom && bom.sections) ? bom.sections : [];
+    if (sections.length === 0) return '';
+    var secsHtml = '';
+    for (var i = 0; i < sections.length; i++) {
+      var sec = sections[i];
+      secsHtml +=
+        '<div class="sp-lic-prop-app-sec">' +
+          '<h4>' + escapeHtml(sec.title) + ' (' + sec.rows.length + ')</h4>' +
+          '<table class="sp-lic-bom-table sp-lic-prop-app-table">' +
+            '<thead>' +
+              '<tr>' +
+                '<th class="is-num">STT</th>' +
+                '<th class="is-num">SL</th>' +
+                '<th>Tên hạng mục / SKU chuẩn Sophos</th>' +
+                '<th>Đơn vị</th>' +
+                '<th>Thời hạn</th>' +
+                '<th>Mô tả kỹ thuật chi tiết</th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody>' + buildBomTableRowsHtml(sec.rows) + '</tbody>' +
+          '</table>' +
+        '</div>';
+    }
+    return (
+      '<section class="sp-lic-prop-appendix" aria-label="Phụ lục kỹ thuật chi tiết SKU Sophos">' +
+        '<div class="sp-lic-prop-app-header">' +
+          '<span class="sp-lic-prop-kicker">PHỤ LỤC KỸ THUẬT</span>' +
+          '<h3>Mô tả Chi tiết Các Hạng mục SKU Sophos</h3>' +
+        '</div>' +
+        secsHtml +
+      '</section>'
+    );
+  }
+
+  function buildProposalSheetHtml(state, calc, bom) {
+    var data = getData();
+    var indMap = data.INDUSTRY_PRESETS_BY_ID || {};
+    var ind = state.industryPresetId ? indMap[state.industryPresetId] : null;
+    var meta = state.proposalMeta || {};
+    var customerClean = clampStr(meta.customerName, 140);
+    var consultantClean = clampStr(meta.consultantName, 100);
+    var noteClean = clampStr(meta.projectNote, 360);
+    var includeAppendix = Boolean(meta.includeTechAppendix);
+    var logoHtml = typeof SP.renderSophosLogo === 'function' ? SP.renderSophosLogo(22) : '<strong>SOPHOS</strong>';
+
+    var docTitle = customerClean
+      ? ('Đề xuất Giải pháp Bảo mật Sophos — ' + customerClean)
+      : (ind ? ('Đề xuất Kiến trúc Bảo mật Ngành ' + ind.label) : 'Đề xuất Cấu hình Giải pháp Bảo mật Sophos');
+
+    var contextHtml = '';
+    if (ind) {
+      var hlHtml = '';
+      if (Array.isArray(ind.valueHighlights) && ind.valueHighlights.length > 0) {
+        hlHtml = '<ul class="sp-lic-prop-highlights">';
+        for (var hIdx = 0; hIdx < ind.valueHighlights.length; hIdx++) {
+          hlHtml += '<li>' + escapeHtml(ind.valueHighlights[hIdx]) + '</li>';
+        }
+        hlHtml += '</ul>';
+      }
+      contextHtml =
+        '<div class="sp-lic-prop-context-grid">' +
+          '<div class="sp-lic-prop-context-box">' +
+            '<span>Thách thức đặc thù (' + escapeHtml(ind.label) + ')</span>' +
+            '<p>' + escapeHtml(ind.challenge) + '</p>' +
+          '</div>' +
+          '<div class="sp-lic-prop-context-box">' +
+            '<span>Định hướng Kiến trúc Khuyến nghị</span>' +
+            '<p>' + escapeHtml(ind.architectureSummary) + '</p>' +
+          '</div>' +
+        '</div>' +
+        hlHtml;
+    } else {
+      contextHtml =
+        '<p class="sp-lic-prop-context-summary">' +
+          'Cấu hình giải pháp được thiết kế đồng bộ trên nền tảng đám mây <strong>Sophos Central</strong> cho quy mô <strong>' +
+          formatNumber(calc.totalUsers) + ' Users</strong> và <strong>' + formatNumber(calc.servers) + ' Servers</strong> tại <strong>' +
+          (calc.multiSite ? ('Trụ sở chính + ' + calc.firewall.branches.length + ' chi nhánh') : '1 Trụ sở chính (HO)') +
+          '</strong> trong thời hạn thuê bao <strong>' + escapeHtml(calc.termLabel) + ' (' + escapeHtml(calc.mosLabel) + ')</strong>.' +
+        '</p>';
+    }
+
+    var flatRowsHtml = '';
+    var sections = Array.isArray(bom.sections) ? bom.sections : [];
+    var rowCounter = 0;
+    for (var sIdx = 0; sIdx < sections.length; sIdx++) {
+      var sec = sections[sIdx];
+      for (var rIdx = 0; rIdx < sec.rows.length; rIdx++) {
+        var row = sec.rows[rIdx];
+        rowCounter += 1;
+        flatRowsHtml +=
+          '<tr>' +
+            '<td class="is-num">' + rowCounter + '</td>' +
+            '<td><span class="sp-lic-prop-sec-tag is-sec-' + escapeHtml(sec.id) + '">' + escapeHtml(sec.shortTitle || sec.title) + '</span></td>' +
+            '<td>' +
+              '<span class="sp-lic-bom-sku-name">' + escapeHtml(row.skuName) + '</span>' +
+              (row.sitesMeta ? '<span class="sp-lic-prop-site-meta"> (' + escapeHtml(row.sitesMeta) + ')</span>' : '') +
+            '</td>' +
+            '<td class="is-num"><strong>' + formatNumber(row.qty) + '</strong></td>' +
+            '<td>' + escapeHtml(row.unit) + '</td>' +
+            '<td>' + escapeHtml(row.termLabel) + '</td>' +
+          '</tr>';
+      }
+    }
+    if (!flatRowsHtml) {
+      flatRowsHtml = '<tr><td colspan="6" class="sp-lic-bom-empty">Chưa có hạng mục giải pháp nào được chọn.</td></tr>';
+    }
+
+    return (
+      '<article class="sp-lic-prop-sheet" aria-label="Tài liệu Tóm tắt Đề xuất Giải pháp 1 Trang">' +
+        '<header class="sp-lic-prop-header">' +
+          '<div class="sp-lic-prop-brand-col">' +
+            '<div class="sp-lic-prop-logo">' + logoHtml + '</div>' +
+            '<span class="sp-lic-prop-kicker">HỒ SƠ TÓM TẮT ĐỀ XUẤT GIẢI PHÁP AN NINH MẠNG</span>' +
+            '<h2 class="sp-lic-prop-title">' + escapeHtml(docTitle) + '</h2>' +
+          '</div>' +
+          '<div class="sp-lic-prop-meta-col">' +
+            (customerClean ? ('<div><span>Khách hàng / Dự án:</span> <strong>' + escapeHtml(customerClean) + '</strong></div>') : '') +
+            (consultantClean ? ('<div><span>Đơn vị tư vấn:</span> <strong>' + escapeHtml(consultantClean) + '</strong></div>') : '') +
+            (ind ? ('<div><span>Kịch bản ngành:</span> <strong>' + escapeHtml(ind.label) + '</strong></div>') : '') +
+            '<div><span>Chuẩn danh mục:</span> <strong>Sophos 2026 (' + escapeHtml(calc.mosLabel) + ')</strong></div>' +
+          '</div>' +
+        '</header>' +
+        '<section class="sp-lic-prop-section">' +
+          '<div class="sp-lic-prop-sec-head">' +
+            '<span>01</span>' +
+            '<h3>Bối cảnh Hạ tầng &amp; Mục tiêu Bảo vệ</h3>' +
+          '</div>' +
+          '<div class="sp-lic-prop-kpi-strip">' +
+            '<div class="sp-lic-prop-kpi"><span>Người dùng (Users)</span><strong>' + formatNumber(calc.totalUsers) + '</strong></div>' +
+            '<div class="sp-lic-prop-kpi"><span>Máy chủ (Servers)</span><strong>' + formatNumber(calc.servers) + '</strong></div>' +
+            '<div class="sp-lic-prop-kpi"><span>Địa điểm</span><strong>' + (calc.multiSite ? ('HO + ' + calc.firewall.branches.length + ' CN') : '1 Site (HO)') + '</strong></div>' +
+            '<div class="sp-lic-prop-kpi"><span>Thời hạn</span><strong>' + escapeHtml(calc.mosLabel) + '</strong></div>' +
+            '<div class="sp-lic-prop-kpi"><span>Hạng mục BOM</span><strong>' + bom.totalLines + '</strong></div>' +
+          '</div>' +
+          contextHtml +
+          (noteClean ? ('<div class="sp-lic-prop-note-box"><strong>Ghi chú dự án:</strong> ' + escapeHtml(noteClean) + '</div>') : '') +
+        '</section>' +
+        '<section class="sp-lic-prop-section">' +
+          '<div class="sp-lic-prop-sec-head">' +
+            '<span>02</span>' +
+            '<h3>Trụ cột Kiến trúc Đề xuất &amp; Hiệu quả Đầu tư</h3>' +
+          '</div>' +
+          buildProposalPillarsHtml(calc) +
+          buildProposalTcoBoxHtml(calc) +
+        '</section>' +
+        '<section class="sp-lic-prop-section">' +
+          '<div class="sp-lic-prop-sec-head">' +
+            '<span>03</span>' +
+            '<h3>Bảng Danh mục Khối lượng Giải pháp (Tóm tắt 1 Trang)</h3>' +
+          '</div>' +
+          '<div class="sp-lic-prop-table-wrap">' +
+            '<table class="sp-lic-prop-table">' +
+              '<thead>' +
+                '<tr>' +
+                  '<th class="is-num">STT</th>' +
+                  '<th>Nhóm giải pháp</th>' +
+                  '<th>Tên hạng mục / SKU chuẩn Sophos</th>' +
+                  '<th class="is-num">SL</th>' +
+                  '<th>Đơn vị</th>' +
+                  '<th>Thời hạn</th>' +
+                '</tr>' +
+              '</thead>' +
+              '<tbody>' + flatRowsHtml + '</tbody>' +
+            '</table>' +
+          '</div>' +
+        '</section>' +
+        '<footer class="sp-lic-prop-footer">' +
+          '<span>Tài liệu tóm tắt định cỡ kỹ thuật sơ bộ theo danh mục giải pháp Sophos 2026 (chưa bao gồm đơn giá thương mại).</span>' +
+          '<span>' + (includeAppendix ? 'Kèm Phụ lục mô tả kỹ thuật SKU ở trang sau' : 'Bản tóm tắt 1 trang dành cho Lãnh đạo &amp; Quản lý Dự án') + '</span>' +
+        '</footer>' +
+        (includeAppendix ? buildProposalAppendixHtml(bom) : '') +
+      '</article>'
+    );
+  }
+
+  function buildProposalViewHtml(state, calc, bom) {
+    var meta = state.proposalMeta || {};
+    var includeApp = Boolean(meta.includeTechAppendix);
+    return (
+      '<div class="sp-lic-prop-shell">' +
+        '<section class="sp-lic-prop-controls" aria-label="Tùy biến thông tin Hồ sơ Đề xuất">' +
+          '<div class="sp-lic-prop-controls-head">' +
+            '<div>' +
+              '<h2>Hồ sơ Tóm tắt Đề xuất Giải pháp (Chuẩn A4)</h2>' +
+              '<p>Tùy chọn bổ sung thông tin khách hàng/dự án trước khi xuất PDF hoặc gửi trực tiếp sau buổi làm việc.</p>' +
+            '</div>' +
+            '<div class="sp-lic-prop-controls-actions">' +
+              '<button type="button" class="sp-lic-prop-toggle' + (includeApp ? ' is-active' : '') + '" ' +
+              'data-lic-prop-toggle="appendix" aria-pressed="' + (includeApp ? 'true' : 'false') + '">' +
+                (includeApp ? '&#10003; Đang kèm Phụ lục kỹ thuật SKU (Trang 2)' : '+ Kèm Phụ lục mô tả kỹ thuật SKU (Trang 2)') +
+              '</button>' +
+              '<button type="button" class="sp-btn sp-btn-sm sp-btn-ghost" data-lic-action="clear-proposal-meta">Xóa thông tin KH</button>' +
+              '<button type="button" class="sp-btn sp-btn-sm sp-btn-primary" data-lic-action="print-proposal">In / Lưu PDF Hồ sơ Đề xuất</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="sp-lic-prop-form-grid">' +
+            '<label class="sp-lic-prop-field">' +
+              '<span>Tên Khách hàng / Dự án (Tùy chọn)</span>' +
+              '<input type="text" class="sp-lic-text-input" data-lic-prop-input="customerName" ' +
+              'placeholder="Ví dụ: Công ty ABC — Dự án Nâng cấp SOC 24/7" value="' + escapeHtml(meta.customerName || '') + '" />' +
+            '</label>' +
+            '<label class="sp-lic-prop-field">' +
+              '<span>Đơn vị tư vấn / Người lập</span>' +
+              '<input type="text" class="sp-lic-text-input" data-lic-prop-input="consultantName" ' +
+              'placeholder="Ví dụ: Sophos Partner / Đội ngũ Presales" value="' + escapeHtml(meta.consultantName || '') + '" />' +
+            '</label>' +
+            '<label class="sp-lic-prop-field is-wide">' +
+              '<span>Ghi chú trọng tâm dự án</span>' +
+              '<input type="text" class="sp-lic-text-input" data-lic-prop-input="projectNote" ' +
+              'placeholder="Ví dụ: Ưu tiên triển khai thí điểm HO trước, sau đó mở rộng các chi nhánh..." value="' + escapeHtml(meta.projectNote || '') + '" />' +
+            '</label>' +
+          '</div>' +
+        '</section>' +
+        '<div data-lic-slot="alerts">' + buildPrereqAlertsHtml(calc) + '</div>' +
+        '<div data-lic-slot="proposal-sheet">' + buildProposalSheetHtml(state, calc, bom) + '</div>' +
+      '</div>'
+    );
+  }
+
   function buildWorkspaceHtml(state, calc, bom) {
     var bodyHtml = '';
     if (state.activeSubView === 'bom') {
       bodyHtml = '<div data-lic-slot="bom-view">' + buildBomViewHtml(calc, bom) + '</div>';
+    } else if (state.activeSubView === 'proposal') {
+      bodyHtml = '<div data-lic-slot="proposal-view">' + buildProposalViewHtml(state, calc, bom) + '</div>';
     } else {
       bodyHtml =
         '<div data-lic-slot="alerts">' + buildPrereqAlertsHtml(calc) + '</div>' +
@@ -2821,7 +3419,9 @@ window.SP = window.SP || {};
 
     if (state.activeSubView === 'bom') {
       updateSlot(root, 'bom-view', buildBomViewHtml(calc, bom), bindBomSlotEvents);
-    } else if (activeInputKey !== 'switchQty' && activeInputKey !== 'apQty') {
+    } else if (state.activeSubView === 'proposal') {
+      updateSlot(root, 'proposal-sheet', buildProposalSheetHtml(state, calc, bom));
+    } else if (activeInputKey !== 'switchQty' && activeInputKey !== 'apQty' && activeInputKey !== 'ndrHwQty') {
       updateSlot(root, 'groups-body', buildGroupsHtml(state, calc), bindGroupEvents);
     } else {
       var cards = root.querySelectorAll('[data-lic-card]');
@@ -2861,7 +3461,18 @@ window.SP = window.SP || {};
       var pBtn = presetBtns[pIdx];
       var pId = pBtn.getAttribute('data-lic-preset');
       var pObj = presetMap[pId];
-      setClass(pBtn, 'is-active', Boolean(pObj && matchesPreset(state, pObj)));
+      setClass(pBtn, 'is-active', Boolean(!state.industryPresetId && pObj && matchesPreset(state, pObj)));
+    }
+    var indBtns = root.querySelectorAll('[data-lic-industry]');
+    for (var iIdx = 0; iIdx < indBtns.length; iIdx++) {
+      var iBtn = indBtns[iIdx];
+      var iId = iBtn.getAttribute('data-lic-industry');
+      setClass(iBtn, 'is-active', Boolean(state.industryPresetId && state.industryPresetId === iId));
+      iBtn.setAttribute('aria-pressed', state.industryPresetId === iId ? 'true' : 'false');
+    }
+    if (state.activeSubView === 'calc') {
+      updateSlot(root, 'industry-callout', buildIndustryCalloutHtml(state), bindSummaryRailEvents);
+      bindActionEvents(root.querySelector('[data-lic-slot="industry-callout"]'));
     }
   }
 
@@ -2876,9 +3487,59 @@ window.SP = window.SP || {};
     });
   }
 
+  function removeFromRailAction(rawToken) {
+    if (!rawToken || !runtime.state) return;
+    var str = String(rawToken);
+    var data = getData();
+    var prodMap = data.PRODUCTS_BY_ID || {};
+    if (str === 'ndr-hw:reset') {
+      if (runtime.state.subOptions) {
+        runtime.state.subOptions.ndrSensor = 'vm';
+        runtime.state.subOptions.ndrIdsIps = false;
+      }
+      commitUpdate({ structural: true });
+      showToastSafe('Đã chuyển Sophos NDR về Sensor VM (gỡ phần cứng NDR 5500).', 'info');
+      return;
+    }
+    if (str === 'ndr-addon:ndrIdsIps') {
+      if (runtime.state.subOptions) {
+        runtime.state.subOptions.ndrIdsIps = false;
+      }
+      commitUpdate({ structural: true });
+      showToastSafe('Đã gỡ License IDS/IPS cho Sophos NDR 5500.', 'info');
+      return;
+    }
+    if (str.indexOf('addon:') === 0) {
+      var addonKey = str.slice(6);
+      if (runtime.state.fwAddons && Object.prototype.hasOwnProperty.call(runtime.state.fwAddons, addonKey)) {
+        runtime.state.fwAddons[addonKey] = false;
+        var addonObj = data.FIREWALL_ADDONS_BY_ID && data.FIREWALL_ADDONS_BY_ID[addonKey];
+        var addonLabel = addonObj ? addonObj.label : addonKey;
+        commitUpdate({ structural: true });
+        showToastSafe('Đã gỡ tùy chọn ' + addonLabel + ' khỏi BOM.', 'info');
+      }
+      return;
+    }
+    var prodId = str.indexOf('product:') === 0 ? str.slice(8) : str;
+    var idx = runtime.state.selectedIds.indexOf(prodId);
+    if (idx === -1) return;
+    runtime.state.selectedIds.splice(idx, 1);
+    if (prodId === 'sophos-switch' && runtime.state.infra) {
+      runtime.state.infra.switchQty = 0;
+    } else if (prodId === 'sophos-wireless' && runtime.state.infra) {
+      runtime.state.infra.apQty = 0;
+    }
+    var prodName = (prodMap[prodId] && prodMap[prodId].name) || prodId;
+    commitUpdate({ structural: true });
+    showToastSafe('Đã loại ' + prodName + ' khỏi cấu hình BOM.', 'info');
+  }
+
   function bindSummaryRailEvents(scope) {
     bindControlList(scope, '[data-lic-open-product]', 'click', function (el) {
       openProductSafe(el.getAttribute('data-lic-open-product'));
+    });
+    bindControlList(scope, '[data-lic-rail-remove]', 'click', function (el) {
+      removeFromRailAction(el.getAttribute('data-lic-rail-remove'));
     });
     bindControlList(scope, '[data-lic-subview-btn]', 'click', function (el) {
       runtime.state.activeSubView = el.getAttribute('data-lic-subview-btn') || 'calc';
@@ -2893,8 +3554,21 @@ window.SP = window.SP || {};
         copyBomTextAction();
       } else if (action === 'export-bom-csv') {
         exportBomCsvAction();
-      } else if (action === 'print-bom') {
+      } else if (action === 'print-bom' || action === 'print-proposal') {
         printBomAction();
+      } else if (action === 'clear-industry') {
+        runtime.state.industryPresetId = '';
+        commitUpdate({ structural: true });
+        showToastSafe('Đã bỏ ngữ cảnh ngành dọc, giữ nguyên thông số đang cấu hình.', 'info');
+      } else if (action === 'clear-proposal-meta') {
+        runtime.state.proposalMeta = {
+          customerName: '',
+          consultantName: '',
+          projectNote: '',
+          includeTechAppendix: false
+        };
+        commitUpdate({ structural: true });
+        showToastSafe('Đã xóa thông tin tùy biến khách hàng trên Hồ sơ Đề xuất.', 'info');
       } else if (action === 'reset-default') {
         runtime.state = getDefaultState();
         commitUpdate({ structural: true });
@@ -2955,6 +3629,53 @@ window.SP = window.SP || {};
     bindControlList(scope, '[data-lic-siem-pill]', 'click', function (el) {
       runtime.state.subOptions.siemRetention = el.getAttribute('data-lic-siem-pill');
       commitUpdate({ structural: true });
+    });
+
+    bindControlList(scope, '[data-lic-opt-ndr-sensor]', 'click', function (el) {
+      var nextSensor = el.getAttribute('data-lic-opt-ndr-sensor') || 'vm';
+      runtime.state.subOptions.ndrSensor = nextSensor;
+      if (nextSensor === 'vm') {
+        runtime.state.subOptions.ndrIdsIps = false;
+      } else {
+        runtime.state.subOptions.ndrHwQty = clampInt(runtime.state.subOptions.ndrHwQty, 1, 100, 1);
+        if (runtime.state.selectedIds.indexOf('sophos-ndr') === -1) {
+          runtime.state.selectedIds.push('sophos-ndr');
+        }
+      }
+      commitUpdate({ structural: true });
+    });
+
+    bindControlList(scope, '[data-lic-opt-ndr-idsips]', 'click', function () {
+      var nextIdsIps = !Boolean(runtime.state.subOptions.ndrIdsIps);
+      runtime.state.subOptions.ndrIdsIps = nextIdsIps;
+      if (nextIdsIps) {
+        var switchedToHw = false;
+        if (runtime.state.subOptions.ndrSensor !== 'ndr-5500-copper' &&
+            runtime.state.subOptions.ndrSensor !== 'ndr-5500-fiber') {
+          runtime.state.subOptions.ndrSensor = 'ndr-5500-copper';
+          switchedToHw = true;
+        }
+        runtime.state.subOptions.ndrHwQty = clampInt(runtime.state.subOptions.ndrHwQty, 1, 100, 1);
+        if (runtime.state.selectedIds.indexOf('sophos-ndr') === -1) {
+          runtime.state.selectedIds.push('sophos-ndr');
+        }
+        if (switchedToHw) {
+          showToastSafe('Đã tự động chọn phần cứng Sophos NDR 5500 (Copper) để đi kèm License IDS/IPS.', 'info');
+        }
+      }
+      commitUpdate({ structural: true });
+    });
+
+    bindControlList(scope, '[data-lic-ndr-qty-step]', 'click', function (el) {
+      var delta = parseInt(el.getAttribute('data-lic-ndr-qty-step'), 10) || 0;
+      var curQty = clampInt(runtime.state.subOptions.ndrHwQty, 1, 100, 1);
+      runtime.state.subOptions.ndrHwQty = clampInt(curQty + delta, 1, 100, 1);
+      commitUpdate({ structural: true });
+    });
+
+    bindControlList(scope, '[data-lic-input="ndrHwQty"]', 'input', function (el) {
+      runtime.state.subOptions.ndrHwQty = clampInt(el.value, 1, 100, 1);
+      commitUpdate({ structural: false, activeInputKey: 'ndrHwQty' });
     });
 
     bindControlList(scope, '[data-lic-qty-step]', 'click', function (el) {
@@ -3048,11 +3769,52 @@ window.SP = window.SP || {};
       if (!preset || !preset.state) return;
       var subView = runtime.state.activeSubView;
       var activeGroup = runtime.state.activeGroup;
+      var propMeta = runtime.state.proposalMeta ? cloneJson(runtime.state.proposalMeta) : undefined;
       runtime.state = cloneJson(preset.state);
+      runtime.state.industryPresetId = '';
       runtime.state.activeSubView = subView;
       runtime.state.activeGroup = activeGroup;
+      if (propMeta) runtime.state.proposalMeta = propMeta;
       commitUpdate({ structural: true });
       showToastSafe('Đã áp dụng mẫu cấu hình ' + preset.label + '.', 'info');
+    });
+
+    bindControlList(root, '[data-lic-industry]', 'click', function (el) {
+      var indId = el.getAttribute('data-lic-industry');
+      var data = getData();
+      var ind = data.INDUSTRY_PRESETS_BY_ID && data.INDUSTRY_PRESETS_BY_ID[indId];
+      if (!ind || !ind.state) return;
+      var subView = runtime.state.activeSubView;
+      var activeGroup = runtime.state.activeGroup;
+      var propMeta = runtime.state.proposalMeta ? cloneJson(runtime.state.proposalMeta) : undefined;
+      runtime.state = cloneJson(ind.state);
+      runtime.state.industryPresetId = ind.id;
+      runtime.state.activeSubView = subView;
+      runtime.state.activeGroup = activeGroup;
+      if (propMeta) runtime.state.proposalMeta = propMeta;
+      commitUpdate({ structural: true });
+      showToastSafe('Đã nạp bộ mẫu ngành ' + ind.label + '.', 'success');
+    });
+
+    bindControlList(root, '[data-lic-prop-input]', 'input', function (el) {
+      var key = el.getAttribute('data-lic-prop-input');
+      if (!key) return;
+      if (!runtime.state.proposalMeta || typeof runtime.state.proposalMeta !== 'object') {
+        runtime.state.proposalMeta = { customerName: '', consultantName: '', projectNote: '', includeTechAppendix: false };
+      }
+      var maxLen = key === 'projectNote' ? 360 : (key === 'customerName' ? 140 : 100);
+      runtime.state.proposalMeta[key] = String(el.value || '').slice(0, maxLen);
+      commitUpdate({ structural: false, activeInputKey: 'proposal-meta' });
+    });
+
+    bindControlList(root, '[data-lic-prop-toggle]', 'click', function (el) {
+      var target = el.getAttribute('data-lic-prop-toggle');
+      if (target !== 'appendix') return;
+      if (!runtime.state.proposalMeta || typeof runtime.state.proposalMeta !== 'object') {
+        runtime.state.proposalMeta = { customerName: '', consultantName: '', projectNote: '', includeTechAppendix: false };
+      }
+      runtime.state.proposalMeta.includeTechAppendix = !runtime.state.proposalMeta.includeTechAppendix;
+      commitUpdate({ structural: true });
     });
 
     bindControlList(root, '[data-lic-subview-btn]', 'click', function (el) {
@@ -3109,6 +3871,7 @@ window.SP = window.SP || {};
       commitUpdate({ structural: true });
     });
 
+    bindSummaryRailEvents(root);
     bindBomSlotEvents(root);
     bindBranchRowEvents(root);
     bindAlertEvents(root);
