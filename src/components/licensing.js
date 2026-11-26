@@ -28,8 +28,7 @@ window.SP = window.SP || {};
     callbacks: {},
     state: null,
     lastCalc: null,
-    lastBom: null,
-    bomDescMode: 'full'
+    lastBom: null
   };
 
   function getData() {
@@ -2395,10 +2394,8 @@ window.SP = window.SP || {};
         '</div>';
     }
 
-    var isCompact = runtime.bomDescMode === 'compact';
-
     return (
-      '<div class="sp-lic-bom-shell' + (isCompact ? ' is-desc-compact' : '') + '">' +
+      '<div class="sp-lic-bom-shell">' +
         '<div class="sp-lic-bom-toolbar">' +
           '<div class="sp-lic-bom-summary">' +
             '<h2>Bảng BOM Chuẩn Báo Giá Sophos (Tách theo Nhóm Giải pháp)</h2>' +
@@ -2410,11 +2407,6 @@ window.SP = window.SP || {};
             '</div>' +
           '</div>' +
           '<div class="sp-lic-bom-actions">' +
-            '<div class="sp-lic-bom-desc-mode" role="group" aria-label="Chế độ hiển thị mô tả sản phẩm">' +
-              '<span class="sp-lic-bom-desc-mode-label">Mô tả:</span>' +
-              '<button type="button" class="sp-lic-seg-btn' + (!isCompact ? ' is-active' : '') + '" data-lic-bom-desc-mode="full" aria-pressed="' + (!isCompact ? 'true' : 'false') + '">Chi tiết</button>' +
-              '<button type="button" class="sp-lic-seg-btn' + (isCompact ? ' is-active' : '') + '" data-lic-bom-desc-mode="compact" aria-pressed="' + (isCompact ? 'true' : 'false') + '">Rút gọn</button>' +
-            '</div>' +
             '<button type="button" class="sp-btn sp-btn-sm sp-btn-primary" data-lic-action="copy-bom-text">Copy toàn bộ BOM</button>' +
             '<button type="button" class="sp-btn sp-btn-sm sp-btn-ghost" data-lic-action="export-bom-csv">Xuất Excel (.csv)</button>' +
             '<button type="button" class="sp-btn sp-btn-sm sp-btn-ghost" data-lic-action="print-bom">In / Lưu PDF</button>' +
@@ -2791,11 +2783,6 @@ window.SP = window.SP || {};
   function bindBomSlotEvents(scope) {
     bindActionEvents(scope);
     bindAlertEvents(scope);
-    bindControlList(scope, '[data-lic-bom-desc-mode]', 'click', function (el) {
-      var mode = el.getAttribute('data-lic-bom-desc-mode') || 'full';
-      runtime.bomDescMode = mode === 'compact' ? 'compact' : 'full';
-      commitUpdate({ structural: true });
-    });
     bindControlList(scope, '[data-lic-open-product]', 'click', function (el) {
       openProductSafe(el.getAttribute('data-lic-open-product'));
     });

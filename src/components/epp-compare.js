@@ -27,7 +27,7 @@ window.SP = window.SP || {};
   function renderSubNavHtml(activeSubView) {
     var featuresCount = (getData().features || []).length || 74;
     return [
-      '<div class="sp-epc-subnav" role="tablist" aria-label="Chế độ xem So sánh Endpoint">',
+      '<div class="sp-epc-subnav" role="tablist" aria-label="Chế độ xem Tư vấn &amp; So sánh">',
       '  <button type="button" role="tab" class="sp-epc-subnav-btn' + (activeSubView === 'matrix' ? ' is-active' : '') + '" ' +
       '    data-epc-subview="matrix" aria-selected="' + (activeSubView === 'matrix' ? 'true' : 'false') + '">',
       '    <span class="sp-epc-subnav-idx">1</span>',
@@ -185,7 +185,7 @@ window.SP = window.SP || {};
       '    <div class="sp-epc-hero-copy">',
       '      <span class="sp-epc-kicker">SOPHOS · ĐỐI CHIẾU HIỆU QUẢ ĐẦU TƯ &amp; VẬN HÀNH 24/7</span>',
       '      <h2 class="sp-epc-title">Bài toán Đầu tư: Tự xây dựng SOC Nội bộ vs. Dịch vụ Sophos MDR 24/7</h2>',
-      '      <p class="sp-epc-subtitle">So sánh trực tiếp hai phương án theo từng hạng mục quản trị và thông số kỹ thuật, quy đổi hoàn toàn theo tỷ trọng phần trăm (%) trung lập dựa trên quy mô người dùng.</p>',
+      '      <p class="sp-epc-subtitle">Đối chiếu tỷ trọng chi phí (%) &amp; năng lực vận hành theo quy mô người dùng.</p>',
       '    </div>',
       '    <div class="sp-epc-hero-stats" aria-label="Mốc quy mô đang mô phỏng">',
       '      <div class="sp-epc-stat-pill"><strong>' + formatIntVi(calc.users) + '</strong><span>Users đang chọn</span></div>',

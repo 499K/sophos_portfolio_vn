@@ -1737,7 +1737,7 @@ assert(headerHtml.indexOf('data-tab="wheel"') !== -1 &&
        headerHtml.indexOf('data-tab="network3d"') !== -1 &&
        headerHtml.indexOf('Mô hình Triển khai') !== -1 &&
        headerHtml.indexOf('data-tab="epp-compare"') !== -1 &&
-       headerHtml.indexOf('So sánh Endpoint') !== -1 &&
+       (headerHtml.indexOf('Tư vấn &amp; So sánh') !== -1 || headerHtml.indexOf('Tư vấn & So sánh') !== -1) &&
        headerHtml.indexOf('sp-tab-kbd">1<') !== -1 &&
        headerHtml.indexOf('sp-tab-kbd">2<') !== -1 &&
        headerHtml.indexOf('sp-tab-kbd">3<') !== -1 &&
@@ -1746,15 +1746,15 @@ assert(headerHtml.indexOf('data-tab="wheel"') !== -1 &&
        headerHtml.indexOf('sp-tab-kbd">6<') === -1 &&
        headerHtml.indexOf('data-tab="wheel"') < headerHtml.indexOf('data-tab="fusion"') &&
        headerHtml.indexOf('data-tab="fusion"') < headerHtml.indexOf('data-tab="licensing"') &&
-       headerHtml.indexOf('data-tab="licensing"') < headerHtml.indexOf('data-tab="network3d"') &&
-       headerHtml.indexOf('data-tab="network3d"') < headerHtml.indexOf('data-tab="epp-compare"') &&
+       headerHtml.indexOf('data-tab="licensing"') < headerHtml.indexOf('data-tab="epp-compare"') &&
+       headerHtml.indexOf('data-tab="epp-compare"') < headerHtml.indexOf('data-tab="network3d"') &&
        headerHtml.indexOf('data-tab="catalog"') === -1 &&
        headerHtml.indexOf('data-tab="comparisons"') === -1 &&
        headerHtml.indexOf('Danh mục &amp; Tư vấn') === -1 &&
        headerHtml.indexOf('So sánh Giải pháp') === -1 &&
        headerHtml.indexOf('Mô hình Triển khai 3D') === -1 &&
        headerHtml.indexOf('Mô hình 3D') === -1,
-  'Header must render exact 5 tabs (wheel=1, fusion=2, licensing=3, network3d=4, epp-compare=5) without catalog/comparisons or 3D');
+  'Header must render exact 5 tabs (wheel=1, fusion=2, licensing=3, epp-compare=4, network3d=5) without catalog/comparisons or 3D');
 assertNoForbidden(headerHtml, 'Header');
 var presBarHtml = (__domById['sp-presentation-bar'] && __domById['sp-presentation-bar'].innerHTML) || '';
 assert(presBarHtml.indexOf('sp-pres-bar-inner') !== -1 &&
@@ -1767,18 +1767,18 @@ assert(presBarHtml.indexOf('sp-pres-bar-inner') !== -1 &&
        presBarHtml.indexOf('Sophos Fusion') !== -1 &&
        presBarHtml.indexOf('Licensing') !== -1 &&
        presBarHtml.indexOf('Mô hình Triển khai') !== -1 &&
-       presBarHtml.indexOf('So sánh Endpoint') !== -1 &&
+       (presBarHtml.indexOf('Tư vấn &amp; So sánh') !== -1 || presBarHtml.indexOf('Tư vấn & So sánh') !== -1) &&
        presBarHtml.indexOf('data-pres-tab="wheel"') < presBarHtml.indexOf('data-pres-tab="fusion"') &&
        presBarHtml.indexOf('data-pres-tab="fusion"') < presBarHtml.indexOf('data-pres-tab="licensing"') &&
-       presBarHtml.indexOf('data-pres-tab="licensing"') < presBarHtml.indexOf('data-pres-tab="network3d"') &&
-       presBarHtml.indexOf('data-pres-tab="network3d"') < presBarHtml.indexOf('data-pres-tab="epp-compare"') &&
+       presBarHtml.indexOf('data-pres-tab="licensing"') < presBarHtml.indexOf('data-pres-tab="epp-compare"') &&
+       presBarHtml.indexOf('data-pres-tab="epp-compare"') < presBarHtml.indexOf('data-pres-tab="network3d"') &&
        presBarHtml.indexOf('data-pres-tab="catalog"') === -1 &&
        presBarHtml.indexOf('data-pres-tab="comparisons"') === -1 &&
        presBarHtml.indexOf('Danh mục') === -1 &&
        presBarHtml.indexOf('So sánh Giải pháp') === -1 &&
        presBarHtml.indexOf('Mô hình Triển khai 3D') === -1 &&
        presBarHtml.indexOf('Mô hình 3D') === -1,
-  'Presentation bar must render exact 5 tabs (wheel, fusion, licensing, network3d, epp-compare) without catalog/comparisons or 3D');
+  'Presentation bar must render exact 5 tabs (wheel, fusion, licensing, epp-compare, network3d) without catalog/comparisons or 3D');
 assertNoForbidden(presBarHtml, 'Presentation bar');
 
 // Split-Screen Wiring: Default Detail view + Wheel opens inline Inspector (no Drawer); Retired tabs ignored; Tab 2 opens Drawer cleanly
@@ -4412,6 +4412,14 @@ assert(((__domById['sp-header'] && __domById['sp-header'].innerHTML) || '').inde
          presetMap.smb.state.users < presetMap.midmarket.state.users &&
          presetMap.midmarket.state.users < presetMap.enterprise.state.users,
     'PRESETS must satisfy smb (single) < midmarket (multi) < enterprise (multi)');
+  ['smb', 'midmarket', 'enterprise'].forEach(function (pid) {
+    var ps = presetMap[pid].state;
+    assert(ps.selectedIds.length === 2 &&
+           ps.selectedIds.indexOf('sophos-endpoint') !== -1 &&
+           ps.selectedIds.indexOf('sophos-firewall') !== -1 &&
+           ps.infra && ps.infra.switchQty === 0 && ps.infra.apQty === 0,
+      'Preset ' + pid + ' must ONLY select sophos-endpoint + sophos-firewall (no extra add-ons)');
+  });
 
   var xgsList = licData.XGS_TIERS || [];
   assert(xgsList.length === 19,
@@ -5063,16 +5071,9 @@ assert(((__domById['sp-header'] && __domById['sp-header'].innerHTML) || '').inde
          m1BomHtml.indexOf('sp-lic-bom-table') !== -1,
     'BOM sub-view must render BOM Endpoint & SecOps + BOM Firewall XGS with Mô tả sản phẩm column');
 
-  var m1CompactBtns = findByAttr(m1Host, 'data-lic-bom-desc-mode', 'compact');
-  assert(m1CompactBtns.length === 1, 'Missing [data-lic-bom-desc-mode="compact"] toggle in BOM view');
-  m1CompactBtns[0].dispatchEvent({ type: 'click' });
-  assert((m1Host.innerHTML || '').indexOf('is-desc-compact') !== -1,
-    'Clicking Rút gọn desc mode must apply is-desc-compact class on BOM shell');
-  var m1FullBtns = findByAttr(m1Host, 'data-lic-bom-desc-mode', 'full');
-  assert(m1FullBtns.length === 1, 'Missing [data-lic-bom-desc-mode="full"] toggle in BOM view');
-  m1FullBtns[0].dispatchEvent({ type: 'click' });
-  assert((m1Host.innerHTML || '').indexOf('is-desc-compact') === -1,
-    'Clicking Chi tiết desc mode must restore full BOM description view');
+  assert(m1Host.querySelectorAll('[data-lic-bom-desc-mode]').length === 0 &&
+         (m1Host.innerHTML || '').indexOf('is-desc-compact') === -1,
+    'BOM view must always render full descriptions without Chi tiết | Rút gọn toggle');
 
   var m1EmailAddonReset = findByAttr(m1Host, 'data-lic-fw-addon', 'emailProtection');
   if (m1EmailAddonReset.length > 0) {
@@ -5834,11 +5835,11 @@ assert(window.SP.App.getState().activeTab === 'fusion', 'Shortcut 2 must switch 
 dispatchKey('3');
 assert(window.SP.App.getState().activeTab === 'licensing', 'Shortcut 3 must switch to licensing');
 dispatchKey('4');
-assert(window.SP.App.getState().activeTab === 'network3d', 'Shortcut 4 must switch to network3d');
+assert(window.SP.App.getState().activeTab === 'epp-compare', 'Shortcut 4 must switch to epp-compare');
 dispatchKey('5');
-assert(window.SP.App.getState().activeTab === 'epp-compare', 'Shortcut 5 must switch to epp-compare');
+assert(window.SP.App.getState().activeTab === 'network3d', 'Shortcut 5 must switch to network3d');
 dispatchKey('6');
-assert(window.SP.App.getState().activeTab === 'epp-compare', 'Shortcut 6 must be ignored in 5-tab layout');
+assert(window.SP.App.getState().activeTab === 'network3d', 'Shortcut 6 must be ignored in 5-tab layout');
 
 // Editable target and modifier keys must be ignored by global shortcuts (including Tab 3 Licensing inputs)
 dispatchKey('3');
@@ -5854,7 +5855,7 @@ dispatchKey('2', { ctrlKey: true });
 dispatchKey('4', { altKey: true });
 assert(window.SP.App.getState().activeTab === 'licensing', 'Shortcuts must be ignored with meta/ctrl/alt modifiers');
 dispatchKey('4');
-assert(window.SP.App.getState().activeTab === 'network3d', 'Shortcut 4 on document.body must switch licensing -> network3d');
+assert(window.SP.App.getState().activeTab === 'epp-compare', 'Shortcut 4 on document.body must switch licensing -> epp-compare');
 
 // Tab 1 (wheel) shortcuts: M, ArrowRight/ArrowLeft, and 4-level Escape chain
 dispatchKey('1');
@@ -5947,20 +5948,20 @@ assert(window.SP.App.getState().activeTab === 'licensing' && !window.SP.Drawer.i
 window.SP.App.openProduct('sophos-firewall');
 assert(window.SP.Drawer.isOpen(), 'Expected Drawer open on licensing tab');
 dispatchKey('4');
-assert(window.SP.App.getState().activeTab === 'network3d' && !window.SP.Drawer.isOpen(),
-  'Switching from licensing to network3d must unconditionally close open SP.Drawer');
+assert(window.SP.App.getState().activeTab === 'epp-compare' && !window.SP.Drawer.isOpen(),
+  'Switching from licensing to epp-compare must unconditionally close open SP.Drawer');
 
 // Header .sp-tab-btn click switching
 var headerTabBtns = __domById['sp-header'].querySelectorAll('.sp-tab-btn');
 assert(headerTabBtns.length === 5, 'Expected 5 .sp-tab-btn buttons in header');
 headerTabBtns[4].dispatchEvent({ type: 'click' });
-assert(window.SP.App.getState().activeTab === 'epp-compare', 'Clicking Header Tab 5 must switch to epp-compare');
+assert(window.SP.App.getState().activeTab === 'network3d', 'Clicking Header Tab 5 must switch to network3d');
 headerTabBtns = __domById['sp-header'].querySelectorAll('.sp-tab-btn');
 headerTabBtns[2].dispatchEvent({ type: 'click' });
 assert(window.SP.App.getState().activeTab === 'licensing', 'Clicking Header Tab 3 must switch to licensing');
 headerTabBtns = __domById['sp-header'].querySelectorAll('.sp-tab-btn');
 headerTabBtns[3].dispatchEvent({ type: 'click' });
-assert(window.SP.App.getState().activeTab === 'network3d', 'Clicking Header Tab 4 must switch to network3d');
+assert(window.SP.App.getState().activeTab === 'epp-compare', 'Clicking Header Tab 4 must switch to epp-compare');
 headerTabBtns = __domById['sp-header'].querySelectorAll('.sp-tab-btn');
 headerTabBtns[1].dispatchEvent({ type: 'click' });
 assert(window.SP.App.getState().activeTab === 'fusion', 'Clicking Header Tab 2 must switch to fusion');

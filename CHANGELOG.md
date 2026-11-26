@@ -6,6 +6,17 @@ Tệp phân phối độc lập chạy Offline: `dist/Sophos-Portfolio-VN-Offlin
 
 ---
 
+## [2.7.2] - 2026-11-26
+
+*(Gắn tag `v2.7.2`, phát triển tiếp sau bản `v2.7.1`)*
+
+### Thay đổi & Cải tiến (Changed)
+- **Hiển thị mặc định mô tả chi tiết trên Bảng BOM & gỡ nút chuyển `Chi tiết | Rút gọn` (`src/components/licensing.js`, `src/styles/licensing.css`, `scripts/validate.py`, `README.md`)**: Luôn hiển thị đầy đủ chi tiết cột `Mô tả sản phẩm` trong Bảng BOM chuẩn báo giá Sophos, loại bỏ cụm nút chuyển `Mô tả: Chi tiết | Rút gọn` và CSS thu gọn `.is-desc-compact`.
+- **Giới hạn các Mẫu nhanh Tab `(3)` `Licensing` chỉ chọn Firewall & Endpoint (`src/data/licensing.js`, `scripts/validate.py`)**: Cập nhật 3 mẫu nhanh (`SMB`, `Mid-Market`, `Enterprise`) để chỉ tự động tính `Sophos Firewall` và `Sophos Endpoint`, không tự bật thêm các giải pháp bổ trợ khác.
+- **Đổi tên, chuyển vị trí Tab `(4)` `Tư vấn & So sánh` & rút gọn mô tả hero (`src/app.js`, `src/components/epp-compare.js`, `src/styles/epp-compare.css`, `scripts/validate.py`, `README.md`)**: Thay nhãn hiển thị cũ *So sánh Endpoint* thành **`Tư vấn & So sánh`**, hoán đổi vị trí để **`Tư vấn & So sánh`** (`epp-compare`) nằm ở **Tab `(4)`** (phím tắt `4`) và **`Mô hình Triển khai`** (`network3d`) nằm ở **Tab `(5)`** (phím tắt `5`), đồng thời rút gọn dòng mô tả phụ trên banner `Bài toán Đầu tư` xuống 1 dòng ngắn gọn.
+
+---
+
 ## [2.7.1] - 2026-11-26
 
 *(Gắn tag `v2.7.1`, phát triển tiếp sau bản `v2.7.0`)*

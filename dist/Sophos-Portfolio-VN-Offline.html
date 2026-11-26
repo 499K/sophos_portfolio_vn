@@ -7093,23 +7093,6 @@ body.sp-presentation-mode .sp-lic-calc-grid > [data-lic-slot="summary-rail"] {
   gap: 8px;
 }
 
-.sp-lic-bom-desc-mode {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 4px;
-  border-radius: 10px;
-  background: #F8FAFC;
-  border: 1px solid var(--sp-border);
-}
-
-.sp-lic-bom-desc-mode-label {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--sp-ink-muted);
-  padding: 0 5px;
-}
-
 .sp-lic-bom-card {
   padding: 16px;
   background: #FFFFFF;
@@ -7342,10 +7325,6 @@ body.sp-presentation-mode .sp-lic-calc-grid > [data-lic-slot="summary-rail"] {
   color: var(--sp-ink-body);
 }
 
-.sp-lic-bom-shell.is-desc-compact .sp-lic-bom-desc-list li:nth-child(n+3) {
-  display: none;
-}
-
 .sp-lic-bom-empty {
   text-align: center;
   color: var(--sp-ink-muted);
@@ -7483,7 +7462,6 @@ body.sp-presentation-mode .sp-lic-calc-grid > [data-lic-slot="summary-rail"] {
   .sp-lic-scale-stepper button,
   .sp-lic-group-tabs,
   .sp-lic-bom-actions,
-  .sp-lic-bom-desc-mode,
   .sp-lic-fw-addons-bar,
   .sp-lic-model-reset-btn,
   [data-lic-copy-section],
@@ -7537,10 +7515,6 @@ body.sp-presentation-mode .sp-lic-calc-grid > [data-lic-slot="summary-rail"] {
     min-width: 0 !important;
     width: 100% !important;
     font-size: 11px !important;
-  }
-
-  .sp-lic-bom-shell.is-desc-compact .sp-lic-bom-desc-list li:nth-child(n+3) {
-    display: list-item !important;
   }
 
   .sp-lic-bom-table thead {
@@ -10356,7 +10330,7 @@ body.sp-presentation-mode .sp-net3d-hb-sim {
   <style data-src="src/styles/epp-compare.css">
 /* === src/styles/epp-compare.css === */
 /* ============================================================
-   Sophos Portfolio VN — Tab 5: So sánh Endpoint (EPP / EDR / XDR / MDR / MDR Plus)
+   Sophos Portfolio VN — Tab 4: Tư vấn & So sánh (EPP / EDR / XDR / MDR / MDR Plus & SOC)
    ============================================================ */
 
 .sp-view-container.is-epp-compare-view {
@@ -11498,7 +11472,7 @@ body.sp-presentation-mode .sp-view-container.is-epp-compare-view {
   <div id="sp-drawer-root"></div>
   <div id="sp-toast-root" aria-live="polite" aria-atomic="true"></div>
 
-  <script id="sp-seed-override">window.SP_IS_STANDALONE = true; window.SP_APP_VERSION = "v2.7.1"; window.SP_APP_META = {"version": "v2.7.1", "env": "offline", "commit": "", "dirty": false};</script>
+  <script id="sp-seed-override">window.SP_IS_STANDALONE = true; window.SP_APP_VERSION = "v2.7.2"; window.SP_APP_META = {"version": "v2.7.2", "env": "offline", "commit": "", "dirty": false};</script>
 
   <script data-src="src/data/taxonomy.js">
 /* === src/data/taxonomy.js === */
@@ -20925,7 +20899,7 @@ window.SP = window.SP || {};
     {
       id: 'smb',
       label: 'SMB (35U / 3S)',
-      description: 'Văn phòng 1 điểm · Endpoint + Xstream Firewall + Email',
+      description: 'Văn phòng 1 điểm · Sophos Firewall + Sophos Endpoint',
       state: {
         users: 35,
         servers: 3,
@@ -20941,7 +20915,7 @@ window.SP = window.SP || {};
           emailProtection: false,
           webServerProtection: false
         },
-        selectedIds: ['sophos-endpoint', 'sophos-firewall', 'sophos-email'],
+        selectedIds: ['sophos-endpoint', 'sophos-firewall'],
         subOptions: {
           mdrTier: 'mdr',
           emailTier: 'email',
@@ -20957,7 +20931,7 @@ window.SP = window.SP || {};
     {
       id: 'midmarket',
       label: 'Mid-Market (150U / 15S + 2 CN)',
-      description: 'Trụ sở HA A-P + 2 chi nhánh · XDR + Firewall + Email + Workspace',
+      description: 'Trụ sở HA A-P + 2 chi nhánh · Sophos Firewall + Sophos Endpoint',
       state: {
         users: 150,
         servers: 15,
@@ -20977,12 +20951,8 @@ window.SP = window.SP || {};
           webServerProtection: false
         },
         selectedIds: [
-          'sophos-xdr',
-          'sophos-firewall',
-          'sophos-email',
-          'sophos-workspace-protection',
-          'sophos-switch',
-          'sophos-wireless'
+          'sophos-endpoint',
+          'sophos-firewall'
         ],
         subOptions: {
           mdrTier: 'mdr',
@@ -20991,15 +20961,15 @@ window.SP = window.SP || {};
           siemRetention: '13m'
         },
         infra: {
-          switchQty: 2,
-          apQty: 4
+          switchQty: 0,
+          apQty: 0
         }
       }
     },
     {
       id: 'enterprise',
       label: 'Enterprise (500U / 50S + 4 CN)',
-      description: 'HO + 4 chi nhánh · Xstream Plus · MDR Plus + SIEM 3 năm + Managed Risk + ITDR + NDR',
+      description: 'HO + 4 chi nhánh · Xstream Plus · Sophos Firewall + Sophos Endpoint',
       state: {
         users: 500,
         servers: 50,
@@ -21021,24 +20991,18 @@ window.SP = window.SP || {};
           webServerProtection: false
         },
         selectedIds: [
-          'sophos-mdr',
-          'sophos-firewall',
-          'sophos-next-gen-siem',
-          'sophos-managed-risk',
-          'sophos-itdr',
-          'sophos-ndr',
-          'sophos-switch',
-          'sophos-wireless'
+          'sophos-endpoint',
+          'sophos-firewall'
         ],
         subOptions: {
-          mdrTier: 'mdr-plus',
-          emailTier: 'email-plus',
+          mdrTier: 'mdr',
+          emailTier: 'email',
           mobileTier: 'full',
-          siemRetention: '3y'
+          siemRetention: '13m'
         },
         infra: {
-          switchQty: 6,
-          apQty: 12
+          switchQty: 0,
+          apQty: 0
         }
       }
     }
@@ -36287,8 +36251,7 @@ window.SP = window.SP || {};
     callbacks: {},
     state: null,
     lastCalc: null,
-    lastBom: null,
-    bomDescMode: 'full'
+    lastBom: null
   };
 
   function getData() {
@@ -38654,10 +38617,8 @@ window.SP = window.SP || {};
         '</div>';
     }
 
-    var isCompact = runtime.bomDescMode === 'compact';
-
     return (
-      '<div class="sp-lic-bom-shell' + (isCompact ? ' is-desc-compact' : '') + '">' +
+      '<div class="sp-lic-bom-shell">' +
         '<div class="sp-lic-bom-toolbar">' +
           '<div class="sp-lic-bom-summary">' +
             '<h2>Bảng BOM Chuẩn Báo Giá Sophos (Tách theo Nhóm Giải pháp)</h2>' +
@@ -38669,11 +38630,6 @@ window.SP = window.SP || {};
             '</div>' +
           '</div>' +
           '<div class="sp-lic-bom-actions">' +
-            '<div class="sp-lic-bom-desc-mode" role="group" aria-label="Chế độ hiển thị mô tả sản phẩm">' +
-              '<span class="sp-lic-bom-desc-mode-label">Mô tả:</span>' +
-              '<button type="button" class="sp-lic-seg-btn' + (!isCompact ? ' is-active' : '') + '" data-lic-bom-desc-mode="full" aria-pressed="' + (!isCompact ? 'true' : 'false') + '">Chi tiết</button>' +
-              '<button type="button" class="sp-lic-seg-btn' + (isCompact ? ' is-active' : '') + '" data-lic-bom-desc-mode="compact" aria-pressed="' + (isCompact ? 'true' : 'false') + '">Rút gọn</button>' +
-            '</div>' +
             '<button type="button" class="sp-btn sp-btn-sm sp-btn-primary" data-lic-action="copy-bom-text">Copy toàn bộ BOM</button>' +
             '<button type="button" class="sp-btn sp-btn-sm sp-btn-ghost" data-lic-action="export-bom-csv">Xuất Excel (.csv)</button>' +
             '<button type="button" class="sp-btn sp-btn-sm sp-btn-ghost" data-lic-action="print-bom">In / Lưu PDF</button>' +
@@ -39050,11 +39006,6 @@ window.SP = window.SP || {};
   function bindBomSlotEvents(scope) {
     bindActionEvents(scope);
     bindAlertEvents(scope);
-    bindControlList(scope, '[data-lic-bom-desc-mode]', 'click', function (el) {
-      var mode = el.getAttribute('data-lic-bom-desc-mode') || 'full';
-      runtime.bomDescMode = mode === 'compact' ? 'compact' : 'full';
-      commitUpdate({ structural: true });
-    });
     bindControlList(scope, '[data-lic-open-product]', 'click', function (el) {
       openProductSafe(el.getAttribute('data-lic-open-product'));
     });
@@ -39344,7 +39295,7 @@ window.SP = window.SP || {};
   function renderSubNavHtml(activeSubView) {
     var featuresCount = (getData().features || []).length || 74;
     return [
-      '<div class="sp-epc-subnav" role="tablist" aria-label="Chế độ xem So sánh Endpoint">',
+      '<div class="sp-epc-subnav" role="tablist" aria-label="Chế độ xem Tư vấn &amp; So sánh">',
       '  <button type="button" role="tab" class="sp-epc-subnav-btn' + (activeSubView === 'matrix' ? ' is-active' : '') + '" ' +
       '    data-epc-subview="matrix" aria-selected="' + (activeSubView === 'matrix' ? 'true' : 'false') + '">',
       '    <span class="sp-epc-subnav-idx">1</span>',
@@ -39502,7 +39453,7 @@ window.SP = window.SP || {};
       '    <div class="sp-epc-hero-copy">',
       '      <span class="sp-epc-kicker">SOPHOS · ĐỐI CHIẾU HIỆU QUẢ ĐẦU TƯ &amp; VẬN HÀNH 24/7</span>',
       '      <h2 class="sp-epc-title">Bài toán Đầu tư: Tự xây dựng SOC Nội bộ vs. Dịch vụ Sophos MDR 24/7</h2>',
-      '      <p class="sp-epc-subtitle">So sánh trực tiếp hai phương án theo từng hạng mục quản trị và thông số kỹ thuật, quy đổi hoàn toàn theo tỷ trọng phần trăm (%) trung lập dựa trên quy mô người dùng.</p>',
+      '      <p class="sp-epc-subtitle">Đối chiếu tỷ trọng chi phí (%) &amp; năng lực vận hành theo quy mô người dùng.</p>',
       '    </div>',
       '    <div class="sp-epc-hero-stats" aria-label="Mốc quy mô đang mô phỏng">',
       '      <div class="sp-epc-stat-pill"><strong>' + formatIntVi(calc.users) + '</strong><span>Users đang chọn</span></div>',
@@ -40045,7 +39996,7 @@ window.SP = window.SP || {};
 
   var STORAGE_WHEEL_VIEW_KEY = 'sp_portfolio_wheel_view_v1';
   var STORAGE_FUSION_VIEW_KEY = 'sp_portfolio_fusion_view_v1';
-  var DEFAULT_APP_VERSION = 'v2.7.1';
+  var DEFAULT_APP_VERSION = 'v2.7.2';
   var _vtEpoch = 0;
   var _tabEnterTimer = null;
 
@@ -40875,11 +40826,11 @@ window.SP = window.SP || {};
       '  <button type="button" class="sp-tab-btn' + (appState.activeTab === 'licensing' ? ' is-active' : '') + '" data-tab="licensing">',
       '    <span>Licensing</span><span class="sp-tab-kbd">3</span>',
       '  </button>',
-      '  <button type="button" class="sp-tab-btn' + (appState.activeTab === 'network3d' ? ' is-active' : '') + '" data-tab="network3d">',
-      '    <span>Mô hình Triển khai</span><span class="sp-tab-kbd">4</span>',
-      '  </button>',
       '  <button type="button" class="sp-tab-btn' + (appState.activeTab === 'epp-compare' ? ' is-active' : '') + '" data-tab="epp-compare">',
-      '    <span>So sánh Endpoint</span><span class="sp-tab-kbd">5</span>',
+      '    <span>Tư vấn &amp; So sánh</span><span class="sp-tab-kbd">4</span>',
+      '  </button>',
+      '  <button type="button" class="sp-tab-btn' + (appState.activeTab === 'network3d' ? ' is-active' : '') + '" data-tab="network3d">',
+      '    <span>Mô hình Triển khai</span><span class="sp-tab-kbd">5</span>',
       '  </button>',
       '</nav>',
       '<div class="sp-header-actions">',
@@ -40902,8 +40853,8 @@ window.SP = window.SP || {};
         '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'wheel' ? ' is-active' : '') + '" data-pres-tab="wheel">Sơ đồ Hệ sinh thái</button>',
         '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'fusion' ? ' is-active' : '') + '" data-pres-tab="fusion">Sophos Fusion</button>',
         '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'licensing' ? ' is-active' : '') + '" data-pres-tab="licensing">Licensing</button>',
+        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'epp-compare' ? ' is-active' : '') + '" data-pres-tab="epp-compare">Tư vấn &amp; So sánh</button>',
         '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'network3d' ? ' is-active' : '') + '" data-pres-tab="network3d">Mô hình Triển khai</button>',
-        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'epp-compare' ? ' is-active' : '') + '" data-pres-tab="epp-compare">So sánh Endpoint</button>',
         '  </div>',
         '  <button type="button" class="sp-btn sp-btn-pres-exit" id="sp-exit-pres-btn">Thoát (Esc)</button>',
         '</div>',
@@ -41083,7 +41034,7 @@ window.SP = window.SP || {};
           onToast: showToast
         });
       } else {
-        container.innerHTML = '<div class="sp-empty-state">Đang tải bảng So sánh Endpoint...</div>';
+        container.innerHTML = '<div class="sp-empty-state">Đang tải mục Tư vấn &amp; So sánh...</div>';
       }
       return;
     }
@@ -41237,9 +41188,9 @@ window.SP = window.SP || {};
       } else if (ev.key === '3') {
         setActiveTab('licensing');
       } else if (ev.key === '4') {
-        setActiveTab('network3d');
-      } else if (ev.key === '5') {
         setActiveTab('epp-compare');
+      } else if (ev.key === '5') {
+        setActiveTab('network3d');
       }
     });
 

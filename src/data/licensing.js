@@ -43,7 +43,7 @@ window.SP = window.SP || {};
     {
       id: 'smb',
       label: 'SMB (35U / 3S)',
-      description: 'Văn phòng 1 điểm · Endpoint + Xstream Firewall + Email',
+      description: 'Văn phòng 1 điểm · Sophos Firewall + Sophos Endpoint',
       state: {
         users: 35,
         servers: 3,
@@ -59,7 +59,7 @@ window.SP = window.SP || {};
           emailProtection: false,
           webServerProtection: false
         },
-        selectedIds: ['sophos-endpoint', 'sophos-firewall', 'sophos-email'],
+        selectedIds: ['sophos-endpoint', 'sophos-firewall'],
         subOptions: {
           mdrTier: 'mdr',
           emailTier: 'email',
@@ -75,7 +75,7 @@ window.SP = window.SP || {};
     {
       id: 'midmarket',
       label: 'Mid-Market (150U / 15S + 2 CN)',
-      description: 'Trụ sở HA A-P + 2 chi nhánh · XDR + Firewall + Email + Workspace',
+      description: 'Trụ sở HA A-P + 2 chi nhánh · Sophos Firewall + Sophos Endpoint',
       state: {
         users: 150,
         servers: 15,
@@ -95,12 +95,8 @@ window.SP = window.SP || {};
           webServerProtection: false
         },
         selectedIds: [
-          'sophos-xdr',
-          'sophos-firewall',
-          'sophos-email',
-          'sophos-workspace-protection',
-          'sophos-switch',
-          'sophos-wireless'
+          'sophos-endpoint',
+          'sophos-firewall'
         ],
         subOptions: {
           mdrTier: 'mdr',
@@ -109,15 +105,15 @@ window.SP = window.SP || {};
           siemRetention: '13m'
         },
         infra: {
-          switchQty: 2,
-          apQty: 4
+          switchQty: 0,
+          apQty: 0
         }
       }
     },
     {
       id: 'enterprise',
       label: 'Enterprise (500U / 50S + 4 CN)',
-      description: 'HO + 4 chi nhánh · Xstream Plus · MDR Plus + SIEM 3 năm + Managed Risk + ITDR + NDR',
+      description: 'HO + 4 chi nhánh · Xstream Plus · Sophos Firewall + Sophos Endpoint',
       state: {
         users: 500,
         servers: 50,
@@ -139,24 +135,18 @@ window.SP = window.SP || {};
           webServerProtection: false
         },
         selectedIds: [
-          'sophos-mdr',
-          'sophos-firewall',
-          'sophos-next-gen-siem',
-          'sophos-managed-risk',
-          'sophos-itdr',
-          'sophos-ndr',
-          'sophos-switch',
-          'sophos-wireless'
+          'sophos-endpoint',
+          'sophos-firewall'
         ],
         subOptions: {
-          mdrTier: 'mdr-plus',
-          emailTier: 'email-plus',
+          mdrTier: 'mdr',
+          emailTier: 'email',
           mobileTier: 'full',
-          siemRetention: '3y'
+          siemRetention: '13m'
         },
         infra: {
-          switchQty: 6,
-          apQty: 12
+          switchQty: 0,
+          apQty: 0
         }
       }
     }

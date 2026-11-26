@@ -1756,23 +1756,6 @@ body.sp-presentation-mode .sp-lic-calc-grid > [data-lic-slot="summary-rail"] {
   gap: 8px;
 }
 
-.sp-lic-bom-desc-mode {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 4px;
-  border-radius: 10px;
-  background: #F8FAFC;
-  border: 1px solid var(--sp-border);
-}
-
-.sp-lic-bom-desc-mode-label {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--sp-ink-muted);
-  padding: 0 5px;
-}
-
 .sp-lic-bom-card {
   padding: 16px;
   background: #FFFFFF;
@@ -2005,10 +1988,6 @@ body.sp-presentation-mode .sp-lic-calc-grid > [data-lic-slot="summary-rail"] {
   color: var(--sp-ink-body);
 }
 
-.sp-lic-bom-shell.is-desc-compact .sp-lic-bom-desc-list li:nth-child(n+3) {
-  display: none;
-}
-
 .sp-lic-bom-empty {
   text-align: center;
   color: var(--sp-ink-muted);
@@ -2146,7 +2125,6 @@ body.sp-presentation-mode .sp-lic-calc-grid > [data-lic-slot="summary-rail"] {
   .sp-lic-scale-stepper button,
   .sp-lic-group-tabs,
   .sp-lic-bom-actions,
-  .sp-lic-bom-desc-mode,
   .sp-lic-fw-addons-bar,
   .sp-lic-model-reset-btn,
   [data-lic-copy-section],
@@ -2200,10 +2178,6 @@ body.sp-presentation-mode .sp-lic-calc-grid > [data-lic-slot="summary-rail"] {
     min-width: 0 !important;
     width: 100% !important;
     font-size: 11px !important;
-  }
-
-  .sp-lic-bom-shell.is-desc-compact .sp-lic-bom-desc-list li:nth-child(n+3) {
-    display: list-item !important;
   }
 
   .sp-lic-bom-table thead {
