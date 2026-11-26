@@ -6,7 +6,9 @@ Tệp phân phối độc lập chạy Offline: `dist/Sophos-Portfolio-VN-Offlin
 
 ---
 
-## [Unreleased]
+## [2.7.4] - 2026-11-26
+
+*(Gắn tag `v2.7.4`, phát triển tiếp sau bản `v2.7.3`)*
 
 ### Tính năng mới (Added)
 - **Tùy chọn phần cứng `Sophos NDR 5500` & `License IDS/IPS` trên thẻ `Sophos NDR` (`src/data/licensing.js`, `src/components/licensing.js`, `src/styles/licensing.css`, `src/data/products-right.js`)**:
