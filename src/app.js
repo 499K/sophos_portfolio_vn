@@ -5,7 +5,7 @@ window.SP = window.SP || {};
 
   var STORAGE_WHEEL_VIEW_KEY = 'sp_portfolio_wheel_view_v1';
   var STORAGE_FUSION_VIEW_KEY = 'sp_portfolio_fusion_view_v1';
-  var DEFAULT_APP_VERSION = 'v2.7.0';
+  var DEFAULT_APP_VERSION = 'v2.7.1';
   var _vtEpoch = 0;
   var _tabEnterTimer = null;
 
@@ -529,7 +529,7 @@ window.SP = window.SP || {};
     }
   }
 
-  var VALID_TABS = { wheel: true, fusion: true, licensing: true, network3d: true };
+  var VALID_TABS = { wheel: true, fusion: true, licensing: true, network3d: true, 'epp-compare': true };
   var isApplyingHash = false;
 
   function parseLocationHash(rawHash) {
@@ -650,6 +650,11 @@ window.SP = window.SP || {};
     if (prevTab === 'licensing' && tab !== 'licensing') {
       if (window.SP.Licensing && typeof window.SP.Licensing.unmount === 'function') {
         window.SP.Licensing.unmount();
+      }
+    }
+    if (prevTab === 'epp-compare' && tab !== 'epp-compare') {
+      if (window.SP.EppCompare && typeof window.SP.EppCompare.unmount === 'function') {
+        window.SP.EppCompare.unmount();
       }
     }
     appState.activeTab = tab;
@@ -833,6 +838,9 @@ window.SP = window.SP || {};
       '  <button type="button" class="sp-tab-btn' + (appState.activeTab === 'network3d' ? ' is-active' : '') + '" data-tab="network3d">',
       '    <span>Mô hình Triển khai</span><span class="sp-tab-kbd">4</span>',
       '  </button>',
+      '  <button type="button" class="sp-tab-btn' + (appState.activeTab === 'epp-compare' ? ' is-active' : '') + '" data-tab="epp-compare">',
+      '    <span>So sánh Endpoint</span><span class="sp-tab-kbd">5</span>',
+      '  </button>',
       '</nav>',
       '<div class="sp-header-actions">',
       '  <button type="button" class="sp-btn" id="sp-toggle-fullscreen-btn" title="Bật chế độ toàn màn hình" aria-label="Bật chế độ toàn màn hình">',
@@ -855,6 +863,7 @@ window.SP = window.SP || {};
         '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'fusion' ? ' is-active' : '') + '" data-pres-tab="fusion">Sophos Fusion</button>',
         '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'licensing' ? ' is-active' : '') + '" data-pres-tab="licensing">Licensing</button>',
         '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'network3d' ? ' is-active' : '') + '" data-pres-tab="network3d">Mô hình Triển khai</button>',
+        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'epp-compare' ? ' is-active' : '') + '" data-pres-tab="epp-compare">So sánh Endpoint</button>',
         '  </div>',
         '  <button type="button" class="sp-btn sp-btn-pres-exit" id="sp-exit-pres-btn">Thoát (Esc)</button>',
         '</div>',
@@ -1023,6 +1032,21 @@ window.SP = window.SP || {};
       }
       return;
     }
+
+    if (appState.activeTab === 'epp-compare') {
+      container.className = 'sp-view-container is-epp-compare-view';
+      if (window.SP.EppCompare && typeof window.SP.EppCompare.render === 'function') {
+        window.SP.EppCompare.render(container, snapshot, {
+          onOpenProduct: function (productId) {
+            openProductDrawer(productId);
+          },
+          onToast: showToast
+        });
+      } else {
+        container.innerHTML = '<div class="sp-empty-state">Đang tải bảng So sánh Endpoint...</div>';
+      }
+      return;
+    }
   }
 
   function renderAll() {
@@ -1174,6 +1198,8 @@ window.SP = window.SP || {};
         setActiveTab('licensing');
       } else if (ev.key === '4') {
         setActiveTab('network3d');
+      } else if (ev.key === '5') {
+        setActiveTab('epp-compare');
       }
     });
 

@@ -6,6 +6,21 @@ Tệp phân phối độc lập chạy Offline: `dist/Sophos-Portfolio-VN-Offlin
 
 ---
 
+## [2.7.1] - 2026-11-26
+
+*(Gắn tag `v2.7.1`, phát triển tiếp sau bản `v2.7.0`)*
+
+### Tính năng mới (Added)
+- **Xây dựng Tab `(5)` tương tác: `So sánh Endpoint` — Bảng So sánh 5 cấp độ Endpoint & Bài toán Đầu tư `Sophos MDR vs. Tự xây SOC 24/7` (`src/data/epp-compare.js`, `src/components/epp-compare.js`, `src/styles/epp-compare.css`)**:
+  - **Chế độ `1. Bảng So sánh Tính năng (74 mục)`**: Đối chiếu đầy đủ **74 tính năng** thuộc **8 nhóm năng lực** (*Thu hẹp bề mặt tấn công*, *Ngăn chặn mối đe dọa*, *Phát hiện*, *Điều tra*, *Ứng phó*, *Thu thập & lưu trữ dữ liệu*, *Dịch vụ giám sát & ứng phó sự cố 24/7 (MDR)*, *Tùy chọn mở rộng (Add-on)*) trên **5 cấp độ bảo vệ** (*Sophos Endpoint*, *Sophos EDR*, *Sophos XDR*, *Sophos MDR*, *Sophos MDR Plus*), kèm cột **Nền tảng** (*Windows / macOS / Linux*), 5 thẻ tóm tắt sản phẩm mở nhanh `SP.Drawer` và quy tắc in/xuất PDF (`@media print`).
+  - **Chế độ `2. Bài toán Đầu tư: MDR vs Tự xây SOC`**: Thiết kế bố cục **chia đôi 2 cột đối chiếu trực tiếp 1-1** (*Phương án A: Tự xây dựng SOC Nội bộ `100%`* ↔ *Phương án B: Dịch vụ Sophos MDR 24/7*), tự động tính theo số lượng người dùng (`50`–`5.000` Users, `Hạ tầng tiêu chuẩn | Nhiều Server, Cloud & Đa chi nhánh`, `3 năm | 1 năm đầu`) bằng tỷ lệ phần trăm (`%`) trung lập; hiển thị dải tóm tắt kết quả, thước tỷ trọng ngân sách song song ở đầu hai cột và **4 cặp hạng mục đối chiếu** (*Nguồn lực Nhân sự 24/7*, *Công nghệ SIEM & Lưu trữ*, *Thời gian Triển khai & Vận hành*, *Chi phí Duy trì & Ứng phó Sự cố*) với 2 tầng thông tin chuẩn mực cho **Góc nhìn Quản trị** và **Góc nhìn Kỹ thuật** (`FTE`, `GB/TB log/ngày`, `EPS`) tham chiếu dữ liệu Việt Nam & quốc tế (`NCA`, `ITviec`, `TopDev`, `Robert Walters`, `Gartner`, `Forrester`, `ESG`, `Sophos`).
+
+### Thay đổi & Cải tiến (Changed)
+- **Tích hợp điều hướng 5 Tab & phím tắt `1`–`5` (`index.html`, `src/app.js`, `src/styles/base.css`)**: Thêm nút `So sánh Endpoint` (`#tab=epp-compare`, phím tắt `5`) vào thanh Header và thanh Fullscreen Auto-Reveal.
+- **Cập nhật kiểm thử QA, bản Offline & tài liệu (`scripts/validate.py`, `dist/Sophos-Portfolio-VN-Offline.html`, `README.md`, `CHANGELOG.md`)**: Mở rộng `scripts/validate.py` (`34` tệp, `7` CSS + `23` JS, `33` endpoint HTTP) kiểm thử đầy đủ ma trận 74 tính năng, bố cục 2 cột `SOC Nội bộ vs. Sophos MDR 24/7` và cold-boot `#tab=epp-compare`.
+
+---
+
 ## [2.7.0] - 2026-11-25
 
 *(Gắn tag `v2.7.0`, phát triển tiếp sau bản `v2.6.1`)*

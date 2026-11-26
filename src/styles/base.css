@@ -838,7 +838,8 @@ body.sp-presentation-mode .sp-btn-pres-exit {
     padding: 12px 12px 36px;
   }
 
-  .sp-view-container.is-licensing-view {
+  .sp-view-container.is-licensing-view,
+  .sp-view-container.is-epp-compare-view {
     padding: 12px 12px 36px;
   }
 

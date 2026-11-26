@@ -33,6 +33,7 @@ EXPECTED_FILES = [
     "src/styles/fusion.css",
     "src/styles/licensing.css",
     "src/styles/network3d.css",
+    "src/styles/epp-compare.css",
     "src/data/taxonomy.js",
     "src/data/products-right.js",
     "src/data/products-left.js",
@@ -43,6 +44,7 @@ EXPECTED_FILES = [
     "src/data/models/02-sync-ep-edr-fw.js",
     "src/data/models/03-ztna-identity.js",
     "src/data/licensing.js",
+    "src/data/epp-compare.js",
     "src/components/icons.js",
     "src/components/wheel.js",
     "src/components/drawer.js",
@@ -53,6 +55,7 @@ EXPECTED_FILES = [
     "src/components/diagram/diagram-inspector.js",
     "src/components/diagram/diagram-engine.js",
     "src/components/licensing.js",
+    "src/components/epp-compare.js",
     "src/app.js",
 ]
 
@@ -71,6 +74,7 @@ EXPECTED_CSS_ORDER = [
     "src/styles/fusion.css",
     "src/styles/licensing.css",
     "src/styles/network3d.css",
+    "src/styles/epp-compare.css",
 ]
 
 EXPECTED_JS_ORDER = [
@@ -84,6 +88,7 @@ EXPECTED_JS_ORDER = [
     "src/data/models/02-sync-ep-edr-fw.js",
     "src/data/models/03-ztna-identity.js",
     "src/data/licensing.js",
+    "src/data/epp-compare.js",
     "src/components/icons.js",
     "src/components/wheel.js",
     "src/components/drawer.js",
@@ -94,6 +99,7 @@ EXPECTED_JS_ORDER = [
     "src/components/diagram/diagram-inspector.js",
     "src/components/diagram/diagram-engine.js",
     "src/components/licensing.js",
+    "src/components/epp-compare.js",
     "src/app.js",
 ]
 
@@ -338,7 +344,9 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
             "src/data/products-left.js",
             "src/data/fusion.js",
             "src/data/licensing.js",
+            "src/data/epp-compare.js",
             "src/components/licensing.js",
+            "src/components/epp-compare.js",
         )
     ]
     for path in r3_scan_paths:
@@ -546,6 +554,21 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
         failures.append("src/styles/licensing.css: missing @media print rules for BOM PDF export")
     if ".sp-view-container.is-licensing-view" not in (base_css + "\n" + licensing_css):
         failures.append("Missing .sp-view-container.is-licensing-view styling (must be separate from base.css wheel/network3d rule)")
+
+    epp_compare_css = (ROOT_DIR / "src/styles/epp-compare.css").read_text(encoding="utf-8")
+    for epc_tok in (
+        ".sp-view-container.is-epp-compare-view",
+        ".sp-epc-subnav",
+        ".sp-epc-hero",
+        ".sp-epc-tier-card",
+        ".sp-epc-table",
+        ".sp-epc-pill",
+        ".sp-epc-split-head-grid",
+        ".sp-epc-stacked-bar",
+        ".sp-epc-pair-grid",
+    ):
+        if epc_tok not in epp_compare_css:
+            failures.append(f"src/styles/epp-compare.css: missing {epc_tok} styling")
 
     return [
         f"HTML/IDs: CSS({len(css_refs)}) & JS({len(js_refs)}) order exact; HTTP/2 preloads verified & stripped in bundle; 2x2 metrics grid; 0 dark/legacy-2025/arc/NĐ-13 tokens"
@@ -1713,21 +1736,25 @@ assert(headerHtml.indexOf('data-tab="wheel"') !== -1 &&
        headerHtml.indexOf('Licensing') !== -1 &&
        headerHtml.indexOf('data-tab="network3d"') !== -1 &&
        headerHtml.indexOf('Mô hình Triển khai') !== -1 &&
+       headerHtml.indexOf('data-tab="epp-compare"') !== -1 &&
+       headerHtml.indexOf('So sánh Endpoint') !== -1 &&
        headerHtml.indexOf('sp-tab-kbd">1<') !== -1 &&
        headerHtml.indexOf('sp-tab-kbd">2<') !== -1 &&
        headerHtml.indexOf('sp-tab-kbd">3<') !== -1 &&
        headerHtml.indexOf('sp-tab-kbd">4<') !== -1 &&
-       headerHtml.indexOf('sp-tab-kbd">5<') === -1 &&
+       headerHtml.indexOf('sp-tab-kbd">5<') !== -1 &&
+       headerHtml.indexOf('sp-tab-kbd">6<') === -1 &&
        headerHtml.indexOf('data-tab="wheel"') < headerHtml.indexOf('data-tab="fusion"') &&
        headerHtml.indexOf('data-tab="fusion"') < headerHtml.indexOf('data-tab="licensing"') &&
        headerHtml.indexOf('data-tab="licensing"') < headerHtml.indexOf('data-tab="network3d"') &&
+       headerHtml.indexOf('data-tab="network3d"') < headerHtml.indexOf('data-tab="epp-compare"') &&
        headerHtml.indexOf('data-tab="catalog"') === -1 &&
        headerHtml.indexOf('data-tab="comparisons"') === -1 &&
        headerHtml.indexOf('Danh mục &amp; Tư vấn') === -1 &&
        headerHtml.indexOf('So sánh Giải pháp') === -1 &&
        headerHtml.indexOf('Mô hình Triển khai 3D') === -1 &&
        headerHtml.indexOf('Mô hình 3D') === -1,
-  'Header must render exact 4 tabs (wheel=1, fusion=2, licensing=3, network3d=4) without catalog/comparisons or 3D');
+  'Header must render exact 5 tabs (wheel=1, fusion=2, licensing=3, network3d=4, epp-compare=5) without catalog/comparisons or 3D');
 assertNoForbidden(headerHtml, 'Header');
 var presBarHtml = (__domById['sp-presentation-bar'] && __domById['sp-presentation-bar'].innerHTML) || '';
 assert(presBarHtml.indexOf('sp-pres-bar-inner') !== -1 &&
@@ -1736,19 +1763,22 @@ assert(presBarHtml.indexOf('sp-pres-bar-inner') !== -1 &&
        presBarHtml.indexOf('data-pres-tab="fusion"') !== -1 &&
        presBarHtml.indexOf('data-pres-tab="licensing"') !== -1 &&
        presBarHtml.indexOf('data-pres-tab="network3d"') !== -1 &&
+       presBarHtml.indexOf('data-pres-tab="epp-compare"') !== -1 &&
        presBarHtml.indexOf('Sophos Fusion') !== -1 &&
        presBarHtml.indexOf('Licensing') !== -1 &&
        presBarHtml.indexOf('Mô hình Triển khai') !== -1 &&
+       presBarHtml.indexOf('So sánh Endpoint') !== -1 &&
        presBarHtml.indexOf('data-pres-tab="wheel"') < presBarHtml.indexOf('data-pres-tab="fusion"') &&
        presBarHtml.indexOf('data-pres-tab="fusion"') < presBarHtml.indexOf('data-pres-tab="licensing"') &&
        presBarHtml.indexOf('data-pres-tab="licensing"') < presBarHtml.indexOf('data-pres-tab="network3d"') &&
+       presBarHtml.indexOf('data-pres-tab="network3d"') < presBarHtml.indexOf('data-pres-tab="epp-compare"') &&
        presBarHtml.indexOf('data-pres-tab="catalog"') === -1 &&
        presBarHtml.indexOf('data-pres-tab="comparisons"') === -1 &&
        presBarHtml.indexOf('Danh mục') === -1 &&
-       presBarHtml.indexOf('So sánh') === -1 &&
+       presBarHtml.indexOf('So sánh Giải pháp') === -1 &&
        presBarHtml.indexOf('Mô hình Triển khai 3D') === -1 &&
        presBarHtml.indexOf('Mô hình 3D') === -1,
-  'Presentation bar must render exact 4 tabs (wheel, fusion, licensing, network3d) without catalog/comparisons or 3D');
+  'Presentation bar must render exact 5 tabs (wheel, fusion, licensing, network3d, epp-compare) without catalog/comparisons or 3D');
 assertNoForbidden(presBarHtml, 'Presentation bar');
 
 // Split-Screen Wiring: Default Detail view + Wheel opens inline Inspector (no Drawer); Retired tabs ignored; Tab 2 opens Drawer cleanly
@@ -5632,7 +5662,154 @@ assert(((__domById['sp-header'] && __domById['sp-header'].innerHTML) || '').inde
   window.SP.App.setActiveTab('wheel');
 })();
 
-// Keyboard Shortcuts Verification (1 / 2 / 3 / 4 / M / ArrowRight / ArrowLeft / Escape + Guards + Presentation Bar)
+// Tab 5: EPP vs EDR vs XDR vs MDR vs MDR Plus Feature Comparison Matrix checks
+(function () {
+  function findByAttr(root, attrName, attrVal) {
+    var all = root.querySelectorAll('[' + attrName + ']');
+    var out = [];
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].getAttribute(attrName) === attrVal) out.push(all[i]);
+    }
+    return out;
+  }
+  var epcData = window.SP.EPP_COMPARE_DATA;
+  assert(!!epcData && Array.isArray(epcData.tiers) && epcData.tiers.length === 5,
+    'EPP_COMPARE_DATA must expose 5 tiers');
+  assert(Array.isArray(epcData.groups) && epcData.groups.length === 8,
+    'EPP_COMPARE_DATA must expose 8 feature groups');
+  assert(Array.isArray(epcData.features) && epcData.features.length === 74,
+    'EPP_COMPARE_DATA must expose exact 74 features');
+  report.counts.eppCompareFeatures = epcData.features.length;
+
+  for (var fi = 0; fi < epcData.features.length; fi++) {
+    assert(epcData.features[fi].stt === fi + 1,
+      'EPP_COMPARE_DATA STT mismatch at index ' + fi + ': got ' + epcData.features[fi].stt);
+    assert(!epcData.features[fi].star,
+      'EPP_COMPARE_DATA features must not carry removed star highlight flag at STT ' + epcData.features[fi].stt);
+  }
+
+  window.SP.App.setActiveTab('epp-compare');
+  var viewEl = __domById['sp-view-container'];
+  assert(window.SP.App.getState().activeTab === 'epp-compare' &&
+         viewEl.className.indexOf('is-epp-compare-view') !== -1,
+    'App.setActiveTab(epp-compare) must activate Tab 5 with .is-epp-compare-view');
+  var initialHtml = viewEl.innerHTML || '';
+  assert(initialHtml.indexOf('74 tính năng · 8 nhóm năng lực') !== -1 &&
+         (initialHtml.match(/class="sp-epc-group-row"/g) || []).length === 8 &&
+         (initialHtml.match(/data-epc-stt="/g) || []).length === 74 &&
+         initialHtml.indexOf('$1M Breach Protection Warranty') !== -1,
+    'Tab 5 initial render must show all 74 features across 8 groups');
+  assert(initialHtml.indexOf('sp-epc-controls') === -1 &&
+         initialHtml.indexOf('data-epc-search') === -1 &&
+         initialHtml.indexOf('data-epc-mode') === -1 &&
+         initialHtml.indexOf('data-epc-platform') === -1 &&
+         initialHtml.indexOf('data-epc-group=') === -1 &&
+         initialHtml.indexOf('data-epc-lang') === -1 &&
+         initialHtml.indexOf('data-epc-reset') === -1 &&
+         initialHtml.indexOf('data-epc-mode="mdr-star"') === -1 &&
+         initialHtml.indexOf('is-star-row') === -1 &&
+         initialHtml.indexOf('is-mdr-plus-head') === -1 &&
+         initialHtml.indexOf('is-mdr-plus-col') === -1 &&
+         initialHtml.indexOf('★') === -1,
+    'Tab 5 must NOT render removed filter toolbar, search, lang toggle, star highlights, or MDR Plus special accent');
+  assertNoForbidden(initialHtml, 'Tab 5 epp-compare');
+
+  // Clicking tier card opens SP.Drawer
+  findByAttr(viewEl, 'data-epc-open-product', 'sophos-xdr')[0].dispatchEvent({ type: 'click' });
+  assert(window.SP.Drawer.isOpen(), 'Clicking Tab 5 tier card must open SP.Drawer');
+  window.SP.Drawer.close(true);
+
+  // Unit & Math checks for calculateSocVsMdr (50..5000 users, SIEM bloat, 100% SOC sum, neutral % output)
+  assert(typeof epcData.calculateSocVsMdr === 'function',
+    'EPP_COMPARE_DATA.calculateSocVsMdr must be a function');
+  var calc100 = epcData.calculateSocVsMdr({ users: 100, logProfile: 'standard', horizon: '3y' });
+  var calc300 = epcData.calculateSocVsMdr({ users: 300, logProfile: 'standard', horizon: '3y' });
+  var calc1000 = epcData.calculateSocVsMdr({ users: 1000, logProfile: 'standard', horizon: '3y' });
+  var calc5000 = epcData.calculateSocVsMdr({ users: 5000, logProfile: 'standard', horizon: '3y' });
+  var calc3000Heavy = epcData.calculateSocVsMdr({ users: 3000, logProfile: 'heavy', horizon: '1y' });
+  var calcNeg = epcData.calculateSocVsMdr({ users: -10 });
+  var calcLow = epcData.calculateSocVsMdr({ users: 12 });
+  var calcHigh = epcData.calculateSocVsMdr({ users: 999999 });
+  assert(calcNeg.users === 300 && calcLow.users === 50 && calcHigh.users === 5000,
+    'calculateSocVsMdr must safely clamp/fallback user counts');
+  [calc100, calc300, calc1000, calc5000, calc3000Heavy].forEach(function (c) {
+    var sumSoc = c.socBreakdownPct.staffingPct + c.socBreakdownPct.siemInfraPct +
+                 c.socBreakdownPct.deployTuningPct + c.socBreakdownPct.turnoverHiddenPct;
+    assert(sumSoc === 100, 'SOC breakdown percentages must sum to 100 at ' + c.users + 'U, got ' + sumSoc);
+    assert(c.mdrTotalPct < 100 && c.savingsMidPct > 0 && c.savingsRangePct[0] < c.savingsRangePct[1],
+      'MDR total % must remain below 100 with valid savings range at ' + c.users + 'U');
+  });
+  assert(calc100.estimatedDailyGb < calc1000.estimatedDailyGb &&
+         calc1000.estimatedDailyGb < calc5000.estimatedDailyGb &&
+         calc100.estimatedPeakEps < calc1000.estimatedPeakEps &&
+         calc1000.estimatedPeakEps < calc5000.estimatedPeakEps &&
+         calc100.socBreakdownPct.siemInfraPct < calc1000.socBreakdownPct.siemInfraPct &&
+         calc1000.socBreakdownPct.siemInfraPct < calc5000.socBreakdownPct.siemInfraPct,
+    'SIEM GB/day, peak EPS, and SIEM % share must increase strictly as users scale 100 -> 1000 -> 5000');
+  var calc3000Std = epcData.calculateSocVsMdr({ users: 3000, logProfile: 'standard', horizon: '1y' });
+  assert(calc3000Heavy.estimatedDailyGb > calc3000Std.estimatedDailyGb &&
+         calc3000Heavy.socBreakdownPct.siemInfraPct > calc3000Std.socBreakdownPct.siemInfraPct,
+    'Heavy logProfile must produce higher daily GB and SIEM % share than standard');
+
+  // Sub-view 2: Split-Column MDR vs In-House SOC interactive UI checks
+  findByAttr(viewEl, 'data-epc-subview', 'mdr-vs-soc')[0].dispatchEvent({ type: 'click' });
+  assert(window.SP.EppCompare.getState().subView === 'mdr-vs-soc',
+    'Clicking [data-epc-subview="mdr-vs-soc"] must activate mdr-vs-soc subview');
+  var socHtml = viewEl.innerHTML || '';
+  assert(Array.isArray(calc100.comparisonPairs) && calc100.comparisonPairs.length === 4,
+    'calculateSocVsMdr must return 4 structured comparisonPairs');
+  assert(socHtml.indexOf('sp-epc-split-head-grid') !== -1 &&
+         socHtml.indexOf('sp-epc-stacked-bar') !== -1 &&
+         (socHtml.match(/class="sp-epc-pair-block"/g) || []).length === 4 &&
+         socHtml.indexOf('Góc nhìn Quản trị') !== -1 &&
+         socHtml.indexOf('Góc nhìn Kỹ thuật') !== -1 &&
+         socHtml.indexOf('<svg class="sp-epc-curve-svg"') === -1 &&
+         socHtml.indexOf('★') === -1 &&
+         !/[$]|USD|VNĐ/i.test(socHtml) &&
+         !/\b(?:nuôi|sếp|phình to)\b/i.test(socHtml) &&
+         socHtml.indexOf('triệu') === -1,
+    'Tab 5 mdr-vs-soc subview must render 2-column split header, 4 pair blocks (executive + technical), ZERO curve SVG, ZERO currency symbols, and polite executive wording');
+  assertNoForbidden(socHtml, 'Tab 5 mdr-vs-soc');
+
+  // Switch preset to 3000 Users + heavy log profile
+  findByAttr(viewEl, 'data-epc-soc-preset', '3000')[0].dispatchEvent({ type: 'click' });
+  findByAttr(viewEl, 'data-epc-soc-log', 'heavy')[0].dispatchEvent({ type: 'click' });
+  var soc3kHtml = viewEl.innerHTML || '';
+  assert(window.SP.EppCompare.getState().socUsers === 3000 &&
+         window.SP.EppCompare.getState().socLogProfile === 'heavy' &&
+         soc3kHtml.indexOf('3.000 Users') !== -1 &&
+         soc3kHtml.indexOf('TB/ngày') !== -1,
+    'Tab 5 mdr-vs-soc 3000U + heavy profile must update UI and switch log metric to TB/ngày');
+
+  // Manual user count input
+  var socNumIn = viewEl.querySelectorAll('[data-epc-soc-input]')[0];
+  socNumIn.value = '1500';
+  socNumIn.dispatchEvent({ type: 'input' });
+  assert(window.SP.EppCompare.getState().socUsers === 1500 &&
+         (viewEl.innerHTML || '').indexOf('1.500 Users') !== -1,
+    'Tab 5 mdr-vs-soc manual user input must update socUsers to 1500');
+
+  // Open Sophos MDR product drawer from SOC view & return to matrix view
+  findByAttr(viewEl, 'data-epc-open-product', 'sophos-mdr')[0].dispatchEvent({ type: 'click' });
+  assert(window.SP.Drawer.isOpen(), 'Clicking Sophos MDR button in mdr-vs-soc view must open SP.Drawer');
+  window.SP.Drawer.close(true);
+  findByAttr(viewEl, 'data-epc-subview', 'matrix')[0].dispatchEvent({ type: 'click' });
+  assert(window.SP.EppCompare.getState().subView === 'matrix' &&
+         ((viewEl.innerHTML || '').match(/data-epc-stt="/g) || []).length === 74,
+    'Switching back to matrix subview must restore all 74 comparison rows');
+
+  // Hashchange #tab=epp-compare routing
+  window.SP.App.setActiveTab('wheel');
+  window.location.hash = '#tab=epp-compare';
+  (__winListeners['hashchange'] || []).forEach(function (fn) { fn({ type: 'hashchange' }); });
+  assert(window.SP.App.getState().activeTab === 'epp-compare' &&
+         (__domById['sp-view-container'].className || '').indexOf('is-epp-compare-view') !== -1,
+    'hashchange #tab=epp-compare must switch to Tab 5 epp-compare');
+  window.location.hash = '';
+  window.SP.App.setActiveTab('wheel');
+})();
+
+// Keyboard Shortcuts Verification (1 / 2 / 3 / 4 / 5 / M / ArrowRight / ArrowLeft / Escape + Guards + Presentation Bar)
 function dispatchKey(key, extra) {
   var list = (__listeners['keydown'] || []).slice();
   extra = extra || {};
@@ -5659,7 +5836,9 @@ assert(window.SP.App.getState().activeTab === 'licensing', 'Shortcut 3 must swit
 dispatchKey('4');
 assert(window.SP.App.getState().activeTab === 'network3d', 'Shortcut 4 must switch to network3d');
 dispatchKey('5');
-assert(window.SP.App.getState().activeTab === 'network3d', 'Shortcut 5 must be ignored in 4-tab layout');
+assert(window.SP.App.getState().activeTab === 'epp-compare', 'Shortcut 5 must switch to epp-compare');
+dispatchKey('6');
+assert(window.SP.App.getState().activeTab === 'epp-compare', 'Shortcut 6 must be ignored in 5-tab layout');
 
 // Editable target and modifier keys must be ignored by global shortcuts (including Tab 3 Licensing inputs)
 dispatchKey('3');
@@ -5773,7 +5952,10 @@ assert(window.SP.App.getState().activeTab === 'network3d' && !window.SP.Drawer.i
 
 // Header .sp-tab-btn click switching
 var headerTabBtns = __domById['sp-header'].querySelectorAll('.sp-tab-btn');
-assert(headerTabBtns.length === 4, 'Expected 4 .sp-tab-btn buttons in header');
+assert(headerTabBtns.length === 5, 'Expected 5 .sp-tab-btn buttons in header');
+headerTabBtns[4].dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().activeTab === 'epp-compare', 'Clicking Header Tab 5 must switch to epp-compare');
+headerTabBtns = __domById['sp-header'].querySelectorAll('.sp-tab-btn');
 headerTabBtns[2].dispatchEvent({ type: 'click' });
 assert(window.SP.App.getState().activeTab === 'licensing', 'Clicking Header Tab 3 must switch to licensing');
 headerTabBtns = __domById['sp-header'].querySelectorAll('.sp-tab-btn');
@@ -5793,7 +5975,11 @@ assert(document.body.classList.contains('sp-presentation-mode') &&
        presBarEl && presBarEl.classList.contains('is-revealed'),
   'Entering Fullscreen must add sp-presentation-mode and reveal #sp-presentation-bar');
 var presTabButtons = presBarEl.querySelectorAll('[data-pres-tab]');
-assert(presTabButtons.length === 4, 'Expected 4 [data-pres-tab] buttons in #sp-presentation-bar');
+assert(presTabButtons.length === 5, 'Expected 5 [data-pres-tab] buttons in #sp-presentation-bar');
+presTabButtons.filter(function (b) { return b.getAttribute('data-pres-tab') === 'epp-compare'; })[0].dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().activeTab === 'epp-compare', '#sp-presentation-bar epp-compare tab click failed');
+presBarEl = __domById['sp-presentation-bar'];
+presTabButtons = presBarEl.querySelectorAll('[data-pres-tab]');
 presTabButtons.filter(function (b) { return b.getAttribute('data-pres-tab') === 'licensing'; })[0].dispatchEvent({ type: 'click' });
 assert(window.SP.App.getState().activeTab === 'licensing', '#sp-presentation-bar licensing tab click failed');
 presBarEl = __domById['sp-presentation-bar'];
@@ -5903,6 +6089,7 @@ def check_js_and_bundle_runtime(failures: list[str]) -> list[str]:
             f"{counts.get('matrices')} matrices, {counts.get('bundles')} bundles, "
             f"{counts.get('models')} registered models + synthetic test-autolayout, "
             f"{counts.get('licensingProducts')}/16 licensing products ({counts.get('licensingXgsTiers')} XGS tiers), "
+            f"{counts.get('eppCompareFeatures')} EPP-compare features, "
             f"N=17 wheel step={src_report.get('wheel17StepDeg')}°"
         )
 
@@ -5956,6 +6143,34 @@ JSON.stringify({ errors: errors, activeTab: st && st.activeTab });
     )
     if src_cold and bundle_cold and not failures:
         summaries.append("Cold Boot (#tab=licensing + localStorage Multi-Site reload): Source JS & Offline Bundle verified")
+
+    epc_cold_pre_js = "window.location.hash = '#tab=epp-compare';"
+    epc_cold_checks_js = r"""
+var errors = [];
+function assert(cond, msg) {
+  if (!cond) errors.push(msg);
+}
+var st = window.SP.App ? window.SP.App.getState() : null;
+var viewHtml = (__domById['sp-view-container'] && __domById['sp-view-container'].innerHTML) || '';
+assert(st && st.activeTab === 'epp-compare', 'Cold boot #tab=epp-compare failed: activeTab=' + (st && st.activeTab));
+assert((viewHtml.match(/data-epc-stt="/g) || []).length === 74 &&
+       viewHtml.indexOf('$1M Breach Protection Warranty') !== -1 &&
+       viewHtml.indexOf('sp-epc-controls') === -1,
+  'Cold boot #tab=epp-compare must render all 74 features without filter toolbar');
+JSON.stringify({ errors: errors, activeTab: st && st.activeTab });
+"""
+    src_epc_cold = run_jxa_check(
+        "Source JS cold-boot #tab=epp-compare",
+        build_jxa_runner(js_paths=js_paths, pre_boot_js=epc_cold_pre_js, custom_checks_js=epc_cold_checks_js),
+        failures,
+    )
+    bundle_epc_cold = run_jxa_check(
+        "Offline bundle cold-boot #tab=epp-compare",
+        build_jxa_runner(inline_scripts=inline_scripts, pre_boot_js=epc_cold_pre_js, custom_checks_js=epc_cold_checks_js),
+        failures,
+    )
+    if src_epc_cold and bundle_epc_cold and not failures:
+        summaries.append("Cold Boot (#tab=epp-compare): Source JS & Offline Bundle verified")
     return summaries
 
 
