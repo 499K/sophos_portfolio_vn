@@ -1,7 +1,7 @@
 /* Service Worker — Sophos Portfolio VN (Online PWA Offline Cache) */
 'use strict';
 
-var CACHE_VERSION = 'v2.7.4';
+var CACHE_VERSION = 'v2.7.5';
 var CACHE_PREFIX = 'sophos-portfolio-vn-';
 var CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -16,6 +16,7 @@ var CORE_ASSETS = [
   './src/styles/licensing.css',
   './src/styles/network3d.css',
   './src/styles/epp-compare.css',
+  './src/styles/license-guide.css',
   './src/data/taxonomy.js',
   './src/data/products-right.js',
   './src/data/products-left.js',
@@ -36,6 +37,7 @@ var CORE_ASSETS = [
   './src/components/diagram/diagram-engine.js',
   './src/components/licensing.js',
   './src/components/epp-compare.js',
+  './src/components/license-guide.js',
   './src/app.js'
 ];
 

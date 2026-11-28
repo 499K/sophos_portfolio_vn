@@ -486,4 +486,112 @@ window.SP = window.SP || {};
   }
 
   SP.EPP_COMPARE_DATA.calculateSocVsMdr = calculateSocVsMdr;
+
+  function fwRow(stt, groupId, en, vi, vals) {
+    return {
+      stt: stt,
+      groupId: groupId,
+      en: en,
+      vi: vi,
+      values: {
+        base: vals[0],
+        standard: vals[1],
+        xstream: vals[2],
+        xstreamPlus: vals[3]
+      }
+    };
+  }
+
+  SP.EPP_COMPARE_DATA.firewallMatrix = {
+    meta: {
+      title: 'Bảng So sánh Tính năng & Gói License Sophos Firewall XGS',
+      subtitle: 'Base License · Standard Protection · Xstream Protection · Xstream Protection Plus',
+      source: 'Sophos Firewall XGS Licensing Guide 2026 · Cấp phép theo thiết bị phần cứng & gói thuê bao',
+      note: 'Base License luôn đi kèm sẵn thiết bị XGS Hardware Appliance không giới hạn User. Với cụm HA Active-Passive của gói Standard hoặc Xstream, cần bổ sung 1 gói Enhanced Plus Upgrade để kích hoạt bảo hành ứng trước (RMA) cho thiết bị phụ (Xstream Protection Plus đã bao gồm sẵn).',
+      legend: [
+        { key: 'yes', symbol: '✔', label: 'Có sẵn' },
+        { key: 'no', symbol: '—', label: 'Không bao gồm' },
+        { key: 'addon', symbol: 'Add-on', label: 'Mua thêm theo nhu cầu' }
+      ]
+    },
+    tiers: [
+      {
+        id: 'base',
+        name: 'Base License',
+        shortName: 'Base',
+        productId: 'sophos-firewall',
+        accent: '#475569',
+        tagline: 'Đi kèm sẵn phần cứng XGS (Firewall, Routing, VPN, HA, Wi-Fi controller)'
+      },
+      {
+        id: 'standard',
+        name: 'Standard Protection',
+        shortName: 'Standard',
+        productId: 'sophos-firewall',
+        accent: '#1D63B8',
+        tagline: 'Bảo vệ biên mạng & lọc web thiết yếu kèm Enhanced Support 24/7'
+      },
+      {
+        id: 'xstream',
+        name: 'Xstream Protection',
+        shortName: 'Xstream ★',
+        productId: 'sophos-firewall',
+        accent: '#0284C7',
+        tagline: 'Gói tiêu chuẩn khuyến nghị: thêm Zero-Day Sandbox, Cloud DNS, SD-WAN & NDR Essentials'
+      },
+      {
+        id: 'xstreamPlus',
+        name: 'Xstream Protection Plus',
+        shortName: 'Xstream Plus',
+        productId: 'sophos-firewall',
+        accent: '#0D2554',
+        tagline: 'Bảo vệ toàn diện: thêm báo cáo Cloud 1 năm, Enhanced Plus VIP & Workspace Protection'
+      }
+    ],
+    groups: [
+      { id: 'fw-base', enTitle: 'Base Firewall, Routing, VPN & HA', viTitle: 'Nền tảng Tường lửa, Định tuyến, VPN & Cụm HA' },
+      { id: 'fw-net', enTitle: 'Network Protection & Synchronized Security', viTitle: 'Bảo vệ Mạng, Giải mã TLS 1.3 & Phối hợp Đồng bộ' },
+      { id: 'fw-web', enTitle: 'Web Protection & Application Control', viTitle: 'Bảo vệ Truy cập Web & Kiểm soát Ứng dụng' },
+      { id: 'fw-zeroday', enTitle: 'Zero-Day Threat & Cloud DNS Protection', viTitle: 'Chống Mã độc Zero-Day & Bảo vệ DNS Đám mây' },
+      { id: 'fw-central', enTitle: 'Central Orchestration, Reporting & Ecosystem', viTitle: 'Điều phối Đám mây, Báo cáo & Hệ sinh thái Fusion' },
+      { id: 'fw-support', enTitle: 'Support, HA Warranty & Add-on Modules', viTitle: 'Hỗ trợ 24/7, Bảo hành RMA & Gói Mua thêm' }
+    ],
+    features: [
+      fwRow(1, 'fw-base', 'Stateful Firewall & Xstream FastPath Acceleration', 'Tường lửa trạng thái & tăng tốc phần cứng Xstream FastPath', ['yes', 'yes', 'yes', 'yes']),
+      fwRow(2, 'fw-base', 'Multi-Zone, VLAN & Dynamic Routing (BGP / OSPF / RIP)', 'Phân vùng bảo mật Zone/VLAN & định tuyến động BGP/OSPF', ['yes', 'yes', 'yes', 'yes']),
+      fwRow(3, 'fw-base', 'Site-to-Site & Remote Access VPN (IPsec / SSL)', 'Kết nối VPN liên chi nhánh & truy cập từ xa không giới hạn User', ['yes', 'yes', 'yes', 'yes']),
+      fwRow(4, 'fw-base', 'SD-RED Remote Ethernet Device Management', 'Quản lý thiết bị kết nối chi nhánh từ xa Sophos SD-RED', ['yes', 'yes', 'yes', 'yes']),
+      fwRow(5, 'fw-base', 'Integrated Wireless Controller (AP6 Series)', 'Bộ điều khiển tập trung điểm phát Wi-Fi Sophos AP6', ['yes', 'yes', 'yes', 'yes']),
+      fwRow(6, 'fw-base', 'High Availability Clustering (Active-Passive / Active-Active)', 'Triển khai cụm dự phòng HA Active-Passive hoặc Active-Active', ['yes', 'yes', 'yes', 'yes']),
+
+      fwRow(7, 'fw-net', 'Xstream TLS 1.3 Inspection & Deep Packet Engine', 'Giải mã & kiểm tra lưu lượng mã hóa HTTPS / TLS 1.3 tốc độ cao', ['no', 'yes', 'yes', 'yes']),
+      fwRow(8, 'fw-net', 'Next-Gen Intrusion Prevention System (IPS)', 'Ngăn chặn xâm nhập mạng theo mẫu tấn công & lỗ hổng mới nhất', ['no', 'yes', 'yes', 'yes']),
+      fwRow(9, 'fw-net', 'Advanced Threat Protection (ATP) & Sophos X-Ops Feeds', 'Phát hiện & chặn máy nhiễm kết nối về máy chủ điều khiển C2/Botnet', ['no', 'yes', 'yes', 'yes']),
+      fwRow(10, 'fw-net', 'Security Heartbeat™ & Automated Isolation', 'Đồng bộ trạng thái sức khỏe Endpoint để tự động cô lập máy nhiễm', ['no', 'yes', 'yes', 'yes']),
+      fwRow(11, 'fw-net', 'Synchronized Application Control', 'Nhận diện chính xác các ứng dụng ẩn danh qua tín hiệu từ Endpoint', ['no', 'yes', 'yes', 'yes']),
+      fwRow(12, 'fw-net', 'Active Threat Response & NDR Essentials (Encrypted Payload)', 'Nhận nguồn chặn tức thì từ MDR/XDR & 2 AI engine phát hiện mã hóa', ['no', 'no', 'yes', 'yes']),
+
+      fwRow(13, 'fw-web', 'URL Filtering & Web Category Control', 'Kiểm soát truy cập Web theo nhóm danh mục & uy tín tên miền', ['no', 'yes', 'yes', 'yes']),
+      fwRow(14, 'fw-web', 'Granular Application Control & QoS Shaping', 'Kiểm soát ứng dụng lớp 7 & giới hạn băng thông theo người dùng/nhóm', ['no', 'yes', 'yes', 'yes']),
+      fwRow(15, 'fw-web', 'Dual-Engine Anti-Malware & JavaScript Inspection', 'Quét mã độc web kép & phân tích mã nhúng độc hại trên trình duyệt', ['no', 'yes', 'yes', 'yes']),
+      fwRow(16, 'fw-web', 'SafeSearch & Content Filtering Enforcement', 'Áp đặt tìm kiếm an toàn & lọc nội dung web theo chính sách tổ chức', ['no', 'yes', 'yes', 'yes']),
+
+      fwRow(17, 'fw-zeroday', 'Cloud Sandboxing (SophosLabs Intelix)', 'Kích hoạt & phân tích tệp nghi ngờ trong môi trường cô lập đám mây', ['no', 'no', 'yes', 'yes']),
+      fwRow(18, 'fw-zeroday', 'Static & Dynamic Machine Learning File Analysis', 'Phân tích tĩnh và động bằng AI nhận diện ransomware biến thể mới', ['no', 'no', 'yes', 'yes']),
+      fwRow(19, 'fw-zeroday', 'Detailed Threat Intelligence Payload Reports', 'Báo cáo chi tiết hành vi độc hại của tệp khả nghi trước khi cho vào mạng', ['no', 'no', 'yes', 'yes']),
+      fwRow(20, 'fw-zeroday', 'Cloud DNS Protection Service', 'Bảo vệ phân giải DNS trên đám mây, chặn tên miền độc hại ngay tầng DNS', ['no', 'no', 'yes', 'yes']),
+
+      fwRow(21, 'fw-central', 'Sophos Central Management & Cloud Backup', 'Quản trị tập trung trên đám mây & tự động sao lưu cấu hình định kỳ', ['yes', 'yes', 'yes', 'yes']),
+      fwRow(22, 'fw-central', 'Zero-Touch SD-WAN VPN Orchestration', 'Thiết lập nhanh mạng lưới VPN SD-WAN đa điểm qua vài thao tác', ['no', 'no', 'yes', 'yes']),
+      fwRow(23, 'fw-central', 'Central Firewall Reporting (Cloud Retention)', 'Lưu trữ báo cáo tường lửa trên Sophos Central', ['7 ngày / Cục bộ', '7 ngày / Cục bộ', '30 ngày Cloud', 'Tới 1 năm Cloud']),
+      fwRow(24, 'fw-central', 'Included Sophos Workspace Protection Users', 'Quyền sử dụng Workspace Protection tặng kèm theo từng dòng XGS', ['no', 'no', 'no', 'Kèm sẵn theo model']),
+      fwRow(25, 'fw-central', 'Unified Context Lake Telemetry Sharing (XDR / MDR)', 'Gửi log ngữ cảnh Firewall miễn phí lên Unified Context Lake', ['yes', 'yes', 'yes', 'yes']),
+
+      fwRow(26, 'fw-support', '24/7 Technical Support & Firmware Updates', 'Hỗ trợ kỹ thuật 24/7 & cập nhật phần mềm bảo mật chính hãng', ['Mua rời', 'Enhanced 24/7', 'Enhanced 24/7', 'Enhanced Plus VIP']),
+      fwRow(27, 'fw-support', 'Advance Hardware Replacement (RMA)', 'Đổi ứng trước thiết bị phần cứng thay thế khi xảy ra sự cố', ['Mua rời', 'Thiết bị chính', 'Thiết bị chính', 'Toàn diện']),
+      fwRow(28, 'fw-support', 'HA Active-Passive Standby Unit RMA Support', 'Bảo hành ứng trước RMA cho thiết bị dự phòng Passive trong cụm HA', ['no', 'Add-on Plus Upgrade', 'Add-on Plus Upgrade', 'Đã bao gồm sẵn']),
+      fwRow(29, 'fw-support', 'Email Protection (Anti-Spam, SPX Encryption & DLP)', 'Mô-đun lọc thư rác, mã hóa SPX & chống rò rỉ dữ liệu qua Gateway', ['addon', 'addon', 'addon', 'addon']),
+      fwRow(30, 'fw-support', 'Web Server Protection (WAF & Reverse Proxy)', 'Tường lửa ứng dụng Web bảo vệ máy chủ công khai trước SQLi/XSS', ['addon', 'addon', 'addon', 'addon'])
+    ]
+  };
 })(window.SP);

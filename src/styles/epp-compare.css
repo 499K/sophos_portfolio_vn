@@ -179,6 +179,10 @@ body.sp-presentation-mode .sp-view-container.is-epp-compare-view {
   gap: 10px;
 }
 
+.sp-epc-tier-grid.is-fw-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .sp-epc-tier-card {
   appearance: none;
   text-align: left;

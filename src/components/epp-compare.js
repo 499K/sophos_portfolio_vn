@@ -25,17 +25,24 @@ window.SP = window.SP || {};
   }
 
   function renderSubNavHtml(activeSubView) {
-    var featuresCount = (getData().features || []).length || 74;
+    var data = getData();
+    var featuresCount = (data.features || []).length || 74;
+    var fwCount = (data.firewallMatrix && Array.isArray(data.firewallMatrix.features)) ? data.firewallMatrix.features.length : 30;
     return [
-      '<div class="sp-epc-subnav" role="tablist" aria-label="Chế độ xem Tư vấn &amp; So sánh">',
+      '<div class="sp-epc-subnav" role="tablist" aria-label="Chế độ xem So sánh">',
       '  <button type="button" role="tab" class="sp-epc-subnav-btn' + (activeSubView === 'matrix' ? ' is-active' : '') + '" ' +
       '    data-epc-subview="matrix" aria-selected="' + (activeSubView === 'matrix' ? 'true' : 'false') + '">',
       '    <span class="sp-epc-subnav-idx">1</span>',
-      '    <span>Bảng So sánh Tính năng (' + featuresCount + ' mục)</span>',
+      '    <span>Tính năng Endpoint &amp; MDR (' + featuresCount + ' mục)</span>',
+      '  </button>',
+      '  <button type="button" role="tab" class="sp-epc-subnav-btn' + (activeSubView === 'firewall-matrix' ? ' is-active' : '') + '" ' +
+      '    data-epc-subview="firewall-matrix" aria-selected="' + (activeSubView === 'firewall-matrix' ? 'true' : 'false') + '">',
+      '    <span class="sp-epc-subnav-idx">2</span>',
+      '    <span>Tính năng &amp; Gói License Firewall (' + fwCount + ' mục)</span>',
       '  </button>',
       '  <button type="button" role="tab" class="sp-epc-subnav-btn' + (activeSubView === 'mdr-vs-soc' ? ' is-active' : '') + '" ' +
       '    data-epc-subview="mdr-vs-soc" aria-selected="' + (activeSubView === 'mdr-vs-soc' ? 'true' : 'false') + '">',
-      '    <span class="sp-epc-subnav-idx">2</span>',
+      '    <span class="sp-epc-subnav-idx">3</span>',
       '    <span>Bài toán Đầu tư: MDR vs Tự xây SOC</span>',
       '  </button>',
       '</div>'
@@ -80,7 +87,6 @@ window.SP = window.SP || {};
       useCases: SP.USE_CASES || [],
       coreLayers: SP.CORE_LAYERS || [],
       segments: SP.SEGMENTS || [],
-      comparisons: SP.COMPARISONS || [],
       fusionData: SP.FUSION_DATA || null
     };
   }
@@ -596,9 +602,172 @@ window.SP = window.SP || {};
     return parts.join('\n');
   }
 
+  function renderFirewallMatrixHtml() {
+    var data = getData();
+    var fwData = data.firewallMatrix || {};
+    var meta = fwData.meta || {};
+    var tiers = Array.isArray(fwData.tiers) ? fwData.tiers : [];
+    var groups = Array.isArray(fwData.groups) ? fwData.groups : [];
+    var features = Array.isArray(fwData.features) ? fwData.features : [];
+    var legend = Array.isArray(meta.legend) ? meta.legend : [];
+
+    var groupMap = {};
+    var groupTotals = {};
+    var i;
+    for (i = 0; i < groups.length; i++) {
+      groupMap[groups[i].id] = groups[i];
+      groupTotals[groups[i].id] = 0;
+    }
+    for (i = 0; i < features.length; i++) {
+      var gId = features[i].groupId;
+      groupTotals[gId] = (groupTotals[gId] || 0) + 1;
+    }
+
+    var parts = [];
+    parts.push('<div class="sp-epc-workspace is-fw-subview">');
+    parts.push(renderSubNavHtml(runtime.state.subView));
+
+    parts.push(
+      '<section class="sp-epc-hero" aria-label="Tổng quan gói bản quyền Sophos Firewall XGS">',
+      '  <div class="sp-epc-hero-top">',
+      '    <div class="sp-epc-hero-copy">',
+      '      <span class="sp-epc-kicker">SOPHOS FIREWALL XGS · FEATURE &amp; LICENSE COMPARISON</span>',
+      '      <h2 class="sp-epc-title">' + escapeHtml(meta.title || 'Bảng So sánh Tính năng & Gói License Sophos Firewall XGS') + '</h2>',
+      '      <p class="sp-epc-subtitle">' + escapeHtml(meta.subtitle || '') + '</p>',
+      '    </div>',
+      '    <div class="sp-epc-hero-stats" aria-label="Thông số bảng so sánh Firewall">',
+      '      <div class="sp-epc-stat-pill"><strong>' + features.length + '</strong><span>Tính năng</span></div>',
+      '      <div class="sp-epc-stat-pill"><strong>' + groups.length + '</strong><span>Nhóm năng lực</span></div>',
+      '      <div class="sp-epc-stat-pill"><strong>' + tiers.length + '</strong><span>Gói License</span></div>',
+      '    </div>',
+      '  </div>',
+      '  <div class="sp-epc-tier-grid is-fw-grid">'
+    );
+
+    for (i = 0; i < tiers.length; i++) {
+      var tier = tiers[i];
+      var stats = computeTierStats(features, tier.id);
+      parts.push(
+        '    <button type="button" class="sp-epc-tier-card" data-epc-open-product="' + escapeHtml(tier.productId) + '" ' +
+        '      style="--epc-tier-accent:' + escapeHtml(tier.accent) + '" title="Mở thông tin chi tiết Sophos Firewall">',
+        '      <div class="sp-epc-tier-head">',
+        '        <span class="sp-epc-tier-name">' + escapeHtml(tier.name) + '</span>',
+        '      </div>',
+        '      <p class="sp-epc-tier-tagline">' + escapeHtml(tier.tagline) + '</p>',
+        '      <div class="sp-epc-tier-counts">',
+        '        <span class="sp-epc-tc-yes">✔ ' + stats.included + ' tính năng</span>',
+        '        <span class="sp-epc-tc-opt">+' + stats.optionalOrAddon + ' Add-on</span>',
+        '      </div>',
+        '    </button>'
+      );
+    }
+
+    parts.push('  </div>', '</section>');
+
+    parts.push('<section class="sp-epc-meta-strip" aria-label="Chú giải ký hiệu và lưu ý cấp phép Firewall">');
+    parts.push('  <div class="sp-epc-legend">');
+    for (i = 0; i < legend.length; i++) {
+      var leg = legend[i];
+      parts.push(
+        '    <span class="sp-epc-legend-item">' +
+        '      <span class="sp-epc-pill is-' + escapeHtml(leg.key) + '">' + escapeHtml(leg.symbol) + '</span>' +
+        '      <span>' + escapeHtml(leg.label) + '</span>' +
+        '    </span>'
+      );
+    }
+    parts.push('  </div>');
+    if (meta.note) {
+      parts.push(
+        '  <div class="sp-epc-note-banner" role="note">' +
+        '    <strong>Quy tắc HA &amp; Base License:</strong> ' + escapeHtml(meta.note) +
+        '  </div>'
+      );
+    }
+    parts.push('</section>');
+
+    parts.push('<section class="sp-epc-table-card" aria-label="Bảng đối chiếu chi tiết gói Sophos Firewall">');
+    parts.push(
+      '  <div class="sp-epc-table-wrap">',
+      '    <table class="sp-epc-table is-fw-table">',
+      '      <thead>',
+      '        <tr>',
+      '          <th scope="col" class="sp-epc-th-stt">STT</th>',
+      '          <th scope="col" class="sp-epc-th-en">Tính năng (EN)</th>',
+      '          <th scope="col" class="sp-epc-th-vi">Tính năng (Tiếng Việt)</th>'
+    );
+
+    for (i = 0; i < tiers.length; i++) {
+      var thTier = tiers[i];
+      parts.push(
+        '          <th scope="col" class="sp-epc-th-tier">' +
+        '            <button type="button" class="sp-epc-th-btn" data-epc-open-product="' + escapeHtml(thTier.productId) + '" title="Xem chi tiết Sophos Firewall">' +
+        '              <span>' + escapeHtml(thTier.shortName) + '</span>' +
+        '            </button>' +
+        '          </th>'
+      );
+    }
+
+    parts.push(
+      '        </tr>',
+      '      </thead>',
+      '      <tbody>'
+    );
+
+    var colCount = 3 + tiers.length;
+    var lastGroupId = null;
+
+    for (i = 0; i < features.length; i++) {
+      var rowItem = features[i];
+      if (rowItem.groupId !== lastGroupId) {
+        lastGroupId = rowItem.groupId;
+        var grpMeta = groupMap[lastGroupId] || { viTitle: lastGroupId, enTitle: '' };
+        parts.push(
+          '        <tr class="sp-epc-group-row" data-epc-fw-group-row="' + escapeHtml(lastGroupId) + '">',
+          '          <td colspan="' + colCount + '">',
+          '            <div class="sp-epc-group-heading">',
+          '              <span class="sp-epc-group-vi">' + escapeHtml(grpMeta.viTitle) + '</span>',
+          '              <span class="sp-epc-group-en">(' + escapeHtml(grpMeta.enTitle) + ')</span>',
+          '              <span class="sp-epc-group-badge">' + (groupTotals[lastGroupId] || 0) + ' mục</span>',
+          '            </div>',
+          '          </td>',
+          '        </tr>'
+        );
+      }
+
+      var rowCls = 'sp-epc-row' + (i % 2 === 1 ? ' is-alt' : '');
+      parts.push(
+        '        <tr class="' + rowCls + '" data-epc-fw-stt="' + rowItem.stt + '">',
+        '          <td class="sp-epc-td-stt">' + rowItem.stt + '</td>',
+        '          <td class="sp-epc-td-en">' + escapeHtml(rowItem.en) + '</td>',
+        '          <td class="sp-epc-td-vi">' + escapeHtml(rowItem.vi) + '</td>'
+      );
+
+      for (var tIdx = 0; tIdx < tiers.length; tIdx++) {
+        var tCol = tiers[tIdx];
+        var cellVal = rowItem.values ? rowItem.values[tCol.id] : 'no';
+        parts.push(renderCell(cellVal));
+      }
+
+      parts.push('        </tr>');
+    }
+
+    parts.push('      </tbody>', '    </table>', '  </div>', '</section>');
+    parts.push(
+      '<footer class="sp-epc-footer">',
+      '  <span>Nguồn: ' + escapeHtml(meta.source || 'Sophos Firewall XGS Licensing Guide 2026') + '</span>',
+      '  <span>' + features.length + ' tính năng · ' + groups.length + ' nhóm năng lực · Sophos Firewall XGS Series</span>',
+      '</footer>'
+    );
+    parts.push('</div>');
+    return parts.join('\n');
+  }
+
   function renderHtml() {
     if (runtime.state.subView === 'mdr-vs-soc') {
       return renderSocComparisonHtml();
+    }
+    if (runtime.state.subView === 'firewall-matrix') {
+      return renderFirewallMatrixHtml();
     }
     return renderMatrixHtml();
   }
@@ -761,7 +930,11 @@ window.SP = window.SP || {};
   }
 
   function setSubView(mode) {
-    runtime.state.subView = mode === 'mdr-vs-soc' ? 'mdr-vs-soc' : 'matrix';
+    if (mode === 'mdr-vs-soc' || mode === 'firewall-matrix') {
+      runtime.state.subView = mode;
+    } else {
+      runtime.state.subView = 'matrix';
+    }
     rerender();
   }
 
