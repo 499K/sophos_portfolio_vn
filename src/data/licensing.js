@@ -166,18 +166,18 @@ window.SP = window.SP || {};
     {
       id: 'bfsi',
       label: 'Tài chính – Chứng khoán',
-      shortScale: '300U/40S · 3 CN · 3 năm',
+      shortScale: '300U/40S · 3 điểm · 3 năm',
       iconKey: 'shield',
       sectorBadge: 'Kiểm soát 24/7 & Kiểm toán Log',
       standardsHint: 'ISO 27001 · PCI-DSS · SOC 2',
       challenge:
-        'Bảo vệ giao dịch trực tuyến và dữ liệu khách hàng độ nhạy cao, chống tấn công có chủ đích nhắm vào tài khoản đặc quyền đồng thời đáp ứng lưu trữ log kiểm toán nhiều năm.',
+        'Bảo vệ hệ thống giao dịch trực tuyến và dữ liệu khách hàng nhạy cảm, ngăn chặn tấn công có chủ đích vào tài khoản đặc quyền và đáp ứng yêu cầu lưu trữ log kiểm toán nhiều năm.',
       architectureSummary:
-        'Giám sát 24/7 với Sophos MDR Plus kết hợp Next-Gen SIEM lưu trữ 3 năm, rà soát bề mặt tấn công (Managed Risk), bảo vệ danh tính (ITDR) và Firewall XGS HA tải giải mã TLS.',
+        'Triển khai dịch vụ Sophos MDR Plus 24/7 kết hợp Next-Gen SIEM lưu trữ 3 năm, rà soát bề mặt tấn công (Managed Risk), bảo vệ danh tính (ITDR) và cụm Firewall XGS HA xử lý lưu lượng giải mã TLS lớn.',
       valueHighlights: [
-        'Giám sát & ứng cứu sự cố 24/7 qua Sophos MDR Plus, giảm tải áp lực trực ca đêm cho đội ngũ nội bộ.',
-        'Lưu giữ log kiểm toán 3 năm trên Next-Gen SIEM tính theo User/Server, dự toán ổn định không phụ thuộc GB log/ngày.',
-        'Cụm Firewall XGS HA Active-Passive gói Xstream Protection Plus tối ưu thông lượng giải mã TLS.'
+        'Giám sát và ứng phó sự cố 24/7 qua Sophos MDR Plus, loại bỏ gánh nặng trực ca đêm cho đội ngũ IT nội bộ.',
+        'Lưu trữ log kiểm toán 3 năm trên Next-Gen SIEM tính theo User/Server, dễ dự toán ngân sách vì không phụ thuộc dung lượng GB log/ngày.',
+        'Cụm Firewall XGS HA Active-Passive gói Xstream Protection Plus tối ưu hiệu năng giải mã TLS và mở rộng lưu trữ báo cáo 1 năm.'
       ],
       state: {
         users: 300,
@@ -225,13 +225,13 @@ window.SP = window.SP || {};
       sectorBadge: 'Mạng OT / IoT & Nhà máy',
       standardsHint: 'ISO 27001 · Zero Trust OT/IT',
       challenge:
-        'Hệ thống dây chuyền tại nhà máy có nhiều thiết bị OT/PLC, máy công nghiệp và camera không thể cài đặt agent bảo mật trực tiếp, tiềm ẩn rủi ro lây lan giữa vùng văn phòng IT và phân xưởng OT.',
+        'Hệ thống dây chuyền nhà máy có nhiều thiết bị OT/PLC, máy công nghiệp và camera không thể cài agent bảo mật, dễ phát sinh nguy cơ lây lan giữa vùng văn phòng IT và phân xưởng OT.',
       architectureSummary:
-        'Kết hợp Sophos MDR 24/7 bảo vệ máy trạm/máy chủ với Sophos NDR giám sát thụ động lưu lượng Đông–Tây qua SPAN/TAP, đồng bộ cụm Firewall XGS HA, Switch và Wi-Fi AP6 tại phân xưởng.',
+        'Kết hợp Sophos MDR 24/7 bảo vệ máy trạm/máy chủ với Sophos NDR giám sát thụ động lưu lượng nội bộ (East–West) qua SPAN/TAP, đồng bộ cụm Firewall XGS HA, Switch và Wi-Fi AP6 tại phân xưởng.',
       valueHighlights: [
-        'Phát hiện bất thường lưu lượng mạng nội bộ tại vùng OT/IoT không cài agent nhờ cảm biến Sophos NDR.',
-        'Cụm Firewall XGS HA Active-Passive bảo vệ liên kết SD-WAN giữa khối văn phòng HO và nhà máy KCN.',
-        'Hợp nhất quản trị Switch, Access Point AP6 và Endpoint trên một bảng điều khiển Sophos Central.'
+        'Phát hiện bất thường trong lưu lượng mạng nội bộ tại vùng OT/IoT không cài agent nhờ cảm biến Sophos NDR.',
+        'Cụm Firewall XGS HA Active-Passive bảo vệ kết nối SD-WAN giữa trụ sở chính (HO) và nhà máy KCN.',
+        'Quản trị tập trung Switch, Access Point AP6 và Endpoint trên một nền tảng duy nhất Sophos Fusion.'
       ],
       state: {
         users: 250,
@@ -277,13 +277,13 @@ window.SP = window.SP || {};
       sectorBadge: 'SD-WAN & Quản trị Tập trung',
       standardsHint: 'PCI-DSS POS · SD-WAN Cloud',
       challenge:
-        'Vận hành đồng bộ nhiều cửa hàng/kho hàng phân tán với nhân sự IT mỏng tại chi nhánh, cần kết nối VPN/SD-WAN ổn định về trụ sở và tự động cô lập thiết bị POS nhiễm mã độc.',
+        'Vận hành đồng bộ nhiều cửa hàng, kho bãi phân tán với đội ngũ IT mỏng tại điểm bán; cần kết nối VPN/SD-WAN ổn định về trụ sở và tự động cô lập máy POS khi nhiễm mã độc.',
       architectureSummary:
-        'Triển khai Firewall XGS từ Trụ sở (HA Active-Passive) tới 5 điểm bán, đồng bộ Switch, Wi-Fi AP6 và Sophos Endpoint với cơ chế Security Heartbeat™ quản trị tập trung trên đám mây.',
+        'Triển khai Firewall XGS từ Trụ sở (HA Active-Passive) tới 5 điểm bán, đồng bộ Switch, Wi-Fi AP6 và Sophos Endpoint với cơ chế Security Heartbeat™ quản trị tập trung trên Sophos Fusion.',
       valueHighlights: [
-        'Cấu hình đồng bộ SD-WAN và chính sách mạng cho HO cùng 5 cửa hàng từ xa qua Sophos Central.',
-        'Tự động cách ly máy trạm hoặc máy thu ngân gặp sự cố qua cơ chế Security Heartbeat™.',
-        'Đơn giản hóa vận hành hạ tầng mạng cửa hàng gồm Firewall XGS, Switch PoE và Wi-Fi AP6 trên cùng hệ sinh thái.'
+        'Cấu hình đồng bộ SD-WAN và chính sách mạng cho HO cùng 5 cửa hàng từ xa qua Sophos Fusion.',
+        'Tự động cô lập máy trạm hoặc máy POS gặp sự cố qua cơ chế Security Heartbeat™.',
+        'Đơn giản hóa vận hành hạ tầng mạng cửa hàng gồm Firewall XGS, Switch PoE và Wi-Fi AP6 trên cùng một hệ sinh thái.'
       ],
       state: {
         users: 200,
@@ -327,18 +327,18 @@ window.SP = window.SP || {};
     {
       id: 'tech-hybrid',
       label: 'Công nghệ & Hybrid SaaS',
-      shortScale: '150U/20S · 1 Site · 1 năm',
+      shortScale: '150U/20S · 1 điểm · 1 năm',
       iconKey: 'ai-defense',
       sectorBadge: 'Hybrid Work & Kiểm soát GenAI',
       standardsHint: 'ISO 27001 · SOC 2 · Zero Trust',
       challenge:
-        'Đội ngũ làm việc linh hoạt truy cập ứng dụng đám mây, sử dụng rộng rãi công cụ AI tạo sinh và tài khoản Microsoft Entra ID, dễ phát sinh rủi ro rò rỉ mã nguồn, Shadow AI và tấn công Phishing.',
+        'Nhân sự làm việc linh hoạt thường xuyên dùng ứng dụng SaaS, công cụ GenAI và tài khoản Microsoft Entra ID, tiềm ẩn rủi ro rò rỉ mã nguồn, Shadow AI và tấn công phishing.',
       architectureSummary:
-        'Tổ hợp Sophos XDR, Workspace Protection (Protected Browser, ZTNA, DNS), AI Defense, Email Plus và ITDR tạo lớp bảo vệ danh tính, dữ liệu trình duyệt và tương quan điều tra đa tầng.',
+        'Kết hợp Sophos XDR, Workspace Protection (Protected Browser, ZTNA, DNS), AI Defense, Email Plus và ITDR để bảo vệ danh tính, dữ liệu trình duyệt và phân tích điều tra đa tầng.',
       valueHighlights: [
-        'Nhận diện và kiểm soát rủi ro sử dụng công cụ AI tạo sinh ngoài luồng thông qua Sophos AI Defense.',
-        'Thay thế VPN truyền thống bằng ZTNA và trình duyệt bảo vệ Sophos Protected Browser cho nhân sự làm việc từ xa.',
-        'Giám sát liên tục cấu hình danh tính Microsoft Entra ID / AD cùng lớp lọc Email Plus chống giả mạo.'
+        'Phát hiện và kiểm soát rủi ro Shadow AI (công cụ GenAI chưa được phê duyệt) thông qua Sophos AI Defense.',
+        'Thay thế VPN truyền thống bằng ZTNA và trình duyệt bảo mật Sophos Protected Browser cho nhân sự làm việc từ xa.',
+        'Giám sát liên tục cấu hình danh tính Microsoft Entra ID / AD kết hợp lớp lọc Email Plus chống giả mạo.'
       ],
       state: {
         users: 150,
@@ -382,13 +382,13 @@ window.SP = window.SP || {};
       sectorBadge: 'Hồ sơ Số & Thiết bị Di động',
       standardsHint: 'Bảo vệ Dữ liệu & Wi-Fi Campus',
       challenge:
-        'Mật độ người dùng truy cập Wi-Fi và thiết bị cá nhân/di động cao, hệ thống lưu trữ hồ sơ bệnh án hoặc học liệu số thường xuyên trở thành mục tiêu của ransomware và email giả mạo.',
+        'Mật độ người dùng Wi-Fi và thiết bị di động/cá nhân cao; hệ thống lưu trữ hồ sơ bệnh án hoặc học liệu số thường xuyên là mục tiêu của ransomware và email giả mạo.',
       architectureSummary:
-        'Kết hợp dịch vụ Sophos MDR 24/7 bảo vệ máy trạm/máy chủ với Firewall XGS HA tại cơ sở chính, Sophos Email, quản trị thiết bị di động (Mobile MDM + MTD) và phủ sóng Wi-Fi AP6.',
+        'Kết hợp Sophos MDR 24/7 bảo vệ máy trạm/máy chủ với Firewall XGS HA tại cơ sở chính, Sophos Email, quản trị thiết bị di động (Mobile MDM + MTD) và phủ sóng Wi-Fi AP6.',
       valueHighlights: [
-        'Chủ động ngăn chặn ransomware ngoài giờ hành chính 24/7 thông qua đội ngũ chuyên gia Sophos MDR.',
-        'Kiểm soát an toàn thiết bị di động, máy tính bảng chuyên môn bằng Sophos Mobile (UEM + MTD).',
-        'Bảo vệ hộp thư nội bộ trước lừa đảo mạo danh và tối ưu hạ tầng truy cập không dây AP6 giữa 2 cơ sở.'
+        'Chủ động phát hiện và ngăn chặn ransomware 24/7, kể cả ngoài giờ hành chính, cùng đội ngũ chuyên gia Sophos MDR.',
+        'Kiểm soát an toàn điện thoại và máy tính bảng nghiệp vụ bằng Sophos Mobile (UEM + MTD).',
+        'Bảo vệ hộp thư trước lừa đảo mạo danh và quản trị tập trung hệ thống Wi-Fi AP6 giữa 2 cơ sở.'
       ],
       state: {
         users: 300,
@@ -502,7 +502,7 @@ window.SP = window.SP || {};
       label: 'Xstream Protection Plus',
       shortLabel: 'Xstream Plus',
       includesEnhancedPlus: true,
-      summary: 'Xstream + Đã gồm sẵn Enhanced Plus Support (hỗ trợ RMA thiết bị Passive HA Active-Passive) & bảo vệ toàn diện',
+      summary: 'Xstream + Đã gồm sẵn Enhanced Plus Support (RMA cho thiết bị Passive HA), Firewall Reporting 1 năm và License Workspace Protection tặng kèm theo dòng XGS',
       bomDescLines: [
         {
           prefix: '+',
@@ -586,7 +586,7 @@ window.SP = window.SP || {};
       hwQty: 2,
       licQty: 1,
       needsEnhancedPlus: true,
-      note: 'Active-Passive HA: 2 phần cứng, 1 gói Protection và 1 Enhanced to Enhanced Plus Support Upgrade để RMA thiết bị Passive (riêng gói Xstream Protection Plus đã có sẵn)'
+      note: 'Active-Passive HA: 2 phần cứng, 1 gói Protection và 1 gói Enhanced to Enhanced Plus Support Upgrade để RMA thiết bị Passive (gói Xstream Protection Plus đã gồm sẵn)'
     },
     {
       id: 'ha-aa',
@@ -595,7 +595,7 @@ window.SP = window.SP || {};
       hwQty: 2,
       licQty: 2,
       needsEnhancedPlus: false,
-      note: 'Cụm cân bằng tải Active-Active: cần 2 thiết bị phần cứng và 2 gói Protection License riêng'
+      note: 'Cụm Active-Active: cần 2 thiết bị phần cứng và 2 gói Protection License riêng biệt'
     }
   ];
 
@@ -612,7 +612,7 @@ window.SP = window.SP || {};
       label: 'Full TLS / VPN nặng',
       shortLabel: 'Full TLS / VPN nặng',
       tierOffset: 0,
-      note: 'Áp dụng bảng định cỡ Xstream / Full-Stack; khuyến nghị rà soát thông lượng thực tế nếu lưu lượng giải mã TLS đặc biệt lớn'
+      note: 'Áp dụng bảng định cỡ Xstream / Full-Stack; khuyến nghị rà soát thông lượng thực tế nếu lưu lượng giải mã TLS đặc biệt cao'
     }
   ];
 
@@ -972,7 +972,7 @@ window.SP = window.SP || {};
       title: 'BOM Workspace, Email & Identity',
       shortTitle: 'BOM Workspace & Email',
       badge: 'Workspace · Email · Identity',
-      description: 'Bảo vệ người dùng làm việc số, hộp thư đám mây, danh tính và quản trị rủi ro'
+      description: 'Bảo vệ môi trường làm việc từ xa, email, danh tính và quản trị rủi ro'
     },
     {
       id: 'infra',
@@ -997,7 +997,7 @@ window.SP = window.SP || {};
       requiresAny: [],
       fusionNodeId: 'ctrl-endpoint',
       formulaText: 'Sophos Endpoint - User (1/User) + Sophos Endpoint - Server (1/Server)',
-      conditionNote: 'Gói chuẩn tách riêng SKU User và Server; hỗ trợ tùy chọn Bundle Sophos Endpoint Plus Workspace Protection khi chọn cùng Workspace Protection.'
+      conditionNote: 'Tách riêng SKU User và Server; có gói Bundle Sophos Endpoint Plus Workspace Protection khi triển khai kèm Workspace Protection.'
     },
     {
       id: 'sophos-edr',
@@ -1012,7 +1012,7 @@ window.SP = window.SP || {};
       requiresAny: [],
       fusionNodeId: 'secops-edr',
       formulaText: 'Sophos EDR - User (1/User) + Sophos EDR - Server (1/Server)',
-      conditionNote: 'Gói độc lập (đã gồm lớp Sophos Endpoint); hỗ trợ điều tra sự cố máy trạm/máy chủ và làm nền tảng cho AI Defense.'
+      conditionNote: 'Gói độc lập (đã gồm lớp Sophos Endpoint); điều tra nguyên nhân gốc trên máy trạm/máy chủ và làm nền tảng cho AI Defense.'
     },
     {
       id: 'sophos-xdr',
@@ -1027,7 +1027,7 @@ window.SP = window.SP || {};
       requiresAny: [],
       fusionNodeId: 'secops-xdr',
       formulaText: 'Sophos XDR - User (1/User) + Sophos XDR - Server (1/Server)',
-      conditionNote: 'Gói độc lập (đã gồm Endpoint + EDR); kết nối telemetry Firewall/Email/Identity và đủ điều kiện gắn Next-Gen SIEM hoặc AI Defense.'
+      conditionNote: 'Gói độc lập (đã gồm Endpoint + EDR); kết nối dữ liệu Firewall/Email/Identity và làm nền tảng cho Next-Gen SIEM hoặc AI Defense.'
     },
     {
       id: 'sophos-mdr',
@@ -1043,7 +1043,7 @@ window.SP = window.SP || {};
       subOptionKey: 'mdrTier',
       fusionNodeId: 'srv-mdr',
       formulaText: 'Sophos MDR / MDR Plus - User (1/User) + Server (1/Server)',
-      conditionNote: 'Dịch vụ SOC 24/7 (đã gồm Endpoint + XDR); MDR Plus bổ sung Incident Response không giới hạn giờ, IR Lead & Breach Protection Warranty.'
+      conditionNote: 'Dịch vụ SOC 24/7 (đã gồm Endpoint + XDR); MDR Plus bổ sung Ứng phó sự cố (IR) không giới hạn giờ, IR Lead và Breach Protection Warranty.'
     },
     {
       id: 'sophos-managed-risk',
@@ -1076,7 +1076,7 @@ window.SP = window.SP || {};
       subOptionKey: 'siemRetention',
       fusionNodeId: 'secops-siem',
       formulaText: 'Tổng Users + Tổng Servers + tùy chọn Data Retention (13 tháng chuẩn hoặc mở rộng 3/5/7/10 năm)',
-      conditionNote: 'Bắt buộc có Sophos XDR hoặc MDR / MDR Plus; hỗ trợ 500+ nguồn tích hợp và cấp phép theo User/Server, không tính phí theo GB/ngày.'
+      conditionNote: 'Bắt buộc có Sophos XDR hoặc MDR / MDR Plus; tích hợp 500+ nguồn dữ liệu và cấp phép theo User/Server, không tính phí theo GB/ngày.'
     },
     {
       id: 'sophos-ai-defense',
@@ -1108,7 +1108,7 @@ window.SP = window.SP || {};
       subOptionKey: 'ndrSensor',
       fusionNodeId: 'secops-ndr',
       formulaText: 'Tổng Users + Tổng Servers + tùy chọn Sensor VM hoặc phần cứng Sophos NDR 5500 (Copper/Fiber) & Lic IDS/IPS',
-      conditionNote: 'Triển khai độc lập hoặc ghép XDR/MDR; chọn Sensor VM (SPAN/TAP) hoặc thiết bị Sophos NDR 5500 (kèm Enhanced Support và tùy chọn License IDS/IPS hỗ trợ Active Inline).'
+      conditionNote: 'Triển khai độc lập hoặc tích hợp XDR/MDR; chọn Sensor VM (SPAN/TAP) hoặc thiết bị Sophos NDR 5500 (kèm Enhanced Support và tùy chọn License IDS/IPS cho chế độ Active Inline).'
     },
     {
       id: 'sophos-workspace-protection',
@@ -1123,7 +1123,7 @@ window.SP = window.SP || {};
       requiresAny: [],
       fusionNodeId: 'ctrl-access',
       formulaText: '1 License/User (Protected Browser, ZTNA, DNS Protection & Email Monitoring System)',
-      conditionNote: 'Độc lập theo User; hỗ trợ gói Bundle tiết kiệm khi triển khai cùng Sophos Endpoint (Endpoint Plus Workspace Protection).'
+      conditionNote: 'Độc lập theo User; có gói Bundle tiết kiệm khi triển khai cùng Sophos Endpoint (Endpoint Plus Workspace Protection).'
     },
     {
       id: 'sophos-email',
@@ -1132,7 +1132,7 @@ window.SP = window.SP || {};
       name: 'Sophos Email',
       iconKey: 'email',
       category: 'workspace',
-      categoryLabel: 'Bảo vệ Email Đám mây (Cloud Email Protection)',
+      categoryLabel: 'Cloud Email Protection',
       metricType: 'user-only',
       unitLabel: 'Mailbox / User',
       requiresAny: [],
@@ -1153,8 +1153,8 @@ window.SP = window.SP || {};
       unitLabel: 'User',
       requiresAny: [],
       fusionNodeId: 'secops-itdr',
-      formulaText: '1 License/User (160+ kiểm tra định kỳ mỗi 2 giờ & AI risk scoring)',
-      conditionNote: 'Gói độc lập theo User; yêu cầu môi trường có Microsoft Entra ID (P1/P2) hoặc Active Directory nội bộ để giám sát danh tính.'
+      formulaText: '1 License/User (160+ tiêu chí kiểm tra định kỳ mỗi 2 giờ & chấm điểm rủi ro bằng AI)',
+      conditionNote: 'Độc lập theo User; yêu cầu môi trường có Microsoft Entra ID (P1/P2) hoặc Active Directory nội bộ để giám sát danh tính.'
     },
     {
       id: 'sophos-mobile',
@@ -1170,7 +1170,7 @@ window.SP = window.SP || {};
       subOptionKey: 'mobileTier',
       fusionNodeId: 'ctrl-endpoint',
       formulaText: '1 License/User theo gói MTD, MDM hoặc Sophos Mobile đầy đủ (MDM/UEM + MTD)',
-      conditionNote: 'Độc lập theo User hoặc thiết bị iOS/Android/macOS/Windows; hỗ trợ chọn riêng MTD, MDM hoặc gói đầy đủ kết hợp.'
+      conditionNote: 'Độc lập theo User hoặc thiết bị iOS/Android/macOS/Windows; cho phép chọn riêng MTD, MDM hoặc gói đầy đủ kết hợp.'
     },
     {
       id: 'sophos-ciso-advantage',
@@ -1185,7 +1185,7 @@ window.SP = window.SP || {};
       requiresAny: [],
       fusionNodeId: 'srv-mdr',
       formulaText: '1 License/User (tư vấn chiến lược vCISO & báo cáo quản trị rủi ro cấp lãnh đạo)',
-      conditionNote: 'Gói độc lập theo User (thuê bao 12 / 24 / 36 MOS); phù hợp tổ chức cần chuẩn hóa lộ trình bảo mật & báo cáo điều hành.'
+      conditionNote: 'Độc lập theo User (12 / 24 / 36 MOS); phù hợp tổ chức cần xây dựng lộ trình bảo mật và báo cáo quản trị rủi ro cấp lãnh đạo.'
     },
     {
       id: 'sophos-firewall',

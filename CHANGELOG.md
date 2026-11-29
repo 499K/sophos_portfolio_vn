@@ -5,6 +5,26 @@ Bản đơn tệp chạy Offline: [`dist/Sophos-Portfolio-VN-Offline.html`](dist
 
 ---
 
+## [2.7.6] - 2026-11-29
+
+*(Tag `v2.7.6`, tiếp sau `v2.7.5`)*
+
+### Thay đổi & Cải tiến (Changed)
+- **Chuẩn hóa toàn diện văn phong & thuật ngữ Pre-Sales trên cả 6 phân hệ (`index.html`, `src/app.js`, `src/data/*`, `src/components/*`)**:
+  - **Gỡ lời nhắc bài nội bộ trên màn hình trình chiếu**: Chuyển các nhãn/câu hướng dẫn nội bộ trên Tab `3. Licensing` (*Kịch bản trình bày*, *Điểm cần nhấn*, *Quy tắc cần nhớ*, câu nhắc đối thủ) và Tab `4. So sánh` (*Bản dịch thuật ngữ dành cho Presales*) sang văn phong tư vấn khách quan (*Tóm tắt cấp phép*, *Nguyên tắc áp dụng*, *Đối chiếu Thông số Kỹ thuật*).
+  - **Thống nhất bảng thuật ngữ ATTT & khử lỗi dịch sát nghĩa (calques)**: Đồng bộ `Ứng phó sự cố`, `AI-native`, `Agentic AI`, `chuyên gia SOC`, `Kho dữ liệu ngữ cảnh hợp nhất`, `quá tải cảnh báo (Alert Fatigue)`, `tài khoản hệ thống (Non-Human Identities)`, `thời gian ẩn mình trong mạng (dwell time)`, `tầng quản trị Cloud (Control Plane)`, `mã độc fileless`, `lừa đảo mã QR (Quishing)`, `lưu lượng nội bộ (East–West)`, `kết nối mã hóa mTLS`, `kênh xử lý từ xa (Live Response · HTTPS 443)`, `trạng thái bảo mật thiết bị (Device Health)`, `Tiết kiệm ước tính TCO`; lược bỏ các ẩn dụ kiểu AI (*vòng khiên*, *bán kính bảo vệ*, *bảo chứng tài chính*, *trực chiến*, *hồ dữ liệu*, *mã độc không tệp*...) và cắt giảm lối viết rào đón lặp lại.
+  - **Nâng cấp Hồ sơ Đề xuất PDF 1 trang (`Tab 6`)**: Viết lại gọn sắc cho Ban Lãnh đạo, đồng bộ toàn bộ sang thương hiệu **`Sophos Fusion`**, và tự động ẩn vế `& Hiệu quả Đầu tư (TCO)` khỏi tiêu đề mục `02` khi cấu hình không chọn `Sophos MDR`.
+  - **Bổ sung 11 luật chặn hồi quy văn phong R3 trong `scripts/validate.py`**: Khóa tự động các calque nặng và rò rỉ kịch bản nội bộ trên toàn bộ mã nguồn và bản đóng gói offline.
+
+### Sửa lỗi (Fixed)
+- **Chuẩn hóa ánh xạ nội dung Tab `1. Fusion` và Tab `2. Hệ sinh thái` (`src/app.js`, `scripts/validate.py`, `README.md`)**: Gán đúng Tab `(1)` **`Fusion`** về sơ đồ vòng tròn giải pháp (`wheel`, mặc định khi mở) và Tab `(2)` **`Hệ sinh thái`** về sơ đồ kiến trúc nền xanh dương (`fusion`), đồng bộ trên thanh Header, thanh Toàn màn hình và phím tắt `1`/`2`.
+- **Sửa các lỗi kỹ thuật, tham chiếu cũ và nhãn hiển thị phát hiện trong quá trình rà soát**:
+  - Đồng bộ tên nền tảng **`Sophos Fusion`** tại các chỗ còn sót `Sophos Central` (Hồ sơ Đề xuất PDF, 2 kịch bản ngành *Sản xuất* / *Bán lẻ*, nhãn Security Operations trên Tab 3 và dòng `fw-sync-app` trên Tab 4).
+  - Sửa các diễn đạt lệch kỹ thuật: cơ chế `TLS 1.3` qua **Xstream DPI Engine** + **FastPath**, `NDR Essentials` phát hiện *mối đe dọa trong lưu lượng mã hóa*, `parsers` (*bộ phân tích chuẩn hóa log*), *ứng dụng chưa phân loại* (thay *ứng dụng ẩn danh*), *lỗ hổng* vs *mối đe dọa* (`taxonomy.js`), `Gateway (MX)`, `mirror lưu lượng qua SPAN`, và bổ sung chữ `Protection` cho `L2 Lateral Movement Protection`.
+  - Sửa `02-sync-ep-edr-fw.js` còn tham chiếu cũ tới *Mô hình 3 (XDR/MDR 24/7)* (chuyển thành *Lộ trình mở rộng Phase 2+*), bổ sung đủ `11` nhãn tiếng Việt còn thiếu cho `specs` Model 2 trong `diagram-inspector.js`, sửa `aria-label="Góc nhìn Camera"` (`diagram-engine.js`), sửa đảo nhãn loading Tab 1/2 & nhãn cũ *Tư vấn & So sánh* trong `src/app.js`, bỏ lặp `Chuẩn sizing` trùng tên gói Firewall và sửa `bfsi` `3 CN` → `3 điểm` (`Tab 6`).
+
+---
+
 ## [2.7.5] - 2026-11-28
 
 *(Tag `v2.7.5`, tiếp sau `v2.7.4`)*

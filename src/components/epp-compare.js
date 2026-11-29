@@ -164,7 +164,7 @@ window.SP = window.SP || {};
   function buildSocHeroStatsInnerHtml(calc) {
     return [
       '      <div class="sp-epc-stat-pill"><strong>' + formatIntVi(calc.users) + '</strong><span>Users đang chọn</span></div>',
-      '      <div class="sp-epc-stat-pill"><strong>' + escapeHtml(calc.savingsRangeLabel) + '</strong><span>Ngân sách tối ưu</span></div>',
+      '      <div class="sp-epc-stat-pill"><strong>' + escapeHtml(calc.savingsRangeLabel) + '</strong><span>Tiết kiệm ước tính</span></div>',
       '      <div class="sp-epc-stat-pill"><strong>' + escapeHtml(calc.dailyLogLabel) + '</strong><span>Lưu lượng Log ước tính</span></div>'
     ].join('\n');
   }
@@ -173,7 +173,7 @@ window.SP = window.SP || {};
     return [
       '  <div class="sp-epc-soc-verdict-copy">',
       '    <span class="sp-epc-soc-verdict-kicker">KẾT LUẬN TỔNG QUAN TẠI QUY MÔ ' + formatIntVi(calc.users) + ' USERS</span>',
-      '    <p class="sp-epc-soc-verdict-text">Sử dụng dịch vụ <strong>Sophos MDR 24/7</strong> chỉ chiếm khoảng <strong>' + calc.mdrTotalPct + '%</strong> ngân sách so với tự xây dựng SOC nội bộ tương đương (tối ưu <strong>' + escapeHtml(calc.savingsRangeLabel) + '</strong> chi phí sở hữu), không cần tuyển dụng đội ngũ trực ca đêm (' + escapeHtml(calc.socFteLabel) + ') và sẵn sàng bảo vệ trong <strong>' + escapeHtml(calc.mdrTimeToValue) + '</strong>.</p>',
+      '    <p class="sp-epc-soc-verdict-text">Sử dụng dịch vụ <strong>Sophos MDR 24/7</strong> chỉ chiếm khoảng <strong>' + calc.mdrTotalPct + '%</strong> ngân sách so với tự xây dựng SOC nội bộ tương đương (tiết kiệm ước tính <strong>' + escapeHtml(calc.savingsRangeLabel) + '</strong> tổng chi phí sở hữu), không cần duy trì nhân sự trực ca đêm (' + escapeHtml(calc.socFteLabel) + ') và sẵn sàng bảo vệ trong <strong>' + escapeHtml(calc.mdrTimeToValue) + '</strong>.</p>',
       '  </div>',
       '  <button type="button" class="sp-btn sp-btn-primary" data-epc-open-product="sophos-mdr">Xem chi tiết Sophos MDR</button>'
     ].join('\n');
@@ -208,7 +208,7 @@ window.SP = window.SP || {};
       '      <span><i class="is-staff"></i>Nhân sự 24/7 (' + bd.staffingPct + '%)</span>',
       '      <span><i class="is-siem"></i>SIEM &amp; Lưu trữ Log (' + bd.siemInfraPct + '%)' + (siemHigh ? ' · Tăng cao' : '') + '</span>',
       '      <span><i class="is-deploy"></i>Triển khai &amp; Rule (' + bd.deployTuningPct + '%)</span>',
-      '      <span><i class="is-churn"></i>Tuyển bù &amp; Đào tạo (' + bd.turnoverHiddenPct + '%)</span>',
+      '      <span><i class="is-churn"></i>Thay thế &amp; Đào tạo (' + bd.turnoverHiddenPct + '%)</span>',
       '    </div>',
       '    <div class="sp-epc-col-metrics">',
       '      <span class="sp-epc-col-metric">Biên chế: <strong>' + escapeHtml(calc.socFteLabel) + '</strong></span>',
@@ -223,15 +223,15 @@ window.SP = window.SP || {};
       '  <article class="sp-epc-col-summary is-mdr">',
       '    <div class="sp-epc-col-top">',
       '      <div>',
-      '        <span class="sp-epc-col-tag is-mdr">PHƯƠNG ÁN B · DỊCH VỤ ĐƯỢC QUẢN LÝ</span>',
+      '        <span class="sp-epc-col-tag is-mdr">PHƯƠNG ÁN B · DỊCH VỤ SOC 24/7</span>',
       '        <h3 class="sp-epc-col-title">Dịch vụ Sophos MDR 24/7</h3>',
       '      </div>',
-      '      <span class="sp-epc-col-pct is-mdr">~' + calc.mdrTotalPct + '% Ngân sách · Tối ưu ' + escapeHtml(calc.savingsRangeLabel) + '</span>',
+      '      <span class="sp-epc-col-pct is-mdr">~' + calc.mdrTotalPct + '% Ngân sách · Tiết kiệm ' + escapeHtml(calc.savingsRangeLabel) + '</span>',
       '    </div>',
       '    <div class="sp-epc-stacked-bar is-mdr-track" role="img" aria-label="Tỷ trọng chi phí Sophos MDR so với tự xây SOC">',
       '      <div class="sp-epc-seg is-mdr-sub" style="width:' + calc.mdrSubPct + '%">' + (calc.mdrSubPct >= 9 ? calc.mdrSubPct + '%' : '') + '</div>',
       '      <div class="sp-epc-seg is-mdr-coord" style="width:' + calc.mdrCoordPct + '%"></div>',
-      '      <div class="sp-epc-seg is-savings-gap" style="width:' + calc.savingsMidPct + '%">Ngân sách tối ưu giữ lại ' + escapeHtml(calc.savingsRangeLabel) + '</div>',
+      '      <div class="sp-epc-seg is-savings-gap" style="width:' + calc.savingsMidPct + '%">Tiết kiệm ước tính ' + escapeHtml(calc.savingsRangeLabel) + '</div>',
       '    </div>',
       '    <div class="sp-epc-soc-legend">',
       '      <span><i class="is-mdr-sub"></i>Thuê bao Sophos MDR 24/7 (' + calc.mdrSubPct + '%)</span>',
@@ -239,9 +239,9 @@ window.SP = window.SP || {};
       '      <span><i class="is-savings"></i>Ngân sách tiết kiệm (' + escapeHtml(calc.savingsRangeLabel) + ')</span>',
       '    </div>',
       '    <div class="sp-epc-col-metrics">',
-      '      <span class="sp-epc-col-metric">Ca trực đêm: <strong>0 FTE</strong></span>',
-      '      <span class="sp-epc-col-metric">Lưu trữ đám mây: <strong>90 ngày gộp sẵn</strong></span>',
-      '      <span class="sp-epc-col-metric">Kích hoạt: <strong>' + escapeHtml(calc.mdrTimeToValue) + '</strong></span>',
+      '      <span class="sp-epc-col-metric">Nhân sự trực đêm: <strong>0 FTE</strong></span>',
+      '      <span class="sp-epc-col-metric">Lưu trữ Cloud: <strong>90 ngày gộp sẵn</strong></span>',
+      '      <span class="sp-epc-col-metric">Triển khai: <strong>' + escapeHtml(calc.mdrTimeToValue) + '</strong></span>',
       '    </div>',
       '  </article>'
     );
@@ -478,7 +478,7 @@ window.SP = window.SP || {};
         '<button type="button" class="sp-epc-tier-card" ' +
         'style="--epc-tier-accent:' + escapeHtml(tier.accent) + ';" ' +
         'data-epc-open-product="' + escapeHtml(tier.productId) + '" ' +
-        'title="Nhấn để mở Ngăn chi tiết ' + escapeHtml(tier.name) + '">',
+        'title="Xem chi tiết ' + escapeHtml(tier.name) + '">',
         '  <div class="sp-epc-tier-head">',
         '    <span class="sp-epc-tier-name">' + escapeHtml(tier.name) + '</span>',
         '  </div>',
@@ -593,8 +593,8 @@ window.SP = window.SP || {};
     // Footer Source Line
     parts.push(
       '<footer class="sp-epc-footer">',
-      '  <span>Nguồn: ' + escapeHtml(meta.source || 'sophos.com/en-gb/products/endpoint-security/tech-specs – truy xuất 04/11/2026') + '</span>',
-      '  <span>' + features.length + ' tính năng · ' + groups.length + ' nhóm năng lực · Bộ dữ liệu Sophos Presales VN</span>',
+      '  <span>Nguồn: ' + escapeHtml(meta.source || 'sophos.com/en-gb/products/endpoint-security/tech-specs – cập nhật 04/11/2026') + '</span>',
+      '  <span>' + features.length + ' tính năng · ' + groups.length + ' nhóm năng lực · Sophos Portfolio VN</span>',
       '</footer>'
     );
 

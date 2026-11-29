@@ -25,7 +25,7 @@ window.SP = window.SP || {};
       shortSummary:
         'Đội ngũ IT và SOC nội bộ của doanh nghiệp trực tiếp cấu hình chính sách, theo dõi cảnh báo và điều tra sự cố trên giao diện Sophos Fusion.',
       headline:
-        'Trao quyền kiểm soát trực tiếp toàn bộ chính sách phòng thủ và quy trình điều tra cho đội ngũ nội bộ.',
+        'Đội ngũ IT/SOC nội bộ chủ động kiểm soát toàn bộ chính sách phòng thủ và quy trình điều tra.',
       highlights: [
         'Quản trị tập trung các điểm kiểm soát Endpoint, Firewall, Email, Identity và Access trên một bảng điều khiển.',
         'Tùy chỉnh quy tắc phát hiện, truy vấn săn tìm mối đe dọa và kịch bản phản ứng tự động trong XDR / EDR.',
@@ -36,7 +36,7 @@ window.SP = window.SP || {};
         overview:
           'Trong mô hình Managed by Customers, đội ngũ IT hoặc SecOps nội bộ nắm toàn quyền vận hành hằng ngày trên Sophos Fusion. Từ việc thiết lập chính sách chống ransomware, quản lý tường lửa đến điều tra chuỗi tấn công đa miền trên Unified Context Lake, mọi thao tác đều thực hiện tập trung với sự hỗ trợ của Agentic AI.',
         capabilities: [
-          'Quản lý chính sách bảo mật và trạng thái sức khỏe hệ thống (Account Health Check) trên toàn tổ chức.',
+          'Quản lý chính sách bảo mật và độ chuẩn cấu hình hệ thống (Account Health Check) trên toàn tổ chức.',
           'Điều tra nguyên nhân gốc rễ (Root Cause Analysis), chạy truy vấn Live Discover/Response và XDR Threat Analysis Center.',
           'Tích hợp log từ hơn 500 công cụ bên thứ ba vào Unified Context Lake phục vụ giám sát và lưu trữ tuân thủ.'
         ],
@@ -78,7 +78,7 @@ window.SP = window.SP || {};
         overview:
           'Mô hình Managed by Partners hỗ trợ các đối tác giải pháp và MSP vận hành an ninh mạng chuyên nghiệp cho khách hàng doanh nghiệp. Đối tác có thể triển khai nhanh, theo dõi cảnh báo tập trung, thực hiện đánh giá định kỳ (QBR) và mở rộng dịch vụ giá trị gia tăng trên Sophos Fusion.',
         capabilities: [
-          'Tạo và nhân bản bộ chính sách chuẩn cho các khách hàng mới mà vẫn tôn trọng ranh giới phân quyền.',
+          'Tạo và nhân bản bộ chính sách chuẩn cho các khách hàng mới mà vẫn tách biệt hoàn toàn dữ liệu và quyền truy cập từng tenant.',
           'Phối hợp cùng Sophos MDR ở chế độ Collaborate hoặc kết hợp CISO Advantage để vận hành dịch vụ vCISO.',
           'Quản lý cấp phép linh hoạt theo nhu cầu thực tế từng tháng thông qua MSP Flex.'
         ],
@@ -107,27 +107,27 @@ window.SP = window.SP || {};
       managementModels: ['model-sophos'],
       officialRef: 'Sophos MDR / Sophos Managed Risk / Sophos Incident Response & Advisory Services',
       shortSummary:
-        'Các chuyên gia SOC, săn tìm mối đe dọa, ứng cứu sự cố (DFIR) và quản lý lỗ hổng của Sophos trực tiếp vận hành giám sát và phản ứng thay mặt doanh nghiệp.',
+        'Các chuyên gia SOC, săn tìm mối đe dọa, ứng phó sự cố (DFIR) và quản lý lỗ hổng của Sophos trực tiếp vận hành giám sát và phản ứng thay mặt doanh nghiệp.',
       headline:
-        'Chuyển giao gánh nặng trực chiến an ninh mạng 24/7/365 cho đội ngũ chuyên gia Sophos kết hợp Agentic AI.',
+        'Chuyển giao công tác giám sát và ứng phó an ninh mạng 24/7/365 cho đội ngũ chuyên gia SOC Sophos kết hợp Agentic AI.',
       highlights: [
-        'Giám sát, săn tìm mối đe dọa và ứng cứu sự cố liên tục 24/7/365 trên hạ tầng Sophos và hơn 500 tích hợp bên thứ ba.',
+        'Giám sát, săn tìm mối đe dọa và ứng phó sự cố liên tục 24/7/365 trên hạ tầng Sophos và hơn 500 tích hợp bên thứ ba.',
         'Agentic AI tự động xử lý ~52% vụ việc đủ điều kiện trong thời gian trung bình ~89 giây dưới sự giám sát của chuyên gia.',
         'Khách hàng chủ động chọn mức độ ủy quyền phản ứng: Authorize, Collaborate hoặc Notify.',
         'Bao gồm các dịch vụ chuyên sâu như Sophos MDR, Managed Risk, Incident Response và Advisory Services.'
       ],
       details: {
         overview:
-          'Với mô hình Managed by Sophos, doanh nghiệp tiếp cận trực tiếp năng lực tác chiến của các chuyên gia an ninh mạng Sophos toàn cầu. Đội ngũ này không chỉ cảnh báo mà còn chủ động cô lập thiết bị, vô hiệu hóa phiên đăng nhập bị chiếm đoạt, điều tra nguyên nhân gốc rễ và hỗ trợ ưu tiên vá lỗ hổng.',
+          'Với mô hình Managed by Sophos, doanh nghiệp tiếp cận trực tiếp năng lực vận hành SOC của các chuyên gia an ninh mạng Sophos toàn cầu. Đội ngũ này không chỉ cảnh báo mà còn chủ động cô lập thiết bị, vô hiệu hóa phiên đăng nhập bị chiếm đoạt, điều tra nguyên nhân gốc rễ và hỗ trợ ưu tiên vá lỗ hổng.',
         capabilities: [
-          'Trực chiến SOC 24/7/365: phát hiện, điều tra và ngăn chặn tấn công ngoài giờ hành chính, cuối tuần và ngày lễ.',
+          'Vận hành SOC 24/7/365: phát hiện, điều tra và ngăn chặn tấn công ngoài giờ hành chính, cuối tuần và ngày lễ.',
           'Mở rộng với Sophos Managed Risk (Powered by Tenable) để chuyên gia rà soát và xếp hạng ưu tiên lỗ hổng.',
-          'Sẵn sàng kích hoạt đội ứng cứu khẩn cấp (DFIR) và kiểm thử tấn công chủ động từ Sophos Advisory Services.'
+          'Sẵn sàng kích hoạt đội ứng phó khẩn cấp (DFIR) và kiểm thử tấn công chủ động từ Sophos Advisory Services.'
         ],
         architectureRole:
           'Vận hành trọn vẹn Tầng 1 (SERVICES) dựa trên dữ liệu Unified Context Lake và tình báo Sophos X-Ops.',
         managementRelevance:
-          'Phù hợp cho mọi doanh nghiệp thiếu nhân sự trực SOC 24/7 hoặc muốn bổ sung năng lực săn tìm và ứng cứu chuyên sâu.',
+          'Phù hợp cho mọi doanh nghiệp thiếu nhân sự trực SOC 24/7 hoặc muốn bổ sung năng lực săn tìm và ứng phó sự cố chuyên sâu.',
         licensingOrScope:
           'Thực hiện qua các dịch vụ có thuê bao/hợp đồng như Sophos MDR, MDR Plus, Managed Risk, Incident Response và Advisory Services.'
       },
@@ -164,14 +164,14 @@ window.SP = window.SP || {};
       ],
       details: {
         overview:
-          'Tầng SERVICES bổ sung yếu tố con người chuyên sâu lên trên hệ thống công nghệ của Sophos Fusion. Nếu Managed Services đảm nhiệm giám sát liên tục, quản lý lỗ hổng, triển khai chuẩn và ứng cứu sự cố 24/7, thì Advisory Services cung cấp các đợt kiểm thử xâm nhập, diễn tập Red Team và chuẩn bị sẵn sàng ứng phó.',
+          'Tầng SERVICES bổ sung yếu tố con người chuyên sâu lên trên hệ thống công nghệ của Sophos Fusion. Nếu Managed Services đảm nhiệm giám sát liên tục, quản lý lỗ hổng, triển khai chuẩn và ứng phó sự cố 24/7, thì Advisory Services cung cấp các đợt kiểm thử xâm nhập, diễn tập Red Team và chuẩn bị sẵn sàng ứng phó.',
         capabilities: [
           'Phản ứng sự cố và săn tìm mối đe dọa 24/7/365 xuyên suốt hạ tầng Sophos lẫn bên thứ ba.',
-          'Phát hiện và ưu tiên xử lý bề mặt tấn công đối ngoại lẫn nội bộ dựa trên rủi ro thực tế.',
+          'Phát hiện và ưu tiên xử lý bề mặt tấn công bên ngoài lẫn nội bộ dựa trên rủi ro thực tế.',
           'Kiểm thử xâm nhập thực chiến, đánh giá Active Directory và diễn tập đối kháng Red Team.'
         ],
         architectureRole:
-          'Đóng vai trò tầng tác nghiệp chuyên gia trên đỉnh kiến trúc Sophos Fusion, tiêu thụ cảnh báo đã làm giàu từ Tầng 2–4 và phản hồi ngược lại quy tắc phòng thủ.',
+          'Đóng vai trò tầng dịch vụ chuyên gia trên cùng của kiến trúc Sophos Fusion, tiếp nhận cảnh báo đã gắn ngữ cảnh từ Tầng 2–4 và phản hồi ngược lại quy tắc phòng thủ.',
         managementRelevance:
           'Chủ yếu vận hành theo mô hình Managed by Sophos, phối hợp chặt chẽ cùng đội ngũ nội bộ của khách hàng và đối tác.',
         licensingOrScope:
@@ -186,7 +186,7 @@ window.SP = window.SP || {};
           kind: 'group',
           nature: 'category-group',
           enName: 'MANAGED SERVICES',
-          viTitle: 'Dịch vụ vận hành & ứng cứu an ninh mạng được quản lý',
+          viTitle: 'Dịch vụ vận hành & ứng phó an ninh mạng được quản lý',
           viBadge: 'Nhóm dịch vụ vận hành',
           tierId: 'tier-services',
           groupId: null,
@@ -199,10 +199,10 @@ window.SP = window.SP || {};
           shortSummary:
             'Nhóm dịch vụ vận hành liên tục và hỗ trợ kỹ thuật chuyên sâu giúp doanh nghiệp duy trì phòng thủ 24/7, xử lý sự cố nhanh, quản lý lỗ hổng và tối ưu triển khai.',
           headline:
-            'Đảm bảo hệ thống an ninh mạng luôn được giám sát, vá lỗ hổng đúng trọng tâm và ứng cứu kịp thời mọi thời điểm.',
+            'Đảm bảo hệ thống an ninh mạng luôn được giám sát, vá lỗ hổng đúng trọng tâm và ứng phó kịp thời mọi thời điểm.',
           highlights: [
-            'MDR: giám sát, săn tìm mối đe dọa và ứng cứu sự cố chủ động 24/7/365.',
-            'Incident Response: đội phản ứng sự cố khẩn cấp DFIR điều tra và cô lập tấn công đang diễn ra.',
+            'MDR: giám sát, săn tìm mối đe dọa và ứng phó sự cố chủ động 24/7/365.',
+            'Incident Response: đội ứng phó sự cố khẩn cấp DFIR điều tra và cô lập tấn công đang diễn ra.',
             'Vulnerability Management: dịch vụ Sophos Managed Risk (Powered by Tenable) ưu tiên vá CVE trọng yếu.',
             'Professional Services: dịch vụ triển khai chuẩn, tư vấn kiến trúc và Technical Account Manager (TAM).'
           ],
@@ -211,7 +211,7 @@ window.SP = window.SP || {};
               'MANAGED SERVICES tập trung vào các hoạt động bảo vệ và duy trì vận hành an toàn liên tục cho doanh nghiệp. Các dịch vụ này kết hợp dữ liệu từ Unified Context Lake cùng quy trình của chuyên gia Sophos để xử lý triệt để các sự cố thực tế và lỗ hổng tồn đọng.',
             capabilities: [
               'Giám sát 24/7 đa miền kết hợp Agentic AI (~52% vụ việc tự xử lý trong ~89 giây) và chuyên gia SOC.',
-              'Ứng cứu khẩn cấp hoặc theo hợp đồng dự phòng (IR Retainer) để nhanh chóng trục xuất kẻ tấn công.',
+              'Ứng phó khẩn cấp hoặc theo hợp đồng dự phòng (IR Retainer) để nhanh chóng loại bỏ kẻ xâm nhập.',
               'Quét và xếp hạng lỗ hổng liên tục bên ngoài (EASM) lẫn nội bộ (IASM).'
             ],
             architectureRole:
@@ -219,7 +219,7 @@ window.SP = window.SP || {};
             managementRelevance:
               'Thực thi bởi chuyên gia Sophos (Managed by Sophos) theo cấp độ ủy quyền mà khách hàng và đối tác thiết lập.',
             licensingOrScope:
-              'Bao gồm các dịch vụ thuê bao (Sophos MDR, Managed Risk) và các gói dịch vụ chuyên nghiệp/ứng cứu theo phạm vi hạ tầng.'
+              'Bao gồm các dịch vụ thuê bao (Sophos MDR, Managed Risk) và các gói dịch vụ chuyên nghiệp/ứng phó theo phạm vi hạ tầng.'
           },
           relatedProductIds: ['sophos-mdr', 'sophos-managed-risk'],
           relatedFusionIds: ['srv-mdr', 'srv-incident-response', 'srv-vulnerability-management', 'srv-professional-services'],
@@ -230,7 +230,7 @@ window.SP = window.SP || {};
               kind: 'item',
               nature: 'service',
               enName: 'MDR',
-              viTitle: 'Dịch vụ giám sát, săn tìm & ứng cứu 24/7 (Sophos MDR)',
+              viTitle: 'Dịch vụ giám sát, săn tìm & ứng phó 24/7 (Sophos MDR)',
               viBadge: 'Dịch vụ quản lý 24/7',
               tierId: 'tier-services',
               groupId: 'group-managed-services',
@@ -243,12 +243,12 @@ window.SP = window.SP || {};
               shortSummary:
                 'Dịch vụ phát hiện và phản ứng được quản lý 24/7/365, kết hợp Agentic AI tự động xử lý ~52% vụ việc trong ~89 giây cùng đội ngũ chuyên gia SOC săn tìm và cô lập mối đe dọa.',
               headline:
-                'Phát hiện, điều tra và trực tiếp ứng cứu sự cố 24/7 trên cả công cụ Sophos lẫn hơn 500 nguồn bảo mật bên thứ ba.',
+                'Phát hiện, điều tra và trực tiếp ứng phó sự cố 24/7 trên cả công cụ Sophos lẫn hơn 500 nguồn bảo mật bên thứ ba.',
               highlights: [
                 'Kế thừa kinh nghiệm bảo vệ hơn 625.000 tổ chức toàn cầu; AI xử lý ~52% vụ việc trong ~89 giây.',
                 'Hỗ trợ 3 chế độ phối hợp linh hoạt: Authorize (ủy quyền xử lý), Collaborate (phối hợp) hoặc Notify (cảnh báo).',
                 'Tích hợp mở với hơn 500 công cụ bên thứ ba (Firewall, Cloud, Identity, Email, Endpoint hãng khác).',
-                'Gói Sophos MDR Plus bổ sung ứng cứu sự cố không giới hạn giờ, IR Lead chuyên trách, cam kết SLT và Breach Protection Warranty tới 1 triệu USD.'
+                'Gói Sophos MDR Plus bổ sung ứng phó sự cố không giới hạn giờ, IR Lead chuyên trách, cam kết SLT và Breach Protection Warranty tới 1 triệu USD.'
               ],
               details: {
                 overview:
@@ -273,8 +273,8 @@ window.SP = window.SP || {};
               kind: 'item',
               nature: 'service',
               enName: 'Incident Response',
-              viTitle: 'Dịch vụ ứng cứu sự cố khẩn cấp & pháp chứng số (DFIR)',
-              viBadge: 'Ứng cứu khẩn cấp DFIR',
+              viTitle: 'Dịch vụ ứng phó sự cố khẩn cấp & điều tra số (DFIR)',
+              viBadge: 'Ứng phó khẩn cấp DFIR',
               tierId: 'tier-services',
               groupId: 'group-managed-services',
               tierOrder: 1,
@@ -284,29 +284,29 @@ window.SP = window.SP || {};
               managementModels: SOPHOS_ONLY_MODELS,
               officialRef: 'Sophos Incident Response / Incident Response Services Retainer',
               shortSummary:
-                'Dịch vụ pháp chứng số và ứng cứu sự cố khẩn cấp 24/7 giúp nhanh chóng cô lập cuộc tấn công đang diễn ra (ransomware, APT), trục xuất kẻ xâm nhập và hướng dẫn phục hồi an toàn.',
+                'Dịch vụ điều tra số và ứng phó sự cố khẩn cấp 24/7 giúp nhanh chóng cô lập cuộc tấn công đang diễn ra (ransomware, APT), loại bỏ kẻ xâm nhập và hướng dẫn phục hồi an toàn.',
               headline:
                 'Can thiệp nhanh 24/7 để chặn đứng cuộc tấn công mạng đang hoạt động và xác định nguyên nhân gốc rễ.',
               highlights: [
                 'Triển khai nhanh đội ngũ chuyên gia DFIR để đánh giá phạm vi xâm nhập, cô lập hệ thống và loại bỏ kẻ tấn công.',
-                'Phân tích pháp chứng số (forensics) nhằm làm rõ điểm xâm nhập ban đầu, đường di chuyển và dữ liệu bị ảnh hưởng.',
+                'Phân tích điều tra số (forensics) nhằm làm rõ điểm xâm nhập ban đầu, đường di chuyển và dữ liệu bị ảnh hưởng.',
                 'Hỗ trợ kích hoạt ngay lập tức khi có sự cố hoặc ký trước hợp đồng dự phòng Incident Response / Security Services Retainer.',
-                'Hợp đồng IR Retainer còn đi kèm kiểm tra sức khỏe hệ thống, rà soát thiết bị và quét tối đa 50 IP/FQDN đối ngoại.'
+                'Hợp đồng IR Retainer còn đi kèm rà soát độ chuẩn cấu hình, kiểm kê thiết bị và quét tối đa 50 IP/FQDN hướng ra Internet.'
               ],
               details: {
                 overview:
-                  'Khác với Incident Readiness (chuẩn bị trước sự cố), Incident Response là dịch vụ phản ứng khẩn cấp khi tổ chức đang bị tấn công hoặc nghi ngờ đã bị xâm nhập. Chuyên gia Sophos tiếp nhận bằng chứng từ máy chủ, máy trạm, tường lửa và nhật ký để dập tắt mối đe dọa và lập báo cáo nguyên nhân gốc rễ (RCA).',
+                  'Khác với Incident Readiness (chuẩn bị trước sự cố), Incident Response là dịch vụ ứng phó khẩn cấp khi tổ chức đang bị tấn công hoặc nghi ngờ đã bị xâm nhập. Chuyên gia Sophos tiếp nhận bằng chứng từ máy chủ, máy trạm, tường lửa và log để xử lý triệt để mối đe dọa và lập báo cáo nguyên nhân gốc rễ (RCA).',
                 capabilities: [
                   'Phân loại mức độ nghiêm trọng, cô lập các máy chủ/tài khoản bị chiếm quyền và ngăn chặn mã độc tiếp tục phát tán.',
                   'Thu thập và phân tích dấu vết tấn công nhằm bít lỗ hổng đầu vào trước khi đưa hệ thống hoạt động trở lại.',
                   'Rút ngắn thủ tục pháp lý và thời gian chờ đợi khi doanh nghiệp trang bị sẵn Retainer dự phòng.'
                 ],
                 architectureRole:
-                  'Tuyến ứng cứu khẩn cấp trong MANAGED SERVICES, sử dụng dữ liệu từ Endpoint/EDR/XDR và chia sẻ bài học xâm nhập về Sophos X-Ops (Breach Forensics).',
+                  'Tuyến ứng phó khẩn cấp trong MANAGED SERVICES, sử dụng dữ liệu từ Endpoint/EDR/XDR và chia sẻ bài học xâm nhập về Sophos X-Ops (Breach Forensics).',
                 managementRelevance:
                   'Thực hiện trực tiếp bởi chuyên gia DFIR của Sophos phối hợp cùng Ban lãnh đạo, pháp chế và đội IT khách hàng.',
                 licensingOrScope:
-                  'Sử dụng theo sự cố phát sinh khẩn cấp, qua gói Incident Response Services Retainer / Security Services Retainer, hoặc tích hợp sẵn quyền lợi ứng cứu không giới hạn giờ trong Sophos MDR Plus.'
+                  'Sử dụng theo sự cố phát sinh khẩn cấp, qua gói Incident Response Services Retainer / Security Services Retainer, hoặc tích hợp sẵn quyền lợi ứng phó không giới hạn giờ trong Sophos MDR Plus.'
               },
               relatedProductIds: ['sophos-mdr', 'sophos-xdr', 'sophos-edr'],
               relatedFusionIds: ['srv-mdr', 'srv-incident-readiness', 'xops-breach-forensics']
@@ -331,7 +331,7 @@ window.SP = window.SP || {};
               headline:
                 'Chủ động thu hẹp bề mặt tấn công và tập trung vá đúng những lỗ hổng tin tặc đang nhắm tới.',
               highlights: [
-                'Phát hiện liên tục tài sản đối ngoại lộ trên Internet (EASM) không cần cài agent và quét bề mặt nội bộ (IASM) qua bộ quét ảo.',
+                'Phát hiện liên tục tài sản hướng ra Internet (EASM) không cần cài agent và quét bề mặt nội bộ (IASM) qua bộ quét ảo.',
                 'Xếp hạng ưu tiên lỗ hổng (VPR) từ Tenable kết hợp tình báo Sophos X-Ops để lọc nhiễu so với điểm CVSS thuần túy.',
                 'Cảnh báo chủ động từ chuyên gia khi xuất hiện lỗ hổng mới đang bị khai thác tích cực.',
                 'Tổ chức trao đổi định kỳ cùng chuyên gia để đánh giá tiến độ khắc phục và hỗ trợ báo cáo tuân thủ.'
@@ -345,7 +345,7 @@ window.SP = window.SP || {};
                   'Đồng bộ dữ liệu rủi ro sang Sophos MDR để tăng cường theo dõi nếu lỗ hổng chưa thể vá ngay.'
                 ],
                 architectureRole:
-                  'Cung cấp lớp quản trị phơi nhiễm chủ động trong MANAGED SERVICES, bổ trợ trực tiếp cho giám sát 24/7 của MDR.',
+                  'Cung cấp lớp quản lý lỗ hổng và bề mặt tấn công chủ động trong MANAGED SERVICES, bổ trợ trực tiếp cho giám sát 24/7 của MDR.',
                 managementRelevance:
                   'Chuyên gia Sophos trực tiếp vận hành quét, phân loại ưu tiên và tư vấn kế hoạch vá lỗi cho đội ngũ IT của khách hàng.',
                 licensingOrScope:
@@ -359,7 +359,7 @@ window.SP = window.SP || {};
               kind: 'item',
               nature: 'service',
               enName: 'Professional Services',
-              viTitle: 'Dịch vụ triển khai, tư vấn kiến trúc & hỗ trợ kỹ thuật chuyên trách',
+              viTitle: 'Dịch vụ triển khai, tư vấn kiến trúc & kỹ sư chuyên trách',
               viBadge: 'Dịch vụ triển khai & TAM',
               tierId: 'tier-services',
               groupId: 'group-managed-services',
@@ -370,12 +370,12 @@ window.SP = window.SP || {};
               managementModels: PARTNER_SOPHOS_MODELS,
               officialRef: 'Sophos Deployment Services, Custom Consulting & Technical Account Manager (TAM / TAM Plus)',
               shortSummary:
-                'Dịch vụ hỗ trợ triển khai chuẩn hóa (Endpoint, Server, Firewall), tư vấn cấu hình tùy chỉnh, kiểm tra sức khỏe hệ thống có hướng dẫn và quản lý tài khoản kỹ thuật chuyên trách (TAM).',
+                'Dịch vụ hỗ trợ triển khai chuẩn hóa (Endpoint, Server, Firewall), tư vấn cấu hình tùy chỉnh, rà soát độ chuẩn cấu hình có hướng dẫn và kỹ sư đồng hành chuyên trách (TAM).',
               headline:
                 'Đảm bảo các giải pháp Sophos được thiết kế, cấu hình đúng chuẩn ngay từ ngày đầu và vận hành tối ưu lâu dài.',
               highlights: [
-                'Deployment Services: đồng hành cài đặt, di trú chính sách và cấu hình chuẩn mực cho Endpoint, Server và Firewall.',
-                'Technical Account Manager (TAM / TAM Plus): chuyên gia kỹ thuật đầu mối hỗ trợ lập kế hoạch nâng cấp và cảnh báo tác động sản phẩm.',
+                'Deployment Services: đồng hành cài đặt, chuyển đổi chính sách (migration) và cấu hình chuẩn cho Endpoint, Server và Firewall.',
+                'Technical Account Manager (TAM / TAM Plus): kỹ sư đồng hành chuyên trách hỗ trợ lập kế hoạch nâng cấp và cảnh báo tác động sản phẩm.',
                 'Assisted Health Checks: rà soát cấu hình hệ thống theo khuyến nghị thực hành tốt và chuẩn CIS.',
                 'Tư vấn tùy chỉnh kiến trúc bảo mật phù hợp với hạ tầng lai (hybrid) và yêu cầu vận hành riêng của doanh nghiệp.'
               ],
@@ -448,7 +448,7 @@ window.SP = window.SP || {};
               kind: 'item',
               nature: 'service',
               enName: 'Penetration Testing',
-              viTitle: 'Kiểm thử xâm nhập (Penetration Testing)',
+              viTitle: 'Kiểm thử xâm nhập chuyên sâu',
               viBadge: 'Dịch vụ kiểm thử tấn công',
               tierId: 'tier-services',
               groupId: 'group-advisory-services',
@@ -465,14 +465,14 @@ window.SP = window.SP || {};
               highlights: [
                 'Bao phủ đa bề mặt: External, Internal, Wireless, Web Application, Cloud và môi trường IoT/OT/SCADA.',
                 'Kết hợp kiểm thử thủ công chuyên sâu để phát hiện chuỗi lỗi logic nghiệp vụ và leo thang đặc quyền.',
-                'Tuân thủ phạm vi kiểm thử an toàn (Rules of Engagement), tránh gây gián đoạn hệ thống sản xuất.',
+                'Tuân thủ phạm vi kiểm thử an toàn (Rules of Engagement), tránh gây gián đoạn hệ thống vận hành thực tế (Production).',
                 'Bàn giao báo cáo bằng chứng khai thác (PoC) và hướng dẫn khắc phục theo mức độ ưu tiên.'
               ],
               details: {
                 overview:
                   'Penetration Testing đánh giá xem một kẻ tấn công có thể vượt qua các lớp bảo vệ hiện tại để truy cập dữ liệu nhạy cảm hay chiếm quyền điều khiển hệ thống hay không. Hoạt động này giúp doanh nghiệp đáp ứng yêu cầu kiểm toán định kỳ và củng cố kiến trúc phòng thủ.',
                 capabilities: [
-                  'Kiểm thử biên mạng đối ngoại, cổng VPN/từ xa, API, ứng dụng web và cấu hình phân tách mạng không dây.',
+                  'Kiểm thử biên mạng hướng ra Internet, cổng VPN/từ xa, API, ứng dụng web và cấu hình phân tách mạng không dây.',
                   'Đánh giá đường leo thang đặc quyền bên trong mạng nội bộ và hạ tầng đám mây.',
                   'Hỗ trợ tái kiểm thử sau khi đội ngũ kỹ thuật đã hoàn tất vá lỗi.'
                 ],
@@ -534,7 +534,7 @@ window.SP = window.SP || {};
               kind: 'item',
               nature: 'service',
               enName: 'Red Team Exercises',
-              viTitle: 'Diễn tập tấn công đối kháng (Red Team Exercises)',
+              viTitle: 'Diễn tập tấn công đối kháng',
               viBadge: 'Dịch vụ mô phỏng đối kháng',
               tierId: 'tier-services',
               groupId: 'group-advisory-services',
@@ -545,9 +545,9 @@ window.SP = window.SP || {};
               managementModels: SOPHOS_ONLY_MODELS,
               officialRef: 'Sophos Red Team — Intel-Led & Full Spectrum Exercises',
               shortSummary:
-                'Chiến dịch mô phỏng kẻ tấn công thực tế do Sophos Red Team thực hiện nhằm kiểm chứng năng lực phát hiện, ngăn chặn và phối hợp ứng cứu của toàn hệ thống phòng thủ.',
+                'Chiến dịch mô phỏng kẻ tấn công thực tế do Sophos Red Team thực hiện nhằm kiểm chứng năng lực phát hiện, ngăn chặn và phối hợp ứng phó của toàn hệ thống phòng thủ.',
               headline:
-                'Thử lửa hệ thống giám sát SOC và quy trình ứng cứu trước các kịch bản tấn công lẩn tránh cao cấp.',
+                'Kiểm chứng năng lực phát hiện của SOC và quy trình ứng phó trước các kịch bản tấn công lẩn tránh cao cấp.',
               highlights: [
                 'Intel-Led Red Teaming: mô phỏng đúng chiến thuật, kỹ thuật và quy trình (TTPs) của nhóm tin tặc nhắm vào ngành nghề của tổ chức.',
                 'Full Spectrum Red Teaming: sử dụng công cụ tùy biến khó bị nhận diện để kiểm tra độ nhạy của lớp phòng thủ.',
@@ -577,7 +577,7 @@ window.SP = window.SP || {};
               kind: 'item',
               nature: 'service',
               enName: 'Incident Readiness',
-              viTitle: 'Chuẩn bị sẵn sàng ứng phó sự cố (Incident Readiness)',
+              viTitle: 'Chuẩn bị sẵn sàng ứng phó sự cố',
               viBadge: 'Chuẩn bị trước sự cố',
               tierId: 'tier-services',
               groupId: 'group-advisory-services',
@@ -588,25 +588,25 @@ window.SP = window.SP || {};
               managementModels: PARTNER_SOPHOS_MODELS,
               officialRef: 'Sophos Incident Readiness & Security Services Retainer / IR Retainer',
               shortSummary:
-                'Dịch vụ chuẩn bị chủ động trước sự cố giúp doanh nghiệp hoàn thiện quy trình ứng cứu, kiểm tra sức khỏe bảng điều khiển, diễn tập kịch bản và thiết lập sẵn cơ chế kích hoạt DFIR.',
+                'Dịch vụ chuẩn bị chủ động trước sự cố giúp doanh nghiệp hoàn thiện quy trình ứng phó, rà soát độ chuẩn cấu hình quản trị, diễn tập kịch bản và thiết lập sẵn cơ chế kích hoạt DFIR.',
               headline:
                 'Chuẩn bị sẵn con người, kịch bản và hợp đồng dự phòng để giảm thiểu thời gian hỗn loạn khi sự cố xảy ra.',
               highlights: [
-                'Rà soát kế hoạch ứng cứu sự cố (IR Playbooks), phân công vai trò và quy trình liên lạc khẩn cấp.',
-                'Kiểm tra sức khỏe cấu hình bảo mật trên Sophos Fusion, kiểm kê thiết bị và nhận bản tin mối đe dọa hằng tháng.',
-                'Quét mẫu chu vi đối ngoại (tối đa 50 IP/FQDN trong IR Retainer) để phát hiện sớm rủi ro lộ lọt.',
-                'Cho phép kích hoạt đội ứng cứu Sophos Incident Response nhanh chóng qua Security Services Retainer / IR Retainer.'
+                'Rà soát kế hoạch ứng phó sự cố (IR Playbooks), phân công vai trò và quy trình liên lạc khẩn cấp.',
+                'Rà soát độ chuẩn cấu hình bảo mật trên Sophos Fusion, kiểm kê thiết bị và nhận bản tin mối đe dọa hằng tháng.',
+                'Quét mẫu biên mạng hướng ra Internet (tối đa 50 IP/FQDN trong IR Retainer) để phát hiện sớm rủi ro lộ lọt.',
+                'Cho phép kích hoạt đội ứng phó Sophos Incident Response nhanh chóng qua Security Services Retainer / IR Retainer.'
               ],
               details: {
                 overview:
-                  'Incident Readiness tập trung vào giai đoạn trước khi sự cố xảy ra (trái ngược với Incident Response là ứng cứu khi đã có sự cố). Việc chuẩn hóa sẵn kế hoạch kỹ thuật và thủ tục hành chính giúp doanh nghiệp phản ứng có trật tự và rút ngắn thời gian gián đoạn hoạt động.',
+                  'Incident Readiness tập trung vào giai đoạn trước khi sự cố xảy ra (trái ngược với Incident Response là ứng phó khi đã có sự cố). Việc chuẩn hóa sẵn kế hoạch kỹ thuật và thủ tục hành chính giúp doanh nghiệp phản ứng có trật tự và rút ngắn thời gian gián đoạn hoạt động.',
                 capabilities: [
-                  'Cung cấp tài liệu hướng dẫn chuẩn bị ứng cứu (Preparedness Guides) và rà soát lỗ hổng quy trình hiện hữu.',
-                  'Đảm bảo sẵn sàng quyền truy cập nhật ký và công cụ điều tra để đội DFIR có thể bắt tay xử lý ngay lập tức.',
+                  'Cung cấp tài liệu hướng dẫn chuẩn bị ứng phó (Preparedness Guides) và rà soát lỗ hổng quy trình hiện hữu.',
+                  'Đảm bảo sẵn sàng quyền truy cập log và công cụ điều tra để đội DFIR có thể bắt tay xử lý ngay lập tức.',
                   'Linh hoạt chuyển đổi phần dự phòng chưa sử dụng sang các dịch vụ tư vấn khác trong Security Services Retainer.'
                 ],
                 architectureRole:
-                  'Cầu nối chuẩn bị giữa quản trị vận hành hằng ngày và ứng cứu sự cố khẩn cấp (Incident Response).',
+                  'Cầu nối chuẩn bị giữa quản trị vận hành hằng ngày và ứng phó sự cố khẩn cấp (Incident Response).',
                 managementRelevance:
                   'Giúp Ban lãnh đạo, IT và đối tác thống nhất kịch bản phối hợp trước khi khủng hoảng an ninh mạng xảy ra.',
                 licensingOrScope:
@@ -637,9 +637,9 @@ window.SP = window.SP || {};
       shortSummary:
         'Tầng thực thi phòng thủ trọng tâm của Sophos Fusion, kết hợp 6 nhóm điểm kiểm soát (Controls), 500+ tích hợp bên thứ ba và 6 năng lực vận hành SOC (Security Operations).',
       headline:
-        'Chặn đứng mối đe dọa tại điểm chạm và đồng bộ toàn bộ tín hiệu về nền tảng điều tra, phản ứng hợp nhất.',
+        'Ngăn chặn mối đe dọa ngay tại từng điểm kiểm soát và đồng bộ toàn bộ tín hiệu về nền tảng điều tra hợp nhất.',
       highlights: [
-        'CONTROLS (6 điểm chạm): Endpoint, Firewall, Identity, Email, Access và Cloud.',
+        'CONTROLS (6 điểm kiểm soát): Endpoint, Firewall, Identity, Email, Access và Cloud.',
         'INTEGRATIONS: 500+ bộ kết nối bên thứ ba hỗ trợ thu thập dữ liệu (Ingest) và thực thi phản ứng (Response).',
         'SECURITY OPERATIONS (6 năng lực): EDR, XDR, SIEM, ITDR, NDR và SOAR.',
         'Liên kết tự động giữa các lớp qua Security Heartbeat™ và Unified Context Lake.'
@@ -650,7 +650,7 @@ window.SP = window.SP || {};
         capabilities: [
           'Phòng ngừa theo thời gian thực tại thiết bị đầu cuối, biên mạng, email, danh tính, truy cập và cloud.',
           'Không khóa chặt nhà cung cấp nhờ hơn 500 tích hợp mở với hệ sinh thái hạ tầng sẵn có.',
-          'Hợp nhất điều tra, lưu trữ nhật ký tuân thủ và tự động hóa phản ứng trên một giao diện.'
+          'Hợp nhất điều tra, lưu trữ log tuân thủ và tự động hóa phản ứng trên một giao diện.'
         ],
         architectureRole:
           'Lõi thực thi và giám sát kỹ thuật của Sophos Fusion, nằm giữa Tầng 1 (SERVICES) và Tầng 3–4 (THREAT INTELLIGENCE & UNIFIED CONTEXT LAKE).',
@@ -681,23 +681,23 @@ window.SP = window.SP || {};
           shortSummary:
             '6 miền kiểm soát bảo mật trực tiếp tại bề mặt tấn công phổ biến của doanh nghiệp: thiết bị đầu cuối, tường lửa, danh tính, email, quyền truy cập và đám mây.',
           headline:
-            'Ngăn chặn mối đe dọa ngay tại điểm chạm đầu tiên và tự động cô lập rủi ro qua Synchronized Security™.',
+            'Ngăn chặn mối đe dọa ngay tại lớp kiểm soát đầu tiên và tự động cô lập rủi ro qua Synchronized Security™.',
           highlights: [
-            'Endpoint & Email: chống ransomware, mã độc không tệp, phishing, BEC và mã độc QR.',
-            'Firewall & Access: kiểm tra TLS 1.3 tốc độ cao, SD-WAN, ZTNA và trình duyệt bảo vệ Protected Browser.',
+            'Endpoint & Email: chống ransomware, mã độc fileless, phishing, BEC và lừa đảo mã QR (Quishing).',
+            'Firewall & Access: kiểm tra TLS 1.3 tốc độ cao, SD-WAN, ZTNA và trình duyệt bảo mật Protected Browser.',
             'Identity & Cloud: củng cố cấu hình định danh AD/Entra ID và bảo vệ workload đa đám mây.',
             'Đồng bộ trạng thái Security Heartbeat™ để tự động hạn chế lây lan ngang trong mạng nội bộ.'
           ],
           details: {
             overview:
-              'CONTROLS đại diện cho các chốt chặn thực thi chính sách trên toàn bộ hạ tầng hiện đại. Doanh nghiệp có thể triển khai từng điểm kiểm soát theo ưu tiên hoặc kết hợp đồng bộ để kích hoạt cơ chế tự cô lập liên lớp.',
+              'CONTROLS đại diện cho các điểm kiểm soát thực thi chính sách trên toàn bộ hạ tầng hiện đại. Doanh nghiệp có thể triển khai từng điểm kiểm soát theo ưu tiên hoặc kết hợp đồng bộ để kích hoạt cơ chế tự cô lập liên lớp.',
             capabilities: [
               'Ngăn chặn tự động trước khi mã độc kịp thực thi hoặc mã hóa dữ liệu.',
               'Gửi telemetry thời gian thực vào Unified Context Lake phục vụ EDR, XDR, SIEM và MDR.',
               'Phản hồi lệnh cô lập thiết bị, chặn IP hoặc thu hồi phiên truy cập từ SecOps và SOAR.'
             ],
             architectureRole:
-              'Khối bên trái của Tầng 2, đóng vai trò vừa là lá chắn phòng ngừa vừa là cảm biến cung cấp ngữ cảnh.',
+              'Khối bên trái của Tầng 2, đóng vai trò vừa là lớp phòng ngừa vừa là cảm biến cung cấp ngữ cảnh.',
             managementRelevance:
               'Quản trị tập trung trên Sophos Fusion bởi IT nội bộ, đối tác MSP hoặc phối hợp cùng Sophos MDR.',
             licensingOrScope:
@@ -723,13 +723,13 @@ window.SP = window.SP || {};
               managementModels: ALL_MODELS,
               officialRef: 'Sophos Endpoint (Workstations, Servers & Mobile UEM/MTD)',
               shortSummary:
-                'Giải pháp bảo vệ máy trạm Windows, macOS, Linux, máy chủ và thiết bị di động trước ransomware, mã độc không tệp (fileless) và kỹ thuật khai thác lỗ hổng bằng Deep Learning AI.',
+                'Giải pháp bảo vệ máy trạm Windows, macOS, Linux, máy chủ và thiết bị di động trước ransomware, mã độc fileless và kỹ thuật khai thác lỗ hổng bằng Deep Learning AI.',
               headline:
                 'Ngăn chặn ransomware, tự động khôi phục tệp bị mã hóa (CryptoGuard) và nâng mức phòng thủ theo ngữ cảnh tấn công.',
               highlights: [
                 'CryptoGuard phát hiện mã hóa trái phép theo thời gian thực và tự động khôi phục (rollback) tệp bị ảnh hưởng.',
                 'Deep Learning AI, Exploit Prevention và WipeGuard chống mã độc mới và bảo vệ vùng khởi động.',
-                'Adaptive Attack Protection tự động siết chặt phòng thủ khi phát hiện kẻ tấn công thao tác trực tiếp.',
+                'Adaptive Attack Protection tự động siết chặt phòng thủ khi phát hiện tấn công điều khiển trực tiếp (hands-on-keyboard).',
                 'Truyền tín hiệu Security Heartbeat™ sang Firewall, Switch và ZTNA để cô lập thiết bị rủi ro.'
               ],
               details: {
@@ -777,11 +777,11 @@ window.SP = window.SP || {};
               ],
               details: {
                 overview:
-                  'Sophos Firewall (dòng phần cứng XGS Series, máy ảo VMware/Hyper-V/KVM và bản triển khai trên AWS, Azure, GCP) giữ vai trò chốt chặn biên mạng và kết nối đa chi nhánh. Thiết bị phối hợp trực tiếp với Sophos Switch và Wireless để mở rộng khả năng kiểm soát xuống tận tầng truy cập LAN.',
+                  'Sophos Firewall (dòng phần cứng XGS Series, máy ảo VMware/Hyper-V/KVM và bản triển khai trên AWS, Azure, GCP) giữ vai trò tường lửa biên mạng và kết nối đa chi nhánh. Thiết bị phối hợp trực tiếp với Sophos Switch và Wireless để mở rộng khả năng kiểm soát xuống tận tầng truy cập LAN.',
                 capabilities: [
-                  'Synchronized Application Control nhận diện ứng dụng chưa định danh dựa trên ngữ cảnh từ Endpoint.',
+                  'Synchronized Application Control nhận diện ứng dụng chưa phân loại dựa trên ngữ cảnh từ Endpoint.',
                   'Hỗ trợ cấu hình dự phòng cao (HA) và quản trị tập trung hàng loạt chi nhánh trên Sophos Fusion.',
-                  'Đẩy nhật ký mạng chi tiết vào Unified Context Lake phục vụ tương quan XDR, MDR và Next-Gen SIEM.'
+                  'Đẩy log mạng chi tiết vào Unified Context Lake phục vụ tương quan XDR, MDR và Next-Gen SIEM.'
                 ],
                 architectureRole:
                   'Điểm kiểm soát biên mạng và phân đoạn nội bộ trong CONTROLS, nhận lệnh chặn chủ động từ XDR/MDR/X-Ops.',
@@ -820,9 +820,9 @@ window.SP = window.SP || {};
               ],
               details: {
                 overview:
-                  'Trên sơ đồ Sophos Fusion, Identity nằm ở nhóm CONTROLS để nhấn mạnh vai trò kiểm soát phòng ngừa: làm sạch sai lệch cấu hình AD/Entra ID, siết quyền truy cập quản trị và gắn định danh làm điều kiện cấp quyền. Năng lực phát hiện và ứng cứu mối đe dọa danh tính liên tục được đảm nhiệm trực tiếp bởi Sophos ITDR ở cột Security Operations.',
+                  'Trên sơ đồ Sophos Fusion, Identity nằm ở nhóm CONTROLS để nhấn mạnh vai trò kiểm soát phòng ngừa: làm sạch sai lệch cấu hình AD/Entra ID, siết quyền truy cập quản trị và gắn định danh làm điều kiện cấp quyền. Năng lực phát hiện và ứng phó mối đe dọa danh tính liên tục được đảm nhiệm trực tiếp bởi Sophos ITDR ở cột Security Operations.',
                 capabilities: [
-                  'Rà soát cấu hình danh tính con người lẫn phi con người (service principal, khóa API) để loại bỏ lỗ hổng đặc quyền.',
+                  'Rà soát cấu hình tài khoản người dùng lẫn tài khoản hệ thống (Non-Human Identities: service principal, khóa API) để loại bỏ lỗ hổng đặc quyền.',
                   'Liên kết trạng thái rủi ro tài khoản với chính sách cấp quyền ứng dụng và khóa phiên truy cập bất thường.',
                   'Chuẩn hóa ngữ cảnh người dùng đồng bộ cho các quy tắc phát hiện trên Unified Context Lake.'
                 ],
@@ -852,20 +852,20 @@ window.SP = window.SP || {};
               managementModels: ALL_MODELS,
               officialRef: 'Sophos Email / Sophos Email Plus',
               shortSummary:
-                'Giải pháp bảo vệ email cloud-native cho Microsoft 365, Google Workspace và email tại chỗ, sử dụng AI đa lớp chặn phishing, giả mạo BEC, mã độc QR (Quishing) và tự động thu hồi thư độc hại.',
+                'Giải pháp bảo vệ email cloud-native cho Microsoft 365, Google Workspace và email tại chỗ, sử dụng AI đa lớp chặn phishing, giả mạo BEC, lừa đảo mã QR (Quishing) và tự động thu hồi email độc hại.',
               headline:
                 'Bảo vệ hộp thư doanh nghiệp trước chiến dịch lừa đảo tài chính, tệp đính kèm độc hại và rủi ro rò rỉ dữ liệu.',
               highlights: [
-                'AI phân tích ngữ nghĩa và văn phong phát hiện thư giả mạo lãnh đạo/đối tác (BEC) ngay cả khi không chứa liên kết độc hại.',
+                'AI phân tích ngữ nghĩa và văn phong phát hiện email giả mạo lãnh đạo/đối tác (BEC) ngay cả khi không chứa liên kết độc hại.',
                 'Time-of-Click URL Protection kiểm tra lại liên kết lúc người dùng nhấp chuột và phát hiện lừa đảo ẩn trong mã QR.',
-                'Post-delivery Auto-remediation tự động rà soát và gỡ bỏ thư độc hại đã lọt vào hộp thư khi có dữ liệu tình báo mới.',
+                'Post-delivery Auto-remediation tự động rà soát và gỡ bỏ email độc hại đã lọt vào hộp thư khi có dữ liệu tình báo mới.',
                 'Hỗ trợ triển khai qua Gateway MX hoặc chế độ API nhanh chóng song song với bộ lọc sẵn có, kèm DLP và mã hóa.'
               ],
               details: {
                 overview:
-                  'Sophos Email bảo vệ kênh giao tiếp có tần suất tấn công cao nhất của doanh nghiệp. Bên cạnh Sandbox phân tích tệp đính kèm không chữ ký và xác thực DMARC/SPF/DKIM, gói Sophos Email Plus bổ sung DMARC Manager, lưu giữ & cách ly (quarantine) 90 ngày, Message Replay và các cơ chế chống giả mạo nâng cao.',
+                  'Sophos Email bảo vệ kênh giao tiếp có tần suất tấn công cao nhất của doanh nghiệp. Bên cạnh Sandbox phân tích tệp đính kèm chứa mã độc zero-day (chưa có mẫu nhận diện) và xác thực DMARC/SPF/DKIM, gói Sophos Email Plus bổ sung DMARC Manager, lưu giữ & cách ly (quarantine) 90 ngày, Message Replay và các cơ chế chống giả mạo nâng cao.',
                 capabilities: [
-                  'Phát hiện tài khoản hộp thư Microsoft 365 / Google Workspace có dấu hiệu bị chiếm đoạt gửi thư hàng loạt.',
+                  'Phát hiện tài khoản hộp thư Microsoft 365 / Google Workspace có dấu hiệu bị chiếm đoạt gửi email hàng loạt.',
                   'Áp dụng quy tắc DLP và mã hóa tự động đối với email chứa dữ liệu tài chính, hợp đồng nhạy cảm.',
                   'Chia sẻ chỉ báo chiến dịch phishing sang Protected Browser và ITDR để bảo vệ liên hoàn.'
                 ],
@@ -899,7 +899,7 @@ window.SP = window.SP || {};
               headline:
                 'Giải pháp thay thế SASE gọn nhẹ — cấp quyền truy cập đúng ứng dụng theo danh tính, trạng thái thiết bị và ranh giới trình duyệt.',
               highlights: [
-                'Sophos ZTNA cấp quyền truy cập từng ứng dụng web, SSH hoặc RDP nội bộ theo danh tính và sức khỏe thiết bị mà không mở cổng ra Internet.',
+                'Sophos ZTNA cấp quyền truy cập từng ứng dụng web, SSH hoặc RDP nội bộ theo danh tính và trạng thái bảo mật thiết bị (Device Health) mà không mở cổng ra Internet.',
                 'Sophos Protected Browser (công nghệ Island) kiểm soát sao chép/dán, tải tệp, in ấn, chụp màn hình và đóng watermark ngay trên trình duyệt.',
                 'Hỗ trợ hiển thị và quản trị chính sách cho hơn 30.000 ứng dụng SaaS, kiểm soát Shadow IT và BYOD không cần VPN.',
                 'Tích hợp Sophos DNS Protection for Endpoints và Email Monitoring System cho nhân sự ngoài văn phòng.'
@@ -915,7 +915,7 @@ window.SP = window.SP || {};
                 architectureRole:
                   'Điểm kiểm soát kết nối và không gian làm việc trong CONTROLS, liên kết trực tiếp với Identity, Endpoint và Switch/Wireless.',
                 managementRelevance:
-                  'Triển khai gọn nhẹ cho mô hình làm việc kết hợp (hybrid), BYOD và nhà thầu dưới sự quản trị của IT nội bộ hoặc đối tác.',
+                  'Triển khai gọn nhẹ cho mô hình làm việc từ xa / hybrid, BYOD và nhà thầu dưới sự quản trị của IT nội bộ hoặc đối tác.',
                 licensingOrScope:
                   'Cung cấp chủ yếu qua gói độc lập Sophos Workspace Protection (hoặc Bundle Endpoint Plus Workspace Protection) theo User (1–3 năm hoặc MSP Flex).'
               },
@@ -938,14 +938,14 @@ window.SP = window.SP || {};
               managementModels: ALL_MODELS,
               officialRef: 'Bảo vệ workload/container Linux & Windows trên AWS, Azure, GCP, OCI; hiển thị cấu hình/IAM đám mây & telemetry XDR/MDR',
               shortSummary:
-                'Năng lực bảo vệ môi trường đa đám mây (AWS, Microsoft Azure, Google Cloud, Oracle Cloud) từ máy chủ cloud, container/Kubernetes đến kiểm soát cấu hình IAM và tương quan nhật ký trong XDR/MDR.',
+                'Năng lực bảo vệ môi trường đa đám mây (AWS, Microsoft Azure, Google Cloud, Oracle Cloud) từ máy chủ cloud, container/Kubernetes đến kiểm soát cấu hình IAM và phân tích tương quan log trong XDR/MDR.',
               headline:
                 'Bảo vệ runtime cho máy chủ và container đám mây, phát hiện sai cấu hình IAM và hợp nhất cảnh báo cloud vào SOC.',
               highlights: [
                 'Bảo vệ máy chủ cloud (Windows/Linux) và container/Kubernetes theo thời gian thực trước khai thác kernel, thoát container và leo thang đặc quyền.',
-                'Giám sát mặt phẳng điều khiển đám mây (control-plane), cấu hình sai lệch và rủi ro quyền IAM trên AWS, Azure, GCP và OCI.',
+                'Giám sát tầng quản trị Cloud (Control Plane), cấu hình sai lệch và rủi ro quyền IAM trên AWS, Azure, GCP và OCI.',
                 'Hỗ trợ triển khai Sophos Firewall phiên bản đám mây và cảm biến NDR ảo hóa trên hạ tầng cloud.',
-                'Đưa trực tiếp nhật ký và sự kiện cloud vào Unified Context Lake để tương quan xuyên suốt với Endpoint và Identity.'
+                'Đưa trực tiếp log và sự kiện Cloud vào Unified Context Lake để tương quan xuyên suốt với Endpoint và Identity.'
               ],
               details: {
                 overview:
@@ -1026,7 +1026,7 @@ window.SP = window.SP || {};
               managementModels: ALL_MODELS,
               officialRef: 'Sophos Fusion Integrations Marketplace — Data Ingest & Response Actions (500+ Integrations)',
               shortSummary:
-                'Hơn 500 bộ tích hợp dựng sẵn và API mở cho phép thu thập telemetry đa hãng (Data Ingest) vào Unified Context Lake và kích hoạt hành động ứng cứu trực tiếp (Response Actions) trên công cụ bên thứ ba.',
+                'Hơn 500 bộ tích hợp dựng sẵn và API mở cho phép thu thập telemetry đa hãng (Data Ingest) vào Unified Context Lake và kích hoạt hành động ứng phó trực tiếp (Response Actions) trên công cụ bên thứ ba.',
               headline:
                 'Kết nối hai chiều với hơn 500 nền tảng bảo mật và CNTT phổ biến — không ép buộc thay thế hạ tầng sẵn có.',
               highlights: [
@@ -1037,7 +1037,7 @@ window.SP = window.SP || {};
               ],
               details: {
                 overview:
-                  '500+ Third Party Integrations biến Sophos Fusion thành một hệ thống phòng thủ mở thực thụ. Thay vì chỉ đọc được tín hiệu nội bộ Sophos, nền tảng thu thập và đối chiếu sự kiện từ hơn 500 nguồn công nghệ khác nhau trong cùng một hồ dữ liệu Unified Context Lake, giúp đội SOC nội bộ và chuyên gia MDR nhìn thấy toàn bộ chuỗi tấn công.',
+                  '500+ Third Party Integrations biến Sophos Fusion thành một hệ thống phòng thủ mở thực thụ. Thay vì chỉ đọc được tín hiệu nội bộ Sophos, nền tảng thu thập và đối chiếu sự kiện từ hơn 500 nguồn công nghệ khác nhau trong cùng một kho dữ liệu Unified Context Lake, giúp đội SOC nội bộ và chuyên gia MDR nhìn thấy toàn bộ chuỗi tấn công.',
                 capabilities: [
                   'Thu thập telemetry từ thiết bị mạng, nền tảng cloud công cộng, nhà cung cấp định danh (IdP) và ứng dụng SaaS.',
                   'Giảm chi phí chuyển đổi hạ tầng khi vẫn bảo vệ được các khoản đầu tư thiết bị hiện hữu của doanh nghiệp.',
@@ -1073,18 +1073,18 @@ window.SP = window.SP || {};
           shortSummary:
             'Tập hợp 6 năng lực vận hành SOC cốt lõi giúp phát hiện, điều tra đa miền, lưu trữ log dài hạn, bảo vệ danh tính, giám sát mạng nội bộ và tự động hóa kịch bản phản ứng.',
           headline:
-            'Hợp nhất toàn bộ công cụ tác chiến SOC trên Unified Context Lake để giảm nhiễu cảnh báo và rút ngắn thời gian xử lý.',
+            'Hợp nhất toàn bộ công cụ vận hành SOC trên Unified Context Lake để giảm nhiễu cảnh báo và rút ngắn thời gian xử lý.',
           highlights: [
             'EDR & XDR: điều tra nguyên nhân gốc rễ trên máy trạm và tương quan vụ việc đa miền với công nghệ Secureworks Taegis™.',
-            'SIEM & NDR: lưu trữ nhật ký tuân thủ 13 tháng (mở rộng 3–10 năm) và giám sát lưu lượng Đông–Tây thụ động.',
-            'ITDR & SOAR: 160+ kiểm tra định danh mỗi 2 giờ và tự động hóa playbook phản ứng tích hợp sẵn trong XDR.',
+            'SIEM & NDR: lưu trữ log tuân thủ 13 tháng (mở rộng 3–10 năm) và giám sát thụ động lưu lượng nội bộ (East–West).',
+            'ITDR & SOAR: 160+ tiêu chí kiểm tra định danh mỗi 2 giờ và tự động hóa playbook phản ứng tích hợp sẵn trong XDR.',
             'Phục vụ trực tiếp cả đội ngũ SOC nội bộ (Managed by Customers) lẫn chuyên gia Sophos MDR.'
           ],
           details: {
             overview:
               'SECURITY OPERATIONS quy tụ các công cụ phân tích, săn tìm mối đe dọa và phản ứng sự cố của Sophos Fusion. Mọi thành phần đều đọc và làm giàu dữ liệu chung trên Unified Context Lake, hạn chế việc nhân sự SOC phải chuyển đổi qua lại giữa nhiều màn hình rời rạc.',
             capabilities: [
-              'Phát hiện tấn công không tệp, lạm dụng công cụ hệ thống (Living-off-the-Land), lây lan ngang và đánh cắp tài khoản.',
+              'Phát hiện tấn công fileless, lạm dụng công cụ hệ thống (Living-off-the-Land), lây lan ngang và đánh cắp tài khoản.',
               'Tích hợp trợ lý AI điều tra ngôn ngữ tự nhiên và tự động gom nhóm cảnh báo thành vụ việc liên kết.',
               'Thực thi playbook cô lập thiết bị, khóa phiên đăng nhập hoặc chặn IP từ một giao diện.'
             ],
@@ -1117,7 +1117,7 @@ window.SP = window.SP || {};
               shortSummary:
                 'Công cụ điều tra chuyên sâu và săn tìm mối đe dọa trên máy trạm/máy chủ, cung cấp sơ đồ nguyên nhân gốc rễ (RCA), truy vấn Live Discover/Response và trợ lý AI trên cùng agent với Endpoint.',
               headline:
-                'Trao quyền truy vết tận gốc diễn biến tấn công và xử lý thiết bị từ xa cho đội ngũ IT/Security nội bộ.',
+                'Giúp đội ngũ IT/Security nội bộ truy vết tận gốc diễn biến tấn công và xử lý thiết bị từ xa.',
               highlights: [
                 'Root Cause Analysis (RCA) trực quan hóa toàn bộ cây tiến trình, tệp, registry và kết nối mạng của sự cố.',
                 'Live Discover (SQL/OSQuery) truy vấn trạng thái bảo mật và phần mềm trên toàn bộ máy trạm/máy chủ.',
@@ -1129,7 +1129,7 @@ window.SP = window.SP || {};
                   'Sophos EDR là bước nâng cấp tự nhiên từ Sophos Endpoint dành cho các tổ chức muốn chủ động điều tra sâu thay vì chỉ dừng ở bước chặn mã độc. Sản phẩm giúp phát hiện hành vi lạm dụng công cụ quản trị hợp pháp (PowerShell, WMI, PsExec) và kiểm tra dấu vết trên toàn hệ thống.',
                 capabilities: [
                   'Phát hiện các kỹ thuật tấn công né tránh chữ ký và lạm dụng công cụ hệ thống (Living-off-the-Land).',
-                  'Kiểm tra nhanh toàn bộ đội máy xem có thiết bị nào khác từng chạy lệnh hoặc chạm tới tệp đáng ngờ tương tự.',
+                  'Kiểm tra nhanh toàn bộ hệ thống máy trạm/máy chủ xem có thiết bị nào khác từng chạy lệnh hoặc chạm tới tệp đáng ngờ tương tự.',
                   'Làm nền tảng sẵn sàng để mở rộng lên Sophos AI Defense, Sophos XDR hoặc chuyển sang Sophos MDR.'
                 ],
                 architectureRole:
@@ -1160,7 +1160,7 @@ window.SP = window.SP || {};
               shortSummary:
                 'Nền tảng XDR hợp nhất công nghệ Sophos và Secureworks Taegis™, tự động tương quan dữ liệu từ Endpoint, Network, Cloud, Email, Identity và 500+ tích hợp trên Unified Context Lake.',
               headline:
-                'Hợp nhất cảnh báo rời rạc thành vụ việc có ngữ cảnh đầy đủ, giảm mệt mỏi cảnh báo cho đội ngũ SOC.',
+                'Hợp nhất cảnh báo rời rạc thành vụ việc có ngữ cảnh đầy đủ, giảm quá tải cảnh báo (Alert Fatigue) cho đội ngũ SOC.',
               highlights: [
                 'Kết hợp công nghệ phân tích Secureworks Taegis™ để gom nhóm cảnh báo đa miền thành hồ sơ vụ việc ưu tiên (Case Correlation).',
                 'Khai thác trực tiếp dữ liệu từ sản phẩm Sophos cùng hơn 500 tích hợp bên thứ ba trên Unified Context Lake.',
@@ -1169,7 +1169,7 @@ window.SP = window.SP || {};
               ],
               details: {
                 overview:
-                  'Sophos XDR cung cấp không gian tác chiến thống nhất (Threat Analysis Center) cho đội ngũ SOC nội bộ và MSSP. Thay vì xử lý từng cảnh báo đơn lẻ ở từng sản phẩm, hệ thống liên kết xâu chuỗi từ email lừa đảo đến bất thường đăng nhập, kết nối tường lửa và tiến trình trên máy chủ.',
+                  'Sophos XDR cung cấp không gian điều tra thống nhất (Threat Analysis Center) cho đội ngũ SOC nội bộ và MSSP. Thay vì xử lý từng cảnh báo đơn lẻ ở từng sản phẩm, hệ thống liên kết xâu chuỗi từ email lừa đảo đến bất thường đăng nhập, kết nối tường lửa và tiến trình trên máy chủ.',
                 capabilities: [
                   'Tương quan thời gian thực trên toàn bộ chuỗi tấn công đa lớp (Email → Endpoint → Identity → Firewall → Cloud).',
                   'Kích hoạt phản ứng đồng thời từ một giao diện: cô lập máy trạm, khóa tài khoản AD/Entra ID, chặn IP tường lửa.',
@@ -1233,7 +1233,7 @@ window.SP = window.SP || {};
               kind: 'item',
               nature: 'product',
               enName: 'ITDR',
-              viTitle: 'Phát hiện & ứng cứu mối đe dọa danh tính (Sophos ITDR)',
+              viTitle: 'Phát hiện & ứng phó mối đe dọa danh tính (Sophos ITDR)',
               viBadge: 'Sản phẩm độc lập / Bổ sung',
               tierId: 'tier-threat-prevention',
               groupId: 'group-secops',
@@ -1244,12 +1244,12 @@ window.SP = window.SP || {};
               managementModels: ALL_MODELS,
               officialRef: 'Sophos ITDR (Identity Threat Detection & Response)',
               shortSummary:
-                'Giám sát liên tục danh tính trên Microsoft Entra ID và Active Directory tại chỗ, chạy 160+ bài kiểm tra cấu hình mỗi 2 giờ, theo dõi lộ lọt Dark Web và chấm điểm rủi ro AI hằng ngày.',
+                'Giám sát liên tục danh tính trên Microsoft Entra ID và Active Directory tại chỗ, chạy 160+ tiêu chí kiểm tra cấu hình mỗi 2 giờ, theo dõi lộ lọt Dark Web và chấm điểm rủi ro AI hằng ngày.',
               headline:
-                'Phát hiện sớm chiếm đoạt tài khoản, vượt MFA, Kerberoasting và lạm dụng danh tính phi con người trước khi mã độc lan rộng.',
+                'Phát hiện sớm chiếm đoạt tài khoản, vượt MFA, Kerberoasting và lạm dụng tài khoản hệ thống (Non-Human Identities) trước khi mã độc lan rộng.',
               highlights: [
-                'Thực thi 160+ bài kiểm tra cấu hình định danh tự động mỗi 2 giờ (ánh xạ MITRE ATT&CK) trên Entra ID (P1/P2) và AD.',
-                'Chấm điểm rủi ro AI hằng ngày cho từng người dùng, tài khoản đặc quyền và danh tính phi con người (service principal, API key).',
+                'Thực thi 160+ tiêu chí kiểm tra cấu hình định danh tự động mỗi 2 giờ (ánh xạ MITRE ATT&CK) trên Entra ID (P1/P2) và AD.',
+                'Chấm điểm rủi ro AI hằng ngày cho từng người dùng, tài khoản đặc quyền và tài khoản hệ thống (Non-Human Identities: service principal, API key).',
                 'Cảnh báo sớm khi thông tin đăng nhập nhân sự bị rò rỉ trong các tập dữ liệu trên Dark Web.',
                 'Phát hiện đăng nhập bất thường (impossible travel), tấn công MFA fatigue, Kerberoasting và hỗ trợ thu hồi phiên / khóa tài khoản.'
               ],
@@ -1259,7 +1259,7 @@ window.SP = window.SP || {};
                 capabilities: [
                   'Phát hiện sai cấu hình đặc quyền dư thừa, mật khẩu không hết hạn và chuỗi leo thang quyền trên AD/Entra ID.',
                   'Cung cấp ngữ cảnh rủi ro danh tính tức thì để XDR/MDR đối chiếu với hành vi trên thiết bị đầu cuối và mạng.',
-                  'Hỗ trợ hành động ứng cứu như thu hồi phiên đăng nhập, buộc đặt lại mật khẩu hoặc chuyển xử lý sang MDR.'
+                  'Hỗ trợ hành động ứng phó như thu hồi phiên đăng nhập, buộc đặt lại mật khẩu hoặc chuyển xử lý sang MDR.'
                 ],
                 architectureRole:
                   'Cảm biến và công cụ phản ứng danh tính chuyên sâu trong SECURITY OPERATIONS, nối thẳng vào Unified Context Lake.',
@@ -1287,7 +1287,7 @@ window.SP = window.SP || {};
               managementModels: ALL_MODELS,
               officialRef: 'Sophos NDR (Network Detection & Response)',
               shortSummary:
-                'Giám sát thụ động lưu lượng mạng Đông–Tây và Bắc–Nam qua SPAN/TAP để phát hiện sớm hành vi lây lan ngang trong mạng nội bộ (lateral movement), kênh C2, thiết bị IoT/OT bị xâm nhập và rò rỉ dữ liệu mã hóa.',
+                'Giám sát thụ động lưu lượng nội bộ (East–West) và biên mạng (North–South) qua SPAN/TAP để phát hiện sớm hành vi lây lan ngang trong mạng nội bộ (lateral movement), kênh C2, thiết bị IoT/OT bị xâm nhập và rò rỉ dữ liệu mã hóa.',
               headline:
                 'Mở rộng tầm nhìn sâu vào mạng nội bộ và bảo vệ các thiết bị không thể cài agent mà không ảnh hưởng đường truyền.',
               highlights: [
@@ -1302,10 +1302,10 @@ window.SP = window.SP || {};
                 capabilities: [
                   'Nhận diện sớm dấu hiệu lây lan ngang qua SMB/RDP, kênh điều khiển C2 và hành vi tuồn dữ liệu ngầm (Data Exfiltration).',
                   'Tương quan luồng mạng bất thường với tiến trình trên máy chủ và cảnh báo danh tính khi tích hợp XDR/MDR.',
-                  'Hạn chế tác động lên hiệu năng mạng sản xuất nhờ kiến trúc nhận bản sao lưu lượng thụ động.'
+                  'Không ảnh hưởng đến hiệu năng mạng vận hành thực tế (Production) nhờ kiến trúc nhận bản sao lưu lượng thụ động.'
                 ],
                 architectureRole:
-                  'Mắt xích giám sát mạng nội bộ trong SECURITY OPERATIONS, bổ sung tầm nhìn Đông–Tây bên cạnh Sophos Firewall.',
+                  'Mắt xích giám sát mạng nội bộ trong SECURITY OPERATIONS, bổ sung tầm nhìn lưu lượng nội bộ (East–West) bên cạnh Sophos Firewall.',
                 managementRelevance:
                   'Vận hành độc lập bởi đội ngũ mạng/SOC của khách hàng hoặc chuyển trực tiếp cảnh báo cho Sophos MDR 24/7.',
                 licensingOrScope:
@@ -1343,12 +1343,12 @@ window.SP = window.SP || {};
                 overview:
                   'Trên Sophos Fusion, SOAR là năng lực kiến trúc tích hợp sẵn thay vì một sản phẩm bán lẻ độc lập. Năng lực này kết hợp cơ chế phản xạ tức thì của Synchronized Security™ (qua Security Heartbeat™) với các playbook tự động và bán tự động trong Sophos XDR/MDR trên dữ liệu Unified Context Lake.',
                 capabilities: [
-                  'Tự động làm giàu ngữ cảnh cảnh báo (threat enrichment), tra cứu danh tiếng IP/hash/tài khoản trước khi báo cho phân tích viên.',
+                  'Tự động làm giàu ngữ cảnh cảnh báo (threat enrichment), tra cứu danh tiếng IP/hash/tài khoản trước khi báo cho chuyên viên SOC.',
                   'Cung cấp các bộ playbook tiêu chuẩn sẵn sàng dùng ngay sau khi kích hoạt nhằm giảm công sức lập trình quy trình phức tạp.',
                   'Đồng bộ trạng thái xử lý vụ việc giữa công cụ nội bộ Sophos và nền tảng của bên thứ ba.'
                 ],
                 architectureRole:
-                  'Động cơ thực thi phản ứng trong SECURITY OPERATIONS, chuyển kết quả phân tích từ AI và SOC thành hành động trên CONTROLS và INTEGRATIONS.',
+                  'Lớp tự động hóa phản ứng trong SECURITY OPERATIONS, chuyển kết quả phân tích từ AI và SOC thành hành động trên CONTROLS và INTEGRATIONS.',
                 managementRelevance:
                   'Giảm tải thao tác lặp lại cho đội SOC nội bộ (Managed by Customers/Partners) và gia tăng tốc độ xử lý của Agentic AI/Sophos MDR.',
                 licensingOrScope:
@@ -1379,7 +1379,7 @@ window.SP = window.SP || {};
       shortSummary:
         'Tầng trí tuệ và kỹ thuật phát hiện của Sophos Fusion, quy tụ lực lượng nghiên cứu Sophos X-Ops cùng hệ thống AI, tự động hóa và logic phát hiện bảo vệ hơn 625.000 tổ chức toàn cầu.',
       headline:
-        'Chuyển hóa dữ liệu tấn công thực tế toàn cầu thành mô hình AI, quy tắc phát hiện và lá chắn tự động cập nhật liên tục.',
+        'Biến dữ liệu tấn công thực tế toàn cầu thành mô hình AI, quy tắc phát hiện và cơ chế ngăn chặn tự động cập nhật liên tục.',
       highlights: [
         'SOPHOS X-OPS (5 trụ cột): Adversary Tracking, Threat Research, Breach Forensics, Malware Analysis và Industry Collaboration.',
         'AI, AUTOMATION & ENGINEERING (5 năng lực): Adaptive Attack Protection, Critical Attack Warning, Security Analytics, Detection Logic và Threat Protection.',
@@ -1388,7 +1388,7 @@ window.SP = window.SP || {};
       ],
       details: {
         overview:
-          'Tầng THREAT INTELLIGENCE là bộ não nghiên cứu và kỹ thuật phía sau hiệu quả phòng thủ của Sophos Fusion. Mọi phát hiện mới từ các ca ứng cứu sự cố, mẫu mã độc hay chiến dịch ransomware đều được phân tích và đưa nhanh thành thuật toán phát hiện, cảnh báo và cơ chế ngăn chặn cho toàn bộ khách hàng.',
+          'Tầng THREAT INTELLIGENCE là trung tâm nghiên cứu và kỹ thuật phía sau hiệu quả phòng thủ của Sophos Fusion. Mọi phát hiện mới từ các ca ứng phó sự cố, mẫu mã độc hay chiến dịch ransomware đều được phân tích và đưa nhanh thành thuật toán phát hiện, cảnh báo và cơ chế ngăn chặn cho toàn bộ khách hàng.',
         capabilities: [
           'Kết hợp sức mạnh của SophosLabs, Sophos SecOps, Sophos AI và Secureworks Counter Threat Unit (CTU).',
           'Biến dữ liệu tình báo thành tính năng thực tế như Adaptive Attack Protection hay Critical Attack Warning.',
@@ -1432,7 +1432,7 @@ window.SP = window.SP || {};
           ],
           details: {
             overview:
-              'SOPHOS X-OPS phá vỡ rào cản giữa nhóm nghiên cứu mẫu độc hại, nhóm khoa học dữ liệu AI và đội ngũ trực tiếp ứng cứu sự cố ngoài hiện trường. Sự kết hợp này được tăng cường bởi đội ngũ tình báo Secureworks Counter Threat Unit (CTU), giúp cập nhật chỉ báo mối đe dọa vào sản phẩm nhanh hơn.',
+              'SOPHOS X-OPS phá vỡ rào cản giữa nhóm nghiên cứu mẫu độc hại, nhóm khoa học dữ liệu AI và đội ngũ trực tiếp ứng phó sự cố ngoài hiện trường. Sự kết hợp này được tăng cường bởi đội ngũ tình báo Secureworks Counter Threat Unit (CTU), giúp cập nhật chỉ báo mối đe dọa vào sản phẩm nhanh hơn.',
             capabilities: [
               'Đưa trực tiếp dữ liệu IP/tên miền độc hại vào Active Threat Response trên Sophos Firewall và săn tìm trong MDR.',
               'Đào tạo các mô hình Deep Learning AI dựa trên hàng triệu mẫu mã độc và chuỗi hành vi xâm nhập thực tế.',
@@ -1454,7 +1454,7 @@ window.SP = window.SP || {};
               kind: 'item',
               nature: 'capability',
               enName: 'Adversary Tracking',
-              viTitle: 'Theo dõi & lập hồ sơ nhóm tấn công (Adversary Tracking)',
+              viTitle: 'Theo dõi & lập hồ sơ nhóm tấn công',
               viBadge: 'Năng lực tình báo X-Ops',
               tierId: 'tier-threat-intel',
               groupId: 'group-x-ops',
@@ -1515,11 +1515,11 @@ window.SP = window.SP || {};
                 'Phân tích sâu các lỗ hổng nghiêm trọng mới công bố, kỹ thuật né tránh MFA và xu hướng tấn công chuỗi cung ứng.',
                 'Xuất bản định kỳ báo cáo Active Adversary Report và các playbook hướng dẫn phòng thủ thực tế.',
                 'Xác thực giả thuyết nghiên cứu trực tiếp từ dữ liệu sự cố thực tế do đội ngũ IR và MDR ghi nhận.',
-                'Chuyển hóa kết quả nghiên cứu thành khuyến nghị cho Vulnerability Management và cảnh báo sớm khách hàng.'
+                'Cập nhật kết quả nghiên cứu thành khuyến nghị cho Vulnerability Management và cảnh báo sớm khách hàng.'
               ],
               details: {
                 overview:
-                  'Threat Research biến khối lượng lớn dữ liệu sự cố thô thành tri thức có cấu trúc cho cả cộng đồng kỹ thuật lẫn cấp lãnh đạo. Các nghiên cứu về thời gian lưu trú (dwell time) của tin tặc hay nguyên nhân gốc rễ phổ biến giúp doanh nghiệp điều chỉnh chiến lược phòng thủ sát thực tế.',
+                  'Threat Research biến khối lượng lớn dữ liệu sự cố thô thành tri thức có cấu trúc cho cả cộng đồng kỹ thuật lẫn cấp lãnh đạo. Các nghiên cứu về thời gian ẩn mình trong mạng (dwell time) của tin tặc hay nguyên nhân gốc rễ phổ biến giúp doanh nghiệp điều chỉnh chiến lược phòng thủ sát thực tế.',
                 capabilities: [
                   'Công bố phân tích kỹ thuật về các chiến dịch tấn công mới nổi và lỗ hổng biên mạng bị khai thác hàng loạt.',
                   'Đánh giá cách kẻ tấn công lạm dụng công cụ AI hoặc tự động hóa để điều chỉnh biện pháp đối phó.',
@@ -1540,7 +1540,7 @@ window.SP = window.SP || {};
               kind: 'item',
               nature: 'capability',
               enName: 'Breach Forensics',
-              viTitle: 'Pháp chứng điều tra hậu sự cố (Breach Forensics)',
+              viTitle: 'Pháp chứng điều tra hậu sự cố',
               viBadge: 'Năng lực pháp chứng X-Ops',
               tierId: 'tier-threat-intel',
               groupId: 'group-x-ops',
@@ -1551,18 +1551,18 @@ window.SP = window.SP || {};
               managementModels: ALL_MODELS,
               officialRef: 'Sophos X-Ops Breach Forensics & Post-Incident Telemetry Feedback',
               shortSummary:
-                'Phân tích pháp chứng số từ các vụ xâm nhập thực tế để dựng lại chuỗi tấn công từ điểm xâm nhập đầu, lạm dụng danh tính đến lây lan ngang, qua đó gia cố khả năng phát hiện cho toàn hệ sinh thái.',
+                'Phân tích điều tra số từ các vụ xâm nhập thực tế để dựng lại chuỗi tấn công từ điểm xâm nhập đầu, lạm dụng danh tính đến lây lan ngang, qua đó gia cố khả năng phát hiện cho toàn hệ sinh thái.',
               headline:
                 'Biến bài học từ mỗi vụ điều tra thực tế thành lớp phòng vệ mới cho cộng đồng doanh nghiệp.',
               highlights: [
-                'Dựng lại dòng thời gian sự cố từ bộ nhớ, ổ đĩa và nhật ký trong các ca Sophos Incident Response và MDR.',
+                'Dựng lại dòng thời gian sự cố từ bộ nhớ, ổ đĩa và log trong các ca Sophos Incident Response và MDR.',
                 'Làm rõ kỹ thuật mới mà kẻ tấn công dùng để vượt lớp bảo vệ, lạm dụng danh tính hoặc xâm nhập môi trường cloud.',
                 'Ẩn danh hóa bài học kỹ thuật (bảo mật thông tin khách hàng) để huấn luyện mô hình và quy tắc phát hiện mới.',
                 'Giúp rút ngắn khoảng thời gian từ khi phát hiện một thủ đoạn xâm nhập mới đến khi cập nhật luật bảo vệ.'
               ],
               details: {
                 overview:
-                  'Breach Forensics đóng vai trò vòng phản hồi thực chiến trong kiến trúc Sophos Fusion. Mọi dấu vết bất thường phát hiện trong quá trình dọn dẹp sự cố thực tế đều được mổ xẻ để tìm ra điểm mù và vá kịp thời trên quy mô toàn cầu.',
+                  'Breach Forensics đóng vai trò vòng phản hồi thực chiến trong kiến trúc Sophos Fusion. Mọi dấu vết bất thường phát hiện trong quá trình xử lý sự cố thực tế đều được mổ xẻ để tìm ra điểm mù và vá kịp thời trên quy mô toàn cầu.',
                 capabilities: [
                   'Truy vết chuỗi hành vi từ tài khoản bị lộ, công cụ dò quét nội bộ đến giai đoạn triển khai ransomware.',
                   'Xác định các chỉ báo sớm (early indicators) để cảnh báo trước khi giai đoạn mã hóa hay đánh cắp dữ liệu diễn ra.',
@@ -1583,7 +1583,7 @@ window.SP = window.SP || {};
               kind: 'item',
               nature: 'capability',
               enName: 'Malware Analysis',
-              viTitle: 'Phân tích & dịch ngược mã độc (Malware Analysis)',
+              viTitle: 'Phân tích & dịch ngược mã độc',
               viBadge: 'Năng lực phân tích mã độc',
               tierId: 'tier-threat-intel',
               groupId: 'group-x-ops',
@@ -1598,7 +1598,7 @@ window.SP = window.SP || {};
               headline:
                 'Giải mã cấu trúc và hành vi lẩn tránh của mã độc mới để cập nhật kịp thời cho các lớp chặn Endpoint, Email và Firewall.',
               highlights: [
-                'Phân tích mẫu mã độc thu thập từ cảm biến toàn cầu, môi trường Sandbox và các ca ứng cứu thực tế.',
+                'Phân tích mẫu mã độc thu thập từ cảm biến toàn cầu, môi trường Sandbox và các ca ứng phó thực tế.',
                 'Mổ xẻ mã độc đánh cắp thông tin (infostealers), ransomware mới, script làm rối và kỹ thuật nạp mã độc vào bộ nhớ.',
                 'Tạo dữ liệu huấn luyện chất lượng cao cho các mô hình Deep Learning AI và quy tắc hành vi.',
                 'Đẩy nhanh chữ ký, chỉ báo IOC và luật ngăn chặn xuống Endpoint, Email và Firewall.'
@@ -1637,7 +1637,7 @@ window.SP = window.SP || {};
               managementModels: ALL_MODELS,
               officialRef: 'Sophos X-Ops Industry Collaboration',
               shortSummary:
-                'Chia sẻ chỉ báo mối đe dọa và phối hợp tác chiến cùng cộng đồng an ninh mạng, cơ quan thực thi pháp luật, nhà cung cấp phần mềm và các nền tảng bảo mật khác nhằm ngăn chặn chiến dịch tấn công quy mô lớn.',
+                'Chia sẻ chỉ báo mối đe dọa và phối hợp ứng phó cùng cộng đồng an ninh mạng, cơ quan thực thi pháp luật, nhà cung cấp phần mềm và các nền tảng bảo mật khác nhằm ngăn chặn chiến dịch tấn công quy mô lớn.',
               headline:
                 'Mở rộng tầm nhìn vượt khỏi ranh giới một hãng đơn lẻ nhờ mạng lưới chia sẻ tình báo và phối hợp đa tổ chức.',
               highlights: [
@@ -1682,9 +1682,9 @@ window.SP = window.SP || {};
           managementModels: ALL_MODELS,
           officialRef: 'Sophos Fusion AI, Automation & Engineering Layer',
           shortSummary:
-            'Tầng kỹ thuật, học máy và tự động hóa chuyển hóa tình báo Sophos X-Ops cùng telemetry đa miền thành tính năng nâng mức bảo vệ tự động, cảnh báo diện rộng, phân tích và logic phát hiện.',
+            'Tầng kỹ thuật, học máy và tự động hóa ứng dụng tình báo Sophos X-Ops cùng telemetry đa miền để tạo tính năng nâng mức bảo vệ tự động, cảnh báo diện rộng, phân tích và logic phát hiện.',
           headline:
-            'Chuyển hóa dữ liệu và tình báo thành khả năng phòng vệ tốc độ máy dưới sự kiểm soát của con người.',
+            'Ứng dụng AI và tự động hóa để phòng vệ ở tốc độ máy dưới sự giám sát của chuyên gia.',
           highlights: [
             'Adaptive Attack Protection & Critical Attack Warning: tính năng chuyên biệt giúp kìm hãm kẻ tấn công trực tiếp và gom cảnh báo đa máy.',
             'Security Analytics, Detection Logic & Threat Protection: năng lực kỹ thuật lõi xuyên suốt các lớp sản phẩm.',
@@ -1727,7 +1727,7 @@ window.SP = window.SP || {};
               kind: 'item',
               nature: 'capability',
               enName: 'Adaptive Attack Protection',
-              viTitle: 'Bảo vệ thích ứng khi bị tấn công trực tiếp (Adaptive Attack Protection)',
+              viTitle: 'Bảo vệ thích ứng khi bị tấn công trực tiếp',
               viBadge: 'Tính năng Sophos Endpoint',
               tierId: 'tier-threat-intel',
               groupId: 'group-ai-automation',
@@ -1738,12 +1738,12 @@ window.SP = window.SP || {};
               managementModels: ALL_MODELS,
               officialRef: 'Sophos Endpoint — Adaptive Attack Protection (Disrupt Mode)',
               shortSummary:
-                'Tính năng phòng thủ thích ứng trong Sophos Endpoint tự động kích hoạt chế độ siết chặt (Disrupt Mode) khi phát hiện kẻ tấn công thao tác trực tiếp trên thiết bị (hands-on-keyboard), giúp kìm hãm xâm nhập để kéo dài thời gian ứng cứu.',
+                'Tính năng phòng thủ thích ứng trong Sophos Endpoint tự động kích hoạt chế độ siết chặt (Disrupt Mode) khi phát hiện kẻ tấn công điều khiển trực tiếp trên thiết bị (hands-on-keyboard), giúp kìm hãm xâm nhập để kéo dài thời gian ứng phó.',
               headline:
                 'Tự động nâng hàng rào bảo vệ trên máy trạm/máy chủ đang bị nhắm tới mà không cần chờ quản trị viên thao tác.',
               highlights: [
-                'Phát hiện hành vi kẻ tấn công thao tác trực tiếp và tự động chuyển thiết bị sang chế độ bảo vệ nâng cao (Disrupt Mode).',
-                'Chặn các hành động quản trị thường bị lạm dụng như công cụ truy cập từ xa, xóa nhật ký hoặc khởi động lại vào Safe Mode.',
+                'Phát hiện hành vi kẻ tấn công điều khiển trực tiếp và tự động chuyển thiết bị sang chế độ bảo vệ nâng cao (Disrupt Mode).',
+                'Chặn các hành động quản trị thường bị lạm dụng như công cụ truy cập từ xa, xóa log hoặc khởi động lại vào Safe Mode.',
                 'Hỗ trợ bật tự động theo phát hiện hành vi hoặc kích hoạt thủ công từ bảng điều khiển/API khi cần.',
                 'Giới hạn theo thời gian và có thể hoàn tác, tránh gây bất tiện cho công việc IT khi không có tấn công.'
               ],
@@ -1770,7 +1770,7 @@ window.SP = window.SP || {};
               kind: 'item',
               nature: 'capability',
               enName: 'Critical Attack Warning',
-              viTitle: 'Cảnh báo tấn công nghiêm trọng diện rộng (Critical Attack Warning)',
+              viTitle: 'Cảnh báo tấn công nghiêm trọng diện rộng',
               viBadge: 'Cơ chế cảnh báo hệ thống',
               tierId: 'tier-threat-intel',
               groupId: 'group-ai-automation',
@@ -1788,7 +1788,7 @@ window.SP = window.SP || {};
                 'Theo dõi và đối chiếu dấu hiệu tấn công nghiêm trọng diễn ra đồng thời trên nhiều máy trạm hoặc máy chủ.',
                 'Hợp nhất hoạt động của kẻ tấn công trên đa thiết bị thành một Critical Attack Warning duy nhất.',
                 'Giúp quản trị viên nội bộ và chuyên gia MDR nhận ra ngay cuộc tấn công có hệ thống thay vì xử lý rời rạc từng máy.',
-                'Hỗ trợ leo thang ưu tiên nhanh để kích hoạt cô lập và ứng cứu diện rộng.'
+                'Hỗ trợ leo thang ưu tiên nhanh để kích hoạt cô lập và ứng phó diện rộng.'
               ],
               details: {
                 overview:
@@ -1837,12 +1837,12 @@ window.SP = window.SP || {};
                 overview:
                   'Security Analytics biến hàng tỷ bản ghi telemetry trong Unified Context Lake thành những vụ việc có ý nghĩa và thứ tự ưu tiên rõ ràng. Nhờ sự kết hợp giữa thuật toán phân tích hành vi của Sophos AI và công nghệ Secureworks Taegis™, đội ngũ bảo mật nhanh chóng tách bạch được bất thường thực sự khỏi hoạt động quản trị bình thường.',
                 capabilities: [
-                  'Chấm điểm mức độ nghiêm trọng của phát hiện và gom nhóm sự kiện liên quan nhằm giảm Alert Fatigue.',
+                  'Chấm điểm mức độ nghiêm trọng của phát hiện và gom nhóm sự kiện liên quan nhằm giảm quá tải cảnh báo (Alert Fatigue).',
                   'Cung cấp AI risk scoring hằng ngày cho danh tính (ITDR) và tổng hợp rủi ro quản trị cho CISO Advantage.',
                   'Hỗ trợ tìm kiếm ngôn ngữ tự nhiên và đề xuất truy vấn săn tìm mối đe dọa.'
                 ],
                 architectureRole:
-                  'Động cơ phân tích lõi trong AI, AUTOMATION & ENGINEERING đọc dữ liệu trực tiếp từ Unified Context Lake để phục vụ Tầng 1 và Tầng 2.',
+                  'Nền tảng phân tích lõi trong AI, AUTOMATION & ENGINEERING đọc dữ liệu trực tiếp từ Unified Context Lake để phục vụ Tầng 1 và Tầng 2.',
                 managementRelevance:
                   'Giúp chuyên viên SOC ở mọi cấp độ điều tra nhanh và chính xác hơn.',
                 licensingOrScope:
@@ -1869,7 +1869,7 @@ window.SP = window.SP || {};
               shortSummary:
                 'Tập hợp các quy tắc hành vi, truy vấn tương quan và bộ phát hiện ánh xạ khung MITRE ATT&CK do đội ngũ Sophos X-Ops duy trì và tinh chỉnh liên tục để nhận diện kỹ thuật lẩn tránh.',
               headline:
-                'Bắt kịp các kỹ thuật tấn công không tệp và lạm dụng công cụ hợp pháp mà vẫn kiểm soát chặt cảnh báo giả.',
+                'Bắt kịp các kỹ thuật tấn công fileless và lạm dụng công cụ hợp pháp mà vẫn kiểm soát chặt cảnh báo giả.',
               highlights: [
                 'Là năng lực kỹ thuật phát hiện tích hợp sẵn trong hệ sinh thái sản phẩm — không phải một gói SKU bán riêng.',
                 'Ánh xạ chặt chẽ vào các chiến thuật và kỹ thuật trong khung MITRE ATT&CK (từ đầu cuối, mạng đến danh tính và cloud).',
@@ -1885,7 +1885,7 @@ window.SP = window.SP || {};
                   'Cập nhật tự động qua đám mây Sophos Fusion mà không đòi hỏi khách hàng viết lại quy tắc từ đầu.'
                 ],
                 architectureRole:
-                  'Lớp quy tắc chuyển hóa tri thức từ SOPHOS X-OPS thành phát hiện cụ thể cho EDR, XDR, NDR, ITDR và MDR.',
+                  'Lớp quy tắc đưa tri thức từ SOPHOS X-OPS thành phát hiện cụ thể cho EDR, XDR, NDR, ITDR và MDR.',
                 managementRelevance:
                   'Đảm bảo năng lực phát hiện luôn theo kịp biến động chiến thuật mới của tin tặc mà không gây quá tải bảo trì.',
                 licensingOrScope:
@@ -1910,7 +1910,7 @@ window.SP = window.SP || {};
               managementModels: ALL_MODELS,
               officialRef: 'Năng lực bảo vệ lõi (Deep Learning AI, CryptoGuard, Exploit Prevention, Sandbox, Zero-Day Protection — không phải SKU riêng)',
               shortSummary:
-                'Tập hợp các động cơ phòng ngừa đa lớp (Deep Learning AI, chống ransomware CryptoGuard, chống khai thác lỗ hổng, Sandbox, lọc web/URL) ngăn chặn mối đe dọa trước khi gây thiệt hại.',
+                'Tập hợp các cơ chế phòng ngừa đa lớp (Deep Learning AI, chống ransomware CryptoGuard, chống khai thác lỗ hổng, Sandbox, lọc web/URL) ngăn chặn mối đe dọa trước khi gây thiệt hại.',
               headline:
                 'Chặn đứng phần lớn mã độc, ransomware và lừa đảo ngay từ bước phòng ngừa tự động tại các điểm kiểm soát.',
               highlights: [
@@ -1923,12 +1923,12 @@ window.SP = window.SP || {};
                 overview:
                   'Threat Protection đại diện cho toàn bộ nền tảng kỹ thuật ngăn chặn chủ động được nhúng vào các điểm kiểm soát (Control Points) của Sophos Fusion. Mục tiêu của lớp này là giảm thiểu tối đa số sự cố lọt qua vòng ngoài để đội ngũ SOC và MDR tập trung nguồn lực vào các cuộc tấn công phức tạp nhất.',
                 capabilities: [
-                  'Ngăn chặn mã độc, ransomware, mã độc không tệp, tấn công khai thác trình duyệt/ứng dụng văn phòng theo thời gian thực.',
+                  'Ngăn chặn mã độc, ransomware, mã độc fileless, tấn công khai thác trình duyệt/ứng dụng văn phòng theo thời gian thực.',
                   'Lọc lưu lượng độc hại, IPS/WAF ở biên mạng và chặn phishing/BEC/Quishing trên email và trình duyệt.',
                   'Gửi toàn bộ tín hiệu chặn và ngữ cảnh liên quan vào Unified Context Lake để phục vụ truy vết nguồn gốc.'
                 ],
                 architectureRole:
-                  'Động cơ ngăn chặn cốt lõi cung cấp sức mạnh phòng thủ cho Tầng 2 (CONTROLS), được nuôi dưỡng liên tục bởi Malware Analysis.',
+                  'Cơ chế ngăn chặn cốt lõi cung cấp sức mạnh phòng thủ cho Tầng 2 (CONTROLS), được cập nhật liên tục từ Malware Analysis.',
                 managementRelevance:
                   'Giúp mọi doanh nghiệp — dù tự vận hành hay dùng dịch vụ — luôn có lớp bảo vệ tự động ở tuyến đầu.',
                 licensingOrScope:
@@ -1946,7 +1946,7 @@ window.SP = window.SP || {};
       kind: 'tier',
       nature: 'architecture',
       enName: 'UNIFIED CONTEXT LAKE',
-      viTitle: 'Tầng 4: Hồ dữ liệu ngữ cảnh hợp nhất (Unified Context Lake)',
+      viTitle: 'Tầng 4: Kho dữ liệu ngữ cảnh hợp nhất (Unified Context Lake)',
       viBadge: 'Tầng dữ liệu hợp nhất',
       tierId: 'tier-unified-context-lake',
       groupId: null,
@@ -1968,7 +1968,7 @@ window.SP = window.SP || {};
       ],
       details: {
         overview:
-          'UNIFIED CONTEXT LAKE nằm làm nền đỡ dữ liệu cho toàn bộ kiến trúc Sophos Fusion. Thay vì mỗi công cụ bảo mật lưu giữ nhật ký ở một kho riêng khó đối chiếu, mọi tín hiệu được đổ về một hồ dữ liệu chung giúp Agentic AI và chuyên gia phân tích nhìn thấy trọn vẹn bức tranh tấn công.',
+          'UNIFIED CONTEXT LAKE đóng vai trò nền dữ liệu cho toàn bộ kiến trúc Sophos Fusion. Thay vì mỗi công cụ bảo mật lưu giữ log rời rạc khó đối chiếu, mọi tín hiệu được hợp nhất về một kho dữ liệu chung giúp Agentic AI và chuyên gia phân tích nhìn thấy trọn vẹn bức tranh tấn công.',
         capabilities: [
           'Lưu trữ và truy vấn tốc độ cao phục vụ săn tìm mối đe dọa XDR/MDR lẫn điều tra pháp chứng lịch sử.',
           'Đáp ứng nhu cầu lưu log kiểm toán dài hạn cho các tiêu chuẩn như ISO 27001, PCI-DSS, SOC 2, HIPAA thông qua Next-Gen SIEM.',
@@ -1993,7 +1993,7 @@ window.SP = window.SP || {};
     kind: 'foundation',
     nature: 'architecture',
     enName: 'AI-NATIVE DEFENSE SYSTEM',
-    viTitle: 'Hệ thống phòng thủ bản địa AI (AI-Native Defense System)',
+    viTitle: 'Hệ thống phòng thủ AI-native',
     viBadge: 'Nền tảng kiến trúc cốt lõi',
     tierId: null,
     groupId: null,
@@ -2003,9 +2003,9 @@ window.SP = window.SP || {};
     managementModels: ALL_MODELS,
     officialRef: 'Sophos Fusion — AI-Native Defense System (Agentic AI + Synchronized Security™ + Unified Context Lake + Compounding Intelligence)',
     shortSummary:
-      'Triết lý kiến trúc nền tảng của Sophos Fusion: xây dựng bản địa xoay quanh Agentic AI, Synchronized Security™, dữ liệu hợp nhất và trí tuệ cộng hưởng từ 625.000+ tổ chức dưới sự kiểm soát của con người.',
+      'Triết lý kiến trúc nền tảng của Sophos Fusion: xây dựng AI-native ngay từ lõi với Agentic AI, Synchronized Security™, kho dữ liệu hợp nhất và trí tuệ cộng hưởng từ 625.000+ tổ chức dưới sự kiểm soát của chuyên gia.',
     headline:
-      'Không chỉ gắn thêm AI ở bề mặt — toàn bộ hệ thống Sophos Fusion được kiến tạo bản địa cho phòng thủ tốc độ máy có con người làm chủ.',
+      'Không chỉ gắn thêm AI ở bề mặt — toàn bộ hệ thống Sophos Fusion được thiết kế AI-native từ lõi cho phòng thủ tốc độ máy có chuyên gia giám sát.',
     highlights: [
       '4 trụ cột kiến trúc: Agentic AI (Fusion AI), Synchronized Security™, Shared Data Layer (Unified Context Lake) và Compounding Intelligence.',
       'Kế thừa dữ liệu thực chiến từ hơn 625.000 tổ chức được bảo vệ toàn cầu kết hợp công nghệ Secureworks Taegis™.',
@@ -2014,7 +2014,7 @@ window.SP = window.SP || {};
     ],
     details: {
       overview:
-        'AI-NATIVE DEFENSE SYSTEM là nền móng dưới cùng nâng đỡ toàn bộ 4 tầng của Sophos Fusion. Khác với cách ghép nối rời rạc các công cụ truyền thống rồi mới bổ sung chatbot AI, Sophos Fusion kết hợp từ gốc dữ liệu Unified Context Lake, khả năng đồng bộ Security Heartbeat™ và các AI tác tử phối hợp cùng đội ngũ chuyên gia con người.',
+        'AI-NATIVE DEFENSE SYSTEM là nền móng nâng đỡ toàn bộ 4 tầng của Sophos Fusion. Khác với cách ghép nối rời rạc các công cụ truyền thống rồi mới bổ sung chatbot AI, Sophos Fusion kết hợp từ gốc kho dữ liệu Unified Context Lake, khả năng đồng bộ Security Heartbeat™ và Agentic AI phối hợp cùng đội ngũ chuyên gia SOC.',
       capabilities: [
         'Trí tuệ cộng hưởng (Compounding Intelligence): mỗi mối đe dọa được ngăn chặn tại một nơi giúp củng cố phòng thủ cho toàn bộ hệ sinh thái.',
         'Tăng tốc phát hiện, sàng lọc nhiễu và điều tra sự cố ở tốc độ máy trong khi vẫn bảo đảm khả năng giải trình.',
@@ -2102,14 +2102,14 @@ window.SP = window.SP || {};
       badge: 'KIẾN TRÚC SOPHOS FUSION',
       viTitle: 'Hệ thống phòng thủ an ninh mạng AI-native hợp nhất',
       headline:
-        'Hợp nhất dịch vụ chuyên gia, điểm kiểm soát đa lớp, dữ liệu tình báo mối đe dọa và hồ dữ liệu ngữ cảnh trên một kiến trúc mở.',
+        'Hợp nhất dịch vụ chuyên gia, điểm kiểm soát đa lớp, dữ liệu tình báo mối đe dọa và kho dữ liệu ngữ cảnh trên một kiến trúc mở.',
       summary:
         'Sophos Fusion kết nối toàn bộ năng lực phòng ngừa, vận hành SOC, dữ liệu từ 500+ tích hợp bên thứ ba và tình báo Sophos X-Ops vào nền tảng Unified Context Lake. Doanh nghiệp có thể tự vận hành, giao đối tác quản trị hoặc ủy quyền cho đội ngũ chuyên gia Sophos 24/7.',
       metrics: [
         { value: '625.000+', label: 'Tổ chức sử dụng' },
         { value: '500+', label: 'Tích hợp bên thứ ba' },
         { value: '~52%', label: 'Vụ việc AI tự xử lý' },
-        { value: '~89 giây', label: 'AI agent phân tích' }
+        { value: '~89 giây', label: 'Thời gian AI xử lý (TB)' }
       ],
       guide:
         'Rê chuột vào từng mô hình quản trị, tầng, nhóm hoặc thành phần trên sơ đồ để xem nhanh • Nhấn để ghim và xem chi tiết.'

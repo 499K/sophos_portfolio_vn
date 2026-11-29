@@ -32,7 +32,7 @@ window.SP = window.SP || {};
       cardBadge: 'ENTRA ID · HEALTH XANH',
       title: 'Entra ID (SSO/MFA) + Health Xanh — Kết nối thông suốt',
       statusSummary:
-        'Xác thực Microsoft Entra ID + thiết bị Xanh → mở vi-đường hầm qua Outbound 443.',
+        'Xác thực Microsoft Entra ID + thiết bị Xanh → thiết lập kết nối mã hóa mTLS qua Outbound 443.',
       actions: [
         {
           component: 'Microsoft Entra ID',
@@ -44,7 +44,7 @@ window.SP = window.SP || {};
         },
         {
           component: 'Cloud PoP & Gateway',
-          text: 'Gateway mở Outbound 443 (0 cổng Inbound), chỉ mở đúng từng ứng dụng.'
+          text: 'Gateway mở Outbound 443 (không mở cổng Inbound), chỉ cấp quyền đúng từng ứng dụng.'
         }
       ],
       badgeOverrides: {
@@ -178,13 +178,13 @@ window.SP = window.SP || {};
         },
         {
           component: 'Apps & On-Prem AD',
-          text: 'Ứng dụng và Active Directory nội bộ tách biệt hoàn toàn (0 cổng Inbound mở).'
+          text: 'Ứng dụng và Active Directory nội bộ tách biệt hoàn toàn (không mở cổng Inbound).'
         }
       ],
       badgeOverrides: {
         'conn-user-health': mkBadge('③ Health: ĐỎ ✕ (Thu hồi)', BADGE_RED),
         'conn-fusion-policy': mkBadge('④ Lệnh Chặn Policy ĐỎ', BADGE_RED),
-        'conn-agent-pop': mkBadge('Ngắt đường hầm mTLS ✕', BADGE_RED),
+        'conn-agent-pop': mkBadge('Ngắt kết nối mTLS ✕', BADGE_RED),
         'conn-gateway-web': mkBadge('Chặn truy cập Web/ERP', BADGE_RED),
         'conn-gateway-rdp': mkBadge('Ngắt phiên RDP/SSH ✕', BADGE_RED),
         'conn-gateway-ad': mkBadge('Cô lập truy cập AD', BADGE_SLATE)
@@ -239,14 +239,14 @@ window.SP = window.SP || {};
       {
         cells: [
           'Client User',
-          'ZTNA Agent + Endpoint: Đường hầm mTLS cho Web, RDP, SSH, ERP + kiểm tra Health.',
+          'ZTNA Agent + Endpoint: Kết nối mã hóa mTLS cho Web, RDP, SSH, ERP + kiểm tra Health.',
           'Protected Browser (Agentless): BYOD/Nhà thầu truy cập Web + DLP chống copy/tải.'
         ]
       },
       {
         cells: [
           'ZTNA Gateway',
-          'ZTNAaaS: Cloud PoP trung gian + Gateway nội bộ mở Outbound 443 (0 port Inbound).',
+          'ZTNAaaS: Cloud PoP trung gian + Gateway nội bộ mở Outbound 443 (không mở cổng Inbound).',
           'Hạ tầng chạy Gateway: VM ESXi / Hyper-V / Cloud hoặc bật ngay trên Sophos Firewall.'
         ]
       },
@@ -280,7 +280,7 @@ window.SP = window.SP || {};
         'External Users: ZTNA Agent (Web/RDP/SSH) & Protected Browser (BYOD/Web).',
         'Identity (IdP): Microsoft Entra ID (SSO/MFA) hoặc Active Directory tại chỗ (2.1+).',
         'Device Health: Sophos Fusion đối chiếu Security Heartbeat™ Xanh liên tục.',
-        '0 cổng Inbound: ZTNA Gateway mở Outbound 443 lên Cloud PoP, không lộ LAN.'
+        'Không mở cổng Inbound: ZTNA Gateway mở Outbound 443 lên Cloud PoP, không lộ dải LAN.'
       ],
       quickStepsTitle: 'Quy trình Kết nối 6 Bước cho External Users',
       quickListTitle: 'Thành phần Trong Luồng ZTNA',
@@ -298,11 +298,11 @@ window.SP = window.SP || {};
       quickSteps: [
         '① Yêu cầu & ② IdP: User gọi FQDN → Cloud PoP điều hướng MFA qua Microsoft Entra ID hoặc AD tại chỗ.',
         '③ Health & ④ Policy: Sophos Fusion đối chiếu Nhóm người dùng + Security Heartbeat™ Xanh.',
-        '⑤ Outbound 443 & ⑥ App-Level: Gateway mở 0 cổng Inbound; chỉ cấp đúng App và cắt ngay nếu Đỏ.'
+        '⑤ Outbound 443 & ⑥ App-Level: Gateway không mở cổng Inbound; chỉ cấp đúng App và cắt ngay nếu Đỏ.'
       ],
       legend: [
-        { kind: 'ztna', label: '①⑤⑥ Vi-đường hầm mTLS & Truy cập Ứng dụng (ZTNA)', color: '#7C3AED' },
-        { kind: 'sdwan', label: '⑤ Kênh Gateway Outbound 443 (0 cổng mở Inbound)', color: '#0284C7' },
+        { kind: 'ztna', label: '①⑤⑥ Kết nối mã hóa mTLS & Truy cập Ứng dụng (ZTNA)', color: '#7C3AED' },
+        { kind: 'sdwan', label: '⑤ Kênh Gateway Outbound 443 (Không mở cổng Inbound)', color: '#0284C7' },
         { kind: 'heartbeat', label: '③ Device Health & Tự động thu hồi khi Đỏ', color: '#059669' },
         { kind: 'telemetry', label: 'AD Sync / Entra ID Group Sync & Policy Sync', color: '#4F46E5' }
       ]
@@ -427,7 +427,7 @@ window.SP = window.SP || {};
         label: 'CORPORATE NETWORK & PRIVATE APPS',
         badge: 'CORPORATE INTERNAL',
         rightBadge: 'NO FLAT LAN',
-        tagLabel: 'MẠNG NỘI BỘ · ACTIVE DIRECTORY & ỨNG DỤNG RIÊNG',
+        tagLabel: 'MẠNG NỘI BỘ · ACTIVE DIRECTORY & APPS NỘI BỘ',
         headerPos: 'bottom',
         svgRect: [1094, 294, 450, 662, 24],
         accentBg: '#ECFDF5',
@@ -506,7 +506,7 @@ window.SP = window.SP || {};
         relatedConnectionIds: ['conn-idp-fusion', 'conn-user-health', 'conn-fusion-policy', 'conn-ad-sync'],
         deviceType: 'Cloud Control Plane · ZTNA & Device Health',
         deploymentLocation:
-          'Mặt phẳng điều khiển đám mây quản lý Tài nguyên, Policy ZTNA và Endpoint.',
+          'Nền tảng quản trị tập trung trên Cloud quản lý Tài nguyên, Policy ZTNA và Endpoint.',
         role:
           'Hợp nhất Group từ Entra ID/AD với Device Health để điều phối lệnh xuống Cloud PoP.',
         protectsOrMonitors:
@@ -528,7 +528,7 @@ window.SP = window.SP || {};
             nodeId: 'ext-agent-user',
             linkType: 'Device Health Telemetry (Heartbeat™)',
             direction: 'Liên tục (Endpoint → Fusion)',
-            description: 'Theo dõi sức khỏe Xanh / Vàng / Đỏ theo thời gian thực.'
+            description: 'Theo dõi trạng thái bảo mật thiết bị (Xanh / Vàng / Đỏ) theo thời gian thực.'
           },
           {
             nodeId: 'ztna-cloud-pop',
@@ -538,11 +538,11 @@ window.SP = window.SP || {};
           }
         ],
         shortDescription:
-          'Bộ não điều phối Danh tính, Device Health và ZTNA Gateway trên một màn hình.',
+          'Trung tâm điều phối Danh tính, Device Health và ZTNA Gateway trên một màn hình.',
         highlights: [
           'Khai báo theo App: Quản trị theo FQDN/cổng thay vì dải IP mạng.',
           'Policy Danh tính + Health: Chặn tự động ngay nếu thiết bị báo Đỏ.',
-          'Nhật ký truy cập tập trung: Ghi vết đầy đủ theo từng người dùng & ứng dụng.'
+          'Log truy cập tập trung: Ghi vết đầy đủ theo từng người dùng & ứng dụng.'
         ]
       },
       {
@@ -566,9 +566,9 @@ window.SP = window.SP || {};
         deploymentLocation:
           'Thiết bị nhân viên làm việc ngoài văn phòng (WFH, di động, chi nhánh).',
         role:
-          'Tự động bắt FQDN nội bộ, xác thực MFA, báo Device Health và mở hầm mTLS.',
+          'Tự động nhận diện FQDN nội bộ, xác thực MFA, báo Device Health và thiết lập kết nối mTLS.',
         protectsOrMonitors:
-          'Chống mã độc tại máy trạm (Endpoint) và ngắt hầm ZTNA ngay khi chuyển Đỏ.',
+          'Chống mã độc tại máy trạm (Endpoint) và ngắt kết nối ZTNA ngay khi thiết bị chuyển Đỏ.',
         connectedComponents: [
           {
             nodeId: 'entra-id',
@@ -586,14 +586,14 @@ window.SP = window.SP || {};
             nodeId: 'ztna-cloud-pop',
             linkType: 'Mutual TLS (mTLS) Micro-Tunnel',
             direction: 'Hai chiều tới đúng Ứng dụng',
-            description: 'Mở hầm mTLS vào Web, ERP, RDP, SSH không cần quay số VPN.'
+            description: 'Thiết lập kết nối mTLS vào Web, ERP, RDP, SSH mà không cần bật VPN thủ công.'
           }
         ],
         shortDescription:
           'Truy cập Web lẫn phi-Web (RDP/SSH) liền mạch theo FQDN, bảo vệ bởi Endpoint.',
         highlights: [
           'Hỗ trợ mọi ứng dụng: Web, ERP client, RDP, SSH, SQL/SMB.',
-          'Mở hầm thông minh: Chỉ kéo luồng nội bộ, không nghẽn Internet ngoài.',
+          'Định tuyến thông minh: Chỉ đưa lưu lượng ứng dụng nội bộ qua ZTNA, không làm nghẽn Internet ngoài.',
           'Continuous Verification: Tự thu hồi phiên ngay nếu phát hiện rủi ro Đỏ.'
         ]
       },
@@ -672,7 +672,7 @@ window.SP = window.SP || {};
             nodeId: 'ext-agent-user',
             linkType: 'mTLS Tunnel (Agent-Based)',
             direction: 'Hai chiều tới User bên ngoài',
-            description: 'Tiếp nhận đường hầm mTLS từ ZTNA Agent cho Web/RDP/SSH.'
+            description: 'Tiếp nhận kết nối mã hóa mTLS từ ZTNA Agent cho Web/RDP/SSH.'
           },
           {
             nodeId: 'ext-byod-user',
@@ -688,7 +688,7 @@ window.SP = window.SP || {};
           }
         ],
         shortDescription:
-          'Chốt gác Zero Trust trên mây: ghép phiên bảo mật mà không cần mở cổng Inbound.',
+          'Điểm trung gian Zero Trust trên Cloud: ghép phiên bảo mật mà không cần mở cổng Inbound.',
         highlights: [
           'Tối ưu độ trễ: Chọn vùng Cloud PoP gần trụ sở hoặc Cloud workload.',
           'Không lộ IP công khai: Ngăn rà quét Shodan & tấn công cổng VPN biên.',
@@ -719,7 +719,7 @@ window.SP = window.SP || {};
         role:
           'Mở Outbound HTTPS 443 lên Cloud PoP và proxy tới đúng Web/ERP hoặc RDP/SSH.',
         protectsOrMonitors:
-          '0 cổng Inbound / 0 DNAT trên tường lửa; cô lập hoàn toàn User khỏi dải LAN.',
+          'Không mở cổng Inbound hay DNAT trên tường lửa; cô lập hoàn toàn User khỏi dải LAN.',
         connectedComponents: [
           {
             nodeId: 'ztna-cloud-pop',
@@ -747,9 +747,9 @@ window.SP = window.SP || {};
           }
         ],
         shortDescription:
-          'Cầu nối nội bộ Outbound 443 (0 cổng Inbound), chạy trên VM hoặc Sophos Firewall.',
+          'Cầu nối nội bộ Outbound 443 (không mở cổng Inbound), chạy trên VM hoặc Sophos Firewall.',
         highlights: [
-          'Outbound-only 443: Loại bỏ 100% việc mở port hay DNAT ngoài biên.',
+          'Outbound-only 443: Loại bỏ hoàn toàn việc mở port hay NAT/DNAT ngoài biên.',
           'Triển khai linh hoạt: Máy ảo ESXi/Hyper-V/Cloud hoặc Firewall (v19.5 MR3+).',
           'Direct AD IdP (ZTNA 2.1+): Xác thực AD nội bộ khi chưa dùng Entra ID.'
         ]
@@ -833,7 +833,7 @@ window.SP = window.SP || {};
           }
         ],
         shortDescription:
-          'Công bố ứng dụng Web nội bộ cho cả Agent lẫn BYOD mà không mở port NAT.',
+          'Cấp quyền truy cập ứng dụng Web nội bộ cho cả Agent lẫn BYOD mà không mở port NAT.',
         highlights: [
           'Hỗ trợ 2 chế độ: Dùng chung cho Agent-based và Agentless Browser.',
           'Ẩn hoàn toàn Web Server: Không mở cổng 80/443 trên Firewall biên.',
@@ -876,8 +876,8 @@ window.SP = window.SP || {};
           'Bảo vệ máy chủ RDP/SSH/DB: chỉ cho phép ZTNA Agent + Health Xanh, không mở LAN.',
         highlights: [
           'Thay thế VPN quản trị: Loại bỏ rủi ro mở cổng 3389/22 hay quét LAN.',
-          'Agent-Only + Health Xanh: Chặn tuyệt đối thiết bị BYOD không Agent.',
-          'Ngắt phiên tức thì: Thu hồi đường hầm ngay nếu máy quản trị báo Đỏ.'
+          'Agent-Only + Health Xanh: Chặn hoàn toàn thiết bị BYOD không cài Agent.',
+          'Ngắt phiên tức thì: Thu hồi kết nối ngay nếu máy quản trị báo Đỏ.'
         ]
       }
     ],
@@ -971,7 +971,7 @@ window.SP = window.SP || {};
         to: 'ztna-cloud-pop',
         kind: 'ztna',
         bidirectional: true,
-        label: '①⑤ Vi-đường hầm mTLS (Agent-Based)',
+        label: '①⑤ Kết nối mã hóa mTLS (Agent-Based)',
         tag: '①⑤ mTLS Tunnel (Đã Cấp)',
         minBadgeWidth: 196,
         tagPos: [492, 412],
@@ -1001,7 +1001,7 @@ window.SP = window.SP || {};
         from: 'ztna-gateway',
         to: 'ztna-cloud-pop',
         kind: 'sdwan',
-        label: '⑤ Kết nối Chủ động Outbound HTTPS 443 (0 cổng Inbound)',
+        label: '⑤ Kết nối chủ động Outbound HTTPS 443 (Không mở cổng Inbound)',
         tag: '⑤ Outbound 443 (0 Port Mở)',
         minBadgeWidth: 214,
         tagPos: [760, 622],
@@ -1205,7 +1205,7 @@ window.SP = window.SP || {};
       {
         id: 'step-tunnel',
         label: '4. mTLS & Outbound 443',
-        viTitle: 'Bước 5: Thiết lập mTLS User ↔ Cloud PoP ↔ ZTNA Gateway (0 cổng mở Inbound)',
+        viTitle: 'Bước 5: Thiết lập mTLS User ↔ Cloud PoP ↔ ZTNA Gateway (không mở cổng Inbound)',
         coverageMode: 'ztna',
         nodeIds: ['ext-agent-user', 'ext-byod-user', 'ztna-cloud-pop', 'ztna-gateway'],
         zoneIds: ['zone-external', 'zone-ztna'],

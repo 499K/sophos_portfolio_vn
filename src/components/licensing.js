@@ -1407,10 +1407,13 @@ window.SP = window.SP || {};
       if (activeAddonLabels.length > 0) {
         addonsSummary = ' | Add-on: ' + activeAddonLabels.join(', ');
       }
+      var sizingSuffix = (calc.firewall.sizingLabel && calc.firewall.sizingLabel !== calc.firewall.pkgLabel)
+        ? (' | Chuẩn sizing: ' + calc.firewall.sizingLabel)
+        : '';
       lines.push(
         'Firewall XGS: ' + calc.firewall.pkgLabel +
         addonsSummary +
-        ' | Chuẩn sizing: ' + (calc.firewall.sizingLabel || calc.firewall.pkgLabel) +
+        sizingSuffix +
         ' | Tổng: ' + formatFwMetrics(calc.firewall.totalHw, calc.firewall.totalLic)
       );
     }
@@ -1633,7 +1636,7 @@ window.SP = window.SP || {};
   function exportBomCsvAction() {
     var csv = formatBomCsv(runtime.lastBom, runtime.lastCalc);
     if (typeof Blob === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
-      showToastSafe('Đã sinh dữ liệu CSV UTF-8 BOM (tải tệp khả dụng trên trình duyệt).', 'info');
+      showToastSafe('Đã tạo dữ liệu CSV UTF-8 BOM (tải tệp khả dụng trên trình duyệt).', 'info');
       return csv;
     }
     try {
@@ -1789,9 +1792,9 @@ window.SP = window.SP || {};
     }
 
     return (
-      '<section class="sp-lic-dock is-compact" aria-label="Điều hướng nhanh Tab Licensing">' +
+      '<section class="sp-lic-dock is-compact" aria-label="Điều hướng nhanh Tab Tư vấn &amp; BOM">' +
         '<div class="sp-lic-dock-main">' +
-          '<div class="sp-lic-subview-switch" role="tablist" aria-label="Chế độ xem Licensing">' +
+          '<div class="sp-lic-subview-switch" role="tablist" aria-label="Chế độ xem Tư vấn &amp; BOM">' +
             subViewHtml +
           '</div>' +
           '<div class="sp-lic-dock-summary" data-lic-slot="dock-counts">' +
@@ -1891,7 +1894,7 @@ window.SP = window.SP || {};
       (fwHo.isUndersized
         ? ('<div class="sp-lic-model-hint is-warn">Đang chọn thấp hơn đề xuất (' + escapeHtml(fwHo.recommendedModel) + ' cho ' + formatNumber(fwHo.users) + ' Users)</div>')
         : (fwHo.exceedsStandardTable
-          ? ('<div class="sp-lic-model-hint">Quy mô &gt; ' + formatNumber(fwHo.stdCapLimit || 6500) + ' Users: khuyến nghị rà soát băng thông thực tế cùng Sophos SE</div>')
+          ? ('<div class="sp-lic-model-hint">Quy mô &gt; ' + formatNumber(fwHo.stdCapLimit || 6500) + ' Users: khuyến nghị rà soát thông lượng thực tế cùng Sophos SE</div>')
           : ''))
     );
   }
@@ -1943,7 +1946,7 @@ window.SP = window.SP || {};
             '<span class="sp-lic-site-badge">HO</span>' +
             '<div>' +
               '<strong>Trụ sở chính (HO)</strong>' +
-              '<div class="sp-lic-site-sub">Điểm lõi &amp; kết nối SD-WAN</div>' +
+              '<div class="sp-lic-site-sub">Trung tâm kết nối SD-WAN</div>' +
             '</div>' +
           '</div>' +
           '<label class="sp-lic-site-users">' +
@@ -1986,7 +1989,7 @@ window.SP = window.SP || {};
           '</div>' +
           '<div class="sp-lic-industry-callout-actions">' +
             '<button type="button" class="sp-btn sp-btn-sm sp-btn-primary" data-lic-subview-btn="proposal">Mở Hồ sơ Đề xuất (PDF) →</button>' +
-            '<button type="button" class="sp-btn sp-btn-sm sp-btn-ghost" data-lic-action="clear-industry" title="Xóa ngữ cảnh ngành dọc đang gắn">✕ Bỏ ngữ cảnh</button>' +
+            '<button type="button" class="sp-btn sp-btn-sm sp-btn-ghost" data-lic-action="clear-industry" title="Gỡ mẫu ngành đang áp dụng">✕ Bỏ mẫu ngành</button>' +
           '</div>' +
         '</div>' +
         '<div class="sp-lic-industry-callout-grid">' +
@@ -2032,7 +2035,7 @@ window.SP = window.SP || {};
       '<div class="sp-lic-industry-bar" aria-label="Bộ mẫu giải pháp theo Ngành dọc">' +
         '<div class="sp-lic-industry-bar-head">' +
           '<span class="sp-lic-presets-label">Theo ngành dọc:</span>' +
-          '<span class="sp-lic-industry-bar-hint">Chọn 1 chạm để nạp kiến trúc mẫu &amp; đưa vào Hồ sơ Đề xuất (PDF)</span>' +
+          '<span class="sp-lic-industry-bar-hint">Chọn ngành để nạp cấu hình tham chiếu vào bảng tính &amp; Hồ sơ Đề xuất (PDF)</span>' +
         '</div>' +
         '<div class="sp-lic-industry-cards">' + cardsHtml + '</div>' +
         '<div data-lic-slot="industry-callout">' + buildIndustryCalloutHtml(state) + '</div>' +
@@ -2086,8 +2089,8 @@ window.SP = window.SP || {};
           '</div>' +
           '<button type="button" class="sp-btn sp-btn-sm sp-btn-primary" data-lic-action="add-branch">+ Thêm chi nhánh</button>' +
           '<button type="button" class="sp-btn sp-btn-sm sp-btn-ghost" data-lic-action="apply-even-users" ' +
-          'title="Chia đều tổng Users hiện tại cho HO và các chi nhánh">Áp đều User</button>' +
-          '<span class="sp-lic-sites-hint">Tổng Users toàn hệ thống tự động cộng dồn từ HO + các Chi nhánh</span>' +
+          'title="Chia đều tổng Users hiện tại cho HO và các chi nhánh">Chia đều User</button>' +
+          '<span class="sp-lic-sites-hint">Tổng Users toàn hệ thống tự động cộng dồn từ HO + các chi nhánh</span>' +
         '</div>' +
         '<div data-lic-slot="step1-branch-list">' + buildStep1BranchListHtml(state, calc) + '</div>';
     }
@@ -2185,11 +2188,14 @@ window.SP = window.SP || {};
         '<div class="sp-lic-fw-bom-preview is-disabled">Sophos Firewall chưa được chọn. Bấm <strong>"+ Chọn Firewall"</strong> ở góc trên nếu cần đưa thiết bị XGS vào BOM.</div>';
     }
 
+    var fwSizingNote = (fw.sizingLabel && fw.sizingLabel !== fw.pkgLabel)
+      ? (' · Chuẩn sizing ' + escapeHtml(fw.sizingLabel))
+      : '';
     return (
       '<div class="sp-lic-fw-totals-bar">' +
         '<div class="sp-lic-fw-total-users">' +
           'Quy mô Firewall: <strong>' + fw.sites.length + ' điểm</strong> · ' +
-          '<span class="sp-lic-muted">' + escapeHtml(fw.pkgLabel) + ' · Chuẩn sizing ' + escapeHtml(fw.sizingLabel || fw.pkgLabel) + '</span>' +
+          '<span class="sp-lic-muted">' + escapeHtml(fw.pkgLabel) + fwSizingNote + '</span>' +
         '</div>' +
         '<div class="sp-lic-fw-total-hw">' +
           (fw.enabled
@@ -2287,7 +2293,7 @@ window.SP = window.SP || {};
                 '<h3>Sophos Firewall XGS</h3>' +
                 '<span class="sp-lic-badge sp-lic-badge--hardware">Appliance + Protection</span>' +
               '</div>' +
-              '<p class="sp-lic-fw-sub">Thống nhất dây nguồn <strong>EU/UK power cord</strong> · HA Active-Passive của Standard/Xstream tự động kèm <strong>+1 Enhanced to Enhanced Plus Support Upgrade</strong> (gói Xstream Plus đã có sẵn).</p>' +
+              '<p class="sp-lic-fw-sub">Tiêu chuẩn dây nguồn <strong>EU/UK power cord</strong> · HA Active-Passive của Standard/Xstream tự động kèm <strong>+1 Enhanced to Enhanced Plus Support Upgrade</strong> (gói Xstream Plus đã gồm sẵn).</p>' +
             '</div>' +
           '</div>' +
           '<div class="sp-lic-fw-header-actions">' +
@@ -2804,7 +2810,7 @@ window.SP = window.SP || {};
         siteTexts.push((stItem.isHo ? 'HO' : stItem.name) + ': ' + stItem.model + (stItem.ha !== 'single' ? ' (' + stItem.haLabel + ')' : ''));
       }
       pillars.push({
-        badge: 'Mạng & Biên (Network)',
+        badge: 'Biên mạng & SD-WAN',
         title: 'Sophos Firewall XGS · ' + (calc.firewall.pkgLabel || 'Xstream'),
         detail: siteTexts.join(' · ')
       });
@@ -2826,7 +2832,7 @@ window.SP = window.SP || {};
       pillars.push({
         badge: 'Giám sát & Phát hiện',
         title: 'Phân hệ SecOps / NDR / SIEM',
-        detail: formatNumber(calc.totalUsers + calc.servers) + ' đối tượng quản lý hợp nhất trên Sophos Central'
+        detail: formatNumber(calc.totalUsers) + ' Users · ' + formatNumber(calc.servers) + ' Servers — giám sát hợp nhất trên Sophos Fusion'
       });
     }
 
@@ -2842,7 +2848,7 @@ window.SP = window.SP || {};
       pillars.push({
         badge: 'Workspace, Email & Danh tính',
         title: wsNames.join(' · '),
-        detail: 'Bảo vệ người dùng làm việc số, hộp thư đám mây & kiểm soát danh tính cho ' + formatNumber(calc.totalUsers) + ' Users'
+        detail: 'Bảo vệ người dùng, môi trường làm việc, email và danh tính cho ' + formatNumber(calc.totalUsers) + ' Users'
       });
     }
 
@@ -2857,7 +2863,7 @@ window.SP = window.SP || {};
       pillars.push({
         badge: 'Hạ tầng Truy cập Mạng',
         title: infraParts.join(' + '),
-        detail: 'Quản trị đồng bộ trên Sophos Central & phối hợp Security Heartbeat™ tại lớp truy cập'
+        detail: 'Quản trị tập trung trên Sophos Fusion và phối hợp Security Heartbeat™ tại lớp truy cập'
       });
     }
 
@@ -2894,19 +2900,19 @@ window.SP = window.SP || {};
     if (!sim) return '';
 
     return (
-      '<section class="sp-lic-prop-tco-box" aria-label="Điểm nhấn hiệu quả đầu tư Sophos MDR">' +
+      '<section class="sp-lic-prop-tco-box" aria-label="Hiệu quả đầu tư dịch vụ Sophos MDR">' +
         '<div class="sp-lic-prop-tco-head">' +
-          '<span class="sp-lic-prop-tco-kicker">ĐIỂM NHẤN HIỆU QUẢ ĐẦU TƯ · VẬN HÀNH SOC 24/7</span>' +
-          '<span class="sp-lic-prop-tco-pill">Tối ưu ' + escapeHtml(sim.savingsRangeLabel) + ' TCO</span>' +
+          '<span class="sp-lic-prop-tco-kicker">HIỆU QUẢ ĐẦU TƯ (TCO) · VẬN HÀNH SOC 24/7</span>' +
+          '<span class="sp-lic-prop-tco-pill">Tiết kiệm ước tính ' + escapeHtml(sim.savingsRangeLabel) + ' TCO</span>' +
         '</div>' +
         '<p class="sp-lic-prop-tco-text">' +
-          'Với quy mô <strong>' + formatNumber(rawUsers) + ' Users</strong>, phương án sử dụng dịch vụ <strong>Sophos MDR 24/7</strong> chỉ chiếm khoảng <strong>' + sim.mdrTotalPct + '%</strong> ngân sách so với mô hình tự xây dựng SOC nội bộ tương đương (tối ưu <strong>' + escapeHtml(sim.savingsRangeLabel) + '</strong> tổng chi phí sở hữu), không cần tuyển dụng ca trực đêm (' + escapeHtml(sim.socFteLabel) + ') và sẵn sàng bảo vệ trong <strong>' + escapeHtml(sim.mdrTimeToValue) + '</strong>.' +
+          'Với quy mô <strong>' + formatNumber(rawUsers) + ' Users</strong>, chi phí triển khai dịch vụ <strong>Sophos MDR 24/7</strong> chỉ tương đương khoảng <strong>' + sim.mdrTotalPct + '%</strong> ngân sách tự xây dựng SOC nội bộ (ước tính tiết kiệm <strong>' + escapeHtml(sim.savingsRangeLabel) + '</strong> TCO). Doanh nghiệp không cần tuyển dụng nhân sự trực ca đêm (' + escapeHtml(sim.socFteLabel) + ') và sẵn sàng vận hành trong <strong>' + escapeHtml(sim.mdrTimeToValue) + '</strong>.' +
           (isClamped ? ' <span class="sp-lic-prop-tco-note">(Ước lượng tham chiếu theo ngưỡng mô hình 50–5.000 Users)</span>' : '') +
         '</p>' +
         '<div class="sp-lic-prop-tco-metrics">' +
           '<span>Tỷ trọng ngân sách MDR: <strong>~' + sim.mdrTotalPct + '%</strong> (so với 100% SOC nội bộ)</span>' +
-          '<span>Ca trực đêm nội bộ: <strong>0 FTE</strong></span>' +
-          '<span>Thời gian kích hoạt: <strong>' + escapeHtml(sim.mdrTimeToValue) + '</strong></span>' +
+          '<span>Nhân sự trực ca đêm nội bộ: <strong>0 FTE</strong></span>' +
+          '<span>Thời gian triển khai: <strong>' + escapeHtml(sim.mdrTimeToValue) + '</strong></span>' +
         '</div>' +
       '</section>'
     );
@@ -2979,7 +2985,7 @@ window.SP = window.SP || {};
             '<p>' + escapeHtml(ind.challenge) + '</p>' +
           '</div>' +
           '<div class="sp-lic-prop-context-box">' +
-            '<span>Định hướng Kiến trúc Khuyến nghị</span>' +
+            '<span>Kiến trúc Giải pháp Khuyến nghị</span>' +
             '<p>' + escapeHtml(ind.architectureSummary) + '</p>' +
           '</div>' +
         '</div>' +
@@ -2987,7 +2993,7 @@ window.SP = window.SP || {};
     } else {
       contextHtml =
         '<p class="sp-lic-prop-context-summary">' +
-          'Cấu hình giải pháp được thiết kế đồng bộ trên nền tảng đám mây <strong>Sophos Central</strong> cho quy mô <strong>' +
+          'Cấu hình giải pháp được thiết kế đồng bộ trên nền tảng <strong>Sophos Fusion</strong> cho quy mô <strong>' +
           formatNumber(calc.totalUsers) + ' Users</strong> và <strong>' + formatNumber(calc.servers) + ' Servers</strong> tại <strong>' +
           (calc.multiSite ? ('Trụ sở chính + ' + calc.firewall.branches.length + ' chi nhánh') : '1 Trụ sở chính (HO)') +
           '</strong> trong thời hạn thuê bao <strong>' + escapeHtml(calc.termLabel) + ' (' + escapeHtml(calc.mosLabel) + ')</strong>.' +
@@ -3053,7 +3059,9 @@ window.SP = window.SP || {};
         '<section class="sp-lic-prop-section">' +
           '<div class="sp-lic-prop-sec-head">' +
             '<span>02</span>' +
-            '<h3>Trụ cột Kiến trúc Đề xuất &amp; Hiệu quả Đầu tư</h3>' +
+            '<h3>' + (Boolean(calc.itemsById && calc.itemsById['sophos-mdr'] && calc.itemsById['sophos-mdr'].selected)
+              ? 'Kiến trúc Giải pháp Đề xuất &amp; Hiệu quả Đầu tư (TCO)'
+              : 'Kiến trúc Giải pháp Đề xuất') + '</h3>' +
           '</div>' +
           buildProposalPillarsHtml(calc) +
           buildProposalTcoBoxHtml(calc) +
@@ -3061,7 +3069,7 @@ window.SP = window.SP || {};
         '<section class="sp-lic-prop-section">' +
           '<div class="sp-lic-prop-sec-head">' +
             '<span>03</span>' +
-            '<h3>Bảng Danh mục Khối lượng Giải pháp (Tóm tắt 1 Trang)</h3>' +
+            '<h3>Danh mục Cấu hình &amp; Khối lượng Đề xuất (Tóm tắt 1 Trang)</h3>' +
           '</div>' +
           '<div class="sp-lic-prop-table-wrap">' +
             '<table class="sp-lic-prop-table">' +
@@ -3080,8 +3088,8 @@ window.SP = window.SP || {};
           '</div>' +
         '</section>' +
         '<footer class="sp-lic-prop-footer">' +
-          '<span>Tài liệu tóm tắt định cỡ kỹ thuật sơ bộ theo danh mục giải pháp Sophos 2026 (chưa bao gồm đơn giá thương mại).</span>' +
-          '<span>' + (includeAppendix ? 'Kèm Phụ lục mô tả kỹ thuật SKU ở trang sau' : 'Bản tóm tắt 1 trang dành cho Lãnh đạo &amp; Quản lý Dự án') + '</span>' +
+          '<span>Tài liệu định cỡ kỹ thuật sơ bộ theo danh mục Sophos 2026 (chưa bao gồm đơn giá thương mại).</span>' +
+          '<span>' + (includeAppendix ? 'Kèm Phụ lục mô tả kỹ thuật SKU ở trang sau' : 'Bản tóm tắt 1 trang dành cho Ban Lãnh đạo &amp; Quản lý Dự án') + '</span>' +
         '</footer>' +
         (includeAppendix ? buildProposalAppendixHtml(bom) : '') +
       '</article>'
@@ -3097,7 +3105,7 @@ window.SP = window.SP || {};
           '<div class="sp-lic-prop-controls-head">' +
             '<div>' +
               '<h2>Hồ sơ Tóm tắt Đề xuất Giải pháp (Chuẩn A4)</h2>' +
-              '<p>Tùy chọn bổ sung thông tin khách hàng/dự án trước khi xuất PDF hoặc gửi trực tiếp sau buổi làm việc.</p>' +
+              '<p>Tùy chọn bổ sung thông tin khách hàng/dự án trước khi xuất PDF gửi sau buổi làm việc.</p>' +
             '</div>' +
             '<div class="sp-lic-prop-controls-actions">' +
               '<button type="button" class="sp-lic-prop-toggle' + (includeApp ? ' is-active' : '') + '" ' +
@@ -3117,7 +3125,7 @@ window.SP = window.SP || {};
             '<label class="sp-lic-prop-field">' +
               '<span>Đơn vị tư vấn / Người lập</span>' +
               '<input type="text" class="sp-lic-text-input" data-lic-prop-input="consultantName" ' +
-              'placeholder="Ví dụ: Sophos Partner / Đội ngũ Presales" value="' + escapeHtml(meta.consultantName || '') + '" />' +
+              'placeholder="Ví dụ: Sophos Partner / Nhóm Pre-Sales" value="' + escapeHtml(meta.consultantName || '') + '" />' +
             '</label>' +
             '<label class="sp-lic-prop-field is-wide">' +
               '<span>Ghi chú trọng tâm dự án</span>' +
@@ -3559,7 +3567,7 @@ window.SP = window.SP || {};
       } else if (action === 'clear-industry') {
         runtime.state.industryPresetId = '';
         commitUpdate({ structural: true });
-        showToastSafe('Đã bỏ ngữ cảnh ngành dọc, giữ nguyên thông số đang cấu hình.', 'info');
+        showToastSafe('Đã gỡ mẫu ngành, giữ nguyên thông số đang cấu hình.', 'info');
       } else if (action === 'clear-proposal-meta') {
         runtime.state.proposalMeta = {
           customerName: '',

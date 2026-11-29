@@ -11,18 +11,19 @@ window.SP = window.SP || {};
       stepNum: '01',
       badge: 'Cấp phép theo Thiết bị',
       title: 'Sophos Firewall XGS',
-      metricShort: '4 Gói Bảo vệ · Ước tính Model theo User · Cụm HA',
+      metricShort: '4 Gói Bảo vệ · Chọn Model theo User · Cụm HA',
       productId: 'sophos-firewall',
       accent: '#0284C7',
       iconKey: 'firewall',
-      subtitle: 'Hiển thị trọn vẹn cấu trúc 4 gói bảo vệ (Base → Standard → Xstream → Xstream Plus), thước ước tính Model XGS theo số lượng User và quy tắc cụm HA.',
+      subtitle: 'Cấu trúc 4 gói bảo vệ (Base → Standard → Xstream → Xstream Plus), bảng tham chiếu chọn Model XGS theo số lượng User và quy tắc cấp phép cụm HA.',
       formulaText: 'Thiết bị XGS (kèm sẵn Base License không giới hạn User) + Gói Protection (Standard / Xstream / Xstream Plus) · Chu kỳ 12 / 24 / 36 tháng',
       talkPoints: [
-        'Base License đi kèm sẵn phần cứng XGS (Firewall, Routing, VPN IPSec/SSL, SD-RED, Wi-Fi AP6 Controller & HA) và không giới hạn số lượng User kết nối.',
-        'Standard Protection phủ 2 lớp thiết yếu (Network Protection + Web Protection kèm Enhanced Support 24/7); nâng lên Xstream Protection mở khóa trọn bộ Zero-Day Sandbox, Cloud DNS, SD-WAN Orchestration & NDR Essentials.',
-        'Model phần cứng XGS không khóa cứng User trong License — số User cần bảo vệ dùng làm thước ước tính năng lực xử lý thực tế, và HA Active-Passive chỉ cần mua 1 gói Protection.'
+        'Base License đi kèm sẵn phần cứng XGS (Firewall, Routing, VPN IPsec/SSL, SD-RED, Wi-Fi AP6 Controller & HA) và không giới hạn số lượng User kết nối.',
+        'Standard Protection gồm 2 mô-đun cốt lõi (Network Protection, Web Protection) kèm Enhanced Support 24/7; Xstream Protection bổ sung đầy đủ Zero-Day Sandbox, Cloud DNS, SD-WAN Orchestration và NDR Essentials.',
+        'Bản quyền Sophos Firewall XGS không giới hạn User — quy mô người dùng chỉ dùng làm cơ sở chọn công suất phần cứng phù hợp; mô hình HA Active-Passive chỉ cần 1 gói Protection License cho cả cụm.'
       ],
-      ruleNote: 'Nhấn trực tiếp vào từng dòng mô-đun, Add-on, phân khúc Model XGS hoặc thẻ HA trên bảng để xem nhanh gợi ý trình bày tương ứng.',
+      ruleNote: 'Chọn từng mô-đun, Add-on, phân khúc Model XGS hoặc mô hình HA trên bảng để xem chi tiết phạm vi và quy tắc cấp phép tương ứng.',
+      spotlightRule: 'HA Active-Passive chỉ cần cấp phép 1 gói Protection cho 2 thiết bị phần cứng (Standard/Xstream bổ sung thêm 1 gói Enhanced Plus Support Upgrade để kích hoạt RMA cho thiết bị dự phòng; Xstream Plus đã bao gồm sẵn).',
       compareTarget: 'firewall-matrix',
       compareLabel: 'Bảng 30 Tính năng Firewall (Tab 4)'
     },
@@ -31,18 +32,19 @@ window.SP = window.SP || {};
       stepNum: '02',
       badge: 'Cấp phép theo User & Server',
       title: 'Security Operations · Endpoint đến MDR 24/7',
-      metricShort: '5 Cấp độ kế thừa · Tự vận hành đến Agentic SOC 24/7',
+      metricShort: '5 Cấp độ tích hợp · Tự vận hành đến Agentic SOC 24/7',
       productId: 'sophos-mdr',
       accent: '#005BC8',
       iconKey: 'mdr',
-      subtitle: 'Toàn cảnh bậc thang cấp phép từ Sophos Endpoint, EDR, XDR (tự vận hành) tới Sophos MDR và MDR Plus 24/7 — chọn bậc cao đã gồm trọn bậc thấp, không mua chồng.',
-      formulaText: 'SKU User (1 : 5 thiết bị cá nhân) + SKU Server (1 : 1 máy chủ) · Dự toán cố định không tính phí theo GB log/ngày',
+      subtitle: 'Cấu trúc 5 cấp độ bảo vệ từ Sophos Endpoint, EDR, XDR (tự vận hành) đến Sophos MDR và MDR Plus 24/7 — cấp độ cao hơn đã bao gồm toàn bộ tính năng cấp dưới, không mua chồng bản quyền.',
+      formulaText: 'SKU User (1 : 5 thiết bị cá nhân) + SKU Server (1 : 1 máy chủ) · Chi phí cố định, không tính phí theo dung lượng log (GB/ngày)',
       talkPoints: [
-        'Tất cả 5 cấp độ đều tính nhất quán theo số lượng Người dùng (1 User bảo vệ tới 5 thiết bị cá nhân) và Máy chủ (1:1) — chọn một cấp độ duy nhất, không mua chồng.',
-        'Khách hàng có đội ngũ IT/SecOps tự quản trị chọn từ Endpoint → EDR → XDR; khách hàng muốn thuê ngoài giám sát & ứng cứu 24/7 nâng thẳng lên Sophos MDR / MDR Plus (đã gộp sẵn Endpoint + XDR).',
-        'Định giá trọn gói ổn định không phát sinh theo dung lượng GB log/ngày; tích hợp miễn phí 500+ nguồn telemetry và tặng kèm Breach Protection Warranty tới 1 Triệu USD ở bản MDR Plus.'
+        'Tất cả 5 cấp độ đều tính nhất quán theo số lượng Người dùng (1 User bảo vệ tối đa 5 thiết bị cá nhân) và Máy chủ (1:1) — chọn một cấp độ duy nhất, không mua chồng.',
+        'Tổ chức có đội ngũ IT/SecOps nội bộ có thể chọn từ Endpoint, EDR đến XDR; doanh nghiệp cần dịch vụ giám sát và ứng phó 24/7 chọn trực tiếp Sophos MDR hoặc MDR Plus (đã bao gồm Endpoint + XDR).',
+        'Định giá trọn gói ổn định, không phát sinh phí theo dung lượng log (GB/ngày); tích hợp miễn phí 500+ nguồn telemetry và đi kèm cam kết Breach Protection Warranty lên đến 1 Triệu USD ở gói MDR Plus.'
       ],
-      ruleNote: 'Nhấn trực tiếp vào từng lớp năng lực trong 10 dòng bậc thang hoặc 3 thẻ nguyên tắc phía trên để xem kịch bản thuyết trình chi tiết.',
+      ruleNote: 'Chọn từng vòng cấp độ trên sơ đồ hoặc từng thẻ năng lực bên phải để xem chi tiết phạm vi bảo vệ và quy tắc cấp phép.',
+      spotlightRule: 'Cấp phép riêng theo số lượng User và Server theo chu kỳ 12 / 24 / 36 tháng — chọn 1 cấp độ duy nhất, bậc cao đã bao gồm trọn bậc thấp.',
       compareTarget: 'matrix',
       compareLabel: 'Bảng 74 Tính năng Chi tiết (Tab 4)',
       compareSecondaryTarget: 'mdr-vs-soc',
@@ -51,10 +53,10 @@ window.SP = window.SP || {};
   };
 
   var FW_PACKAGE_COLS = [
-    { id: 'base', colClass: 'col-fw-base', title: 'Base License', sub: 'Kèm sẵn máy XGS' },
+    { id: 'base', colClass: 'col-fw-base', title: 'Base License', sub: 'Kèm sẵn phần cứng XGS' },
     { id: 'standard', colClass: 'col-sec-self', title: 'Standard Protection', sub: 'Bảo vệ biên cơ bản' },
     { id: 'xstream', colClass: 'col-sec-mdr', title: 'Xstream Protection ★', sub: 'Khuyên dùng' },
-    { id: 'xstreamPlus', colClass: 'col-sec-mdr', title: 'Xstream Protection Plus', sub: 'Toàn diện & VIP HA' }
+    { id: 'xstreamPlus', colClass: 'col-sec-mdr', title: 'Xstream Protection Plus', sub: 'Toàn diện & Hỗ trợ VIP' }
   ];
 
   var FW_BUNDLE_ROWS = [
@@ -62,7 +64,7 @@ window.SP = window.SP || {};
       id: 'fw-mod-base',
       barColor: '#059669',
       name: 'Base Firewall, Routing, VPN & Wireless',
-      desc: 'Stateful Firewall, tăng tốc Xstream FastPath, VLAN/BGP/OSPF, IPSec & SSL VPN không giới hạn User, SD-RED, Wi-Fi AP6 Controller & HA',
+      desc: 'Stateful Firewall, tăng tốc Xstream FastPath, VLAN/BGP/OSPF, IPsec & SSL VPN không giới hạn User, SD-RED, Wi-Fi AP6 Controller & HA',
       cells: [
         { type: 'check' },
         { type: 'check' },
@@ -73,11 +75,11 @@ window.SP = window.SP || {};
         badge: 'Nền tảng Phần cứng XGS',
         title: 'Base License đi kèm sẵn mọi thiết bị XGS',
         points: [
-          'Khách hàng mua phần cứng Firewall XGS đã có sẵn toàn bộ tính năng tường lửa trạng thái, định tuyến động, quản lý Wi-Fi AP6 và triển khai cụm HA.',
-          'Kết nối Site-to-Site VPN và Remote Access VPN (IPSec/SSL) hoàn toàn không thu thêm phí bản quyền theo số lượng User.',
-          'Phù hợp giải thích cho khách hàng hiểu rõ phần cứng đã mang lại giá trị sử dụng ngay cả trước khi cộng gói Protection.'
+          'Mọi thiết bị phần cứng Firewall XGS đều tích hợp sẵn tường lửa trạng thái (Stateful Firewall), định tuyến động, quản lý Wi-Fi AP6 và cụm HA.',
+          'Kết nối Site-to-Site VPN và Remote Access VPN (IPsec/SSL) không thu thêm phí bản quyền theo số lượng User.',
+          'Đáp ứng đầy đủ nhu cầu kết nối mạng, định tuyến và VPN cơ bản ngay trên phần cứng, độc lập với gói Protection gia hạn định kỳ.'
         ],
-        rule: 'Luôn kiểm tra nhu cầu lọc lưu lượng Web/IPS/TLS vì các lớp bảo vệ chuyên sâu nằm từ Standard Protection trở lên.'
+        rule: 'Các tính năng bảo mật chuyên sâu (IPS, giải mã TLS 1.3, lọc Web và kiểm soát ứng dụng) được kích hoạt từ gói Standard Protection trở lên.'
       }
     },
     {
@@ -95,11 +97,11 @@ window.SP = window.SP || {};
         badge: 'Lớp Bảo vệ Mạng',
         title: 'Network Protection (Có từ Standard trở lên)',
         points: [
-          'Kiểm tra sâu gói tin mã hóa TLS 1.3 trên luồng FastPath mà vẫn duy trì thông lượng cao cho hệ thống văn phòng.',
-          'Ngăn chặn tấn công xâm nhập IPS và tự động cắt kết nối máy nhiễm hướng về máy chủ điều khiển C2/Botnet.',
+          'Giải mã và kiểm tra sâu lưu lượng TLS 1.3 bằng Xstream DPI Engine, kết hợp tăng tốc phần cứng FastPath nhằm duy trì thông lượng cao.',
+          'Ngăn chặn xâm nhập mạng (IPS) và tự động chặn kết nối từ thiết bị bị nhiễm tới máy chủ điều khiển C2/Botnet.',
           'Đồng bộ trạng thái Security Heartbeat™ giữa Sophos Firewall và Sophos Endpoint để tự động cô lập máy trạm gặp sự cố.'
         ],
-        rule: 'Network Protection là thành phần nòng cốt có mặt đồng đều ở cả Standard, Xstream và Xstream Protection Plus.'
+        rule: 'Network Protection là mô-đun nền tảng có mặt đồng đều ở cả Standard, Xstream và Xstream Protection Plus.'
       }
     },
     {
@@ -119,7 +121,7 @@ window.SP = window.SP || {};
         points: [
           'Quản lý truy cập web theo danh mục nội dung, ngăn nhân sự tải xuống mã độc hoặc truy cập tên miền giả mạo.',
           'Kiểm soát chi tiết ứng dụng Lớp 7 kết hợp QoS ưu tiên băng thông cho phần mềm nghiệp vụ cốt lõi.',
-          'Dual-Engine Anti-Malware quét song song lưu lượng tải về ngay tại cổng tường lửa trước khi chạm tới máy trạm.'
+          'Quét song song lưu lượng tải về bằng 2 cơ chế chống mã độc (Dual-Engine) ngay tại tường lửa trước khi đi vào mạng nội bộ.'
         ],
         rule: 'Gói Standard Protection = Network Protection + Web Protection + Enhanced Support 24/7.'
       }
@@ -128,7 +130,7 @@ window.SP = window.SP || {};
       id: 'fw-mod-zeroday',
       barColor: '#059669',
       name: 'Zero-Day Protection',
-      desc: 'Cloud Sandboxing (SophosLabs Intelix) & phân tích AI/ML Deep Learning kích nổ cô lập tệp nghi ngờ trước khi lọt vào mạng',
+      desc: 'Phân tích AI/ML Deep Learning & Cloud Sandboxing (SophosLabs Intelix) — thực thi, kiểm tra tệp khả nghi trong môi trường cô lập trên Cloud',
       cells: [
         { type: 'no' },
         { type: 'no' },
@@ -139,18 +141,18 @@ window.SP = window.SP || {};
         badge: 'Khác biệt từ Xstream',
         title: 'Zero-Day Threat Protection (Chỉ có từ Xstream ★)',
         points: [
-          'Điểm phân tách giá trị lớn nhất khi nâng cấp từ Standard lên Xstream Protection: bảo vệ trước ransomware và mã độc biến thể mới chưa từng có chữ ký.',
-          'Phân tích tĩnh bằng Machine Learning AI chỉ trong tích tắc và đẩy tệp nghi ngờ vào môi trường Sandbox đám mây SophosLabs Intelix.',
+          'Điểm khác biệt cốt lõi giữa Xstream Protection và Standard: ngăn chặn ransomware và mã độc biến thể mới (zero-day) chưa có mẫu nhận diện.',
+          'Phân tích tĩnh bằng Machine Learning trong vài giây và tự động đưa tệp khả nghi vào môi trường Sandbox trên Cloud (SophosLabs Intelix) để kiểm tra hành vi.',
           'Xuất báo cáo chi tiết hành vi độc hại của tệp để đội ngũ IT đánh giá nhanh nguồn gốc tấn công.'
         ],
-        rule: 'Khuyên dùng Xstream Protection cho mọi doanh nghiệp cần phòng vệ ransomware hiện đại thay cho tường lửa chữ ký truyền thống.'
+        rule: 'Xstream Protection là gói tiêu chuẩn khuyến nghị cho doanh nghiệp cần phòng chống ransomware và mối đe dọa zero-day thay cho kiểm tra mẫu nhận diện truyền thống.'
       }
     },
     {
       id: 'fw-mod-central',
       barColor: '#059669',
       name: 'Central Orchestration',
-      desc: 'Điều phối mạng lưới SD-WAN VPN đa điểm nhanh trên Sophos Central và sẵn sàng chia sẻ telemetry cho Sophos MDR / XDR',
+      desc: 'Điều phối mạng lưới SD-WAN VPN đa điểm nhanh trên Cloud và sẵn sàng chia sẻ telemetry cho Sophos MDR / XDR',
       cells: [
         { type: 'no' },
         { type: 'no' },
@@ -161,18 +163,18 @@ window.SP = window.SP || {};
         badge: 'Vận hành Tập trung',
         title: 'Central Orchestration & Kết nối SD-WAN',
         points: [
-          'Rút ngắn thời gian cấu hình kết nối VPN đa chi nhánh dạng Hub-and-Spoke hoặc Mesh chỉ qua vài thao tác trên Sophos Central.',
-          'Cung cấp cầu nối dữ liệu mượt mà giữa hạ tầng Firewall tại điểm biên với hệ thống điều tra Sophos XDR / MDR.',
-          'Quản trị cấu hình đồng bộ và sao lưu đám mây xuyên suốt chuỗi nhiều chi nhánh.'
+          'Rút ngắn thời gian cấu hình kết nối VPN đa chi nhánh dạng Hub-and-Spoke hoặc Mesh chỉ qua vài thao tác tập trung trên Cloud.',
+          'Đồng bộ trực tiếp log và ngữ cảnh từ Firewall lên nền tảng Sophos XDR / MDR phục vụ điều tra sự cố xuyên suốt.',
+          'Quản trị cấu hình đồng bộ và tự động sao lưu trên Cloud xuyên suốt chuỗi nhiều chi nhánh.'
         ],
-        rule: 'Đặc biệt hữu ích khi trình bày với khách hàng có từ 2 chi nhánh trở lên hoặc định hướng dùng dịch vụ MDR.'
+        rule: 'Phù hợp cho doanh nghiệp có từ 2 chi nhánh trở lên cần triển khai SD-WAN hoặc có lộ trình tích hợp Sophos XDR / MDR.'
       }
     },
     {
       id: 'fw-mod-dns',
       barColor: '#059669',
       name: 'DNS Protection, Active Threat Response & NDR Essentials',
-      desc: 'Cloud DNS Protection chặn tên miền độc hại tầng DNS, nhận nguồn chặn tức thì từ MDR/XDR & phát hiện lưu lượng mã hóa (chỉ có trong gói Bundle)',
+      desc: 'Chặn tên miền độc hại tầng DNS (Cloud DNS Protection), đồng bộ chỉ báo chặn tự động từ MDR/XDR & phát hiện mối đe dọa trong lưu lượng mã hóa (chỉ có trong gói Xstream)',
       cells: [
         { type: 'no' },
         { type: 'no' },
@@ -180,21 +182,21 @@ window.SP = window.SP || {};
         { type: 'check' }
       ],
       topic: {
-        badge: 'Đặc quyền Gói Xstream',
+        badge: 'Chỉ có từ Gói Xstream',
         title: 'DNS Protection, Active Threat Response & NDR Essentials',
         points: [
-          'Ba tính năng độc quyền chỉ có trong gói gộp Xstream / Xstream Plus — không bán lẻ dưới dạng mô-đun rời.',
-          'Active Threat Response tiếp nhận nguồn chặn tức thì từ Sophos MDR/XDR để khóa lập tức IP/tên miền độc hại tại biên mạng.',
-          'NDR Essentials tích hợp 2 AI engine phân tích luồng lưu lượng mã hóa nhằm phát hiện dấu hiệu C2 ẩn danh.'
+          'Cả 3 năng lực chỉ đi kèm trong gói Xstream / Xstream Plus — không bán rời theo từng mô-đun lẻ.',
+          'Active Threat Response tiếp nhận chỉ báo mối đe dọa thời gian thực từ Sophos MDR/XDR để tự động chặn IP và tên miền độc hại ngay tại tường lửa.',
+          'NDR Essentials tích hợp 2 cơ chế AI phân tích luồng lưu lượng mã hóa nhằm phát hiện dấu hiệu kết nối C2 mà không cần giải mã.'
         ],
-        rule: 'Đây là điểm chốt thuyết phục khách hàng chọn gói Xstream Protection thay vì mua tách lẻ mô-đun.'
+        rule: 'Ba năng lực DNS Protection, Active Threat Response và NDR Essentials chỉ đi kèm trong gói Xstream / Xstream Plus.'
       }
     },
     {
       id: 'fw-mod-report',
       barColor: '#6D28D9',
       name: 'Central Cloud Reporting & Mở rộng',
-      desc: 'Thời hạn lưu trữ log & báo cáo trên Sophos Central cùng quyền lợi Sophos Workspace Protection tích hợp (Xstream Plus)',
+      desc: 'Thời hạn lưu trữ log & báo cáo trên Cloud cùng quyền lợi Sophos Workspace Protection đi kèm sẵn (Xstream Plus)',
       cells: [
         { type: 'text', text: '7 ngày Cloud' },
         { type: 'text', text: '7 ngày Cloud' },
@@ -203,35 +205,35 @@ window.SP = window.SP || {};
       ],
       topic: {
         badge: 'Báo cáo & Giá trị Cộng thêm',
-        title: 'Central Reporting & Workspace Protection tặng kèm',
+        title: 'Central Reporting & Workspace Protection đi kèm',
         points: [
-          'Base và Standard lưu mặc định 7 ngày báo cáo trên Sophos Central; gói Xstream mở rộng lên 30 ngày Cloud Reporting.',
-          'Riêng Xstream Protection Plus kéo dài thời gian lưu trữ báo cáo lên tới 1 năm trên đám mây phục vụ đối soát kiểm toán.',
-          'Xstream Plus còn tặng kèm sẵn số lượng User sử dụng Sophos Workspace Protection (từ 5 đến 1.000+ User tùy dòng XGS).'
+          'Base và Standard lưu mặc định 7 ngày báo cáo trên Cloud; gói Xstream mở rộng lên 30 ngày Cloud Reporting.',
+          'Riêng Xstream Protection Plus kéo dài thời gian lưu trữ báo cáo lên đến 1 năm trên Cloud phục vụ đối soát và kiểm toán.',
+          'Xstream Protection Plus bao gồm sẵn bản quyền Sophos Workspace Protection theo từng model XGS (từ 5 đến 1.000 User).'
         ],
-        rule: 'Ghi chú (*): Số lượng User Workspace Protection tặng kèm phụ thuộc từng mã phần cứng XGS (từ 5U ở XGS 88 đến 1.000U ở XGS 8500).'
+        rule: 'Ghi chú (*): Số lượng User Workspace Protection đi kèm phụ thuộc từng model phần cứng XGS (từ 5U ở XGS 88 đến 1.000U ở XGS 8500).'
       }
     },
     {
       id: 'fw-mod-support',
       barColor: '#6D28D9',
       name: 'Hỗ trợ Kỹ thuật 24/7 & Bảo hành RMA',
-      desc: 'Hỗ trợ kỹ thuật chính hãng 24/7, cập nhật Firmware bảo mật & bảo hành ứng trước đổi mới thiết bị phần cứng (Advanced RMA)',
+      desc: 'Hỗ trợ kỹ thuật chính hãng 24/7, cập nhật Firmware bảo mật & bảo hành ứng trước đổi mới thiết bị phần cứng (Advance RMA)',
       cells: [
         { type: 'text', text: 'Mua rời' },
         { type: 'text', text: 'Enhanced 24/7' },
         { type: 'text', text: 'Enhanced 24/7', strong: true },
-        { type: 'text', text: 'Enhanced Plus VIP', strong: true }
+        { type: 'text', text: 'Enhanced Plus (Ưu tiên)', strong: true }
       ],
       topic: {
         badge: 'Cam kết Vận hành',
-        title: 'Enhanced Support 24/7 vs. Enhanced Plus VIP',
+        title: 'Enhanced Support 24/7 vs. Enhanced Plus (Ưu tiên)',
         points: [
-          'Cả Standard và Xstream Protection đều đã bao gồm sẵn Enhanced Support 24/7 và bảo hành phần cứng cho thiết bị chính.',
-          'Xstream Protection Plus nâng cấp lên Enhanced Plus VIP: hỗ trợ ưu tiên, bảo hành cả module mở rộng và tích hợp sẵn RMA cho máy phụ HA Active-Passive.',
-          'Giúp đội ngũ IT yên tâm vận hành liên tục mà không phát sinh thêm chi phí nâng gói support rời.'
+          'Cả Standard và Xstream Protection đều bao gồm sẵn Enhanced Support 24/7 và bảo hành phần cứng cho thiết bị chính.',
+          'Xstream Protection Plus nâng cấp lên Enhanced Plus (Ưu tiên): hỗ trợ ưu tiên, bảo hành cả module mở rộng và tích hợp sẵn RMA cho thiết bị dự phòng HA Active-Passive.',
+          'Bảo đảm tính liên tục trong vận hành mà không phát sinh thêm chi phí nâng cấp gói support rời.'
         ],
-        rule: 'Nếu triển khai cụm HA Active-Passive bằng gói Standard hoặc Xstream, cần gắn thêm 1 Enhanced Plus Upgrade.'
+        rule: 'Khi triển khai cụm HA Active-Passive với gói Standard hoặc Xstream, cần bổ sung 1 gói Enhanced Plus Support Upgrade để kích hoạt RMA cho thiết bị dự phòng.'
       }
     }
   ];
@@ -246,25 +248,25 @@ window.SP = window.SP || {};
         badge: 'Add-on Firewall XGS',
         title: 'Email Protection Add-on (Mua thêm theo thiết bị)',
         points: [
-          'Chỉ gắn thêm khi khách hàng sử dụng chính Firewall XGS làm Mail Gateway kiểm duyệt thư điện tử.',
-          'Nếu tổ chức đang dùng Microsoft 365 hoặc Google Workspace, thường khuyên dùng dịch vụ Sophos Email chuyên biệt trên Cloud thay cho Add-on trên Firewall.'
+          'Bổ sung khi doanh nghiệp sử dụng trực tiếp Firewall XGS làm Mail Gateway lọc và bảo vệ email tại chỗ.',
+          'Với hạ tầng Microsoft 365 hoặc Google Workspace, nên triển khai dịch vụ Sophos Email chuyên biệt trên Cloud thay cho Add-on trên Firewall.'
         ],
-        rule: 'Bật Add-on Email Protection sẽ tiêu tốn thêm tài nguyên RAM/CPU của XGS, cần ước tính dư Model hơn mức thông thường.'
+        rule: 'Bật Add-on Email Protection sẽ sử dụng thêm tài nguyên RAM/CPU của XGS, cần dự phòng công suất Model cao hơn mức tiêu chuẩn.'
       }
     },
     {
       id: 'fw-addon-waf',
       title: '+ Web Server Protection (WAF)',
       badge: 'Add-on tùy chọn',
-      desc: 'Reverse Proxy & Tường lửa ứng dụng Web (OWASP Top 10) bảo vệ các máy chủ Web/Portal nội bộ xuất bản ra Internet.',
+      desc: 'Reverse Proxy & tường lửa ứng dụng Web (OWASP Top 10) bảo vệ các máy chủ Web/Portal cung cấp dịch vụ ra Internet.',
       topic: {
         badge: 'Add-on Firewall XGS',
         title: 'Web Server Protection / WAF Add-on',
         points: [
-          'Bổ sung lớp bảo vệ chuyên sâu cho các cổng thông tin, ERP, API xuất bản trực tiếp phía sau Firewall XGS.',
-          'Giúp kiểm soát xác thực, ngăn SQL Injection / XSS trước khi lưu lượng đi vào máy chủ ứng dụng.'
+          'Bổ sung lớp bảo vệ chuyên sâu cho cổng thông tin, ERP và API đặt phía sau Firewall XGS khi cung cấp truy cập ra Internet.',
+          'Kiểm soát xác thực và ngăn chặn SQL Injection, XSS trước khi lưu lượng đi vào máy chủ ứng dụng.'
         ],
-        rule: 'Khi dùng kèm WAF hoặc tải giải mã HTTPS dày, khuyến nghị nâng dư 1 bậc Model XGS so với bảng User chuẩn.'
+        rule: 'Khi kích hoạt thêm WAF hoặc lưu lượng giải mã HTTPS cao, khuyến nghị chọn dư 1 bậc Model XGS so với mức tham chiếu chuẩn.'
       }
     }
   ];
@@ -283,14 +285,14 @@ window.SP = window.SP || {};
         { name: 'XGS 138', users: '≤ 60–80U' }
       ],
       topic: {
-        badge: 'Ước tính Phần cứng SMB',
+        badge: 'Tham chiếu Phần cứng SMB',
         title: 'Phân khúc Chi nhánh & Văn phòng Nhỏ (10–80 Users)',
         points: [
           'Dòng XGS Desktop nhỏ gọn (từ XGS 88 đến XGS 138), đa số tích hợp cổng 2.5GE đồng bộ kết nối mạng hiện đại và tùy chọn module Wi-Fi/5G.',
           'Mốc đầu (ví dụ 10U / 60U) là khuyến nghị thực tế khi bật đầy đủ tính năng Xstream; mốc sau (15U / 80U) áp dụng cho nhu cầu Standard cơ bản.',
-          'Gợi ý nhanh khi trình bày: văn phòng 25–50 nhân sự thường khởi điểm đẹp ở XGS 128 hoặc XGS 138.'
+          'Tham chiếu phổ biến: văn phòng quy mô 25–50 người dùng thường triển khai XGS 128 hoặc XGS 138 tùy mật độ lưu lượng và gói bảo vệ.'
         ],
-        rule: 'Lưu ý: XGS 88 phù hợp chi nhánh micro; từ 60U bật thêm Email/WAF nên cân nhắc lên dòng Rack XGS 2100.'
+        rule: 'XGS 88 phù hợp chi nhánh nhỏ (dưới 15 User); từ 60 User có bật thêm Email Protection hoặc WAF nên cân nhắc dòng Rack XGS 2100.'
       }
     },
     {
@@ -305,12 +307,12 @@ window.SP = window.SP || {};
         { name: 'XGS 3300 / 3380', users: '≤ 400–500U' }
       ],
       topic: {
-        badge: 'Ước tính Phần cứng Mid-Market',
+        badge: 'Tham chiếu Phần cứng Mid-Market',
         title: 'Phân khúc Trụ sở Doanh nghiệp Vừa (100–500 Users)',
         points: [
           'Dải sản phẩm chủ lực tại Việt Nam cho trụ sở doanh nghiệp từ 100 đến 500 nhân sự cùng nhiều chi nhánh VPN kết nối về.',
           'Trang bị nguồn dự phòng (tùy dòng 2300/3300/2380/3380), khe mở rộng Flexi Port SFP+ 10G và bộ xử lý tăng tốc Xstream chuyên biệt.',
-          'Ví dụ thực tế: quy mô 100–120 Users chọn XGS 2100; quy mô 250–300 Users chọn XGS 3100; 350–400 Users chọn XGS 3300 / 3380.'
+          'Tham chiếu thực tế: quy mô 100–120 Users chọn XGS 2100; quy mô 250–300 Users chọn XGS 3100; 350–400 Users chọn XGS 3300 / 3380.'
         ],
         rule: 'Các mã 2380 / 3380 là dòng 1U thế hệ mới tăng cường băng thông cáp quang & mật độ cổng kết nối tốc độ cao.'
       }
@@ -326,14 +328,14 @@ window.SP = window.SP || {};
         { name: 'XGS 5500 / 5580', users: '≤ 3.000–3.200U' }
       ],
       topic: {
-        badge: 'Ước tính Phần cứng Enterprise',
+        badge: 'Tham chiếu Phần cứng Enterprise',
         title: 'Phân khúc Enterprise & Nhà máy lớn (500–3.200 Users)',
         points: [
           'Thiết kế cho trụ sở tập đoàn, trường đại học, bệnh viện hoặc nhà máy khu công nghiệp có lưu lượng đồng thời lớn và giải mã HTTPS sâu.',
           'Sẵn sàng nguồn đôi dự phòng, cổng quang tốc độ cao 10GbE / 25GbE và khoang Flexi Port linh hoạt.',
-          'Thường đi theo cặp cụm HA Active-Passive để đảm bảo gián đoạn gần như bằng 0 khi bảo trì hoặc sự cố phần cứng.'
+          'Thường triển khai theo cụm HA Active-Passive để giảm thiểu tối đa thời gian gián đoạn (downtime) khi bảo trì hoặc xảy ra sự cố phần cứng.'
         ],
-        rule: 'Với doanh nghiệp lớn dùng Xstream Plus trên cụm HA A-P, chi phí nâng cấp hỗ trợ RMA máy phụ đã được gói trọn trong License chính.'
+        rule: 'Với doanh nghiệp lớn dùng Xstream Plus trên cụm HA Active-Passive, quyền lợi RMA cho thiết bị dự phòng đã được tích hợp sẵn trong License chính.'
       }
     },
     {
@@ -347,14 +349,14 @@ window.SP = window.SP || {};
         { name: 'XGS 8500', users: '10.000+ Users' }
       ],
       topic: {
-        badge: 'Ước tính Phần cứng Data Center',
+        badge: 'Tham chiếu Phần cứng Data Center',
         title: 'Phân khúc Trung tâm Dữ liệu & Tập đoàn (3.200+ Users)',
         points: [
           'Hiệu năng xử lý cốt lõi cấp độ Data Center với mật độ cổng 10G / 40G / 100G QSFP28 và hai bộ nguồn hoán đổi nóng.',
           'Đáp ứng đồng thời hàng chục nghìn phiên kết nối, nhiều cụm SSL VPN và lưu lượng kiểm tra Xstream DPI cường độ cao.',
-          'Cần rà soát thêm thông lượng tổng Gbps và số kết nối đồng thời thực tế khi chuyển sang Tab 6 (Tư vấn & BOM).'
+          'Ở phân khúc trung tâm dữ liệu, cần đối chiếu thêm thông lượng tổng (Gbps), tỷ lệ giải mã TLS và số phiên kết nối đồng thời thực tế khi lập cấu hình.'
         ],
-        rule: 'Số liệu User trên thước ước tính đồng bộ 100% với công cụ tự động chọn Model XGS ở Tab 6 (Tư vấn & BOM).'
+        rule: 'Mức khuyến nghị theo số lượng User được đồng bộ trực tiếp với công cụ cấu hình Tư vấn & BOM nhằm bảo đảm nhất quán khi lập dự toán.'
       }
     }
   ];
@@ -371,10 +373,10 @@ window.SP = window.SP || {};
         badge: 'Mô hình Triển khai Đơn',
         title: 'Thiết bị Đơn (1 HW + 1 Protection)',
         points: [
-          'Cấu trúc đơn giản nhất cho chi nhánh hoặc văn phòng không yêu cầu dự phòng phần cứng tại chỗ.',
-          'Cần 1 mã thiết bị XGS (đã kèm sẵn Base License) cộng 1 gói thuê bao Protection theo thời hạn 1, 2 hoặc 3 năm.'
+          'Cấu trúc tối giản cho chi nhánh hoặc văn phòng không yêu cầu dự phòng phần cứng tại chỗ.',
+          'Gồm 1 thiết bị XGS (đã kèm sẵn Base License) cộng 1 gói thuê bao Protection theo thời hạn 1, 2 hoặc 3 năm.'
         ],
-        rule: 'Khi muốn nâng độ sẵn sàng mà vẫn tối ưu chi phí bản quyền, có thể nâng cấp sang cụm HA Active-Passive.'
+        rule: 'Khi cần nâng cao độ sẵn sàng mà vẫn tối ưu chi phí bản quyền, có thể mở rộng sang cụm HA Active-Passive.'
       }
     },
     {
@@ -382,17 +384,17 @@ window.SP = window.SP || {};
       title: 'HA Active-Passive ★',
       badge: 'Khuyên dùng · Tiết kiệm',
       formula: '2 Phần cứng XGS + Chỉ 1 Gói Protection',
-      note: 'Thiết bị phụ ở trạng thái chờ nhận chung bản quyền chính. Standard/Xstream gắn thêm 1 Enhanced Plus Upgrade để bảo hành RMA máy phụ (Xstream Plus đã gồm sẵn).',
+      note: 'Thiết bị dự phòng ở trạng thái chờ dùng chung bản quyền chính. Standard/Xstream bổ sung 1 Enhanced Plus Upgrade để hưởng RMA thiết bị dự phòng (Xstream Plus đã gồm sẵn).',
       featured: true,
       topic: {
-        badge: 'Đặc quyền Dự phòng HA A-P',
+        badge: 'Cơ chế Dự phòng HA Active-Passive',
         title: 'HA Active-Passive: Tiết kiệm 50% chi phí License',
         points: [
-          'Lợi thế cạnh tranh rất lớn khi thuyết trình với khách hàng: mua 2 thiết bị chạy dự phòng nóng-lạnh nhưng chỉ phải trả tiền cho 1 gói Protection License.',
-          'Với gói Standard hoặc Xstream, cần gắn thêm 1 mục Enhanced to Enhanced Plus Support Upgrade để thiết bị Passive được hưởng bảo hành đổi mới (Advanced RMA).',
-          'Nếu chọn gói Xstream Protection Plus, quyền lợi RMA cho máy phụ đã được tích hợp sẵn — không cần mua thêm Upgrade.'
+          'Tối ưu 50% chi phí bản quyền cho cụm dự phòng: triển khai 2 thiết bị phần cứng Active-Passive nhưng chỉ cần cấp phép 1 gói Protection License cho cả cụm.',
+          'Với gói Standard hoặc Xstream, cần bổ sung 1 gói Enhanced to Enhanced Plus Support Upgrade để kích hoạt bảo hành đổi mới ứng trước (Advance RMA) cho thiết bị Passive.',
+          'Với gói Xstream Protection Plus, quyền lợi RMA cho thiết bị dự phòng đã tích hợp sẵn — không cần mua thêm Upgrade.'
         ],
-        rule: 'Luôn nhấn mạnh lợi điểm "2 Phần cứng · 1 License" khi đối chiếu tổng chi phí sở hữu 3 năm với các hãng đối thủ.'
+        rule: 'Cơ chế "2 Phần cứng · 1 License" giúp tối ưu rõ rệt tổng chi phí sở hữu (TCO) trong chu kỳ 3 năm cho hệ thống yêu cầu dự phòng HA.'
       }
     },
     {
@@ -407,7 +409,7 @@ window.SP = window.SP || {};
         title: 'HA Active-Active (2 HW + 2 Protection)',
         points: [
           'Áp dụng khi cả hai tường lửa đều hoạt động xử lý phiên lưu lượng đồng thời để chia tải cho cụm hạ tầng lớn.',
-          'Do cả hai máy cùng thực thi các tác vụ lọc Web, IPS, Sandbox nên phải trang bị đủ 2 bộ License Protection độc lập.'
+          'Do cả hai thiết bị cùng thực thi các tác vụ lọc Web, IPS và Sandbox nên cần trang bị đủ 2 bộ License Protection độc lập.'
         ],
         rule: 'Trong đa số dự án doanh nghiệp, HA Active-Passive đáp ứng tốt yêu cầu dự phòng với chi phí bản quyền tối ưu hơn một nửa.'
       }
@@ -436,7 +438,7 @@ window.SP = window.SP || {};
           focusId: 'so-row-1',
           iconKey: 'shield',
           title: 'AI-powered NGAV & CryptoGuard',
-          sub: 'Chống ransomware tự hoàn tác tệp & AI Deep Learning'
+          sub: 'Chống ransomware tự động khôi phục tệp & AI Deep Learning'
         },
         {
           focusId: 'so-row-2',
@@ -457,7 +459,7 @@ window.SP = window.SP || {};
       accent: '#0284C7',
       iconKey: 'edr',
       inheritedFrom: 'Endpoint',
-      pitch: 'Mở khóa điều tra nguyên nhân gốc (RCA), xử lý từ xa Live Response & trợ lý Sophos AI Core tìm kiếm bằng ngôn ngữ tự nhiên.',
+      pitch: 'Bổ sung điều tra nguyên nhân gốc rễ (RCA), xử lý từ xa (Live Response) và Sophos AI Core truy vấn bằng ngôn ngữ tự nhiên.',
       layers: [
         {
           focusId: 'so-row-3',
@@ -484,7 +486,7 @@ window.SP = window.SP || {};
       accent: '#005BC8',
       iconKey: 'xdr',
       inheritedFrom: 'EDR',
-      pitch: 'Hợp nhất cảnh báo Firewall, Cloud, Identity, Email & 500+ nguồn IT vào Context Lake 90 ngày cùng trợ lý Sophos AI Assistant.',
+      pitch: 'Hợp nhất cảnh báo Firewall, Cloud, Identity, Email và 500+ nguồn IT vào Context Lake 90 ngày cùng trợ lý Sophos AI Assistant.',
       layers: [
         {
           focusId: 'so-row-5',
@@ -506,24 +508,24 @@ window.SP = window.SP || {};
       num: '04',
       name: 'SOPHOS MDR',
       shortTitle: 'MDR ★',
-      sub: 'Agentic SOC · Giám sát & ứng cứu 24/7',
+      sub: 'Agentic SOC · Giám sát & ứng phó 24/7',
       modeGroup: 'mdr',
       accent: '#4338CA',
       iconKey: 'mdr',
       inheritedFrom: 'XDR',
-      pitch: 'Chuyên gia Agentic SOC trực chiến 24/7/365 thay doanh nghiệp — gộp sẵn Endpoint + XDR (hoặc tích hợp thẳng Endpoint hãng khác).',
+      pitch: 'Đội ngũ chuyên gia Agentic SOC giám sát và ứng phó 24/7/365 thay doanh nghiệp — bao gồm sẵn Endpoint + XDR hoặc tích hợp trực tiếp với Endpoint hãng khác.',
       layers: [
         {
           focusId: 'so-row-7',
           iconKey: 'mdr',
           title: '24/7 Fully-Managed MDR (Agentic SOC)',
-          sub: 'Giám sát, săn tìm & cô lập mối nguy 24/7/365 quy mô toàn cầu'
+          sub: 'Giám sát, săn tìm & ngăn chặn mối đe dọa 24/7/365 toàn cầu'
         },
         {
           focusId: 'so-row-8',
           iconKey: 'advisory',
           title: 'Guided Threat Insights từ Sophos X-Ops',
-          sub: 'Báo cáo điều hành & khuyến nghị (chạy được trên EP hãng khác)'
+          sub: 'Báo cáo điều hành & khuyến nghị (hỗ trợ cả Endpoint hãng khác)'
         }
       ]
     },
@@ -533,24 +535,24 @@ window.SP = window.SP || {};
       num: '05',
       name: 'SOPHOS MDR PLUS',
       shortTitle: 'MDR Plus ★',
-      sub: 'Agentic SOC · IR Toàn phần & Warranty 1M$',
+      sub: 'Agentic SOC · IR Trọn gói & Bảo hành $1M',
       modeGroup: 'mdr',
       accent: '#6D28D9',
       iconKey: 'shield',
       inheritedFrom: 'MDR',
-      pitch: 'Bổ sung ứng cứu sự cố không giới hạn giờ, IR Advisor chuyên trách và bảo chứng tài chính Sophos Breach Protection Warranty tới 1 Triệu USD.',
+      pitch: 'Bổ sung dịch vụ ứng phó sự cố toàn diện không giới hạn giờ, chuyên gia IR chuyên trách và cam kết Sophos Breach Protection Warranty lên đến 1 Triệu USD.',
       layers: [
         {
           focusId: 'so-row-9',
           iconKey: 'advisory',
           title: 'Critical Incident Response',
-          sub: 'Ứng cứu sự cố toàn phần không giới hạn giờ & IR Advisor'
+          sub: 'Ứng phó sự cố trọn gói không giới hạn giờ & chuyên gia IR chuyên trách'
         },
         {
           focusId: 'so-row-10',
           iconKey: 'shield',
           title: 'Sophos Breach Protection Warranty',
-          sub: 'Bảo vệ chi phí khắc phục xâm nhập tới 1 Triệu USD'
+          sub: 'Hỗ trợ chi phí khắc phục sự cố xâm nhập lên đến 1 Triệu USD'
         }
       ]
     }
@@ -561,16 +563,16 @@ window.SP = window.SP || {};
       id: 'so-row-1',
       barColor: '#059669',
       name: 'Next-gen endpoint protection (AI-powered NGAV)',
-      desc: 'Chống ransomware CryptoGuard tự hoàn tác tệp, chống khai thác lỗ hổng, phòng thủ thích ứng & AI Deep Learning',
+      desc: 'Chống ransomware CryptoGuard tự động khôi phục tệp, chống khai thác lỗ hổng, phòng thủ thích ứng & AI Deep Learning',
       checks: [1, 1, 1, 1, 1],
       topic: {
         badge: 'Lớp 1 · Nền tảng Phòng ngừa',
         title: 'Next-Gen Endpoint Protection (Có từ Sophos Endpoint)',
         points: [
-          'Tất cả 5 cấp độ đều sở hữu chung lõi chống ransomware CryptoGuard bảo vệ dữ liệu tức thì ngay trên máy trạm và máy chủ.',
-          'Phân tích mã độc bằng mô hình học sâu Deep Learning AI hoạt động độc lập ngay cả khi thiết bị mất kết nối Internet.'
+          'Tất cả 5 cấp độ đều sử dụng chung lõi chống ransomware CryptoGuard bảo vệ dữ liệu tức thì ngay trên máy trạm và máy chủ.',
+          'Phân tích mã độc bằng mô hình Deep Learning AI hoạt động độc lập ngay cả khi thiết bị mất kết nối Internet.'
         ],
-        rule: 'Khách hàng khởi điểm từ Sophos Endpoint đã nhận trọn vẹn sức mạnh ngăn chặn mà không cần lên tới XDR.'
+        rule: 'Gói Sophos Endpoint đã bao gồm đầy đủ các lớp ngăn chặn cốt lõi mà chưa cần nâng cấp lên EDR hay XDR.'
       }
     },
     {
@@ -580,13 +582,13 @@ window.SP = window.SP || {};
       desc: 'Lọc Web độc hại, kiểm soát Web/Ứng dụng, kiểm soát ngoại vi USB, chống thất thoát dữ liệu (DLP) & Security Heartbeat™',
       checks: [1, 1, 1, 1, 1],
       topic: {
-        badge: 'Lớp 2 · Giảm thiểu Bề mặt',
+        badge: 'Lớp 2 · Thu hẹp Bề mặt Tấn công',
         title: 'Kiểm soát Web, Ứng dụng, Thiết bị ngoại vi & Heartbeat™',
         points: [
-          'Thu hẹp bề mặt tấn công nhờ khóa cổng USB trái phép, quản lý ứng dụng và áp dụng chính sách truy cập web ngay trên agent.',
-          'Kết nối trực tiếp Security Heartbeat™ với Sophos Firewall XGS để tự động cô lập máy nhiễm tức thì.'
+          'Thu hẹp bề mặt tấn công nhờ khóa cổng USB trái phép, kiểm soát ứng dụng và áp dụng chính sách truy cập web ngay trên agent.',
+          'Kết nối trực tiếp Security Heartbeat™ với Sophos Firewall XGS để tự động cô lập thiết bị bị xâm nhập.'
         ],
-        rule: 'Lớp 1 + Lớp 2 tạo thành bộ Sophos Endpoint hoàn chỉnh cho doanh nghiệp vừa và nhỏ.'
+        rule: 'Lớp 1 + Lớp 2 cấu thành bộ Sophos Endpoint hoàn chỉnh cho doanh nghiệp vừa và nhỏ.'
       }
     },
     {
@@ -599,10 +601,10 @@ window.SP = window.SP || {};
         badge: 'Lớp 3 · Bắt đầu từ EDR',
         title: 'Sophos EDR: Truy vết Chuỗi tấn công & Phản ứng Từ xa',
         points: [
-          'Vẽ lại trực quan chuỗi sự kiện tấn công (Threat Case) để xác định chính xác tệp nguồn, tiến trình và lịch sử thay đổi hệ thống.',
-          'Cho phép kỹ thuật viên mở phiên dòng lệnh từ xa (Live Response) xử lý máy chủ/máy trạm trên toàn quốc qua trình duyệt.'
+          'Tái hiện trực quan chuỗi sự kiện tấn công (Threat Case) để xác định chính xác tệp nguồn, tiến trình và lịch sử thay đổi hệ thống.',
+          'Cho phép kỹ sư IT mở phiên dòng lệnh từ xa (Live Response) xử lý máy chủ/máy trạm ở mọi chi nhánh ngay trên trình duyệt.'
         ],
-        rule: 'Bậc cấp phép kế thừa: chọn Sophos EDR là có đủ Lớp 1 + 2 + 3 + 4 trong một mã SKU duy nhất.'
+        rule: 'Nguyên tắc cấp phép bao hàm: gói Sophos EDR đã tích hợp sẵn toàn bộ Lớp 1 đến Lớp 4 trong một mã SKU duy nhất.'
       }
     },
     {
@@ -615,42 +617,42 @@ window.SP = window.SP || {};
         badge: 'Lớp 4 · AI cho Đội IT/SOC',
         title: 'Sophos AI Core (Tích hợp sẵn từ Sophos EDR)',
         points: [
-          'Biến câu hỏi ngôn ngữ tự nhiên thành truy vấn tìm kiếm mối nguy trên toàn bộ đội máy trạm/máy chủ.',
-          'Tự động tóm tắt vụ việc phức tạp và giải mã ý nghĩa các dòng lệnh PowerShell/Script đáng ngờ cho đội ngũ IT.'
+          'Chuyển câu hỏi bằng ngôn ngữ tự nhiên thành truy vấn săn tìm mối đe dọa trên toàn bộ hệ thống máy trạm và máy chủ.',
+          'Tự động tóm tắt hồ sơ sự cố phức tạp và giải thích ý nghĩa các dòng lệnh PowerShell/Script khả nghi cho đội ngũ IT.'
         ],
-        rule: 'Giúp nhân sự IT tổng quát tự tin vận hành điều tra sự cố mà không cần phải thuộc lòng cú pháp SQL chuyên sâu.'
+        rule: 'Hỗ trợ quản trị viên IT thực hiện điều tra sự cố hiệu quả mà không cần thành thạo cú pháp SQL chuyên sâu.'
       }
     },
     {
       id: 'so-row-5',
       barColor: '#059669',
       name: 'Sophos AI Assistant',
-      desc: 'Trợ lý AI phân tích bảo mật (Security Analyst) & trợ lý săn tìm mối đe dọa giúp tăng tốc điều tra và khắc phục sự cố',
+      desc: 'Trợ lý AI phân tích bảo mật (Security Analyst) & săn tìm mối đe dọa giúp rút ngắn thời gian điều tra và xử lý sự cố',
       checks: [0, 0, 1, 1, 1],
       topic: {
         badge: 'Lớp 5 · Bắt đầu từ XDR',
         title: 'Sophos AI Assistant trong Sophos XDR & MDR',
         points: [
-          'Đóng vai trò trợ lý đồng hành phân tích mối liên hệ bất thường giữa các sự kiện xảy ra đồng thời trên nhiều lớp hạ tầng.',
-          'Đề xuất từng bước ứng cứu và câu truy vấn săn tìm nâng cao rút ngắn thời gian điều tra hàng giờ xuống còn vài phút.'
+          'Tự động phân tích mối tương quan bất thường giữa các sự kiện xảy ra đồng thời trên nhiều lớp hạ tầng.',
+          'Đề xuất từng bước ứng phó và câu truy vấn săn tìm nâng cao giúp rút ngắn thời gian điều tra từ nhiều giờ xuống còn vài phút.'
         ],
-        rule: 'Chỉ có từ cấp Sophos XDR trở lên khi dữ liệu đa nguồn được hợp nhất trên Context Lake.'
+        rule: 'Có sẵn từ cấp Sophos XDR trở lên khi dữ liệu đa nguồn được hợp nhất trên Unified Context Lake.'
       }
     },
     {
       id: 'so-row-6',
       barColor: '#059669',
       name: 'Detection & response toàn diện đa môi trường IT (XDR)',
-      desc: 'Hợp nhất 500+ nguồn tích hợp: Endpoint, Network, Firewall, Cloud, Identity (Entra ID/AD), Email & giải pháp Backup (90 ngày Context Lake)',
+      desc: 'Hợp nhất 500+ nguồn tích hợp: Endpoint, Network, Firewall, Cloud, Identity (Entra ID/AD), Email & Backup (90 ngày Context Lake)',
       checks: [0, 0, 1, 1, 1],
       topic: {
         badge: 'Lớp 6 · Hợp nhất Đa lớp XDR',
         title: 'Giám sát Toàn hạ tầng qua Unified Context Lake (500+ nguồn)',
         points: [
-          'Phá bỏ bức tường ngăn cách giữa Firewall, Email, Identity, Cloud, Backup và Endpoint bằng một hồ sơ điều tra thống nhất.',
-          'Tận dụng sẵn các thiết bị và phần mềm bảo mật hãng thứ ba mà doanh nghiệp đã đầu tư — không tốn phí connector riêng.'
+          'Hợp nhất dữ liệu từ Firewall, Email, Identity, Cloud, Backup và Endpoint vào chung một hồ sơ điều tra duy nhất, loại bỏ tình trạng giám sát rời rạc.',
+          'Tận dụng sẵn các thiết bị và giải pháp bảo mật hãng thứ ba mà doanh nghiệp đã đầu tư — không tính phí connector riêng.'
         ],
-        rule: 'Lựa chọn tối ưu cho tổ chức có đội ngũ SOC/SecOps nội bộ trực chiến vận hành.'
+        rule: 'Phù hợp cho tổ chức đã có đội ngũ SOC/SecOps nội bộ tự vận hành giám sát và điều tra.'
       }
     },
     {
@@ -661,59 +663,59 @@ window.SP = window.SP || {};
       checks: [0, 0, 0, 1, 1],
       topic: {
         badge: 'Lớp 7 · Dịch vụ Agentic SOC 24/7',
-        title: 'Sophos MDR: Chuyên gia Trực chiến 24/7 thay Doanh nghiệp',
+        title: 'Sophos MDR: Đội ngũ Chuyên gia SOC Giám sát & Ứng phó 24/7',
         points: [
-          'Chuyển trạng thái từ "tự mua công cụ tự lo" sang "có đội ngũ SOC toàn cầu bảo vệ liên tục 24/7 kể cả ban đêm & ngày lễ".',
-          'Đã bao gồm trọn vẹn bản quyền Endpoint + XDR ở bên dưới (hoặc tích hợp thẳng Endpoint hãng khác hiện có).',
-          'Tùy biến quyền chủ động theo 3 chế độ: Authorize (tự động cô lập tức thì), Collaborate (phối hợp duyệt) hoặc Notify.'
+          'Chuyển đổi từ mô hình tự đầu tư và vận hành công cụ sang dịch vụ SOC toàn cầu giám sát, ứng phó liên tục 24/7, kể cả ban đêm, cuối tuần và ngày lễ.',
+          'Đã bao gồm đầy đủ bản quyền Sophos Endpoint và XDR (hoặc tích hợp trực tiếp với giải pháp Endpoint hãng thứ ba hiện hữu).',
+          'Tùy chọn quyền phối hợp theo 3 chế độ: Authorize (chủ động cô lập tức thì), Collaborate (phối hợp duyệt) hoặc Notify (chỉ cảnh báo).'
         ],
-        rule: 'Bấm nút "Bài toán Đầu tư MDR vs SOC (Tab 4)" để trình bày tiết kiệm TCO so với tuyển nhân sự trực SOC nội bộ.'
+        rule: 'Xem mô hình đối chiếu tỷ trọng chi phí (TCO) giữa Sophos MDR và tự xây dựng SOC nội bộ tại mục "Bài toán Đầu tư MDR vs SOC".'
       }
     },
     {
       id: 'so-row-8',
       barColor: '#6D28D9',
       name: 'Guided threat insights từ Sophos X-Ops',
-      desc: 'Báo cáo điều hành toàn diện, bản tin tình báo mối đe dọa chuyên sâu và khuyến nghị củng cố cấu hình định kỳ từ Sophos X-Ops',
+      desc: 'Báo cáo điều hành toàn diện, phân tích mối đe dọa chuyên sâu và khuyến nghị củng cố cấu hình định kỳ từ Sophos X-Ops',
       checks: [0, 0, 0, 1, 1],
       topic: {
         badge: 'Lớp 8 · Tình báo X-Ops',
         title: 'Báo cáo Điều hành & Khuyến nghị Chủ động từ Sophos X-Ops',
         points: [
-          'Tổng hợp bức tranh sức khỏe bảo mật hàng tháng gửi Ban Giám đốc và bộ phận IT, kèm xu hướng tấn công nhắm vào đúng ngành nghề.',
+          'Cung cấp báo cáo tổng hợp tình trạng an ninh mạng định kỳ hàng tháng cho Ban Lãnh đạo và bộ phận IT, kèm phân tích xu hướng tấn công theo ngành.',
           'Đưa ra hướng dẫn khắc phục điểm yếu trọng yếu trước khi kẻ tấn công kịp khai thác.'
         ],
-        rule: 'Giúp chứng minh hiệu quả đầu tư (ROI) liên tục của dịch vụ Sophos MDR trước cấp lãnh đạo.'
+        rule: 'Báo cáo định kỳ giúp Ban Lãnh đạo theo dõi minh bạch hiệu quả vận hành và mức độ cải thiện an ninh mạng theo từng giai đoạn.'
       }
     },
     {
       id: 'so-row-9',
       barColor: '#6D28D9',
-      name: 'Critical Incident Response (Ứng cứu Sự cố Toàn phần)',
-      desc: 'Điều tra nguyên nhân gốc toàn hệ thống không giới hạn giờ & Chuyên gia IR Advisor chuyên trách (yêu cầu cài Sophos Endpoint agent)',
+      name: 'Critical Incident Response (Ứng phó Sự cố Trọn gói)',
+      desc: 'Điều tra nguyên nhân gốc toàn hệ thống không giới hạn giờ & Chuyên gia IR chuyên trách (yêu cầu cài Sophos Endpoint agent)',
       checks: [0, 0, 0, 0, 1],
       topic: {
-        badge: 'Lớp 9 · Đặc quyền MDR Plus ★',
-        title: 'Ứng cứu Sự cố Nghiêm trọng Không giới hạn Giờ & IR Advisor',
+        badge: 'Lớp 9 · Chỉ có từ MDR Plus ★',
+        title: 'Ứng phó Sự cố Nghiêm trọng Không giới hạn Giờ & Chuyên gia IR',
         points: [
-          'Loại bỏ rủi ro phải thuê khẩn cấp dịch vụ ứng cứu sự cố (IR) từ bên thứ ba với chi phí đắt đỏ khi gặp tấn công quy mô lớn.',
-          'Bao gồm điều phối trực tiếp bởi chuyên gia IR Advisor và hỗ trợ khôi phục toàn diện.'
+          'Giảm thiểu rủi ro phát sinh chi phí đột biến khi phải thuê khẩn cấp dịch vụ ứng phó sự cố (IR) bên ngoài trong các cuộc tấn công quy mô lớn.',
+          'Bao gồm điều phối trực tiếp bởi chuyên gia IR chuyên trách và hỗ trợ khôi phục toàn diện.'
         ],
-        rule: 'Lưu ý: Chế độ MDR Plus yêu cầu triển khai đầy đủ Sophos Endpoint agent trên các tài sản được bảo vệ.'
+        rule: 'Điều kiện áp dụng: gói MDR Plus yêu cầu triển khai đầy đủ Sophos Endpoint agent trên toàn bộ thiết bị trong phạm vi bảo vệ.'
       }
     },
     {
       id: 'so-row-10',
       barColor: '#6D28D9',
       name: 'Sophos breach protection warranty',
-      desc: 'Cam kết bảo vệ tài chính chi trả chi phí khắc phục & ứng cứu sự cố xâm nhập lên tới 1 Triệu USD cho khách hàng đủ điều kiện',
+      desc: 'Cam kết chi trả chi phí khắc phục & ứng phó sự cố xâm nhập lên đến 1 Triệu USD cho khách hàng đủ điều kiện',
       checks: [0, 0, 0, 0, 1],
       topic: {
-        badge: 'Lớp 10 · Bảo chứng Tài chính',
-        title: 'Breach Protection Warranty tới 1 Triệu USD (Sophos MDR Plus)',
+        badge: 'Lớp 10 · Cam kết Bảo hành',
+        title: 'Breach Protection Warranty lên đến 1 Triệu USD (Sophos MDR Plus)',
         points: [
-          'Cung cấp lớp bảo chứng tài chính tới 1 Triệu USD giúp lãnh đạo doanh nghiệp và kiểm toán viên yên tâm về mức độ cam kết của hãng.',
-          'Là điểm khác biệt mạnh mẽ nhất phân tách Sophos MDR Plus với các gói dịch vụ giám sát cảnh báo thuần túy trên thị trường.'
+          'Cam kết chi trả chi phí khắc phục sự cố xâm nhập lên đến 1 Triệu USD (theo điều khoản áp dụng), thể hiện trách nhiệm đồng hành của Sophos với hiệu quả bảo vệ.',
+          'Khác biệt rõ rệt so với các dịch vụ chỉ giám sát và gửi cảnh báo đơn thuần: Sophos MDR Plus chịu trách nhiệm xử lý triệt để và đi kèm cam kết bảo hành.'
         ],
         rule: 'Khuyên dùng MDR Plus cho khối Tài chính – Ngân hàng, Sản xuất 24/7, Y tế và doanh nghiệp có yêu cầu tuân thủ cao.'
       }
@@ -868,7 +870,7 @@ window.SP = window.SP || {};
       addonHtml +=
         '<button type="button" class="sp-lg-fw-addon-pill' + (adFocused ? ' is-focused' : '') + '" data-lg-focus="' + escapeHtml(ad.id) + '">' +
           '<strong>' + escapeHtml(ad.title) + '</strong>' +
-          '<span>' + escapeHtml(ad.id === 'fw-addon-email' ? 'Anti-spam, SPX Encryption & DLP' : 'Reverse Proxy & bảo vệ Web App nội bộ') + '</span>' +
+          '<span>' + escapeHtml(ad.id === 'fw-addon-email' ? 'Anti-spam, SPX Encryption & DLP' : 'Reverse Proxy & bảo vệ ứng dụng Web (WAF)') + '</span>' +
         '</button>';
     }
 
@@ -943,8 +945,8 @@ window.SP = window.SP || {};
       '</div>' +
       '<div class="sp-lg-fw-ref-block">' +
         '<div class="sp-lg-ref-head">' +
-          '<h4>Ước tính Model XGS theo số lượng User cần bảo vệ</h4>' +
-          '<span>Mốc trước: bật Xstream · Mốc sau: Standard (nâng +1 bậc nếu dùng thêm Mail/WAF)</span>' +
+          '<h4>Bảng tham chiếu chọn Model XGS theo số lượng User</h4>' +
+          '<span>Mốc đầu: bật đủ Xstream · Mốc sau: Standard (nâng thêm 1 bậc nếu dùng kèm Email/WAF)</span>' +
         '</div>' +
         '<div class="sp-lg-sizing-grid">' + sizingHtml + '</div>' +
       '</div>' +
@@ -955,7 +957,7 @@ window.SP = window.SP || {};
         '<div class="sp-lg-ha-grid">' + haHtml + '</div>' +
       '</div>' +
       '<div class="sp-lg-secops-foot">' +
-        '<span class="sp-lg-secops-note">Mỗi dòng mô-đun hoặc khối tham chiếu đều nhấn được để hiển thị gợi ý thuyết trình ở bảng bên dưới.</span>' +
+        '<span class="sp-lg-secops-note">Chọn từng mô-đun hoặc khối tham chiếu để xem chi tiết phạm vi và quy tắc cấp phép tại bảng thông tin bên dưới.</span>' +
         '<div class="sp-lg-stage-links">' +
           '<button type="button" class="sp-btn sp-btn-sm sp-lg-stage-btn-ghost" data-lg-action="jump-compare" data-lg-target="' + escapeHtml(fwMeta.compareTarget) + '">' + escapeHtml(fwMeta.compareLabel) + '</button>' +
         '</div>' +
@@ -1040,16 +1042,16 @@ window.SP = window.SP || {};
     return (
       '<div class="sp-lg-orbit-layout">' +
         '<div class="sp-lg-orbit-visual">' +
-          '<svg class="sp-lg-orbit-svg" viewBox="0 0 ' + ORBIT_VIEW_SIZE + ' ' + ORBIT_VIEW_SIZE + '" role="img" aria-label="Sơ đồ 5 vòng khiên bảo vệ quanh User và Server">' +
+          '<svg class="sp-lg-orbit-svg" viewBox="0 0 ' + ORBIT_VIEW_SIZE + ' ' + ORBIT_VIEW_SIZE + '" role="img" aria-label="Sơ đồ 5 lớp bảo vệ đồng tâm cho User và Server">' +
             ringsSvg +
             '<circle class="sp-lg-orbit-core-ring" cx="' + ORBIT_CENTER + '" cy="' + ORBIT_CENTER + '" r="' + ORBIT_CORE_R + '" style="stroke:' + escapeHtml(activeTier.accent) + '"></circle>' +
             '<text class="sp-lg-orbit-core-title" x="' + ORBIT_CENTER + '" y="' + ORBIT_CENTER + '" dy="0.35em" text-anchor="middle">USER + SERVER</text>' +
           '</svg>' +
-          '<div class="sp-lg-orbit-legend">Bấm vào từng vòng khiên để xem bán kính bảo vệ mở rộng từ máy trạm ra SOC 24/7</div>' +
+          '<div class="sp-lg-orbit-legend">Chọn từng lớp cấp độ để xem phạm vi bảo vệ mở rộng từ thiết bị đầu cuối đến dịch vụ SOC 24/7</div>' +
         '</div>' +
         '<div class="sp-lg-orbit-panel">' +
           '<div class="sp-lg-orbit-group-strip">' +
-            '<span class="sp-lg-orbit-grp-self">TỰ VẬN HÀNH · SOPHOS CENTRAL (01–03)</span>' +
+            '<span class="sp-lg-orbit-grp-self">TỰ VẬN HÀNH · SOPHOS FUSION (01–03)</span>' +
             '<span class="sp-lg-orbit-grp-mdr">AGENTIC SOC · 24/7 MANAGED SERVICE (04–05)</span>' +
           '</div>' +
           '<div class="sp-lg-orbit-tier-bar" role="group" aria-label="Chọn 1 trong 5 cấp độ Security Operations">' + pillsHtml + '</div>' +
@@ -1058,7 +1060,7 @@ window.SP = window.SP || {};
               '<strong>' + escapeHtml(activeTier.name) + '</strong>' +
               (activeTier.modeGroup === 'mdr'
                 ? '<span class="sp-lg-orbit-agentic">AGENTIC SOC · 24/7 MANAGED SERVICE</span>'
-                : '<span class="sp-lg-orbit-self">Tự vận hành trên Sophos Central</span>') +
+                : '<span class="sp-lg-orbit-self">Tự vận hành trên Sophos Fusion</span>') +
             '</div>' +
             '<p>' + escapeHtml(activeTier.pitch) + '</p>' +
           '</div>' +
@@ -1095,7 +1097,7 @@ window.SP = window.SP || {};
 
   function buildInspectorHtml(state, active) {
     var focusedTopic = findFocusTopic(state.activePillar, state.focusTopicId);
-    var headTitle = focusedTopic ? focusedTopic.title : ('Kịch bản trình bày · ' + active.stepNum + ' — ' + active.title);
+    var headTitle = focusedTopic ? focusedTopic.title : ('Tóm tắt cấp phép · ' + active.stepNum + ' — ' + active.title);
     var headBadge = focusedTopic ? focusedTopic.badge : active.badge;
     var points = focusedTopic ? focusedTopic.points : active.talkPoints;
     var ruleText = focusedTopic ? focusedTopic.rule : active.ruleNote;
@@ -1111,7 +1113,7 @@ window.SP = window.SP || {};
       : '';
 
     return (
-      '<aside class="sp-lg-inspector" aria-label="Kịch bản trình bày">' +
+      '<aside class="sp-lg-inspector" aria-label="Chi tiết quy tắc cấp phép">' +
         '<div class="sp-lg-inspector-main">' +
           '<div class="sp-lg-inspector-head">' +
             '<div class="sp-lg-inspector-title-wrap">' +
@@ -1123,7 +1125,7 @@ window.SP = window.SP || {};
               : '') +
           '</div>' +
           talkHtml +
-          '<div class="sp-lg-inspector-rule"><strong>Điểm cần nhấn: </strong>' + escapeHtml(ruleText) + '</div>' +
+          '<div class="sp-lg-inspector-rule"><strong>Nguyên tắc áp dụng: </strong>' + escapeHtml(ruleText) + '</div>' +
         '</div>' +
         '<div class="sp-lg-inspector-actions">' +
           '<button type="button" class="sp-btn sp-btn-sm sp-btn-primary" data-lg-action="open-product" data-lg-prod="' + escapeHtml(active.productId) + '">Xem chi tiết giải pháp</button>' +
@@ -1152,13 +1154,13 @@ window.SP = window.SP || {};
           '<div class="sp-lg-spotlight-accent" style="background:' + escapeHtml(p.accent) + '"></div>' +
           '<div class="sp-lg-spotlight-body">' +
             '<div class="sp-lg-spotlight-head">' +
-              '<span class="sp-lg-spotlight-progress">Nhánh ' + (idx + 1) + ' / ' + PILLAR_ORDER.length + ' · ' + escapeHtml(p.badge) + '</span>' +
+              '<span class="sp-lg-spotlight-progress">Nhóm ' + (idx + 1) + ' / ' + PILLAR_ORDER.length + ' · ' + escapeHtml(p.badge) + '</span>' +
               '<button type="button" class="sp-btn sp-btn-sm sp-btn-ghost" data-lg-action="close-spotlight" aria-label="Đóng Spotlight">✕ Đóng (Esc)</button>' +
             '</div>' +
             '<h3 class="sp-lg-spotlight-title">' + escapeHtml(p.title) + '</h3>' +
             '<div class="sp-lg-spotlight-formula">' + escapeHtml(p.formulaText) + '</div>' +
             talkHtml +
-            '<div class="sp-lg-inspector-rule"><strong>Quy tắc cần nhớ: </strong>' + escapeHtml(p.ruleNote) + '</div>' +
+            '<div class="sp-lg-inspector-rule"><strong>Nguyên tắc cấp phép: </strong>' + escapeHtml(p.spotlightRule || p.ruleNote) + '</div>' +
           '</div>' +
           '<div class="sp-lg-spotlight-footer">' +
             '<div class="sp-lg-spotlight-nav">' +
@@ -1200,10 +1202,10 @@ window.SP = window.SP || {};
         '<div class="sp-lg-topbar">' +
           '<div class="sp-lg-topbar-copy">' +
             '<span class="sp-lg-kicker">SOPHOS LICENSING 2026</span>' +
-            '<h2 class="sp-lg-heading">Bảng Kiến trúc Cấp phép: Firewall XGS &amp; Security Operations</h2>' +
+            '<h2 class="sp-lg-heading">Cấu trúc Cấp phép: Firewall XGS &amp; Security Operations</h2>' +
           '</div>' +
           '<div class="sp-lg-topbar-actions">' +
-            '<div class="sp-lg-view-switch" role="tablist" aria-label="Chế độ trình bày Licensing">' +
+            '<div class="sp-lg-view-switch" role="tablist" aria-label="Chế độ xem Licensing">' +
               '<button type="button" class="sp-lg-view-btn' + (!isPres ? ' is-active' : '') + '" data-lg-view="detail" aria-pressed="' + (!isPres ? 'true' : 'false') + '">Chi tiết</button>' +
               '<button type="button" class="sp-lg-view-btn' + (isPres ? ' is-active' : '') + '" data-lg-view="presentation" aria-pressed="' + (isPres ? 'true' : 'false') + '">Thuyết trình</button>' +
             '</div>' +
@@ -1215,8 +1217,8 @@ window.SP = window.SP || {};
         '</div>' +
         '<div class="sp-lg-split">' +
           '<div class="sp-lg-stage">' +
-            '<div class="sp-lg-pillar-grid" role="tablist" aria-label="Chọn nhóm giải pháp trình bày">' + pillarsHtml + '</div>' +
-            '<section class="sp-lg-formula-stage" style="--lg-accent:' + escapeHtml(active.accent) + '" aria-label="Bảng thuyết trình ' + escapeHtml(active.title) + '">' +
+            '<div class="sp-lg-pillar-grid" role="tablist" aria-label="Chọn nhóm giải pháp cấp phép">' + pillarsHtml + '</div>' +
+            '<section class="sp-lg-formula-stage" style="--lg-accent:' + escapeHtml(active.accent) + '" aria-label="Bảng cấu trúc cấp phép ' + escapeHtml(active.title) + '">' +
               buildStageBodyHtml(state) +
             '</section>' +
           '</div>' +

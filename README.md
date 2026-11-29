@@ -2,7 +2,7 @@
 
 > Ứng dụng web tương tác giới thiệu **Hệ sinh thái Bảo mật Sophos Fusion (2026)** cho đội ngũ **Sales / Pre-Sales / Partner Sophos tại Việt Nam** — hỗ trợ trình chiếu online hoặc chạy hoàn toàn offline trong một tệp HTML duy nhất.
 
-**Truy cập ngay:** [https://499k.github.io/sophos_portfolio_vn/](https://499k.github.io/sophos_portfolio_vn/) · **Phiên bản:** `v2.7.5` · **Lịch sử thay đổi:** [CHANGELOG.md](CHANGELOG.md)
+**Truy cập ngay:** [https://499k.github.io/sophos_portfolio_vn/](https://499k.github.io/sophos_portfolio_vn/) · **Phiên bản:** `v2.7.6` · **Lịch sử thay đổi:** [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
@@ -19,9 +19,9 @@
 
 | Phím | Phân hệ | Mục đích | Điểm nổi bật |
 | :---: | :--- | :--- | :--- |
-| `1` | **Fusion** | Kiến trúc hợp nhất **SOPHOS FUSION** (*Customers \| Partners \| Sophos*) | 4 tầng, 7 nhóm, 31 thành phần & nền tảng *AI-Native Defense System* (`46` nút tương tác); lọc 3 mô hình quản trị; 2 chế độ **`Chi tiết`** \| **`Thuyết trình`** (`M`, Spotlight `←`/`→`, Drawer). |
-| `2` | **Hệ sinh thái** | Tổng quan danh mục **16 giải pháp & 4 lớp lõi** | Vòng tròn tương tác với 2 chế độ **`Chi tiết`** \| **`Thuyết trình`** (`M`): Inspector ghim 5 mục, dock 4 Lớp lõi, chỉ số (`625K+`, `500+`, `~89s`), chấm nhận diện Add-on, thẻ kính mờ & Spotlight. |
-| `3` | **Licensing** | Trình bày trực quan **Firewall XGS & Security Operations** (`#tab=licensing`) | Giao diện sáng trắng hỗ trợ `Chi tiết` \| `Thuyết trình` (`M`): **(01) Firewall XGS** (bảng 4 gói × 8 mô-đun, 2 Add-on, thước Model `XGS 88`→`8500` & 3 thẻ HA); **(02) Security Operations** (**Vòng Khiên Tâm điểm** 5 cấp *Endpoint → EDR → XDR → MDR → MDR Plus*). |
+| `1` | **Fusion** | Vòng tròn tổng quan **Sophos Fusion** (16 giải pháp & 4 lớp lõi) | Vòng tròn tương tác với 2 chế độ **`Chi tiết`** \| **`Thuyết trình`** (`M`): Inspector ghim 5 mục, dock 4 Lớp lõi, chỉ số (`625K+`, `500+`, `~89s`), chấm nhận diện Add-on, thẻ kính mờ & Spotlight. |
+| `2` | **Hệ sinh thái** | Sơ đồ kiến trúc nền xanh dương **SOPHOS FUSION** (*Customers \| Partners \| Sophos*) | 4 tầng, 7 nhóm, 31 thành phần & nền tảng *AI-Native Defense System* (`46` nút tương tác); lọc 3 mô hình quản trị; 2 chế độ **`Chi tiết`** \| **`Thuyết trình`** (`M`, Spotlight `←`/`→`, Drawer). |
+| `3` | **Licensing** | Trình bày trực quan **Firewall XGS & Security Operations** (`#tab=licensing`) | Giao diện sáng trắng hỗ trợ `Chi tiết` \| `Thuyết trình` (`M`): **(01) Firewall XGS** (bảng 4 gói × 8 mô-đun, 2 Add-on, thước Model `XGS 88`→`8500` & 3 thẻ HA); **(02) Security Operations** (sơ đồ vòng tròn đồng tâm 5 cấp *Endpoint → EDR → XDR → MDR → MDR Plus*). |
 | `4` | **So sánh** | Đối chiếu tính năng & bài toán **MDR vs. SOC** (`#tab=epp-compare`) | 3 chế độ: **`1. Endpoint & MDR (74 mục)`** (5 cấp độ), **`2. Firewall XGS (30 mục)`** (4 gói), **`3. MDR vs Tự xây SOC`** (đối chiếu 2 cột `%` theo `50`–`5.000` User). |
 | `5` | **Mô hình Triển khai** | Demo kiến trúc bảo mật 2.5D trực quan (`#tab=network3d`) | 3 mô hình (*Hạ tầng Mạng*, *Synchronized Security 5 kịch bản Heartbeat™*, *ZTNA Entra ID & AD*), Pan/Zoom, kịch bản lưu lượng, nút ẩn/hiện mô tả & **`🔗 Copy Link`**. |
 | `6` | **Tư vấn & BOM** | Sizing, lập BOM & xuất **Hồ sơ Đề xuất PDF** cho Sales Engineer (`#tab=bom`) | Nhập quy mô (`Users/Servers`, `12/24/36 MOS`), chọn mẫu **Quy mô** hoặc **5 Ngành dọc**, multi-site `HO/Chi nhánh`, sizing `19` XGS + `15` giải pháp (kèm *NDR 5500*), copy/xuất **`.csv` 9 cột** & **Hồ sơ Đề xuất 1 trang A4**. |

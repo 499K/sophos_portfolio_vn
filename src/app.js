@@ -6,7 +6,7 @@ window.SP = window.SP || {};
   var STORAGE_WHEEL_VIEW_KEY = 'sp_portfolio_wheel_view_v1';
   var STORAGE_FUSION_VIEW_KEY = 'sp_portfolio_fusion_view_v1';
   var STORAGE_LG_VIEW_KEY = 'sp_portfolio_lg_view_v1';
-  var DEFAULT_APP_VERSION = 'v2.7.5';
+  var DEFAULT_APP_VERSION = 'v2.7.6';
   var _vtEpoch = 0;
   var _tabEnterTimer = null;
 
@@ -186,7 +186,7 @@ window.SP = window.SP || {};
     useCases: [],
     segments: [],
     fusionData: null,
-    activeTab: 'fusion',
+    activeTab: 'wheel',
     wheelViewMode: 'detail',
     fusionViewMode: 'detail',
     licensingViewMode: 'detail',
@@ -842,7 +842,7 @@ window.SP = window.SP || {};
     var buildInfo = getBuildInfo();
 
     header.innerHTML = [
-      '<div class="sp-brand" id="sp-brand-home" title="Về Fusion">',
+      '<div class="sp-brand" id="sp-brand-home" title="Quay về tab Fusion">',
       '  <span class="sp-brand-logo">' + getLogoMarkup() + '</span>',
       '  <span class="sp-brand-divider" aria-hidden="true"></span>',
       '  <div class="sp-brand-text">',
@@ -850,15 +850,15 @@ window.SP = window.SP || {};
       '    <div class="sp-brand-sub">',
       '      <span class="sp-brand-badge">Sophos Fusion 2026</span>',
       '      <span class="sp-version-tag" id="sp-version-tag" title="' + escapeHtml(buildInfo.tooltip) + '">' + escapeHtml(buildInfo.version) + '</span>',
-      '      <span>' + appState.products.length + ' giải pháp trong hệ sinh thái</span>',
+      '      <span>' + appState.products.length + ' giải pháp bảo mật</span>',
       '    </div>',
       '  </div>',
       '</div>',
       '<nav class="sp-tabs" aria-label="Chế độ xem chính">',
-      '  <button type="button" class="sp-tab-btn' + (appState.activeTab === 'fusion' ? ' is-active' : '') + '" data-tab="fusion">',
+      '  <button type="button" class="sp-tab-btn' + (appState.activeTab === 'wheel' ? ' is-active' : '') + '" data-tab="wheel">',
       '    <span>Fusion</span><span class="sp-tab-kbd">1</span>',
       '  </button>',
-      '  <button type="button" class="sp-tab-btn' + (appState.activeTab === 'wheel' ? ' is-active' : '') + '" data-tab="wheel">',
+      '  <button type="button" class="sp-tab-btn' + (appState.activeTab === 'fusion' ? ' is-active' : '') + '" data-tab="fusion">',
       '    <span>Hệ sinh thái</span><span class="sp-tab-kbd">2</span>',
       '  </button>',
       '  <button type="button" class="sp-tab-btn' + (appState.activeTab === 'licensing' ? ' is-active' : '') + '" data-tab="licensing">',
@@ -891,8 +891,8 @@ window.SP = window.SP || {};
         '<div class="sp-pres-bar-inner">',
         '  <span class="sp-pres-label">TOÀN MÀN HÌNH</span>',
         '  <div class="sp-pres-tabs" role="tablist" aria-label="Chuyển tab trong chế độ toàn màn hình">',
-        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'fusion' ? ' is-active' : '') + '" data-pres-tab="fusion">Fusion</button>',
-        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'wheel' ? ' is-active' : '') + '" data-pres-tab="wheel">Hệ sinh thái</button>',
+        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'wheel' ? ' is-active' : '') + '" data-pres-tab="wheel">Fusion</button>',
+        '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'fusion' ? ' is-active' : '') + '" data-pres-tab="fusion">Hệ sinh thái</button>',
         '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'licensing' ? ' is-active' : '') + '" data-pres-tab="licensing">Licensing</button>',
         '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'epp-compare' ? ' is-active' : '') + '" data-pres-tab="epp-compare">So sánh</button>',
         '    <button type="button" class="sp-pres-tab-btn' + (appState.activeTab === 'network3d' ? ' is-active' : '') + '" data-pres-tab="network3d">Mô hình Triển khai</button>',
@@ -933,7 +933,7 @@ window.SP = window.SP || {};
         if (ev && ev.target && (ev.target.id === 'sp-version-tag' || (typeof ev.target.closest === 'function' && ev.target.closest('#sp-version-tag')))) {
           return;
         }
-        setActiveTab('fusion');
+        setActiveTab('wheel');
       });
     }
 
@@ -991,7 +991,7 @@ window.SP = window.SP || {};
           }
         });
       } else {
-        container.innerHTML = '<div class="sp-empty-state">Đang tải Hệ sinh thái Sophos...</div>';
+        container.innerHTML = '<div class="sp-empty-state">Đang tải sơ đồ Sophos Fusion...</div>';
       }
       return;
     }
@@ -1023,7 +1023,7 @@ window.SP = window.SP || {};
           }
         });
       } else {
-        container.innerHTML = '<div class="sp-empty-state">Đang tải Sophos Fusion...</div>';
+        container.innerHTML = '<div class="sp-empty-state">Đang tải sơ đồ Hệ sinh thái Sophos Fusion...</div>';
       }
       return;
     }
@@ -1101,7 +1101,7 @@ window.SP = window.SP || {};
           onToast: showToast
         });
       } else {
-        container.innerHTML = '<div class="sp-empty-state">Đang tải mục Tư vấn &amp; So sánh...</div>';
+        container.innerHTML = '<div class="sp-empty-state">Đang tải bảng So sánh &amp; Phân tích TCO...</div>';
       }
       return;
     }
@@ -1267,9 +1267,9 @@ window.SP = window.SP || {};
       }
 
       if (ev.key === '1') {
-        setActiveTab('fusion');
-      } else if (ev.key === '2') {
         setActiveTab('wheel');
+      } else if (ev.key === '2') {
+        setActiveTab('fusion');
       } else if (ev.key === '3') {
         setActiveTab('licensing');
       } else if (ev.key === '4') {

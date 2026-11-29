@@ -1337,7 +1337,7 @@ window.SP = window.SP || {};
       '</div>' +
       '</div>' +
       '<div class="sp-net3d-topbar">' +
-      '<div class="sp-net3d-presets" role="group" aria-label="Góc nhìn Camera">' +
+      '<div class="sp-net3d-presets" role="group" aria-label="Góc nhìn sơ đồ">' +
       '<span class="sp-net3d-bar-label">Góc nhìn:</span>' +
       presetBtnsHtml +
       '</div>' +
@@ -1368,7 +1368,7 @@ window.SP = window.SP || {};
       '</div>' +
       '</div>' +
       (storyStepsHtml
-        ? '<div class="sp-net3d-hud-steps" role="group" aria-label="Kịch bản trình bày luồng mạng">' + storyStepsHtml + '</div>'
+        ? '<div class="sp-net3d-hud-steps" role="group" aria-label="Chọn nhóm luồng mạng">' + storyStepsHtml + '</div>'
         : '') +
       '</div>' +
       '<div class="sp-net3d-stage">' +

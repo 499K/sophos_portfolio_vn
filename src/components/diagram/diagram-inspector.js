@@ -4,9 +4,9 @@ window.SP = window.SP || {};
   'use strict';
 
   var DEFAULT_QUICK_STEPS = [
-    'Vị trí đặt: Firewall biên lọc WAN/DMZ; Internal FW chắn trước Data Center; NDR gắn SPAN cạnh Core Switch.',
-    'Luồng kết nối: Chi nhánh chạy SD-WAN, từ xa dùng VPN/ZTNA; Core Switch nhân bản SPAN 1 chiều sang NDR.',
-    'Phạm vi bảo vệ: Firewall & ISFW chặn chủ động Bắc–Nam / Đông–Tây; NDR soi thụ động IoT/OT & Legacy.'
+    'Vị trí đặt: Firewall biên lọc WAN/DMZ; Internal FW đặt trước Data Center; NDR gắn SPAN cạnh Core Switch.',
+    'Luồng kết nối: Chi nhánh chạy SD-WAN, từ xa dùng VPN/ZTNA; Core Switch mirror lưu lượng SPAN 1 chiều sang NDR.',
+    'Phạm vi bảo vệ: Firewall & ISFW kiểm soát chủ động biên (North–South) và nội bộ (East–West); NDR giám sát thụ động IoT/OT & Legacy.'
   ];
 
   var DEFAULT_PHASE2_LAYERS = [
@@ -86,7 +86,7 @@ window.SP = window.SP || {};
     investigation: 'Điều tra sự cố',
     huntingTools: 'Săn tìm & Xử lý',
     aiSupport: 'Trợ lý AI',
-    dataLake: 'Hồ dữ liệu',
+    dataLake: 'Kho dữ liệu',
     integrations: 'Hệ sinh thái tích hợp',
     automation: 'Tự động hóa',
     extensionReady: 'Sẵn sàng mở rộng',
@@ -107,19 +107,30 @@ window.SP = window.SP || {};
     connectorCount: 'Số lượng kết nối',
     sophosDomains: 'Hệ sinh thái Sophos',
     thirdPartyDomains: 'Công cụ bên thứ ba',
-    controlPlane: 'Mặt phẳng Quản trị',
+    controlPlane: 'Tầng quản trị Cloud',
     userProtection: 'Bảo vệ User Endpoints',
     serverProtection: 'Bảo vệ Server Workloads',
     heartbeatAction: 'Phản ứng Heartbeat™',
     isolationScope: 'Phạm vi Cô lập',
     licenseModel: 'Mô hình Cấp phép',
     telemetryFlow: 'Luồng Telemetry',
-    sameSingleAgent: 'Same Single Agent',
+    sameSingleAgent: 'Kiến trúc 1 Agent',
     lateralGuard: 'Chống Lây lan Ngang',
     detectionScope: 'Phạm vi Phát hiện',
     deploymentMode: 'Phương thức Triển khai',
-    dataRetention: 'Lưu trữ Nhật ký',
-    warranty: 'Bảo hành & Cam kết'
+    dataRetention: 'Lưu trữ Log',
+    warranty: 'Bảo hành & Cam kết',
+    rescueChannel: 'Kênh xử lý từ xa',
+    heartbeatChannel: 'Kênh Security Heartbeat™',
+    l2Proxy: 'MAC Layer-2 Proxy',
+    sdwanEnforcement: 'Chính sách SD-WAN & WAN',
+    selfIsolation: 'Tự cô lập Endpoint',
+    mechanism: 'Cơ chế bảo vệ',
+    enforcement: 'Thực thi chặn',
+    recovery: 'Tự động khôi phục',
+    vpnHeartbeat: 'Heartbeat™ qua VPN',
+    isfwPolicy: 'Chính sách ISFW',
+    firewallAction: 'Hành động trên Firewall'
   };
 
   function escapeHtml(str) {
@@ -490,7 +501,7 @@ window.SP = window.SP || {};
     var compactCls = isCompact ? ' is-has-selection' : '';
 
     return (
-      '<section class="sp-net3d-story-card' + stepCls + compactCls + '" aria-label="Kịch bản chuyển hóa SecOps">' +
+      '<section class="sp-net3d-story-card' + stepCls + compactCls + '" aria-label="Lộ trình nâng cấp SecOps">' +
       (narrative.chapter
         ? '<span class="sp-net3d-story-chapter">' + escapeHtml(narrative.chapter) + '</span>'
         : '') +
@@ -742,13 +753,13 @@ window.SP = window.SP || {};
     if (typeof bundle === 'string') {
       return (
         '<div class="sp-net3d-bundle-box">' +
-        '<span class="sp-net3d-bundle-tag">GỢI Ý TRIỂN KHAI &amp; NÂNG CẤP</span>' +
+        '<span class="sp-net3d-bundle-tag">PHẠM VI TRIỂN KHAI &amp; MỞ RỘNG</span>' +
         '<p class="sp-net3d-detail-text">' + escapeHtml(bundle) + '</p>' +
         '</div>'
       );
     }
     if (typeof bundle === 'object') {
-      var title = bundle.title || bundle.name || 'Gợi ý kết hợp giải pháp';
+      var title = bundle.title || bundle.name || 'Giải pháp kết hợp';
       var desc = bundle.description || bundle.summary || '';
       var items = Array.isArray(bundle.items) ? bundle.items : [];
       return (

@@ -13,11 +13,11 @@ window.SP = window.SP || {};
     type: 'comparison-matrix',
     title: 'Ma trận Synchronized Security (Branch · VPN Remote · HO)',
     subtitle:
-      'Cơ chế Security Heartbeat™ (TLS 52.5.76.173:8347), L2 MAC Proxy & Cloud Rescue HTTPS 443.',
+      'Cơ chế Security Heartbeat™ (TLS 52.5.76.173:8347), L2 MAC Proxy và kênh xử lý từ xa Live Response (HTTPS 443).',
     columns: [
       'Bối cảnh',
       'Heartbeat™ & L2 LMP',
-      'Firewall · SD-WAN · VPN & Rescue'
+      'Firewall · SD-WAN · VPN & Live Response'
     ],
     rows: [
       {
@@ -44,9 +44,9 @@ window.SP = window.SP || {};
       {
         pillar: 'HO Server Zone & Phục hồi',
         user:
-          'Server Lockdown, Remote CryptoGuard, FIM & EDR bảo vệ ERP/AD/DB sau chốt chặn HO Firewall.',
+          'Server Lockdown, Remote CryptoGuard, FIM & EDR bảo vệ ERP/AD/DB phía sau HO Firewall.',
         server:
-          'Dọn sạch qua Fusion → Heartbeat™ tự về Xanh (15s/30s) → tự mở lại L2, SD-WAN, VPN & ISFW.'
+          'Xử lý sạch sự cố qua Fusion → Heartbeat™ tự về Xanh (15s/30s) → tự mở lại L2, SD-WAN, VPN & ISFW.'
       }
     ]
   };
@@ -86,7 +86,7 @@ window.SP = window.SP || {};
       badge: 'VÀNG · NGHI NGỜ EDR',
       title: 'Nghi ngờ — Cảnh báo Heartbeat™ Vàng & Siết Kiểm soát SD-WAN',
       statusSummary:
-        'Branch Users có PUA / mã độc bất hoạt / định nghĩa cũ >24h khiến Heartbeat™ chuyển VÀNG (chưa cô lập hoàn toàn):',
+        'Branch Users có PUA, mã độc chưa thực thi hoặc dữ liệu nhận diện quá hạn >24h khiến Heartbeat™ chuyển VÀNG (chưa cô lập hoàn toàn):',
       pillText: '① Heartbeat™: VÀNG (TLS 8347)',
       sdwanPillText: '② Xstream SD-WAN · Siết Kiểm soát',
       hoServerPillText: 'ISFW & Heartbeat™ · Servers',
@@ -119,7 +119,7 @@ window.SP = window.SP || {};
       peersPillText: '② MAC L2 Proxy → Báo Peers',
       l2PillText: '② ✕ Tự cô lập L2 Peer-to-Peer',
       sdwanPillText: '② ✕ Khóa WAN & Xstream SD-WAN',
-      fusionPillText: '③ Cứu hộ HTTPS 443 (Live Response)',
+      fusionPillText: '③ Live Response (HTTPS 443)',
       hoServerPillText: '④ HO Server Zone An Toàn ✓',
       actions: [
         {
@@ -131,12 +131,12 @@ window.SP = window.SP || {};
           text: 'Branch FW làm MAC L2 Proxy báo Branch Clean Peers tự chặn east-west, đồng thời áp Min source HB = Green khóa WAN & Xstream SD-WAN.'
         },
         {
-          component: '③ Kênh Cứu hộ Cloud (Sophos Fusion · HTTPS 443)',
-          text: 'Dù bị cắt khỏi LAN và SD-WAN, máy ĐỎ vẫn giữ kênh HTTPS 443 (MCS + Live Response) lên Sophos Fusion để điều tra & dọn sạch.'
+          component: '③ Kênh Xử lý Từ xa (Sophos Fusion · HTTPS 443)',
+          text: 'Dù bị cắt khỏi LAN và SD-WAN, máy ĐỎ vẫn duy trì kênh HTTPS 443 (MCS + Live Response) về Sophos Fusion để điều tra và xử lý sự cố.'
         },
         {
-          component: '④ HO An toàn 100% & Auto-Restore XANH',
-          text: 'HO Firewall, HO Users & HO Server Zone an toàn tuyệt đối. Sau khi xử lý sạch, Heartbeat™ về XANH (15s/30s) tự mở lại L2 & SD-WAN.'
+          component: '④ Bảo toàn HO & Auto-Restore XANH',
+          text: 'HO Firewall, HO Users và HO Server Zone không bị ảnh hưởng. Sau khi xử lý sạch sự cố, Heartbeat™ tự về XANH (15s/30s) và khôi phục L2 & SD-WAN.'
         }
       ]
     },
@@ -147,7 +147,7 @@ window.SP = window.SP || {};
       statusSummary:
         'HO Firewall kiểm tra Heartbeat™ qua đường hầm VPN; khi Remote Users chuyển ĐỎ hoặc Missing Heartbeat, VPN bị ngắt tức thì theo 4 bước ①→④:',
       pillText: '② ✕ Chặn VPN (HB Đỏ / Missing)',
-      fusionPillText: '③ Cứu hộ HTTPS 443 (Live Response)',
+      fusionPillText: '③ Live Response (HTTPS 443)',
       hoServerPillText: '④ HO Server Zone An Toàn ✓',
       actions: [
         {
@@ -159,19 +159,19 @@ window.SP = window.SP || {};
           text: 'Rule VPN-to-LAN / Server Zone (Minimum source HB = Green + Block clients with no heartbeat) tự động drop phiên VPN trước khi vào mạng HO.'
         },
         {
-          component: '③ Kênh Cứu hộ Cloud qua Internet (HTTPS 443)',
-          text: 'Dù đường hầm VPN bị chặn, thiết bị từ xa vẫn nối trực tiếp Internet → Sophos Fusion (HTTPS 443 MCS + Live Response) để IT/MDR dọn sạch.'
+          component: '③ Kênh Xử lý Từ xa qua Internet (HTTPS 443)',
+          text: 'Dù đường hầm VPN bị chặn, thiết bị từ xa vẫn kết nối Internet → Sophos Fusion (HTTPS 443 MCS + Live Response) để IT/MDR xử lý sự cố.'
         },
         {
-          component: '④ HO Server Zone An Toàn & Auto-Restore VPN',
-          text: 'Tài nguyên nội bộ & HO Server Zone hoàn toàn tách biệt; khi Endpoint sạch và báo Heartbeat™ XANH, VPN tự động cho phép truy cập lại.'
+          component: '④ Bảo toàn HO Server Zone & Auto-Restore VPN',
+          text: 'Tài nguyên nội bộ và HO Server Zone được tách biệt an toàn; khi Endpoint sạch và báo Heartbeat™ XANH, VPN tự động cho phép truy cập lại.'
         }
       ]
     },
     'red-ho': {
       id: 'red-ho',
       badge: 'ĐỎ · CÔ LẬP HO (L2 + ISFW)',
-      title: 'Tự động Cô lập tại HO — L2 Lateral Movement & ISFW Bảo vệ Server Zone',
+      title: 'Tự động Cô lập tại HO — L2 Lateral Movement Protection & ISFW Bảo vệ Server Zone',
       statusSummary:
         'Khi máy trạm HO chuyển Heartbeat™ ĐỎ, L2 Lateral Movement Protection và phân đoạn ISFW trên HO Firewall khóa chặt truy cập theo 4 bước ①→④:',
       pillText: '① Heartbeat™ ĐỎ (TLS 8347)',
@@ -192,8 +192,8 @@ window.SP = window.SP || {};
           text: 'HO Firewall & Endpoint đẩy sự cố ĐỎ lên Sophos Fusion; IT chạy Live Discover/Live Response xử lý tiến trình độc hại từ xa.'
         },
         {
-          component: '④ HO Server Zone An Toàn & Auto-Restore XANH',
-          text: 'ERP, AD, DB trong HO Server Zone an toàn 100%; khi Endpoint hết mối đe dọa và báo XANH, L2 & quyền ISFW tự động khôi phục.'
+          component: '④ Bảo toàn HO Server Zone & Auto-Restore XANH',
+          text: 'ERP, AD và DB trong HO Server Zone không bị ảnh hưởng; khi Endpoint hết mối đe dọa và báo XANH, L2 & quyền ISFW tự động khôi phục.'
         }
       ]
     }
@@ -212,7 +212,7 @@ window.SP = window.SP || {};
     {
       id: 'fusion',
       label: '1. Sophos Fusion',
-      viTitle: 'Quản trị tập trung & Kênh cứu hộ Cloud HTTPS 443 (MCS + Live Response)',
+      viTitle: 'Quản trị tập trung & Kênh xử lý từ xa Live Response HTTPS 443 (MCS)',
       nodeIds: ['sophos-fusion', 'branch-users', 'branch-firewall', 'ho-firewall', 'remote-users'],
       zoneIds: ['zone-fusion', 'zone-branch', 'zone-ho', 'zone-remote'],
       connIds: ['conn-fusion-branch-ep', 'conn-fusion-branch-fw', 'conn-fusion-ho', 'conn-fusion-remote'],
@@ -267,19 +267,19 @@ window.SP = window.SP || {};
       eyebrow: 'SOPHOS FUSION · SYNCHRONIZED SECURITY (BRANCH · VPN · HO)',
       inspectorTitle: 'Synchronized Security: Branch · VPN · HO',
       subtitle:
-        'Bảo vệ đồng bộ đa điểm qua Security Heartbeat™ (TLS 52.5.76.173:8347), L2 MAC Proxy & Cloud Rescue HTTPS 443.',
+        'Bảo vệ đồng bộ đa điểm qua Security Heartbeat™ (TLS 52.5.76.173:8347), L2 MAC Proxy và kênh Live Response HTTPS 443.',
       summaryBullets: [
         'Branch (Không Server): Endpoint Đỏ tự cô lập L2 với máy sạch cùng LAN & khóa WAN/SD-WAN tại Branch FW.',
         'VPN / Remote Users: HO FW kiểm tra Heartbeat™ qua VPN; cắt truy cập Đỏ/Missing HB vào HO.',
         'Head Office (HO): L2 Lateral Movement Protection + ISFW bảo vệ chặt HO Server Zone.',
-        'Cloud Rescue & Auto-Restore: Giữ HTTPS 443 lên Sophos Fusion để xử lý, về Xanh tự mở lại.'
+        'Live Response & Auto-Restore: Giữ kênh HTTPS 443 lên Sophos Fusion để xử lý từ xa, về Xanh tự khôi phục.'
       ],
       badge: 'SOPHOS SYNCHRONIZED SECURITY',
       stageViewBox: '0 0 1580 980',
       solutionsHud: 'Sophos Fusion · Endpoint/EDR · Security Heartbeat™ (8347) · Xstream SD-WAN · VPN',
       quickStepsTitle: '3 Điểm Cốt Lõi Khi Trình Bày',
       quickListTitle: 'Thành phần Multi-Site Trong Mô hình',
-      phase2Title: 'Mở rộng hướng tới Mô hình 3 (XDR / MDR 24/7)',
+      phase2Title: 'Lộ trình mở rộng Phase 2+ (XDR · MDR 24/7 · ITDR · SIEM)',
       quickComponentOrder: [
         'sophos-fusion',
         'branch-firewall',
@@ -294,7 +294,7 @@ window.SP = window.SP || {};
       quickSteps: [
         'Tín hiệu Heartbeat™ thật (TLS 52.5.76.173:8347): Cập nhật 15s/30s giữa Endpoint và Firewall tại Branch, VPN Remote và HO.',
         'Cô lập hai tầng không độ trễ: L2 MAC Proxy chặn east-west cùng LAN + Firewall (Min HB = Green) khóa SD-WAN, VPN & Server Zone.',
-        'Cứu hộ Cloud HTTPS 443 & Auto-Restore: Luôn giữ kênh MCS/Live Response lên Sophos Fusion; xử lý sạch về Xanh tự khôi phục.'
+        'Kênh xử lý từ xa HTTPS 443 & Auto-Restore: Luôn giữ kết nối MCS/Live Response lên Sophos Fusion; xử lý sạch về Xanh tự khôi phục.'
       ],
       userServerMatrix: MULTISITE_MATRIX,
       heartbeatScenarios: HEARTBEAT_SCENARIOS,
@@ -306,7 +306,7 @@ window.SP = window.SP || {};
         {
           id: 'telemetry',
           kind: 'telemetry',
-          label: 'Quản trị & Kênh cứu hộ Cloud HTTPS 443 (Sophos Fusion)',
+          label: 'Quản trị & Kênh xử lý từ xa HTTPS 443 (Sophos Fusion)',
           color: '#4F46E5',
           swatch: 'telemetry',
           dashed: false
@@ -741,17 +741,17 @@ window.SP = window.SP || {};
           'Mở rộng từ EDR + Firewall đa chi nhánh lên Unified Context Lake tương quan 500+ nguồn telemetry đa hãng (Email, Identity, Cloud, NDR) và SOAR Playbooks.',
         productId: 'sophos-xdr',
         attachToNodeIds: ['sophos-fusion', 'ho-firewall', 'branch-firewall'],
-        deploymentPattern: 'Mô hình 3 · Extended Detection & Response (500+ tích hợp)',
+        deploymentPattern: 'Phase 2+ · Extended Detection & Response (500+ tích hợp)',
         phase: 2
       },
       {
         id: 'mdr',
         label: 'Sophos MDR 24/7',
         viSummary:
-          'Nâng cấp dịch vụ SOC 24/7/365 trên cùng Same Single Agent cho HO, Chi nhánh và Remote Users: Agentic AI xử lý tự động kết hợp MDR Plus Breach Protection Warranty.',
+          'Nâng cấp dịch vụ SOC 24/7/365 trên cùng một Endpoint Agent cho HO, Chi nhánh và Remote Users: Agentic AI phân tích tự động kết hợp MDR Plus Breach Protection Warranty.',
         productId: 'sophos-mdr',
         attachToNodeIds: ['sophos-fusion', 'ho-firewall', 'branch-users', 'remote-users'],
-        deploymentPattern: 'Mô hình 3 · Managed Detection & Response 24/7',
+        deploymentPattern: 'Phase 2+ · Managed Detection & Response 24/7',
         phase: 2
       },
       {
@@ -768,7 +768,7 @@ window.SP = window.SP || {};
         id: 'itdr',
         label: 'Sophos ITDR',
         viSummary:
-          'Giám sát Microsoft Entra ID và Active Directory với 160+ bài kiểm tra cấu hình mỗi 2 giờ, phát hiện lộ thông tin đăng nhập Dark Web cho cả văn phòng và nhân sự WFH.',
+          'Giám sát Microsoft Entra ID và Active Directory với 160+ tiêu chí kiểm tra cấu hình mỗi 2 giờ, phát hiện lộ thông tin đăng nhập Dark Web cho cả văn phòng và nhân sự WFH.',
         productId: 'sophos-itdr',
         attachToNodeIds: ['sophos-fusion', 'ho-servers', 'remote-users'],
         deploymentPattern: 'Identity Threat Detection & Response (Entra ID / AD)',
@@ -778,7 +778,7 @@ window.SP = window.SP || {};
         id: 'next-gen-siem',
         label: 'Next-Gen SIEM',
         viSummary:
-          'Lưu trữ nhật ký bảo mật dài hạn 13 tháng tiêu chuẩn (tùy chọn 3–10 năm) tính phí theo User/Server trên Unified Context Lake cho kiểm toán đa chi nhánh.',
+          'Lưu trữ log bảo mật dài hạn 13 tháng tiêu chuẩn (tùy chọn 3–10 năm) tính phí theo User/Server trên Unified Context Lake phục vụ kiểm toán đa chi nhánh.',
         productId: 'sophos-next-gen-siem',
         attachToNodeIds: ['sophos-fusion', 'ho-firewall', 'ho-servers'],
         deploymentPattern: 'Unified Context Lake Cloud SIEM (Add-on XDR/MDR)',
@@ -789,8 +789,8 @@ window.SP = window.SP || {};
     zones: [
       {
         id: 'zone-fusion',
-        label: 'SOPHOS FUSION · QUẢN TRỊ & CỨU HỘ CLOUD',
-        tagLabel: 'SOPHOS FUSION · QUẢN TRỊ & CỨU HỘ CLOUD',
+        label: 'SOPHOS FUSION · QUẢN TRỊ & LIVE RESPONSE',
+        tagLabel: 'SOPHOS FUSION · QUẢN TRỊ & LIVE RESPONSE',
         badge: 'CLOUD CENTRAL CONSOLE',
         rightBadge: 'SINGLE PANE · HTTPS 443',
         rightBadgeColor: '#4F46E5',
@@ -892,21 +892,21 @@ window.SP = window.SP || {};
           'conn-fusion-ho',
           'conn-fusion-remote'
         ],
-        deviceType: 'Bảng điều khiển Quản trị Đám mây Hợp nhất (Sophos Fusion / Central)',
+        deviceType: 'Nền tảng Quản trị Tập trung trên Cloud (Sophos Fusion)',
         deploymentLocation:
           'Vận hành SaaS Cloud-native quản trị toàn bộ Firewall (HO + Branch) và Endpoint/EDR qua kênh HTTPS TCP 443 (MCS).',
         role:
           'Đẩy chính sách Synchronized Security, cấp chứng chỉ Heartbeat™, tổng hợp RCA và giữ kênh Live Response hoạt động ngay cả khi thiết bị tự cô lập.',
         protectsOrMonitors:
-          'Duy trì kênh cứu hộ HTTPS 443 với Branch Users, Remote Users và HO khi mạng LAN/SD-WAN/VPN đang bị khóa.',
+          'Duy trì kênh xử lý từ xa HTTPS 443 (Live Response) với Branch Users, Remote Users và HO khi mạng LAN/SD-WAN/VPN đang bị khóa.',
         summary:
-          'Trung tâm chỉ huy đám mây giữ kênh cứu hộ HTTPS 443 (MCS & Live Response) khi thiết bị Đỏ bị cô lập.',
+          'Nền tảng quản trị tập trung giữ kênh xử lý từ xa HTTPS 443 (MCS & Live Response) khi thiết bị Đỏ bị cô lập.',
         shortDescription:
-          'Trung tâm chỉ huy đám mây giữ kênh cứu hộ HTTPS 443 (MCS & Live Response) khi thiết bị Đỏ bị cô lập.',
+          'Nền tảng quản trị tập trung giữ kênh xử lý từ xa HTTPS 443 (MCS & Live Response) khi thiết bị Đỏ bị cô lập.',
         specs: {
           architecture: 'Cloud-native Single Pane of Glass (Multi-Site Control Plane)',
           rescueChannel: 'HTTPS TCP 443 (MCS + Live Response) luôn mở khi Endpoint Self-Isolation',
-          agentModel: 'Same Single Agent (Endpoint + EDR) cho HO, Branch & Remote Users',
+          agentModel: 'Một Endpoint Agent duy nhất (Endpoint + EDR) cho HO, Branch & Remote Users',
           syncFeature: 'Zero-Touch SD-WAN + Chứng chỉ Security Heartbeat™ + Global Exclusions'
         },
         connectedComponents: [
@@ -929,19 +929,19 @@ window.SP = window.SP || {};
             linkType: 'Cloud EDR & Live Response (443)',
             direction: 'Sophos Fusion ↔ Branch Users',
             description:
-              'Kênh cứu hộ HTTPS 443 vẫn mở khi máy Branch bị cô lập L2 và chặn SD-WAN.'
+              'Kênh xử lý từ xa HTTPS 443 vẫn mở khi máy Branch bị cô lập L2 và chặn SD-WAN.'
           },
           {
             nodeId: 'remote-users',
             linkType: 'Cloud EDR & Live Response (443)',
             direction: 'Sophos Fusion ↔ Remote Users',
             description:
-              'Quản trị và dọn sạch laptop WFH qua Internet ngay cả khi HO Firewall đã ngắt VPN.'
+              'Quản trị và xử lý sạch sự cố trên laptop WFH qua Internet ngay cả khi HO Firewall đã ngắt VPN.'
           }
         ],
         highlights: [
-          'Kênh cứu hộ HTTPS 443 luôn mở: Cho phép Live Discover/Live Response ngay cả khi máy Đỏ đang tự cô lập.',
-          'Auto-Restore đồng bộ: Sau khi dọn sạch và Endpoint về Xanh, L2, SD-WAN và VPN tự động mở lại.',
+          'Kênh xử lý từ xa HTTPS 443 luôn mở: Cho phép Live Discover/Live Response ngay cả khi máy Đỏ đang tự cô lập.',
+          'Auto-Restore đồng bộ: Sau khi xử lý sạch sự cố và Endpoint về Xanh, L2, SD-WAN và VPN tự động mở lại.',
           'Zero-Touch & Single Agent: Kích hoạt EDR hoặc SD-WAN nhanh chóng không cần cài lại Agent.'
         ],
         benefits: [
@@ -1035,7 +1035,7 @@ window.SP = window.SP || {};
         ],
         highlights: [
           'MAC Layer-2 Proxy: Chặn lây lan ngang cùng subnet LAN mà không cần lưu lượng đi qua Firewall.',
-          'Chốt chặn SD-WAN & WAN: Cắt gói tin từ máy Đỏ ngay tại Branch trước khi vào tunnel về HO.',
+          'Kiểm soát biên SD-WAN & WAN: Cắt gói tin từ máy Đỏ ngay tại Branch trước khi vào tunnel về HO.',
           'Auto-Restore: Tự gỡ khóa ngay khi Endpoint sạch báo lại Heartbeat™ Xanh.'
         ],
         benefits: [
@@ -1044,7 +1044,7 @@ window.SP = window.SP || {};
         ],
         useCases: [
           'Chuỗi cửa hàng, phòng giao dịch, chi nhánh vệ tinh dùng Xstream SD-WAN về HO.',
-          'Demo Branch Red: Khóa L2 peer + khóa WAN/SD-WAN + cứu hộ Cloud HTTPS 443.'
+          'Demo Branch Red: Khóa L2 peer + khóa WAN/SD-WAN + Live Response HTTPS 443.'
         ],
         recommendedBundle: 'Sophos XGS Branch (Xstream Protection) + Sophos Endpoint/EDR',
         extensionSlots: ['xdr', 'mdr']
@@ -1082,9 +1082,9 @@ window.SP = window.SP || {};
         protectsOrMonitors:
           'Khi chuyển ĐỎ: tự cô lập network stack tại chỗ, bị Branch Clean Peers chặn L2 nhưng vẫn mở HTTPS 443 lên Fusion.',
         summary:
-          'Máy trạm Branch phát Heartbeat™ (8347), kích hoạt Self-Isolation khi Đỏ và giữ kênh HTTPS 443 cứu hộ.',
+          'Máy trạm Branch phát Heartbeat™ (8347), kích hoạt Self-Isolation khi Đỏ và giữ kênh Live Response HTTPS 443.',
         shortDescription:
-          'Máy trạm Branch phát Heartbeat™ (8347), kích hoạt Self-Isolation khi Đỏ và giữ kênh HTTPS 443 cứu hộ.',
+          'Máy trạm Branch phát Heartbeat™ (8347), kích hoạt Self-Isolation khi Đỏ và giữ kênh Live Response HTTPS 443.',
         specs: {
           platforms: 'Windows, macOS, Linux (User-based licensing)',
           sameSingleAgent: 'Endpoint (CryptoGuard, Deep Learning AI) + EDR (RCA, Live Response)',
@@ -1111,7 +1111,7 @@ window.SP = window.SP || {};
             linkType: 'Cloud Policy & Live Response (443)',
             direction: 'Sophos Fusion ↔ Branch Users',
             description:
-              'Giữ kênh cứu hộ Cloud HTTPS 443 khi đang cô lập để IT dọn sạch từ xa.'
+              'Giữ kênh xử lý từ xa HTTPS 443 khi đang cô lập để IT xử lý sạch sự cố.'
           }
         ],
         highlights: [
@@ -1125,7 +1125,7 @@ window.SP = window.SP || {};
         ],
         useCases: [
           'Máy tính nhân viên chi nhánh truy cập ứng dụng tại HO qua Xstream SD-WAN.',
-          'Demo Branch Red: Self-Isolation + L2 block + SD-WAN block + Cloud Rescue.'
+          'Demo Branch Red: Self-Isolation + chặn L2 + khóa SD-WAN + Live Response HTTPS 443.'
         ],
         recommendedBundle: 'Sophos Endpoint / Sophos EDR (User) + Sophos Firewall Branch',
         extensionSlots: ['ai-defense', 'xdr', 'mdr']
@@ -1161,7 +1161,7 @@ window.SP = window.SP || {};
         role:
           'Nhận thông báo MAC máy Đỏ từ Branch Firewall (MAC Layer-2 Proxy) và chặn mọi gói tin đến/đi từ máy nhiễm ở cấp Endpoint.',
         protectsOrMonitors:
-          'Chặn tuyệt đối lây lan ngang (SMB, RDP, PsExec, ARP/L2) từ Branch Users Đỏ sang các máy cùng LAN sạch.',
+          'Ngăn chặn lây lan ngang (SMB, RDP, PsExec, ARP/L2) từ Branch Users Đỏ sang các máy sạch cùng LAN.',
         summary:
           'Máy sạch cùng LAN nhận MAC máy Đỏ từ Firewall Proxy và tự chặn toàn bộ traffic P2P với máy nhiễm.',
         shortDescription:
@@ -1194,8 +1194,8 @@ window.SP = window.SP || {};
           'Hoạt động ổn định tiếp tục công việc và truy cập SD-WAN bình thường trong khi máy nhiễm bị cô lập.'
         ],
         benefits: [
-          'Ngăn chặn ransomware/worm lan tỏa toàn chi nhánh chỉ từ một máy trạm bị phishing.',
-          'Tự động khôi phục giao tiếp nội bộ sau khi máy nhiễm được làm sạch.'
+          'Ngăn chặn ransomware/worm lan rộng toàn chi nhánh chỉ từ một máy trạm bị phishing.',
+          'Tự động khôi phục giao tiếp nội bộ sau khi máy nhiễm được xử lý sạch.'
         ],
         useCases: [
           'Chứng minh cơ chế Lateral Movement Protection L2 chính thống của Sophos Synchronized Security.',
@@ -1244,9 +1244,9 @@ window.SP = window.SP || {};
         protectsOrMonitors:
           'Chặn tấn công WAN, drop phiên VPN Đỏ/Missing HB từ Remote Users và cô lập HO Users Đỏ khỏi HO Server Zone.',
         summary:
-          'Chốt chặn trung tâm HO: thực thi Heartbeat™ cho Xstream SD-WAN, Remote VPN và ISFW bảo vệ Server Zone.',
+          'Cửa ngõ trung tâm HO: thực thi Heartbeat™ cho Xstream SD-WAN, Remote VPN và ISFW bảo vệ Server Zone.',
         shortDescription:
-          'Chốt chặn trung tâm HO: thực thi Heartbeat™ cho Xstream SD-WAN, Remote VPN và ISFW bảo vệ Server Zone.',
+          'Cửa ngõ trung tâm HO: thực thi Heartbeat™ cho Xstream SD-WAN, Remote VPN và ISFW bảo vệ Server Zone.',
         specs: {
           architecture: 'XGS Dual-Processor Xstream Flow Processor (DPI & TLS 1.3)',
           vpnHeartbeat: 'SSL VPN (SecurityHeartbeat_over_VPN) & Sophos Connect IPsec (Send HB through tunnel)',
@@ -1291,7 +1291,7 @@ window.SP = window.SP || {};
           }
         ],
         highlights: [
-          'VPN Heartbeat™ Enforcement: Ngăn laptop WFH bị nhiễm hoặc tắt Agent chui qua VPN vào HO.',
+          'VPN Heartbeat™ Enforcement: Ngăn laptop WFH bị nhiễm hoặc tắt Agent kết nối VPN vào HO.',
           'ISFW bảo vệ Server Zone: Tách biệt hoàn toàn phân vùng User với cụm ERP/AD/Database.',
           'Xstream DPI & TLS 1.3: Kiểm tra lưu lượng sâu tốc độ cao không nghẽn SD-WAN/VPN.'
         ],
@@ -1333,7 +1333,7 @@ window.SP = window.SP || {};
         relatedConnectionIds: ['conn-ho-user-hb', 'conn-ho-lateral-guard'],
         deviceType: 'Máy trạm & Laptop tại HO (Endpoint + EDR Single Agent)',
         deploymentLocation:
-          'Các phòng ban tại Head Office, chạy Same Single Agent (Endpoint + EDR).',
+          'Các phòng ban tại Head Office, vận hành trên cùng một Endpoint Agent (Endpoint + EDR).',
         role:
           'Chống ransomware (CryptoGuard), phát Heartbeat™ (52.5.76.173:8347) về HO Firewall và bật Self-Isolation khi Đỏ.',
         protectsOrMonitors:
@@ -1367,14 +1367,14 @@ window.SP = window.SP || {};
         highlights: [
           'Cấp phép theo User: Bảo vệ linh hoạt máy bàn và laptop nhân viên tại HO.',
           'Adaptive Attack Protection: Tự động siết chính sách khi phát hiện thao tác tấn công thủ công.',
-          'Same Single Agent: Nâng cấp từ Endpoint lên EDR không cần cài lại phần mềm.'
+          'Một Agent duy nhất: Nâng cấp từ Endpoint lên EDR không cần cài lại phần mềm.'
         ],
         benefits: [
           'Khôi phục ransomware trong vài giây nhờ CryptoGuard rollback.',
           'Ngăn máy trạm văn phòng thành bàn đạp tấn công vào máy chủ lõi.'
         ],
         useCases: [
-          'Bảo vệ toàn bộ nhân sự HO trước phishing và mã độc không tệp.',
+          'Bảo vệ toàn bộ nhân sự HO trước phishing và mã độc fileless.',
           'Demo HO Red: L2 peer isolation + ISFW chặn sang HO Server Zone.'
         ],
         recommendedBundle: 'Sophos EDR (User) + Sophos Firewall',
@@ -1428,7 +1428,7 @@ window.SP = window.SP || {};
             linkType: 'ISFW & Heartbeat™ (TLS 8347)',
             direction: 'HO XGS Firewall ↔ HO Server Zone',
             description:
-              'Phân đoạn Đông–Tây với ngưỡng Minimum HB = Green cho cả nguồn và đích.'
+              'Phân đoạn lưu lượng nội bộ (East–West) với ngưỡng Minimum HB = Green cho cả nguồn và đích.'
           },
           {
             nodeId: 'ho-users',
@@ -1509,7 +1509,7 @@ window.SP = window.SP || {};
           'Tình báo Sophos X-Ops: Tự động cập nhật danh sách chặn vào Active Threat Response.'
         ],
         benefits: [
-          'Giảm bề mặt phơi nhiễm trước các chiến dịch ransomware tự động.',
+          'Giảm bề mặt tấn công trước các chiến dịch ransomware tự động.',
           'Phối hợp tín hiệu Firewall với Endpoint xử lý mối đe dọa từ email hay laptop từ xa.'
         ],
         useCases: [
@@ -1550,11 +1550,11 @@ window.SP = window.SP || {};
         role:
           'Gửi Heartbeat™ xuyên đường hầm VPN (SecurityHeartbeat_over_VPN / Send HB through tunnel) để HO Firewall cấp hoặc ngắt quyền truy cập.',
         protectsOrMonitors:
-          'Khi chuyển ĐỎ hoặc Missing/No Heartbeat: bị HO Firewall ngắt VPN tức thì nhưng vẫn giữ kênh HTTPS 443 lên Fusion để cứu hộ.',
+          'Khi chuyển ĐỎ hoặc Missing/No Heartbeat: bị HO Firewall ngắt VPN tức thì nhưng vẫn duy trì kênh Live Response HTTPS 443 lên Fusion.',
         summary:
-          'Laptop WFH gửi Heartbeat™ qua VPN; bị cắt VPN ngay khi Đỏ/Missing HB nhưng vẫn giữ HTTPS 443 cứu hộ.',
+          'Laptop WFH gửi Heartbeat™ qua VPN; bị cắt VPN ngay khi Đỏ/Missing HB nhưng vẫn giữ kênh Live Response HTTPS 443.',
         shortDescription:
-          'Laptop WFH gửi Heartbeat™ qua VPN; bị cắt VPN ngay khi Đỏ/Missing HB nhưng vẫn giữ HTTPS 443 cứu hộ.',
+          'Laptop WFH gửi Heartbeat™ qua VPN; bị cắt VPN ngay khi Đỏ/Missing HB nhưng vẫn giữ kênh Live Response HTTPS 443.',
         specs: {
           platforms: 'Windows & macOS Laptops (Remote / WFH / Hybrid Users)',
           vpnHeartbeat: 'SSL VPN (SecurityHeartbeat_over_VPN) & Sophos Connect IPsec (Send HB through tunnel)',
@@ -1574,13 +1574,13 @@ window.SP = window.SP || {};
             linkType: 'Cloud EDR & Live Response (443)',
             direction: 'Sophos Fusion ↔ Remote Users',
             description:
-              'Nhận chính sách, chạy Live Discover và dọn sạch từ xa ngay cả khi VPN bị khóa.'
+              'Nhận chính sách, chạy Live Discover và xử lý sạch sự cố từ xa ngay cả khi VPN bị khóa.'
           }
         ],
         highlights: [
           'Heartbeat™ over VPN: Hỗ trợ cả SSL VPN (Full/Split với SecurityHeartbeat_over_VPN) và Sophos Connect IPsec.',
           'Chặn Missing/No Heartbeat: Tự động từ chối thiết bị chưa cài Endpoint hoặc tắt Agent khi vào VPN.',
-          'Cứu hộ độc lập VPN: Kênh HTTPS 443 tới Sophos Fusion giúp xử lý sạch và tự động mở lại VPN.'
+          'Xử lý độc lập VPN: Kênh Live Response HTTPS 443 tới Sophos Fusion giúp xử lý sạch sự cố và tự mở lại VPN.'
         ],
         benefits: [
           'Không để laptop nhiễm mã độc từ Wi-Fi công cộng mang ransomware xuyên qua VPN vào HO.',
@@ -1605,7 +1605,7 @@ window.SP = window.SP || {};
         flow: 'telemetry',
         layers: ['fusion', 'endpoint'],
         minBadgeWidth: 210,
-        label: 'Cloud Policy & Cứu hộ HTTPS 443 (Sophos Fusion ↔ Branch Users)',
+        label: 'Cloud Policy & Live Response HTTPS 443 (Sophos Fusion ↔ Branch Users)',
         midpointLabel: 'Cloud Policy · HTTPS 443',
         tag: 'Cloud Policy · HTTPS 443',
         tagPos: [236, 90],
@@ -1679,7 +1679,7 @@ window.SP = window.SP || {};
         flow: 'telemetry',
         layers: ['fusion', 'remote'],
         minBadgeWidth: 204,
-        label: 'Cloud Policy & Cứu hộ HTTPS 443 (Sophos Fusion ↔ Remote Users)',
+        label: 'Cloud Policy & Live Response HTTPS 443 (Sophos Fusion ↔ Remote Users)',
         midpointLabel: 'Cloud Policy · HTTPS 443',
         tag: 'Cloud Policy · HTTPS 443',
         tagPos: [1340, 90],
@@ -2103,7 +2103,7 @@ window.SP = window.SP || {};
       {
         id: 'sophos-fusion',
         label: 'Sophos Fusion',
-        viLabel: 'Trung tâm Quản trị & Cứu hộ Cloud',
+        viLabel: 'Trung tâm Quản trị & Live Response',
         position: [18, 15, 13],
         target: [0, 0, -4],
         zoom: 1.4,

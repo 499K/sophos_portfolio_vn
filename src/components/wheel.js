@@ -62,7 +62,7 @@ window.SP = window.SP || {};
       id: 'unified-context-lake',
       ringIndex: 1,
       enLabel: 'UNIFIED CONTEXT LAKE',
-      viTitle: 'Unified Context Lake — Hồ dữ liệu ngữ cảnh hợp nhất',
+      viTitle: 'Unified Context Lake — Kho dữ liệu ngữ cảnh hợp nhất',
       shortSummary: 'Nền tảng dữ liệu trung tâm của Sophos Fusion, thu thập và chuẩn hóa telemetry từ các sản phẩm Sophos cùng hơn 500 nguồn tích hợp bên thứ ba.',
       keyMetrics: ['500+ nguồn tích hợp đa hãng', 'Lưu trữ log dài hạn'],
       relatedProductIds: ['sophos-xdr', 'sophos-next-gen-siem', 'sophos-mdr', 'sophos-ndr']
@@ -80,9 +80,9 @@ window.SP = window.SP || {};
       id: 'agentic-autonomy',
       ringIndex: 3,
       enLabel: 'AGENTIC AUTONOMY + HUMAN JUDGMENT',
-      viTitle: 'Agentic Autonomy + Human Judgment — AI tác tử & chuyên gia con người',
+      viTitle: 'Agentic Autonomy + Human Judgment — Agentic AI & Chuyên gia SOC',
       shortSummary: 'Kết hợp Agentic AI tự động xử lý ~52% vụ việc trong ~89 giây cùng đội ngũ chuyên gia SOC và CISO bảo vệ hơn 625.000 tổ chức toàn cầu.',
-      keyMetrics: ['625.000+ tổ chức', '~89 giây AI agent phân tích'],
+      keyMetrics: ['625.000+ tổ chức', '~89 giây AI xử lý (TB)'],
       relatedProductIds: ['sophos-mdr', 'sophos-xdr', 'sophos-ciso-advantage', 'sophos-edr', 'sophos-ai-defense']
     },
     {
@@ -430,13 +430,13 @@ window.SP = window.SP || {};
       '<span class="sp-inspector-state-badge is-overview">KIẾN TRÚC SOPHOS FUSION</span>' +
       '</div>' +
       '<h3 class="sp-inspector-title">Hệ sinh thái bảo mật Sophos Fusion</h3>' +
-      '<p class="sp-inspector-subtitle">Kết nối dữ liệu ngữ cảnh, AI tác tử và chuyên gia bảo mật trên các lớp kiểm soát của doanh nghiệp.</p>' +
+      '<p class="sp-inspector-subtitle">Kết nối kho dữ liệu ngữ cảnh, Agentic AI và đội ngũ chuyên gia SOC trên toàn bộ các lớp bảo vệ của doanh nghiệp.</p>' +
       '</div>' +
       '<div class="sp-inspector-body">' +
       '<div class="sp-inspector-metrics">' +
       '<div class="sp-inspector-metric-card"><span class="sp-inspector-metric-val">625.000+</span><span class="sp-inspector-metric-lbl">Tổ chức sử dụng</span></div>' +
       '<div class="sp-inspector-metric-card"><span class="sp-inspector-metric-val">500+</span><span class="sp-inspector-metric-lbl">Tích hợp hệ sinh thái</span></div>' +
-      '<div class="sp-inspector-metric-card"><span class="sp-inspector-metric-val">~89 giây</span><span class="sp-inspector-metric-lbl">AI agent phân tích</span></div>' +
+      '<div class="sp-inspector-metric-card"><span class="sp-inspector-metric-val">~89 giây</span><span class="sp-inspector-metric-lbl">Thời gian AI xử lý (TB)</span></div>' +
       '<div class="sp-inspector-metric-card"><span class="sp-inspector-metric-val">' + escapeHtml(totalWheelCount) + ' giải pháp</span><span class="sp-inspector-metric-lbl">Điểm kiểm soát</span></div>' +
       '</div>' +
       '<h4 class="sp-inspector-subhead">4 lớp lõi Sophos Fusion</h4>' +
@@ -1255,7 +1255,7 @@ window.SP = window.SP || {};
           '<div class="sp-stage-kpi-bar" aria-label="Chỉ số nền tảng Sophos Fusion 2026">' +
           '<div class="sp-stage-kpi-item"><strong>625.000+</strong><span>Tổ chức</span></div>' +
           '<div class="sp-stage-kpi-item"><strong>500+</strong><span>Tích hợp</span></div>' +
-          '<div class="sp-stage-kpi-item"><strong>~89 giây</strong><span>AI agent</span></div>' +
+          '<div class="sp-stage-kpi-item"><strong>~89 giây</strong><span>AI xử lý (TB)</span></div>' +
           '<div class="sp-stage-kpi-item"><strong>' + escapeHtml(N) + '</strong><span>Giải pháp</span></div>' +
           '</div>';
       }

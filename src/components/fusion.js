@@ -227,7 +227,7 @@ window.SP = window.SP || {};
       { value: '625.000+', label: 'Tổ chức sử dụng' },
       { value: '500+', label: 'Tích hợp bên thứ ba' },
       { value: '~52%', label: 'Vụ việc AI tự xử lý' },
-      { value: '~89 giây', label: 'AI agent phân tích' }
+      { value: '~89 giây', label: 'Thời gian AI xử lý (TB)' }
     ];
     var models = Array.isArray(fd && fd.managementModels) ? fd.managementModels : [];
     var tiers = Array.isArray(fd && fd.tiers) ? fd.tiers : [];
@@ -345,7 +345,7 @@ window.SP = window.SP || {};
       : (node.officialRef || '');
 
     var hintText = isPresentationView
-      ? 'Nhấn để ghim thẻ &amp; chuyển slide'
+      ? 'Nhấn để ghim thẻ &amp; trình chiếu'
       : 'Nhấn để ghim thay thế thẻ hiện tại trên bảng chi tiết';
 
     return (
@@ -627,8 +627,8 @@ window.SP = window.SP || {};
         '<button type="button" class="sp-wheel-view-btn' + (isPresentationView ? ' is-active' : '') + '" data-fusion-view="presentation" aria-pressed="' + (isPresentationView ? 'true' : 'false') + '">Thuyết trình</button>' +
       '</div>';
 
-    var idleDetailHint = 'Rê chuột vào từng tầng, nhóm hoặc mục con để xem nhanh • Nhấn để ghim và xem chi tiết.';
-    var idlePresentationHint = 'Chế độ Thuyết trình: Rê chuột để xem thẻ nổi • Nhấn để mở thẻ chi tiết &amp; chuyển bước (← / →).';
+    var idleDetailHint = 'Rê chuột vào từng tầng, nhóm hoặc thành phần trên sơ đồ để xem nhanh • Nhấn để ghim và xem chi tiết.';
+    var idlePresentationHint = 'Chế độ Thuyết trình: Rê chuột để xem nhanh • Nhấn để mở thẻ chi tiết và chuyển mục (← / →).';
 
     var workspaceCls = 'sp-fusion-workspace' +
       (isPresentationView ? ' is-presentation-view' : '') +
