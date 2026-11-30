@@ -136,6 +136,18 @@ EXPECTED_EXTRA_ICONS = [
     "dns",
     "advisory",
     "shield",
+    "heartbeat",
+    "cpu",
+    "sparkles",
+    "terminal",
+    "rollback",
+    "plug",
+    "lock",
+    "radar",
+    "clock",
+    "chart",
+    "globe",
+    "wifi",
 ]
 
 EXPECTED_MOUNT_IDS = [
@@ -458,11 +470,14 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
         ".sp-prereq-chip",
         ".sp-seg-tag",
         ".sp-tag-segment",
+        ".sp-included-links-wrap",
+        ".sp-included-chip",
     ):
         if cls_tok not in catalog_css:
             failures.append(f"src/styles/catalog.css: missing {cls_tok} styling")
     for w_tok in (
         ".sp-inspector-lic-pill",
+        ".is-included",
         ".is-prereq",
         ".is-partner",
         ".is-ring-highlighted",
@@ -470,8 +485,21 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
         ".sp-wheel-core-pill",
         ".sp-wheel-view-switch",
         ".sp-wheel-workspace.is-presentation-view",
+        "--sp-spotlight-w",
         ".sp-hover-popover",
         ".sp-hover-popover.is-visible",
+        ".sp-hover-popover.is-layered-pitch",
+        ".is-presentation-view .sp-hover-popover",
+        ".is-presentation-view .sp-hover-popover.is-layered-pitch",
+        ".sp-hover-popover-lic.is-included",
+        ".sp-pop-core-chip",
+        ".sp-pop-addon-chip",
+        ".sp-tier-ladder",
+        ".sp-visual-kpi-strip",
+        ".sp-visual-tile-grid",
+        ".sp-visual-tile",
+        ".sp-pop-standout-list",
+        ".sp-spot-core-grid",
         ".sp-stage-layer-dock",
         ".sp-stage-kpi-bar",
         ".sp-spotlight-backdrop",
@@ -479,7 +507,10 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
         ".sp-spotlight-accent",
         ".sp-spotlight-progress",
         ".sp-spotlight-headline",
+        ".sp-spotlight-lic.is-included",
         ".sp-spotlight-lic.is-prereq",
+        ".sp-spotlight-quick-actions",
+        ".sp-node-included-badge",
         ".sp-node-addon-dot",
         ".sp-core-center-aura",
     ):
@@ -543,7 +574,10 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
         ".sp-fusion-tier--services",
         ".sp-fusion-tier--controls",
         ".sp-fusion-tier--intel",
+        ".sp-fusion-card.is-included",
+        ".sp-fusion-card.is-prereq",
         ".sp-fusion-tier-bar",
+        ".sp-fusion-tier-bar.is-included",
         ".sp-fusion-foundation-btn",
     ):
         if f_tok not in fusion_css:
@@ -1197,6 +1231,32 @@ sortedProducts.forEach(function (p) {
   assert(JSON.stringify(gotReqSorted) === JSON.stringify(expReqSorted),
     p.id + ': requiresBefore mismatch: got ' + JSON.stringify(p.requiresBefore) + ', expected ' + JSON.stringify(expReq));
 
+  // includesProducts integrity (green tier inheritance) & consultPitch consultation schema
+  var EXPECTED_INCLUDES = {
+    'sophos-edr': ['sophos-endpoint'],
+    'sophos-xdr': ['sophos-endpoint', 'sophos-edr'],
+    'sophos-mdr': ['sophos-endpoint', 'sophos-edr', 'sophos-xdr']
+  };
+  assert(Array.isArray(p.includesProducts), p.id + ': includesProducts must be an array');
+  p.includesProducts.forEach(function (iid) {
+    assert(!!prodIdSet[iid], p.id + ': invalid includesProducts ID ' + iid);
+    assert(iid !== p.id, p.id + ': self-reference in includesProducts');
+  });
+  var expInc = EXPECTED_INCLUDES[p.id] || [];
+  assert(JSON.stringify(p.includesProducts.slice().sort()) === JSON.stringify(expInc.slice().sort()),
+    p.id + ': includesProducts mismatch: got ' + JSON.stringify(p.includesProducts) + ', expected ' + JSON.stringify(expInc));
+
+  assert(p.consultPitch && typeof p.consultPitch === 'object', p.id + ': missing consultPitch');
+  assert(typeof p.consultPitch.problemSolved === 'string' && p.consultPitch.problemSolved.trim().length > 18 && hasVietnamese(p.consultPitch.problemSolved),
+    p.id + ': consultPitch.problemSolved invalid');
+  assert(typeof p.consultPitch.bestFor === 'string' && p.consultPitch.bestFor.trim().length > 15 && hasVietnamese(p.consultPitch.bestFor),
+    p.id + ': consultPitch.bestFor invalid');
+  assert(typeof p.consultPitch.pricingSummary === 'string' && p.consultPitch.pricingSummary.trim().length > 15 && hasVietnamese(p.consultPitch.pricingSummary),
+    p.id + ': consultPitch.pricingSummary invalid');
+  assert(Array.isArray(p.consultPitch.keyHighlights) && p.consultPitch.keyHighlights.length === 3 &&
+         p.consultPitch.keyHighlights.every(function (kh) { return typeof kh === 'string' && kh.trim().length > 15 && hasVietnamese(kh); }),
+    p.id + ': consultPitch.keyHighlights must have 3 concise Vietnamese bullets');
+
   // Per-product unique operational productUseCases checks
   assert(Array.isArray(p.productUseCases) && p.productUseCases.length >= 3,
     p.id + ': productUseCases must have >= 3 entries');
@@ -1593,6 +1653,31 @@ assert(JSON.stringify(customPartnerIds) === JSON.stringify(['sophos-firewall', '
   'User-configured synchronizedWith must light .is-partner nodes cleanly and dim remaining 13');
 assert(customRefs.statusEl && customRefs.statusEl.innerHTML.indexOf('Liên quan') !== -1,
   'User-configured synchronizedWith must display Liên quan in wheel statusbar');
+
+// Green tier inclusion (.is-included) checks for Sophos EDR, XDR, and MDR on Tab 1 Wheel
+[
+  { id: 'sophos-edr', expectedIncluded: ['sophos-endpoint'], expectedDimmed: 14 },
+  { id: 'sophos-xdr', expectedIncluded: ['sophos-edr', 'sophos-endpoint'], expectedDimmed: 13 },
+  { id: 'sophos-mdr', expectedIncluded: ['sophos-edr', 'sophos-endpoint', 'sophos-xdr'], expectedDimmed: 12 }
+].forEach(function (tc) {
+  var wheelInc = makeEl('div');
+  window.SP.Wheel.render(wheelInc, {
+    products: sortedProducts, coreLayers: layers, categories: cats, useCases: ucs,
+    selectedId: tc.id
+  }, {});
+  var incRefs = getWheelElements(wheelInc);
+  var gotIncIds = incRefs.nodes.filter(function (n) { return n.classList.contains('is-included'); })
+    .map(function (n) { return n.getAttribute('data-product-id'); }).sort();
+  var gotDim = incRefs.nodes.filter(function (n) { return n.classList.contains('is-dimmed'); }).length;
+  assert(JSON.stringify(gotIncIds) === JSON.stringify(tc.expectedIncluded) && gotDim === tc.expectedDimmed,
+    'Pinned ' + tc.id + ' green .is-included mismatch: got ' + JSON.stringify(gotIncIds) + ' dimmed=' + gotDim);
+  assert(incRefs.statusEl && incRefs.statusEl.innerHTML.indexOf('Đã bao gồm:') !== -1 &&
+         incRefs.statusEl.innerHTML.indexOf('sp-status-dot--included') !== -1,
+    'Pinned ' + tc.id + ' statusbar must display green Đã bao gồm legend');
+  assert(wheelInc.innerHTML.indexOf('sp-included-links-wrap') !== -1 &&
+         (wheelInc.innerHTML.match(/class="sp-included-chip"/g) || []).length === tc.expectedIncluded.length,
+    'Pinned ' + tc.id + ' Inspector/Drawer must render ' + tc.expectedIncluded.length + ' green .sp-included-chip buttons');
+});
 
 // Dynamic N=17 wheel math & rendering sanity check
 var prod17 = JSON.parse(JSON.stringify(sortedProducts[0]));
@@ -3934,9 +4019,19 @@ presMdrNode.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
 assert(presMdrNode.classList.contains('is-hovered') &&
        (__domById['sp-view-container'].innerHTML || '').indexOf('sp-spotlight-modal') === -1 &&
        presPopover.classList.contains('is-visible') &&
+       presPopover.classList.contains('is-layered-pitch') &&
        presPopover.innerHTML.indexOf('Sophos MDR') !== -1 &&
+       presPopover.innerHTML.indexOf('sp-tier-ladder has-included') !== -1 &&
+       presPopover.innerHTML.indexOf('sp-visual-kpi-strip') !== -1 &&
+       presPopover.innerHTML.indexOf('24/7/365') !== -1 &&
+       (presPopover.innerHTML.match(/class="sp-visual-tile"/g) || []).length === 4 &&
+       presPopover.innerHTML.indexOf('Độc lập — không cần gói nền tảng') === -1 &&
        !!presPopover.style.left && !!presPopover.style.top,
-  'Hovering node in presentation mode must highlight SVG & show transparent hover popover without opening Spotlight modal');
+  'Hovering sophos-mdr in presentation mode must show Visual Bento popover with green Tier Ladder, KPI strip, 4 icon tiles and no boilerplate');
+var presMdrIncIds = presWs.querySelectorAll('.sp-node-group').filter(function (n) { return n.classList.contains('is-included'); })
+  .map(function (n) { return n.getAttribute('data-product-id'); }).sort();
+assert(JSON.stringify(presMdrIncIds) === JSON.stringify(['sophos-edr', 'sophos-endpoint', 'sophos-xdr']),
+  'Hovering sophos-mdr in presentation mode must highlight Endpoint, EDR, XDR in green (.is-included)');
 assertNoForbidden(presPopover.innerHTML, 'Hover popover sophos-mdr');
 presMdrNode.dispatchEvent({ type: 'pointerleave', pointerType: 'mouse' });
 assert(!presPopover.classList.contains('is-visible'),
@@ -3979,35 +4074,132 @@ assert((__domById['sp-view-container'].innerHTML || '').indexOf('sp-spotlight-pr
 __domById['sp-view-container'].querySelector('.sp-wheel-workspace')
   .querySelector('[data-spotlight-action="close"]').dispatchEvent({ type: 'click' });
 
-// Product Spotlight Modal: Standalone (sophos-mdr) vs Strict Add-on (sophos-managed-risk)
+// Product Spotlight Modal: Visual Bento Standalone (sophos-mdr) vs Strict Add-on (sophos-managed-risk)
 window.SP.App.openProduct('sophos-mdr');
 var spotMdrHtml = (__domById['sp-view-container'] && __domById['sp-view-container'].innerHTML) || '';
 assert(spotMdrHtml.indexOf('sp-spotlight-backdrop') !== -1 &&
        spotMdrHtml.indexOf('sp-spotlight-modal') !== -1 &&
-       spotMdrHtml.indexOf('sp-spotlight-headline') !== -1 &&
-       spotMdrHtml.indexOf('sp-spotlight-summary') !== -1 &&
-       spotMdrHtml.indexOf('sp-spotlight-points') !== -1 &&
+       spotMdrHtml.indexOf('sp-tier-ladder has-included') !== -1 &&
+       spotMdrHtml.indexOf('data-spotlight-jump="sophos-xdr"') !== -1 &&
+       spotMdrHtml.indexOf('sp-visual-kpi-strip') !== -1 &&
+       (spotMdrHtml.match(/class="sp-visual-tile"/g) || []).length === 4 &&
        spotMdrHtml.indexOf('sp-spotlight-lic is-standalone') !== -1 &&
        spotMdrHtml.indexOf('sp-spotlight-lic is-prereq') === -1 &&
+       spotMdrHtml.indexOf('sp-spotlight-quick-actions') !== -1 &&
+       spotMdrHtml.indexOf('data-quick-subview="mdr-vs-soc"') !== -1 &&
+       spotMdrHtml.indexOf('Độc lập — không cần gói nền tảng') === -1 &&
        spotMdrHtml.indexOf('data-spotlight-action="prev"') !== -1 &&
        spotMdrHtml.indexOf('data-spotlight-action="next"') !== -1 &&
        spotMdrHtml.indexOf('data-spotlight-action="full-detail"') !== -1,
-  'Standalone sophos-mdr Spotlight modal missing expected sections or controls');
+  'Visual Bento sophos-mdr Spotlight modal missing Tier Ladder, KPI strip, 4 icon tiles, quick actions, or controls');
 assertNoForbidden(spotMdrHtml, 'Spotlight sophos-mdr');
+
+// Cross-tab quick action navigation from Tab 1 Spotlight -> Tab 3 Licensing (secops tier 3 = MDR) & back
+var mdrSpotWs = __domById['sp-view-container'].querySelector('.sp-wheel-workspace');
+var mdrQuickLicBtn = mdrSpotWs && mdrSpotWs.querySelectorAll('[data-quick-tab]').filter(function (b) {
+  return b.getAttribute('data-quick-tab') === 'licensing';
+})[0];
+assert(!!mdrQuickLicBtn, 'Spotlight sophos-mdr missing [data-quick-tab="licensing"] quick action');
+mdrQuickLicBtn.dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().activeTab === 'licensing' &&
+       window.SP.LicenseGuide.getState().activePillar === 'secops' &&
+       window.SP.LicenseGuide.getState().secTierIdx === 3,
+  'Clicking Spotlight [data-quick-tab="licensing"] on sophos-mdr must switch to Tab 3 secops tier 3 (MDR)');
+window.SP.LicenseGuide.setFocus('firewall', 3);
+window.SP.App.setActiveTab('wheel');
+
+// Exhaustive Visual Bento verification across ALL 16/16 Tab 1 products (4-6 tiles, valid icon keys, 0 forbidden tokens)
+var allVbProducts = window.SP.App.getState().products || [];
+expectedIds.forEach(function (vbId) {
+  var vbProd = allVbProducts.filter(function (p) { return p && p.id === vbId; })[0];
+  assert(vbProd && vbProd.consultPitch && vbProd.consultPitch.layout === 'visual-bento' &&
+         Array.isArray(vbProd.consultPitch.standoutTiles) && vbProd.consultPitch.standoutTiles.length >= 4,
+    vbId + ': consultPitch must use visual-bento layout with >= 4 standoutTiles');
+  vbProd.consultPitch.standoutTiles.forEach(function (tile) {
+    assert(tile && tile.icon && window.SP.ICONS[tile.icon],
+      vbId + ': unknown standoutTile icon key: ' + (tile && tile.icon));
+  });
+  window.SP.App.openProduct(vbId);
+  var vbHtml = (__domById['sp-view-container'] && __domById['sp-view-container'].innerHTML) || '';
+  var tileCount = (vbHtml.match(/class="sp-visual-tile"/g) || []).length;
+  assert(vbHtml.indexOf('sp-spotlight-modal is-visual-bento') !== -1 &&
+         tileCount >= 4 && tileCount <= 6 &&
+         vbHtml.indexOf('sp-spotlight-quick-actions') !== -1,
+    'Visual Bento Spotlight failed for ' + vbId + ' (tileCount=' + tileCount + ')');
+  if (vbId === 'sophos-edr') {
+    assert(vbHtml.indexOf('Sophos AI Core') !== -1 && vbHtml.indexOf('AI Assistant') === -1,
+      'Sophos EDR Spotlight must feature Sophos AI Core and never AI Assistant');
+  }
+  if (vbId === 'sophos-xdr') {
+    assert(vbHtml.indexOf('Sophos AI Assistant') !== -1,
+      'Sophos XDR Spotlight must feature Sophos AI Assistant');
+  }
+  if (vbId === 'sophos-itdr' || vbId === 'sophos-next-gen-siem' || vbId === 'sophos-mdr') {
+    assert(vbHtml.indexOf('sp-visual-kpi-strip') !== -1,
+      vbId + ': Visual Bento Spotlight must render .sp-visual-kpi-strip');
+  }
+  assertNoForbidden(vbHtml, 'Visual Bento Spotlight ' + vbId);
+});
+
+// Sophos Firewall Visual Bento Hover Popover, Spotlight (with WAF & Email Protection) & Compare (firewall-matrix) handoff
+window.SP.App.clearSelection();
+var presFwWs = __domById['sp-view-container'].querySelector('.sp-wheel-workspace');
+var presFwPopover = presFwWs.querySelector('.sp-hover-popover');
+var presFwNode = presFwWs.querySelectorAll('.sp-node-group').filter(function (n) {
+  return n.getAttribute('data-product-id') === 'sophos-firewall';
+})[0];
+assert(!!presFwNode, 'Missing sophos-firewall node in presentation mode');
+presFwNode.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
+assert(presFwPopover.classList.contains('is-visible') &&
+       presFwPopover.classList.contains('is-layered-pitch') &&
+       presFwPopover.innerHTML.indexOf('Network Protection') !== -1 &&
+       presFwPopover.innerHTML.indexOf('Web &amp; App Control') !== -1 &&
+       presFwPopover.innerHTML.indexOf('Next-Gen IPS') !== -1 &&
+       presFwPopover.innerHTML.indexOf('Zero-Day Sandbox') !== -1 &&
+       presFwPopover.innerHTML.indexOf('+ WAF') !== -1 &&
+       presFwPopover.innerHTML.indexOf('+ Email Protection') !== -1 &&
+       (presFwPopover.innerHTML.match(/class="sp-visual-tile"/g) || []).length === 4 &&
+       presFwPopover.innerHTML.indexOf('NDR Essentials') !== -1 &&
+       presFwPopover.innerHTML.indexOf('SD-WAN') !== -1 &&
+       presFwPopover.innerHTML.indexOf('Secure by Design') !== -1,
+  'Sophos Firewall Visual Bento Hover Popover must render Core + WAF/Email chips and 4 visual icon tiles');
+presFwNode.dispatchEvent({ type: 'pointerleave', pointerType: 'mouse' });
+
+window.SP.App.openProduct('sophos-firewall');
+var spotFwHtml = (__domById['sp-view-container'] && __domById['sp-view-container'].innerHTML) || '';
+assert(spotFwHtml.indexOf('sp-visual-tile-grid') !== -1 &&
+       (spotFwHtml.match(/class="sp-visual-tile"/g) || []).length === 6 &&
+       spotFwHtml.indexOf('+ WAF') !== -1 &&
+       spotFwHtml.indexOf('+ Email Protection') !== -1 &&
+       spotFwHtml.indexOf('NDR Essentials') !== -1 &&
+       spotFwHtml.indexOf('Secure by Design') !== -1 &&
+       spotFwHtml.indexOf('data-quick-subview="firewall-matrix"') !== -1,
+  'Sophos Firewall Visual Bento Spotlight must render Core + WAF/Email chips, 6 visual tiles, and firewall-matrix Compare button');
+var fwSpotWs = __domById['sp-view-container'].querySelector('.sp-wheel-workspace');
+var fwCompareBtn = fwSpotWs && fwSpotWs.querySelectorAll('[data-quick-tab]').filter(function (b) {
+  return b.getAttribute('data-quick-tab') === 'compare';
+})[0];
+assert(!!fwCompareBtn, 'Sophos Firewall Spotlight missing [data-quick-tab="compare"] button');
+fwCompareBtn.dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().activeTab === 'epp-compare' &&
+       (__domById['sp-view-container'].innerHTML || '').indexOf('data-epc-subview="firewall-matrix" aria-selected="true"') !== -1,
+  'Clicking So sánh Firewall (Tab 4) from Spotlight must open Tab 4 in firewall-matrix subView');
+if (window.SP.EppCompare && typeof window.SP.EppCompare.setSubView === 'function') {
+  window.SP.EppCompare.setSubView('matrix');
+}
+window.SP.App.setActiveTab('wheel');
 
 window.SP.App.openProduct('sophos-managed-risk');
 var spotRiskHtml = (__domById['sp-view-container'] && __domById['sp-view-container'].innerHTML) || '';
 assert(spotRiskHtml.indexOf('sp-spotlight-backdrop') !== -1 &&
-       spotRiskHtml.indexOf('sp-spotlight-modal') !== -1 &&
-       spotRiskHtml.indexOf('sp-spotlight-headline') !== -1 &&
-       spotRiskHtml.indexOf('sp-spotlight-summary') !== -1 &&
-       spotRiskHtml.indexOf('sp-spotlight-points') !== -1 &&
+       spotRiskHtml.indexOf('sp-spotlight-modal is-visual-bento') !== -1 &&
+       (spotRiskHtml.match(/class="sp-visual-tile"/g) || []).length === 4 &&
        spotRiskHtml.indexOf('sp-spotlight-lic is-prereq') !== -1 &&
        spotRiskHtml.indexOf('data-spotlight-jump="sophos-mdr"') !== -1 &&
        spotRiskHtml.indexOf('data-spotlight-action="prev"') !== -1 &&
        spotRiskHtml.indexOf('data-spotlight-action="next"') !== -1 &&
        spotRiskHtml.indexOf('data-spotlight-action="full-detail"') !== -1,
-  'Add-on sophos-managed-risk Spotlight modal missing Amber .is-prereq strip or jump chip');
+  'Add-on sophos-managed-risk Visual Bento Spotlight modal missing 4 tiles, Amber .is-prereq strip or jump chip');
 assertNoForbidden(spotRiskHtml, 'Spotlight sophos-managed-risk');
 
 // Spotlight Next / Prev cycling
@@ -4374,6 +4566,13 @@ fusionData.slideIds.forEach(function (fid) {
          afterSpotHtml.indexOf('sp-spotlight-modal') !== -1 &&
          afterSpotHtml.indexOf(expectedHtmlName) !== -1,
     'Thuyết trình click failed to open Spotlight modal for ' + fid);
+  if (fn.kind === 'item' || fid === 'tier-unified-context-lake' || fid === 'foundation-ai-native') {
+    var fTileCount = (afterSpotHtml.match(/class="sp-visual-tile"/g) || []).length;
+    assert(afterSpotHtml.indexOf('sp-spotlight-modal is-visual-bento') !== -1 &&
+           fTileCount >= 4 && fTileCount <= 6,
+      'Tab 2 Visual Bento Spotlight missing 4-6 tiles for ' + fid + ' (got ' + fTileCount + ')');
+    assertNoForbidden(afterSpotHtml, 'Tab 2 Visual Bento Spotlight ' + fid);
+  }
 });
 window.SP.App.clearFusionSelection();
 
@@ -4382,9 +4581,27 @@ var xdrPresBtn = fusionContainer.querySelector('.sp-fusion-workspace').querySele
 })[0];
 xdrPresBtn.dispatchEvent({ type: 'click' });
 assert(window.SP.App.getState().fusionSelectedId === 'secops-xdr' &&
-       (fusionContainer.innerHTML || '').indexOf('sp-spotlight-modal') !== -1 &&
-       (fusionContainer.innerHTML || '').indexOf('17 / 31') !== -1,
-  'Clicking secops-xdr in Tab 2 presentation mode must open Spotlight modal at 17 / 31');
+       (fusionContainer.innerHTML || '').indexOf('sp-spotlight-modal is-visual-bento') !== -1 &&
+       (fusionContainer.innerHTML || '').indexOf('17 / 31') !== -1 &&
+       (fusionContainer.innerHTML || '').indexOf('sp-tier-ladder has-included') !== -1 &&
+       (fusionContainer.innerHTML || '').indexOf('data-spotlight-fusion="ctrl-endpoint"') !== -1 &&
+       (fusionContainer.innerHTML || '').indexOf('data-spotlight-fusion="secops-edr"') !== -1 &&
+       (fusionContainer.innerHTML || '').indexOf('sp-spotlight-quick-actions') !== -1,
+  'Clicking secops-xdr in Tab 2 presentation mode must open Visual Bento consultation Spotlight modal at 17 / 31 with green tier ladder & quick actions');
+var xdrFusionIncIds = fusionContainer.querySelector('.sp-fusion-workspace').querySelectorAll('[data-fusion-id]')
+  .filter(function (b) { return b.classList.contains('is-included'); })
+  .map(function (b) { return b.getAttribute('data-fusion-id'); }).sort();
+assert(JSON.stringify(xdrFusionIncIds) === JSON.stringify(['ctrl-endpoint', 'int-third-party', 'secops-edr', 'secops-soar', 'tier-unified-context-lake']),
+  'Selecting secops-xdr on Tab 2 must highlight Endpoint, EDR, SOAR, 500+ Integrations, Unified Context Lake as .is-included, got ' + JSON.stringify(xdrFusionIncIds));
+var siemFusionBtn = fusionContainer.querySelector('.sp-fusion-workspace').querySelectorAll('[data-fusion-id]')
+  .filter(function (b) { return b.getAttribute('data-fusion-id') === 'secops-siem'; })[0];
+siemFusionBtn.dispatchEvent({ type: 'pointerenter', pointerType: 'mouse' });
+var siemFusionReqIds = fusionContainer.querySelector('.sp-fusion-workspace').querySelectorAll('[data-fusion-id]')
+  .filter(function (b) { return b.classList.contains('is-prereq'); })
+  .map(function (b) { return b.getAttribute('data-fusion-id'); }).sort();
+assert(JSON.stringify(siemFusionReqIds) === JSON.stringify(['secops-xdr', 'srv-mdr']),
+  'Hovering secops-siem on Tab 2 must highlight secops-xdr and srv-mdr as amber .is-prereq, got ' + JSON.stringify(siemFusionReqIds));
+siemFusionBtn.dispatchEvent({ type: 'pointerleave', pointerType: 'mouse' });
 assertNoForbidden(fusionContainer.innerHTML || '', 'Tab 2 Spotlight secops-xdr');
 
 // Spotlight [data-spotlight-product] chip handoff on secops-xdr

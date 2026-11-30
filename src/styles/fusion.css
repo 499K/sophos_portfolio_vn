@@ -151,9 +151,13 @@ body.sp-presentation-mode .sp-fusion-pane {
 }
 
 @media (min-width: 1200px) {
+  .sp-fusion-workspace.is-presentation-view.has-spotlight .sp-fusion-stage {
+    justify-content: flex-start;
+    padding-right: calc(var(--sp-spotlight-w, clamp(488px, 37.5vw, 600px)) + 32px);
+  }
   .sp-fusion-workspace.is-presentation-view.has-spotlight .sp-fusion-canvas {
-    transform: translateX(-18%) scale(0.86);
-    transform-origin: center center;
+    margin: auto 0;
+    transform: none;
   }
 }
 
@@ -356,6 +360,7 @@ body.sp-presentation-mode .sp-fusion-pane {
 
 /* Interactive Item Cards */
 .sp-fusion-card {
+  position: relative;
   appearance: none;
   width: 100%;
   min-height: 42px;
@@ -407,6 +412,41 @@ body.sp-presentation-mode .sp-fusion-pane {
   background: #071960;
 }
 
+.sp-fusion-card.is-included {
+  opacity: 1;
+  background: linear-gradient(135deg, #065f46 0%, #059669 100%);
+  border-color: #34d399;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.36), 0 8px 20px rgba(5, 150, 105, 0.45);
+}
+
+.sp-fusion-card.is-included::after {
+  content: "✓";
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #047857;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 15px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(3, 17, 75, 0.3);
+}
+
+.sp-fusion-card.is-prereq {
+  opacity: 1;
+  background: linear-gradient(135deg, #78350f 0%, #b45309 100%);
+  border-color: #fbbf24;
+  color: #fef3c7;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35), 0 8px 20px rgba(180, 83, 9, 0.42);
+}
+
 .sp-fusion-card.is-dimmed,
 .sp-fusion-tier-bar.is-dimmed,
 .sp-fusion-foundation-btn.is-dimmed {
@@ -441,6 +481,7 @@ body.sp-presentation-mode .sp-fusion-pane {
 
 /* Tier 4 Full-Width Bar (UNIFIED CONTEXT LAKE) */
 .sp-fusion-tier-bar {
+  position: relative;
   appearance: none;
   width: 100%;
   border: 1px solid rgba(255, 255, 255, 0.22);
@@ -466,6 +507,29 @@ body.sp-presentation-mode .sp-fusion-pane {
   transform: translateY(-1px);
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45), 0 8px 20px rgba(13, 148, 136, 0.35);
   outline: none;
+}
+
+.sp-fusion-tier-bar.is-included {
+  opacity: 1;
+  border-color: #6ee7b7;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.45), 0 8px 22px rgba(5, 150, 105, 0.48);
+}
+
+.sp-fusion-tier-bar.is-included::after {
+  content: "✓ Đã bao gồm";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #047857;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  text-shadow: none;
 }
 
 /* Bottom Foundation (AI-NATIVE DEFENSE SYSTEM) */
@@ -530,6 +594,17 @@ body.sp-presentation-mode .sp-fusion-pane {
 .sp-fusion-status-main {
   min-width: 0;
   flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.sp-fusion-legend-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
 .sp-fusion-stage-summary {

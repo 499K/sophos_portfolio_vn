@@ -1427,6 +1427,19 @@ window.SP = window.SP || {};
     return Boolean(runtime.state.spotlightId && runtime.state.viewMode === 'presentation');
   }
 
+  function setFocus(pillar, tierIdx) {
+    if (pillar === 'firewall' || pillar === 'secops') {
+      runtime.state.activePillar = pillar;
+    }
+    if (typeof tierIdx === 'number' && !isNaN(tierIdx)) {
+      var clamped = Math.max(0, Math.min(SECOPS_TIERS.length - 1, Math.floor(tierIdx)));
+      runtime.state.secTierIdx = clamped;
+    }
+    runtime.state.focusTopicId = null;
+    runtime.state.spotlightId = null;
+    if (runtime.mounted) rerender();
+  }
+
   function render(containerEl, snapshot, callbacks) {
     if (!containerEl) return;
     runtime.mounted = true;
@@ -1462,6 +1475,7 @@ window.SP = window.SP || {};
     PILLAR_ORDER: PILLAR_ORDER,
     render: render,
     unmount: unmount,
+    setFocus: setFocus,
     setViewMode: setViewMode,
     openSpotlight: openSpotlight,
     closeSpotlight: closeSpotlight,

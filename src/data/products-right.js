@@ -25,6 +25,45 @@ window.SP.PRODUCTS_RIGHT = [
     targetSegments: ["SMB", "Mid-Market", "Enterprise", "MSP"],
     useCases: ["anti-ransomware", "hybrid-work", "compliance"],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Bậc 01 · EPP",
+      coreSectionLabel: "Nền tảng EPP cốt lõi",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      tierLadder: [
+        { label: "Endpoint", productId: "sophos-endpoint", fusionId: "ctrl-endpoint", state: "current" },
+        { label: "EDR", productId: "sophos-edr", fusionId: "secops-edr", state: "next" },
+        { label: "XDR", productId: "sophos-xdr", fusionId: "secops-xdr", state: "next" },
+        { label: "MDR 24/7", productId: "sophos-mdr", fusionId: "srv-mdr", state: "next" }
+      ],
+      coreChips: [
+        "Deep Learning AI",
+        "Exploit Prevention",
+        "Web & App Control",
+        "Device Control / DLP",
+        "WipeGuard"
+      ],
+      standoutTiles: [
+        { icon: "rollback", title: "CryptoGuard", sub: "Chặn mã hóa & khôi phục tệp" },
+        { icon: "shield", title: "Adaptive Attack Protection", sub: "Tự siết phòng thủ khi bị tấn công" },
+        { icon: "heartbeat", title: "Security Heartbeat™", sub: "Đồng bộ Firewall, tự động cô lập" },
+        { icon: "cloud", title: "Chung 1 Agent duy nhất", sub: "Nâng lên EDR/XDR không cài lại" }
+      ],
+      problemSolved: "Ngăn mã hóa ransomware, mã độc fileless và khai thác lỗ hổng ngay trên máy trạm và máy chủ.",
+      bestFor: "Mọi doanh nghiệp cần thay thế diệt virus truyền thống bằng lớp phòng thủ chống ransomware chuẩn.",
+      pricingSummary: "Theo User & Server · Thuê bao 1–3 năm · Windows, macOS, Linux.",
+      keyHighlights: [
+        "CryptoGuard chặn hành vi mã hóa trái phép và tự động khôi phục tệp bị ảnh hưởng.",
+        "Deep Learning AI & Exploit Prevention chặn mã độc chưa biết và tấn công lỗ hổng trình duyệt/Office.",
+        "Adaptive Attack Protection tự động siết phòng thủ khi phát hiện kẻ tấn công thao tác trực tiếp."
+      ],
+      quickLinks: {
+        licensing: { pillar: "secops", tierIdx: 0, label: "Bậc Endpoint (Tab 3)" },
+        compare: { subView: "matrix", label: "So sánh gói (Tab 4)" },
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     productUseCases: [
       {
         title: "Ngăn mã hóa tệp & khôi phục dữ liệu tự động (CryptoGuard)",
@@ -99,6 +138,45 @@ window.SP.PRODUCTS_RIGHT = [
     targetSegments: ["SMB", "Mid-Market", "Enterprise", "MSP"],
     useCases: ["anti-ransomware", "hybrid-work", "compliance"],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "NGFW · XGS / VM / Cloud",
+      coreSectionLabel: "Nền tảng NGFW cốt lõi & mở rộng",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "Network Protection",
+        "Web & App Control",
+        "Next-Gen IPS",
+        "Zero-Day Sandbox",
+        "TLS 1.3 DPI"
+      ],
+      addonChips: [
+        "+ WAF",
+        "+ Email Protection"
+      ],
+      standoutTiles: [
+        { icon: "ndr", title: "NDR Essentials", sub: "2 AI phân tích lưu lượng mã hóa" },
+        { icon: "cloud", title: "Cloud & SD-WAN", sub: "Quản trị tập trung đa chi nhánh" },
+        { icon: "shield", title: "Secure by Design", sub: "Tự vá hotfix không gián đoạn" },
+        { icon: "heartbeat", title: "Security Heartbeat™", sub: "Tự động cô lập máy nhiễm mã độc" },
+        { icon: "cpu", title: "Kiến trúc Xstream", sub: "Dual-Processor tăng tốc TLS 1.3" },
+        { icon: "browser", title: "WAF & Email Protection", sub: "Bảo vệ ứng dụng Web & Email" }
+      ],
+      problemSolved: "Tường lửa thế hệ mới đáp ứng đủ chuẩn bảo vệ biên mạng và tích hợp sẵn năng lực phát hiện, quản trị đa chi nhánh của Sophos.",
+      bestFor: "Trụ sở chính, hệ thống nhiều chi nhánh hoặc nhà máy cần tường lửa hiệu năng cao và SD-WAN tập trung.",
+      pricingSummary: "Phần cứng XGS (19 model) / VM / Cloud · Gói Standard, Xstream ★, Xstream Plus.",
+      keyHighlights: [
+        "NDR Essentials tích hợp sẵn 2 AI engine phát hiện C2 trong lưu lượng mã hóa.",
+        "Quản trị tập trung Cloud & Zero-Touch SD-WAN đa chi nhánh trên Sophos Fusion.",
+        "Secure by Design (CISA): tự vá hotfix không gián đoạn & tự cô lập qua Security Heartbeat™."
+      ],
+      quickLinks: {
+        licensing: { pillar: "firewall", tierIdx: 0, label: "Gói XGS (Tab 3)" },
+        compare: { subView: "firewall-matrix", label: "So sánh Firewall (Tab 4)" },
+        bom: { label: "Định cỡ XGS & BOM (Tab 6)" }
+      }
+    },
     productUseCases: [
       {
         title: "Kiểm tra lưu lượng mã hóa HTTPS/TLS 1.3 tốc độ cao",
@@ -173,6 +251,49 @@ window.SP.PRODUCTS_RIGHT = [
     targetSegments: ["SMB", "Mid-Market", "Enterprise", "MSP"],
     useCases: ["soc-247", "anti-ransomware", "identity-breach", "compliance"],
     requiresBefore: [],
+    includesProducts: ["sophos-endpoint", "sophos-edr", "sophos-xdr"],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Bậc 04–05 · SOC 24/7",
+      coreSectionLabel: "Phạm vi dịch vụ MDR",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      tierLadder: [
+        { label: "Endpoint", productId: "sophos-endpoint", fusionId: "ctrl-endpoint", state: "included" },
+        { label: "EDR", productId: "sophos-edr", fusionId: "secops-edr", state: "included" },
+        { label: "XDR", productId: "sophos-xdr", fusionId: "secops-xdr", state: "included" },
+        { label: "MDR 24/7", productId: "sophos-mdr", fusionId: "srv-mdr", state: "current" }
+      ],
+      kpiStrip: [
+        { value: "24/7/365", label: "Đội ngũ SOC" },
+        { value: "~89 giây", label: "AI xử lý ~52% sự cố" },
+        { value: "Tới $1M", label: "Breach Warranty" }
+      ],
+      coreChips: [
+        "✓ Endpoint + EDR + XDR",
+        "500+ Tích hợp",
+        "Context Lake 90 ngày",
+        "3 chế độ ứng phó"
+      ],
+      standoutTiles: [
+        { icon: "mdr", title: "Giám sát 24/7/365", sub: "Chuyên gia chủ động săn tìm & cô lập" },
+        { icon: "sparkles", title: "Agentic AI & SOC", sub: "Tương quan nhanh, trực ngoài giờ" },
+        { icon: "plug", title: "Tích hợp đa hãng", sub: "Hỗ trợ cả Endpoint bên thứ ba" },
+        { icon: "shield", title: "Gói MDR Plus", sub: "Xử lý sự cố toàn diện & IR Lead riêng" }
+      ],
+      problemSolved: "Cung cấp đội chuyên gia SOC & Agentic AI trực giám sát, săn tìm và chặn tấn công 24/7 thay doanh nghiệp.",
+      bestFor: "Doanh nghiệp chưa có SOC trực 24/7 (ban đêm, cuối tuần) hoặc cần xử lý sự cố đầu–cuối.",
+      pricingSummary: "Theo User & Server · Gói MDR / MDR Plus · Hỗ trợ Endpoint đa hãng.",
+      keyHighlights: [
+        "Đã bao gồm Sophos Endpoint, EDR, XDR cùng 500+ tích hợp đa hãng và lưu trữ Context Lake 90 ngày.",
+        "Agentic AI tự động xử lý ~52% vụ việc trong ~89 giây kết hợp chuyên gia SOC trực tiếp ứng phó 24/7.",
+        "Gói MDR Plus bổ sung ứng phó sự cố toàn diện (Full-Scale IR), IR Lead chuyên trách và Breach Protection Warranty tới 1 triệu USD."
+      ],
+      quickLinks: {
+        licensing: { pillar: "secops", tierIdx: 3, label: "Bậc MDR (Tab 3)" },
+        compare: { subView: "mdr-vs-soc", label: "MDR vs SOC (Tab 4)" },
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     productUseCases: [
       {
         title: "Giám sát, săn tìm & ứng phó sự cố 24/7/365 ngoài giờ",
@@ -242,6 +363,41 @@ window.SP.PRODUCTS_RIGHT = [
     targetSegments: ["SMB", "Mid-Market", "Enterprise", "MSP"],
     useCases: ["anti-ransomware", "hybrid-work", "compliance"],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "SaaS · M365 / Google / On-prem",
+      coreSectionLabel: "Bảo mật Email cốt lõi & mở rộng",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "Anti-Phishing & BEC",
+        "Time-of-Click URL",
+        "Quishing (Mã QR)",
+        "Zero-Day Sandbox",
+        "DLP & Mã hóa"
+      ],
+      addonChips: [
+        "+ Email Plus (DMARC)",
+        "+ Phish Threat"
+      ],
+      standoutTiles: [
+        { icon: "phish", title: "Chặn giả mạo BEC", sub: "AI phân tích ngữ cảnh không cần tệp" },
+        { icon: "rollback", title: "Tự động thu hồi thư", sub: "Gỡ email độc hại sau khi đã nhận" },
+        { icon: "plug", title: "Triển khai API nhanh", sub: "Kết nối M365/Google không đổi MX" },
+        { icon: "lock", title: "DLP & Email Plus", sub: "DMARC Manager, lưu cách ly 90 ngày" }
+      ],
+      problemSolved: "Chặn email lừa đảo giả mạo lãnh đạo (BEC), mã QR độc hại (Quishing) và tự thu hồi thư rủi ro sau khi nhận.",
+      bestFor: "Doanh nghiệp dùng Microsoft 365, Google Workspace hoặc mail tại chỗ cần lớp chặn phishing chuyên sâu.",
+      pricingSummary: "Theo Mailbox / User (không tính alias) · Triển khai API hoặc Gateway MX.",
+      keyHighlights: [
+        "AI phân tích ngữ cảnh chặn giả mạo hóa đơn, chuyển tiền (BEC) dù không có tệp hay liên kết độc hại.",
+        "Quét liên kết lúc nhấp (Time-of-Click), kiểm tra mã QR (Quishing) và Sandbox tệp zero-day.",
+        "Tự động gỡ thư độc hại khỏi hộp thư nhân viên sau khi phát hiện (Post-delivery Auto-remediation)."
+      ],
+      quickLinks: {
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     productUseCases: [
       {
         title: "Chặn lừa đảo giả mạo lãnh đạo, đối tác & hóa đơn (BEC)",
@@ -316,6 +472,37 @@ window.SP.PRODUCTS_RIGHT = [
     targetSegments: ["Mid-Market", "Enterprise", "MSP"],
     useCases: ["vciso-risk", "compliance", "anti-ransomware"],
     requiresBefore: ["sophos-mdr"],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Add-on MDR · Powered by Tenable",
+      coreSectionLabel: "Phạm vi quản lý lỗ hổng (VRM)",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "Quét EASM không agent",
+        "Đánh giá lỗ hổng nội bộ",
+        "Chấm điểm Tenable VPR",
+        "Cảnh báo CVE nguy cấp"
+      ],
+      standoutTiles: [
+        { icon: "radar", title: "Bề mặt bên ngoài (EASM)", sub: "Phát hiện IP, tên miền, cổng mở lộ" },
+        { icon: "chart", title: "Ưu tiên Tenable VPR", sub: "Lọc lỗ hổng bị khai thác thực tế" },
+        { icon: "managed-risk", title: "Chuyên gia Sophos", sub: "Cảnh báo sớm & rà soát vá lỗi định kỳ" },
+        { icon: "advisory", title: "Báo cáo kiểm toán", sub: "Đáp ứng ISO 27001 & PCI-DSS" }
+      ],
+      problemSolved: "Rà soát liên tục tài sản lộ ra Internet và xếp hạng ưu tiên lỗ hổng có nguy cơ bị tin tặc khai thác cao nhất.",
+      bestFor: "Khách hàng dùng Sophos MDR có nhiều máy chủ công khai, VPN/RDP nhưng thiếu nhân sự rà quét CVE.",
+      pricingSummary: "Add-on theo tổng User & Server khớp gói MDR · Chuyên gia Sophos vận hành trên Tenable.",
+      keyHighlights: [
+        "Quét bề mặt tấn công bên ngoài (EASM) không cần cài agent: tên miền phụ, IP công khai, cổng mở, SSL.",
+        "Chấm điểm ưu tiên Tenable VPR lọc nhiễu so với CVSS thuần túy để đội IT tập trung vá đúng trọng tâm.",
+        "Chuyên gia Sophos cảnh báo sớm lỗ hổng nguy cấp và đồng hành rà soát tiến độ khắc phục định kỳ."
+      ],
+      quickLinks: {
+        licensing: { pillar: "secops", tierIdx: 3, label: "Xem nền tảng MDR (Tab 3)" },
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     productUseCases: [
       {
         title: "Khám phá liên tục bề mặt tấn công bên ngoài (EASM)",
@@ -382,6 +569,44 @@ window.SP.PRODUCTS_RIGHT = [
     targetSegments: ["SMB", "Mid-Market", "Enterprise", "MSP"],
     useCases: ["anti-ransomware", "soc-247", "compliance"],
     requiresBefore: [],
+    includesProducts: ["sophos-endpoint"],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Bậc 02 · Gồm Endpoint",
+      coreSectionLabel: "Năng lực EDR cốt lõi",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      tierLadder: [
+        { label: "Endpoint", productId: "sophos-endpoint", fusionId: "ctrl-endpoint", state: "included" },
+        { label: "EDR", productId: "sophos-edr", fusionId: "secops-edr", state: "current" },
+        { label: "XDR", productId: "sophos-xdr", fusionId: "secops-xdr", state: "next" },
+        { label: "MDR 24/7", productId: "sophos-mdr", fusionId: "srv-mdr", state: "next" }
+      ],
+      coreChips: [
+        "✓ Trọn bộ Endpoint",
+        "Root Cause Analysis",
+        "Live Discover",
+        "Live Response"
+      ],
+      standoutTiles: [
+        { icon: "edr", title: "Phân tích RCA", sub: "Truy vết nguyên nhân gốc sự cố" },
+        { icon: "terminal", title: "Live Response", sub: "Truy cập CLI từ xa, không cần VPN" },
+        { icon: "sparkles", title: "Sophos AI Core", sub: "Tóm tắt sự cố & phân tích lệnh" },
+        { icon: "cloud", title: "Chung 1 Agent duy nhất", sub: "Kích hoạt trực tiếp qua License" }
+      ],
+      problemSolved: "Giúp đội IT/Security nội bộ truy vết nguyên nhân gốc rễ tấn công và điều tra, xử lý máy trạm từ xa.",
+      bestFor: "Doanh nghiệp có nhân sự IT/Security muốn chủ động điều tra sự cố thay vì chỉ dừng ở bước chặn mã độc.",
+      pricingSummary: "Theo User & Server · Đã gồm Sophos Endpoint · Mở rộng XDR / AI Defense.",
+      keyHighlights: [
+        "Bao gồm toàn bộ Sophos Endpoint, không cần mua riêng hay cài lại phần mềm máy trạm.",
+        "Sơ đồ Root Cause Analysis (RCA) hiển thị rõ cây tiến trình, tệp, registry và kết nối của sự cố.",
+        "Live Discover (OSQuery), Live Response (CLI từ xa) và Sophos AI Core rút ngắn thời gian truy vết."
+      ],
+      quickLinks: {
+        licensing: { pillar: "secops", tierIdx: 1, label: "Bậc EDR (Tab 3)" },
+        compare: { subView: "matrix", label: "So sánh gói (Tab 4)" },
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     productUseCases: [
       {
         title: "Điều tra nguyên nhân gốc rễ sự cố (Root Cause Analysis)",
@@ -400,7 +625,7 @@ window.SP.PRODUCTS_RIGHT = [
       }
     ],
     shortSummary:
-      "Công cụ điều tra chuyên sâu và săn tìm mối đe dọa trên máy trạm/máy chủ, tích hợp trợ lý AI giúp đội ngũ IT nhanh chóng truy vết nguyên nhân gốc rễ và xử lý từ xa.",
+      "Công cụ điều tra chuyên sâu và săn tìm mối đe dọa trên máy trạm/máy chủ, tích hợp Sophos AI Core giúp đội ngũ IT nhanh chóng truy vết nguyên nhân gốc rễ và xử lý từ xa.",
     positioning: {
       headline: "Công cụ điều tra nguyên nhân gốc rễ và xử lý sự cố từ xa cho đội ngũ IT/Security nội bộ",
       whereItFits:
@@ -410,7 +635,7 @@ window.SP.PRODUCTS_RIGHT = [
     },
     strengths: [
       "Sơ đồ phân tích nguyên nhân gốc rễ (Root Cause Analysis) trực quan hóa toàn bộ cây tiến trình, tệp, registry và kết nối mạng của sự cố.",
-      "Sophos AI Assistant tóm tắt chuỗi sự kiện phức tạp thành ngôn ngữ tự nhiên và gợi ý câu truy vấn điều tra cho quản trị viên.",
+      "Sophos AI Core hỗ trợ tóm tắt sự kiện (AI Case Summary), phân tích câu lệnh đáng ngờ và truy vấn dữ liệu bằng ngôn ngữ tự nhiên cho quản trị viên.",
       "Live Discover (SQL/OSQuery) cho phép truy vấn trạng thái bảo mật, phần mềm cài đặt, lỗ hổng trên toàn bộ máy trạm và máy chủ từ bảng điều khiển tập trung.",
       "Live Response cung cấp dòng lệnh từ xa bảo mật (CLI) để chuyên viên IT xử lý sự cố trên thiết bị ở bất kỳ đâu mà không cần VPN.",
       "Dùng chung một agent gọn nhẹ với Sophos Endpoint, giúp nâng cấp nhanh qua license mà không cần triển khai lại phần mềm."
@@ -421,7 +646,7 @@ window.SP.PRODUCTS_RIGHT = [
     licensing: {
       model: "Độc lập (Nâng cấp gồm sẵn Endpoint)",
       packages: [
-        "Sophos EDR – User / Server (gồm sẵn Sophos Endpoint + điều tra RCA, Live Discover/Response, AI Assistant)"
+        "Sophos EDR – User / Server (gồm sẵn Sophos Endpoint + điều tra RCA, Live Discover/Response, Sophos AI Core)"
       ],
       prerequisites:
         "Không cần mua riêng Endpoint; nâng cấp từ Endpoint qua license trên Sophos Fusion.",
@@ -449,6 +674,40 @@ window.SP.PRODUCTS_RIGHT = [
     targetSegments: ["Mid-Market", "Enterprise"],
     useCases: ["soc-247", "anti-ransomware", "compliance"],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Độc lập hoặc bổ sung XDR/MDR",
+      coreSectionLabel: "Giám sát lưu lượng mạng (NDR)",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "Lưu lượng East–West",
+        "Thiết bị IoT / OT",
+        "Phát hiện C2 & DGA",
+        "Rò rỉ dữ liệu"
+      ],
+      addonChips: [
+        "+ Phần cứng NDR 5500",
+        "+ IDS/IPS Inline"
+      ],
+      standoutTiles: [
+        { icon: "radar", title: "Giám sát lây lan ngang", sub: "Soát SMB/RDP bên trong mạng LAN" },
+        { icon: "lock", title: "Phân tích TLS bằng AI", sub: "Phát hiện C2 không cần giải mã gói" },
+        { icon: "server", title: "Bảo vệ IoT / OT / Camera", sub: "Giám sát thiết bị không cài được agent" },
+        { icon: "ndr", title: "Triển khai thụ động", sub: "Qua cổng SPAN/TAP, không trễ mạng" }
+      ],
+      problemSolved: "Giám sát lưu lượng nội bộ (East–West) và thiết bị IoT/OT không cài được agent để phát hiện lây lan ngang.",
+      bestFor: "Nhà máy (OT/ICS), bệnh viện, ngân hàng hoặc trung tâm dữ liệu có nhiều thiết bị IoT/camera/máy chủ cũ.",
+      pricingSummary: "Theo User & Server (độc lập hoặc bổ sung XDR/MDR) · Triển khai thụ động qua cổng SPAN/TAP.",
+      keyHighlights: [
+        "Phát hiện lây lan ngang SMB/RDP, kênh C2 và thiết bị lạ trong mạng LAN nơi tường lửa biên không thấy.",
+        "Phân tích lưu lượng mã hóa TLS bằng Deep Learning theo metadata, không làm chậm đường truyền.",
+        "Chạy độc lập trên Sophos Fusion hoặc đẩy telemetry trực tiếp vào XDR/MDR để điều tra tổng thể."
+      ],
+      quickLinks: {
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     productUseCases: [
       {
         title: "Giám sát lưu lượng nội bộ (East–West) trong LAN / Data Center",
@@ -517,6 +776,44 @@ window.SP.PRODUCTS_RIGHT = [
     targetSegments: ["Mid-Market", "Enterprise", "MSP"],
     useCases: ["soc-247", "identity-breach", "anti-ransomware", "compliance"],
     requiresBefore: [],
+    includesProducts: ["sophos-endpoint", "sophos-edr"],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Bậc 03 · Gồm Endpoint + EDR",
+      coreSectionLabel: "Nền tảng XDR đa miền",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      tierLadder: [
+        { label: "Endpoint", productId: "sophos-endpoint", fusionId: "ctrl-endpoint", state: "included" },
+        { label: "EDR", productId: "sophos-edr", fusionId: "secops-edr", state: "included" },
+        { label: "XDR", productId: "sophos-xdr", fusionId: "secops-xdr", state: "current" },
+        { label: "MDR 24/7", productId: "sophos-mdr", fusionId: "srv-mdr", state: "next" }
+      ],
+      coreChips: [
+        "✓ Endpoint + EDR",
+        "500+ Tích hợp",
+        "Context Lake 90 ngày",
+        "SOAR Playbooks"
+      ],
+      standoutTiles: [
+        { icon: "plug", title: "500+ Tích hợp đa hãng", sub: "Firewall, Cloud, Email & Identity" },
+        { icon: "sparkles", title: "Sophos AI Assistant", sub: "Trợ lý AI điều tra & tương quan đa lớp" },
+        { icon: "ciso-advantage", title: "Tự động hóa SOAR", sub: "Cô lập máy, khóa AD/Entra, chặn IP" },
+        { icon: "next-gen-siem", title: "Context Lake 90 ngày", sub: "Sẵn sàng mở rộng Next-Gen SIEM" }
+      ],
+      problemSolved: "Tương quan cảnh báo rời rạc từ Endpoint, Firewall, Email, Cloud và 500+ nguồn thành hồ sơ sự cố thống nhất cho SOC.",
+      bestFor: "Doanh nghiệp Mid-Market/Enterprise có đội IT/SOC nội bộ vận hành hệ thống bảo mật đa hãng.",
+      pricingSummary: "Theo User & Server · Đã gồm Endpoint & EDR · Chung 1 Agent.",
+      keyHighlights: [
+        "Bao gồm sẵn Sophos Endpoint và Sophos EDR — chọn 1 bậc XDR duy nhất, không cần mua riêng.",
+        "Hợp nhất công nghệ Secureworks Taegis™ với 500+ tích hợp đa hãng & Unified Context Lake 90 ngày.",
+        "Tích hợp sẵn SOAR Playbook và Sophos AI Assistant để tự động cô lập máy, khóa tài khoản và chặn IP."
+      ],
+      quickLinks: {
+        licensing: { pillar: "secops", tierIdx: 2, label: "Bậc XDR (Tab 3)" },
+        compare: { subView: "matrix", label: "So sánh gói (Tab 4)" },
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     productUseCases: [
       {
         title: "Tương quan chuỗi tấn công đa lớp trên một giao diện điều tra",
@@ -548,7 +845,7 @@ window.SP.PRODUCTS_RIGHT = [
       "Hệ sinh thái mở cung cấp hơn 500 tích hợp sẵn với Microsoft, CrowdStrike, Palo Alto, Fortinet, Okta, AWS, Azure, Google Cloud...",
       "Agentic AI tự động gom nhóm cảnh báo thành vụ việc liên kết (Case Correlation), giảm tình trạng quá tải cảnh báo nhiễu (Alert Fatigue).",
       "Tích hợp các Playbook phản ứng tự động (SOAR): khóa tài khoản AD/Entra ID, chặn IP trên tường lửa, cô lập máy trạm từ một giao diện quản trị.",
-      "Trợ lý AI điều tra bằng ngôn ngữ tự nhiên giúp chuyên viên SOC rút ngắn thời gian truy vấn và tổng hợp báo cáo sự cố."
+      "Sophos AI Assistant hỗ trợ phân tích bảo mật và điều tra bằng ngôn ngữ tự nhiên giúp chuyên viên SOC rút ngắn thời gian truy vấn và tổng hợp báo cáo sự cố."
     ],
     synchronizedWith: [],
     syncStory:

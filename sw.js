@@ -46,7 +46,7 @@ self.addEventListener('install', function (event) {
     caches.open(CACHE_NAME).then(function (cache) {
       return Promise.all(
         CORE_ASSETS.map(function (assetUrl) {
-          return cache.add(assetUrl).catch(function () {
+          return cache.add(new Request(assetUrl, { cache: 'no-cache' })).catch(function () {
             return null;
           });
         })
@@ -75,7 +75,10 @@ self.addEventListener('activate', function (event) {
 });
 
 function networkFirst(request, fallbackUrl) {
-  return fetch(request).then(function (response) {
+  var fetchPromise = request.mode === 'navigate'
+    ? fetch(request)
+    : fetch(request, { cache: 'no-cache' });
+  return fetchPromise.then(function (response) {
     if (response && response.status === 200 && response.type === 'basic') {
       var copy = response.clone();
       caches.open(CACHE_NAME).then(function (cache) {

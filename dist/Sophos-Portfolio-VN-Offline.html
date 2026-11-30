@@ -918,6 +918,14 @@ body.sp-presentation-mode .sp-btn-pres-exit {
 /* === src/styles/wheel.css === */
 /* Sophos Fusion Wheel — Executive Light Mode & Split-Screen Master-Detail */
 
+:root {
+  --sp-spotlight-w: clamp(488px, 37.5vw, 600px);
+}
+
+body.sp-presentation-mode {
+  --sp-spotlight-w: clamp(520px, 39vw, 640px);
+}
+
 .sp-wheel-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(370px, 440px);
@@ -1138,7 +1146,13 @@ body.sp-presentation-mode .sp-btn-pres-exit {
 
 @media (min-width: 1120px) {
   .sp-wheel-workspace.is-presentation-view.has-spotlight .sp-wheel-svg {
-    transform: translateX(-12%);
+    transform: translateX(-19%) scale(0.90);
+  }
+}
+
+@media (min-width: 1680px) {
+  .sp-wheel-workspace.is-presentation-view.has-spotlight .sp-wheel-svg {
+    transform: translateX(-16.5%) scale(0.94);
   }
 }
 
@@ -1220,6 +1234,7 @@ body.sp-presentation-mode .sp-btn-pres-exit {
 }
 
 .sp-node-group.is-ring-highlighted,
+.sp-node-group.is-included,
 .sp-node-group.is-partner,
 .sp-node-group.is-prereq,
 .sp-node-group.is-hovered,
@@ -1241,10 +1256,53 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   filter: drop-shadow(0 6px 14px rgba(0, 91, 200, 0.24));
 }
 
-.sp-node-active-halo {
+.sp-node-active-halo,
+.sp-node-included-halo {
   opacity: 0;
   transition: opacity 0.18s ease;
   pointer-events: none;
+}
+
+.sp-node-group.is-included .sp-node-included-halo {
+  opacity: 1;
+}
+
+.sp-node-included-badge {
+  opacity: 0;
+  transform: scale(0.65);
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform var(--sp-spring-snappy, 0.24s cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.sp-node-group.is-included .sp-node-included-badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.sp-node-group.is-included .sp-node-disc-wrap {
+  transform: scale(1.04);
+  filter: drop-shadow(0 5px 12px rgba(5, 150, 105, 0.24));
+}
+
+.sp-node-group.is-included .sp-node-circle {
+  fill: #ecfdf5;
+  stroke: #059669;
+  stroke-width: 2.5px;
+}
+
+.sp-node-group.is-included .sp-node-icon {
+  color: #047857;
+}
+
+.sp-node-group.is-included .sp-node-brand {
+  color: #065f46;
+}
+
+.sp-node-group.is-included .sp-node-name {
+  font-weight: 700;
+  fill: #065f46;
 }
 
 .sp-node-group:hover .sp-node-active-halo,
@@ -1431,6 +1489,15 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   background: #005bc8;
 }
 
+.sp-status-dot--included {
+  background: #ecfdf5;
+  border: 2px solid #059669;
+}
+
+.sp-status-item--included strong {
+  color: #047857;
+}
+
 .sp-status-dot--prereq {
   background: #fffbeb;
   border: 2px solid #d97706;
@@ -1441,11 +1508,40 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   border: 2px solid #005bc8;
 }
 
+.sp-status-legend-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.sp-included-legend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(236, 253, 245, 0.94);
+  border: 1px solid #6ee7b7;
+  color: #065f46;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sp-included-legend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #059669;
+  flex-shrink: 0;
+}
+
 .sp-addon-legend-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-left: auto;
   padding: 2px 9px;
   border-radius: 999px;
   background: rgba(255, 251, 235, 0.9);
@@ -1568,6 +1664,12 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   line-height: 1.3;
 }
 
+.sp-inspector-lic-pill.is-included {
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  color: #065f46;
+}
+
 .sp-inspector-lic-pill.is-standalone {
   background: #f0fdfa;
   border: 1px solid #99f6e4;
@@ -1639,6 +1741,18 @@ body.sp-presentation-mode .sp-btn-pres-exit {
 .sp-inspector-btn.is-primary:hover {
   background: #0046a0;
   border-color: #0046a0;
+}
+
+.sp-inspector-btn--quick {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #005bc8;
+}
+
+.sp-inspector-btn--quick:hover {
+  background: #dbeafe;
+  border-color: #60a5fa;
+  color: #0046a0;
 }
 
 .sp-inspector-body {
@@ -1992,7 +2106,8 @@ body.sp-presentation-mode .sp-inspector-pane {
 
 .sp-wheel-stage.is-popover-left .sp-stage-layer-dock,
 .sp-wheel-stage.is-popover-left .sp-stage-kpi-bar {
-  opacity: 0.14;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .sp-wheel-workspace.has-spotlight .sp-stage-layer-dock,
@@ -2017,15 +2132,15 @@ body.sp-presentation-mode .sp-inspector-pane {
   left: 16px;
   top: 16px;
   z-index: 30;
-  width: 336px;
+  width: 316px;
   max-width: calc(100% - 28px);
   pointer-events: none;
   overflow: hidden;
-  border-radius: 20px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 248, 255, 0.66) 100%);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(246, 250, 255, 0.93) 100%);
   backdrop-filter: blur(22px) saturate(185%);
   -webkit-backdrop-filter: blur(22px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(203, 213, 225, 0.92);
   box-shadow:
     0 20px 50px rgba(10, 22, 51, 0.14),
     0 4px 16px rgba(0, 91, 200, 0.08),
@@ -2042,6 +2157,172 @@ body.sp-presentation-mode .sp-inspector-pane {
     left 0.16s cubic-bezier(0.22, 1, 0.36, 1),
     top 0.16s cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0.18s;
+}
+
+.sp-hover-popover.is-layered-pitch {
+  width: 372px;
+}
+
+/* Enlarged, balanced Hover Popover dedicated to Presentation Mode (Tab 1 & Tab 2) */
+.is-presentation-view .sp-hover-popover {
+  width: 384px;
+  border-radius: 20px;
+}
+
+.is-presentation-view .sp-hover-popover.is-layered-pitch {
+  width: 452px;
+}
+
+.is-presentation-view .sp-hover-popover-inner {
+  padding: 14px 16px 13px;
+  gap: 9px;
+}
+
+.is-presentation-view .sp-hover-popover-medallion {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+}
+
+.is-presentation-view .sp-hover-popover-title {
+  font-size: 18.5px;
+}
+
+.is-presentation-view .sp-hover-popover-headline {
+  padding: 9px 12px;
+  font-size: 13.8px;
+  line-height: 1.44;
+}
+
+.is-presentation-view .sp-hover-popover-kv {
+  font-size: 13px;
+  line-height: 1.42;
+}
+
+.is-presentation-view .sp-hover-popover-lic {
+  padding: 8px 11px;
+  font-size: 12.8px;
+}
+
+.is-presentation-view .sp-hover-popover-included-pill,
+.is-presentation-view .sp-hover-popover-prereq-pill {
+  padding: 2.5px 9px;
+  font-size: 12px;
+}
+
+.is-presentation-view .sp-hover-popover-metric-chip {
+  padding: 9px 11px;
+  font-size: 13px;
+}
+
+.is-presentation-view .sp-hover-popover-hint {
+  font-size: 12px;
+  padding-top: 7px;
+}
+
+.is-presentation-view .sp-hover-popover .sp-pop-section {
+  padding: 9px 11px;
+  gap: 6px;
+}
+
+.is-presentation-view .sp-hover-popover .sp-pop-section-label {
+  font-size: 11px;
+}
+
+.is-presentation-view .sp-hover-popover .sp-pop-core-chip,
+.is-presentation-view .sp-hover-popover .sp-pop-addon-chip {
+  padding: 3.5px 9px;
+  font-size: 12.2px;
+}
+
+.is-presentation-view .sp-hover-popover .sp-tier-ladder {
+  padding: 7px 10px;
+}
+
+.is-presentation-view .sp-hover-popover .sp-tier-step {
+  padding: 3.5px 9px;
+  font-size: 12px;
+}
+
+.is-presentation-view .sp-hover-popover .sp-visual-kpi-card {
+  padding: 7px 8px 6px;
+}
+
+.is-presentation-view .sp-hover-popover .sp-visual-kpi-val {
+  font-size: 15.5px;
+}
+
+.is-presentation-view .sp-hover-popover .sp-visual-kpi-lbl {
+  font-size: 11px;
+}
+
+.is-presentation-view .sp-hover-popover .sp-visual-tile-grid {
+  gap: 7px;
+}
+
+.is-presentation-view .sp-hover-popover .sp-visual-tile {
+  padding: 8px 10px;
+  gap: 8px;
+}
+
+.is-presentation-view .sp-hover-popover .sp-visual-tile-icon {
+  width: 31px;
+  height: 31px;
+  border-radius: 8px;
+}
+
+.is-presentation-view .sp-hover-popover .sp-visual-tile-title {
+  font-size: 12.8px;
+}
+
+.is-presentation-view .sp-hover-popover .sp-visual-tile-sub {
+  font-size: 11.6px;
+  line-height: 1.3;
+}
+
+@media (min-width: 1680px) {
+  .is-presentation-view .sp-hover-popover {
+    width: 416px;
+  }
+  .is-presentation-view .sp-hover-popover.is-layered-pitch {
+    width: 484px;
+  }
+  .is-presentation-view .sp-hover-popover-title {
+    font-size: 19.5px;
+  }
+  .is-presentation-view .sp-hover-popover .sp-visual-kpi-val {
+    font-size: 16.5px;
+  }
+  .is-presentation-view .sp-hover-popover .sp-visual-tile-title {
+    font-size: 13.4px;
+  }
+  .is-presentation-view .sp-hover-popover .sp-visual-tile-sub {
+    font-size: 12px;
+  }
+}
+
+body.sp-presentation-mode .is-presentation-view .sp-hover-popover {
+  width: 416px;
+}
+
+body.sp-presentation-mode .is-presentation-view .sp-hover-popover.is-layered-pitch {
+  width: 484px;
+}
+
+body.sp-presentation-mode .is-presentation-view .sp-hover-popover-title {
+  font-size: 19.5px;
+}
+
+body.sp-presentation-mode .is-presentation-view .sp-hover-popover .sp-visual-kpi-val {
+  font-size: 16.5px;
+}
+
+body.sp-presentation-mode .is-presentation-view .sp-hover-popover .sp-visual-tile-title {
+  font-size: 13.4px;
+}
+
+body.sp-presentation-mode .is-presentation-view .sp-hover-popover .sp-visual-tile-sub {
+  font-size: 12px;
 }
 
 @starting-style {
@@ -2072,10 +2353,15 @@ body.sp-presentation-mode .sp-inspector-pane {
 }
 
 .sp-hover-popover-inner {
-  padding: 14px 16px 13px;
+  padding: 12px 14px 11px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+}
+
+.sp-hover-popover-inner.is-compact-peek {
+  padding: 11px 13px 10px;
+  gap: 7px;
 }
 
 .sp-hover-popover-head {
@@ -2216,6 +2502,536 @@ body.sp-presentation-mode .sp-inspector-pane {
   line-height: 1.35;
 }
 
+.sp-hover-popover-lic.is-included {
+  background: rgba(236, 253, 245, 0.92);
+  border: 1px solid rgba(110, 231, 183, 0.95);
+  color: #065f46;
+}
+
+.sp-hover-popover-included-list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sp-hover-popover-included-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #10b981;
+  color: #047857;
+  font-size: 11.2px;
+  font-weight: 700;
+}
+
+.sp-hover-popover-consult {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(248, 250, 252, 0.85);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.sp-hover-popover-kv {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 11.8px;
+  line-height: 1.38;
+  color: #334155;
+}
+
+.sp-hover-popover-kv-k {
+  font-weight: 700;
+  color: #0a1633;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sp-hover-popover-kv-v {
+  min-width: 0;
+  color: #334155;
+}
+
+/* 2-Layer Core -> Standout Consultation Layout (Hover Popover & Spotlight) */
+.sp-pop-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(248, 250, 252, 0.92);
+  border: 1px solid rgba(226, 232, 240, 0.92);
+}
+
+.sp-pop-section.is-standout {
+  background: linear-gradient(180deg, rgba(239, 246, 255, 0.82) 0%, rgba(248, 250, 252, 0.9) 100%);
+  border-color: rgba(191, 219, 254, 0.95);
+}
+
+.sp-pop-section-label {
+  font-size: 10.2px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #475569;
+  line-height: 1.25;
+}
+
+.sp-pop-section-label.is-standout {
+  color: #005bc8;
+}
+
+.sp-pop-core-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 5px;
+}
+
+.sp-pop-core-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  color: #0f172a;
+  font-size: 11.1px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.sp-pop-core-chip.is-included-chip {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+  color: #065f46;
+  font-weight: 700;
+}
+
+.sp-pop-addon-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #eef2ff;
+  border: 1px dashed #818cf8;
+  color: #3730a3;
+  font-size: 11.1px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* Visual Tier Inheritance Ladder (Endpoint -> EDR -> XDR -> MDR) */
+.sp-tier-ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(248, 250, 252, 0.94);
+  border: 1px solid rgba(203, 213, 225, 0.85);
+}
+
+.sp-tier-ladder.has-included {
+  background: rgba(236, 253, 245, 0.72);
+  border-color: #6ee7b7;
+}
+
+.sp-tier-ladder-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.sp-tier-step {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.sp-tier-step.is-included {
+  background: #ffffff;
+  border-color: #059669;
+  color: #047857;
+}
+
+.sp-tier-step.is-current {
+  background: linear-gradient(135deg, #005bc8 0%, #1976ff 100%);
+  border-color: #005bc8;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 91, 200, 0.24);
+}
+
+.sp-tier-step.is-next {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(203, 213, 225, 0.9);
+  color: #64748b;
+  font-weight: 600;
+}
+
+.sp-tier-step.is-clickable {
+  cursor: pointer;
+}
+
+.sp-tier-step.is-included.is-clickable:hover {
+  background: #059669;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.sp-tier-step.is-next.is-clickable:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #005bc8;
+  transform: translateY(-1px);
+}
+
+.sp-tier-arrow {
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.sp-tier-ladder-note {
+  font-size: 10.6px;
+  font-weight: 650;
+  color: #065f46;
+  line-height: 1.25;
+}
+
+/* Visual KPI Stat Strip (MDR) */
+.sp-visual-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sp-visual-kpi-card {
+  padding: 6px 6px 5px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+  border: 1px solid #bfdbfe;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sp-visual-kpi-val {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #005bc8;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.sp-visual-kpi-lbl {
+  font-size: 10px;
+  font-weight: 600;
+  color: #475569;
+  line-height: 1.2;
+}
+
+/* Visual Icon Tile Grid (2-col Bento) */
+.sp-visual-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sp-visual-tile {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(191, 219, 254, 0.85);
+  min-width: 0;
+}
+
+.sp-visual-tile-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  color: #005bc8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.sp-visual-tile-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sp-visual-tile-title {
+  font-size: 11.4px;
+  font-weight: 750;
+  color: #0a1633;
+  line-height: 1.22;
+}
+
+.sp-visual-tile-sub {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #475569;
+  line-height: 1.28;
+}
+
+.sp-spotlight-modal .sp-visual-tile {
+  padding: 9px 11px;
+  gap: 9px;
+}
+
+.sp-spotlight-modal .sp-visual-tile-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+}
+
+.sp-spotlight-modal .sp-visual-tile-title {
+  font-size: 13.2px;
+  line-height: 1.24;
+}
+
+.sp-spotlight-modal .sp-visual-tile-sub {
+  font-size: 11.8px;
+  line-height: 1.3;
+}
+
+/* Balanced Presentation-Scale Visual Bento Spotlight modals (0-scroll at 1440x900) */
+.sp-spotlight-modal.is-visual-bento .sp-spotlight-header {
+  padding: 14px 22px 12px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-spotlight-medallion {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-spotlight-badges {
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-spotlight-title {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-spotlight-type {
+  margin-top: 3px;
+  font-size: 13.2px;
+  line-height: 1.36;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-spotlight-body {
+  padding: 12px 22px;
+  gap: 9px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-tier-ladder {
+  padding: 7px 10px;
+  gap: 4px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-tier-step {
+  padding: 4px 10px;
+  font-size: 12.4px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-visual-kpi-strip {
+  gap: 8px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-visual-kpi-card {
+  padding: 7px 8px 6px;
+  border-radius: 11px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-visual-kpi-val {
+  font-size: 17.5px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-visual-kpi-lbl {
+  font-size: 11.4px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-pop-section {
+  padding: 8px 11px;
+  gap: 6px;
+  border-radius: 12px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-pop-section-label {
+  font-size: 11px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-pop-core-chips {
+  gap: 5px 6px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-pop-core-chip,
+.sp-spotlight-modal.is-visual-bento .sp-pop-addon-chip {
+  padding: 4px 10px;
+  font-size: 12.3px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-visual-tile-grid {
+  gap: 8px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-visual-tile {
+  padding: 8px 10px;
+  gap: 9px;
+  border-radius: 11px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-visual-tile-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-visual-tile-title {
+  font-size: 13.2px;
+  line-height: 1.24;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-visual-tile-sub {
+  font-size: 11.8px;
+  line-height: 1.3;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-spotlight-lic {
+  padding: 9px 12px;
+  font-size: 12.8px;
+  line-height: 1.38;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-spotlight-quick-actions {
+  padding: 9px 22px;
+  gap: 7px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-spotlight-quick-btn {
+  padding: 5.5px 12px;
+  font-size: 12.4px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-spotlight-footer {
+  padding: 11px 22px 13px;
+}
+
+.sp-spotlight-modal.is-visual-bento .sp-spotlight-btn {
+  padding: 8px 14px;
+  font-size: 13.2px;
+}
+
+.sp-pop-standout-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sp-pop-standout-item {
+  position: relative;
+  padding-left: 14px;
+  font-size: 11.7px;
+  line-height: 1.38;
+  color: #334155;
+}
+
+.sp-pop-standout-item::before {
+  content: "★";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #005bc8;
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.sp-pop-standout-item strong {
+  color: #0a1633;
+  font-weight: 700;
+}
+
+.sp-spot-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sp-spot-core-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.sp-spot-core-card {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(248, 250, 252, 0.94);
+  border: 1px solid rgba(203, 213, 225, 0.88);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sp-spot-core-title {
+  font-size: 12.2px;
+  font-weight: 750;
+  color: #0a1633;
+  line-height: 1.25;
+}
+
+.sp-spot-core-desc {
+  margin: 0;
+  font-size: 11.4px;
+  line-height: 1.38;
+  color: #475569;
+}
+
+.sp-spotlight-standouts li {
+  font-weight: 500;
+  font-size: 12.6px;
+  padding: 7px 11px 7px 32px;
+}
+
+.sp-spotlight-standouts li strong {
+  color: #0a1633;
+  font-weight: 750;
+}
+
 .sp-hover-popover-lic.is-standalone {
   background: rgba(240, 253, 250, 0.82);
   border: 1px solid rgba(153, 246, 228, 0.9);
@@ -2293,7 +3109,7 @@ body.sp-presentation-mode .sp-inspector-pane {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding: 80px 28px 28px;
+  padding: 86px 24px 20px;
   background: radial-gradient(
     circle at 82% 50%,
     rgba(219, 234, 254, 0.28) 0%,
@@ -2304,23 +3120,38 @@ body.sp-presentation-mode .sp-inspector-pane {
   -webkit-backdrop-filter: none;
 }
 
+@media (max-width: 1620px) {
+  body:not(.sp-presentation-mode) .sp-spotlight-backdrop {
+    padding: 124px 24px 18px;
+  }
+  body:not(.sp-presentation-mode) .sp-spotlight-modal {
+    max-height: calc(100vh - 142px);
+    max-height: calc(100dvh - 142px);
+  }
+}
+
 body.sp-presentation-mode .sp-spotlight-backdrop {
   padding: 20px 28px 20px;
 }
 
+body.sp-presentation-mode .sp-spotlight-modal {
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+}
+
 .sp-spotlight-modal {
   width: 100%;
-  max-width: 468px;
-  max-height: calc(100vh - 112px);
-  max-height: calc(100dvh - 112px);
+  max-width: var(--sp-spotlight-w, clamp(488px, 37.5vw, 600px));
+  max-height: calc(100vh - 108px);
+  max-height: calc(100dvh - 108px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   border-radius: 22px;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(244, 248, 255, 0.74) 100%);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(246, 250, 255, 0.92) 100%);
   backdrop-filter: blur(26px) saturate(190%);
   -webkit-backdrop-filter: blur(26px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(203, 213, 225, 0.92);
   box-shadow:
     0 24px 64px rgba(10, 22, 51, 0.16),
     0 4px 18px rgba(0, 91, 200, 0.09),
@@ -2426,15 +3257,15 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
 
 .sp-spotlight-title {
   margin: 0;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 800;
   color: #0a1633;
-  line-height: 1.25;
+  line-height: 1.24;
 }
 
 .sp-spotlight-type {
   margin: 4px 0 0;
-  font-size: 12.8px;
+  font-size: 13.4px;
   font-weight: 500;
   color: #64748b;
   line-height: 1.4;
@@ -2473,23 +3304,41 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
 }
 
 .sp-spotlight-headline {
-  padding: 11px 14px;
+  padding: 12px 15px;
   border-radius: 12px;
   background: rgba(239, 246, 255, 0.78);
   background: color-mix(in oklch, var(--spot-cat-color, #005BC8) 10%, rgba(255, 255, 255, 0.84));
   border-left: 4px solid #005bc8;
   border-left-color: var(--spot-cat-color, #005bc8);
-  font-size: 14.5px;
+  font-size: 15.5px;
   font-weight: 700;
   color: #0a1633;
   line-height: 1.45;
 }
 
+.sp-spotlight-fit-box {
+  padding: 10px 13px;
+  border-radius: 11px;
+  background: rgba(248, 250, 252, 0.88);
+  border: 1px solid rgba(203, 213, 225, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sp-spotlight-fit-label {
+  font-size: 11.4px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #475569;
+}
+
 .sp-spotlight-summary {
   margin: 0;
-  font-size: 13.8px;
-  color: #334155;
-  line-height: 1.55;
+  font-size: 14px;
+  color: #1e293b;
+  line-height: 1.5;
 }
 
 .sp-spotlight-points {
@@ -2499,35 +3348,35 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
   counter-reset: sp-spot-pt;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 
 .sp-spotlight-points li {
   position: relative;
   counter-increment: sp-spot-pt;
-  padding: 8px 12px 8px 34px;
+  padding: 9px 13px 9px 36px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.68);
   border: 1px solid rgba(226, 232, 240, 0.85);
-  font-size: 13.3px;
+  font-size: 14px;
   font-weight: 600;
   color: #0a1633;
-  line-height: 1.42;
+  line-height: 1.44;
 }
 
 .sp-spotlight-points li::before {
   content: counter(sp-spot-pt);
   position: absolute;
   left: 10px;
-  top: 9px;
-  width: 18px;
-  height: 18px;
+  top: 10px;
+  width: 20px;
+  height: 20px;
   border-radius: 999px;
   background: rgba(219, 234, 254, 0.92);
   background: color-mix(in oklch, var(--spot-cat-color, #005BC8) 16%, #ffffff);
   color: #005bc8;
   color: var(--spot-cat-color, #005bc8);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -2538,19 +3387,19 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
 .sp-spotlight-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 9px;
 }
 
 .sp-spotlight-metric-chip {
-  padding: 9px 11px;
+  padding: 10px 12px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.72);
   border: 1px solid rgba(191, 219, 254, 0.8);
-  font-size: 12.6px;
+  font-size: 13.4px;
   font-weight: 700;
   color: #005bc8;
   text-align: center;
-  line-height: 1.35;
+  line-height: 1.36;
 }
 
 .sp-spotlight-lic {
@@ -2558,11 +3407,79 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
   flex-wrap: wrap;
   align-items: center;
   gap: 7px 9px;
-  padding: 10px 13px;
+  padding: 10px 14px;
   border-radius: 12px;
-  font-size: 12.6px;
+  font-size: 13.2px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.42;
+}
+
+.sp-spotlight-lic.is-included {
+  background: rgba(236, 253, 245, 0.92);
+  border: 1px solid #6ee7b7;
+  color: #065f46;
+}
+
+.sp-spotlight-included-chip {
+  appearance: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #059669;
+  color: #047857;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.sp-spotlight-included-chip:hover {
+  background: #059669;
+  border-color: #047857;
+  color: #ffffff;
+}
+
+.sp-spotlight-lic-sub {
+  width: 100%;
+  font-size: 12px;
+  font-weight: 500;
+  color: #78350f;
+  padding-top: 3px;
+  border-top: 1px dashed rgba(217, 119, 6, 0.35);
+}
+
+.sp-spotlight-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 22px;
+  background: rgba(248, 250, 252, 0.88);
+  border-top: 1px solid rgba(226, 232, 240, 0.85);
+  flex-shrink: 0;
+}
+
+.sp-spotlight-quick-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5.5px 12px;
+  border-radius: 999px;
+  border: 1px solid #93c5fd;
+  background: rgba(239, 246, 255, 0.9);
+  color: #005bc8;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.sp-spotlight-quick-btn:hover {
+  background: #005bc8;
+  border-color: #005bc8;
+  color: #ffffff;
+  transform: translateY(-1px);
 }
 
 .sp-spotlight-lic.is-standalone {
@@ -2628,12 +3545,12 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 7px 13px;
+  padding: 8px 14px;
   border-radius: 10px;
   border: 1px solid rgba(203, 213, 225, 0.9);
   background: rgba(255, 255, 255, 0.88);
   color: #0a1633;
-  font-size: 12.6px;
+  font-size: 13.2px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform var(--sp-spring-snappy, 0.24s cubic-bezier(0.22, 1, 0.36, 1));
@@ -2657,6 +3574,55 @@ body.sp-presentation-mode .sp-spotlight-backdrop {
   background: linear-gradient(135deg, #0046a0 0%, #005bc8 100%);
   border-color: #0046a0;
   color: #ffffff;
+}
+
+/* Large screen (Full HD / Projector) & Fullscreen typography boost */
+@media (min-width: 1680px) {
+  .sp-spotlight-title,
+  .sp-spotlight-modal.is-visual-bento .sp-spotlight-title {
+    font-size: 24px;
+  }
+  .sp-spotlight-type,
+  .sp-spotlight-modal.is-visual-bento .sp-spotlight-type {
+    font-size: 14px;
+  }
+  .sp-spotlight-modal.is-visual-bento .sp-visual-kpi-val {
+    font-size: 19px;
+  }
+  .sp-spotlight-modal.is-visual-bento .sp-visual-kpi-lbl {
+    font-size: 12px;
+  }
+  .sp-spotlight-modal.is-visual-bento .sp-visual-tile-title {
+    font-size: 14px;
+  }
+  .sp-spotlight-modal.is-visual-bento .sp-visual-tile-sub {
+    font-size: 12.4px;
+  }
+  .sp-spotlight-modal.is-visual-bento .sp-pop-core-chip,
+  .sp-spotlight-modal.is-visual-bento .sp-pop-addon-chip,
+  .sp-spotlight-modal.is-visual-bento .sp-tier-step {
+    font-size: 13px;
+  }
+  .sp-spotlight-modal.is-visual-bento .sp-spotlight-lic {
+    font-size: 13.4px;
+  }
+}
+
+body.sp-presentation-mode .sp-spotlight-title,
+body.sp-presentation-mode .sp-spotlight-modal.is-visual-bento .sp-spotlight-title {
+  font-size: 24px;
+}
+
+body.sp-presentation-mode .sp-spotlight-modal.is-visual-bento .sp-visual-kpi-val {
+  font-size: 19px;
+}
+
+body.sp-presentation-mode .sp-spotlight-modal.is-visual-bento .sp-visual-tile-title {
+  font-size: 14px;
+}
+
+body.sp-presentation-mode .sp-spotlight-modal.is-visual-bento .sp-visual-tile-sub {
+  font-size: 12.4px;
 }
 
 @media (max-width: 1240px) {
@@ -3252,6 +4218,76 @@ body.sp-drawer-open {
   color: var(--sp-ink-body, #334155);
 }
 
+.sp-included-links-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ECFDF5;
+  border: 1px solid #6EE7B7;
+  margin-bottom: 12px;
+}
+
+.sp-included-links-wrap:last-child {
+  margin-bottom: 0;
+}
+
+.sp-included-label {
+  color: #065F46;
+  font-weight: 700;
+}
+
+.sp-included-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid #059669;
+  color: #065F46;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform var(--sp-spring-snappy, 0.22s cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.sp-included-chip:hover {
+  background: #059669;
+  border-color: #047857;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2);
+}
+
+.sp-included-chip .sp-sync-chip-icon,
+.sp-included-chip .sp-sync-chip-arrow {
+  color: #047857;
+}
+
+.sp-included-chip:hover .sp-sync-chip-icon,
+.sp-included-chip:hover .sp-sync-chip-arrow {
+  color: #FFFFFF;
+}
+
+.sp-included-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  background: #059669;
+  color: #FFFFFF;
+  letter-spacing: 0.02em;
+}
+
+.sp-included-chip:hover .sp-included-tag {
+  background: rgba(255, 255, 255, 0.22);
+}
+
 .sp-prereq-links-wrap {
   display: flex;
   flex-direction: column;
@@ -3765,9 +4801,13 @@ body.sp-presentation-mode .sp-fusion-pane {
 }
 
 @media (min-width: 1200px) {
+  .sp-fusion-workspace.is-presentation-view.has-spotlight .sp-fusion-stage {
+    justify-content: flex-start;
+    padding-right: calc(var(--sp-spotlight-w, clamp(488px, 37.5vw, 600px)) + 32px);
+  }
   .sp-fusion-workspace.is-presentation-view.has-spotlight .sp-fusion-canvas {
-    transform: translateX(-18%) scale(0.86);
-    transform-origin: center center;
+    margin: auto 0;
+    transform: none;
   }
 }
 
@@ -3970,6 +5010,7 @@ body.sp-presentation-mode .sp-fusion-pane {
 
 /* Interactive Item Cards */
 .sp-fusion-card {
+  position: relative;
   appearance: none;
   width: 100%;
   min-height: 42px;
@@ -4021,6 +5062,41 @@ body.sp-presentation-mode .sp-fusion-pane {
   background: #071960;
 }
 
+.sp-fusion-card.is-included {
+  opacity: 1;
+  background: linear-gradient(135deg, #065f46 0%, #059669 100%);
+  border-color: #34d399;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.36), 0 8px 20px rgba(5, 150, 105, 0.45);
+}
+
+.sp-fusion-card.is-included::after {
+  content: "✓";
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #047857;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 15px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(3, 17, 75, 0.3);
+}
+
+.sp-fusion-card.is-prereq {
+  opacity: 1;
+  background: linear-gradient(135deg, #78350f 0%, #b45309 100%);
+  border-color: #fbbf24;
+  color: #fef3c7;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35), 0 8px 20px rgba(180, 83, 9, 0.42);
+}
+
 .sp-fusion-card.is-dimmed,
 .sp-fusion-tier-bar.is-dimmed,
 .sp-fusion-foundation-btn.is-dimmed {
@@ -4055,6 +5131,7 @@ body.sp-presentation-mode .sp-fusion-pane {
 
 /* Tier 4 Full-Width Bar (UNIFIED CONTEXT LAKE) */
 .sp-fusion-tier-bar {
+  position: relative;
   appearance: none;
   width: 100%;
   border: 1px solid rgba(255, 255, 255, 0.22);
@@ -4080,6 +5157,29 @@ body.sp-presentation-mode .sp-fusion-pane {
   transform: translateY(-1px);
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45), 0 8px 20px rgba(13, 148, 136, 0.35);
   outline: none;
+}
+
+.sp-fusion-tier-bar.is-included {
+  opacity: 1;
+  border-color: #6ee7b7;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.45), 0 8px 22px rgba(5, 150, 105, 0.48);
+}
+
+.sp-fusion-tier-bar.is-included::after {
+  content: "✓ Đã bao gồm";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #047857;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  text-shadow: none;
 }
 
 /* Bottom Foundation (AI-NATIVE DEFENSE SYSTEM) */
@@ -4144,6 +5244,17 @@ body.sp-presentation-mode .sp-fusion-pane {
 .sp-fusion-status-main {
   min-width: 0;
   flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.sp-fusion-legend-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
 .sp-fusion-stage-summary {
@@ -12638,14 +13749,20 @@ body.sp-presentation-mode .sp-view-container.is-license-guide-view {
 
 .sp-lg-spotlight-modal {
   position: relative;
-  width: min(700px, 100%);
+  width: min(820px, 92vw);
+  max-height: calc(100vh - 44px);
+  max-height: calc(100dvh - 44px);
   background: rgba(255, 255, 255, 0.98);
   border: 1px solid #CBD5E1;
-  border-radius: 20px;
+  border-radius: 22px;
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+body.sp-presentation-mode .sp-lg-spotlight-modal {
+  width: min(880px, 92vw);
 }
 
 .sp-lg-spotlight-accent {
@@ -12654,10 +13771,11 @@ body.sp-presentation-mode .sp-view-container.is-license-guide-view {
 }
 
 .sp-lg-spotlight-body {
-  padding: 20px 24px;
+  padding: 24px 28px;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .sp-lg-spotlight-head {
@@ -12670,30 +13788,31 @@ body.sp-presentation-mode .sp-view-container.is-license-guide-view {
 .sp-lg-spotlight-progress {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
+  padding: 4px 12px;
   border-radius: 999px;
   background: #EFF6FF;
   border: 1px solid #BFDBFE;
   color: #005BC8;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 
 .sp-lg-spotlight-title {
   margin: 0;
-  font-size: 20px;
+  font-size: 23px;
   font-weight: 800;
   color: #0A1633;
 }
 
 .sp-lg-spotlight-formula {
-  padding: 12px 14px;
+  padding: 14px 16px;
   border-radius: 12px;
   background: #EFF6FF;
   border: 1px solid #BFDBFE;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 700;
   color: #005BC8;
+  line-height: 1.45;
 }
 
 .sp-lg-spotlight-footer {
@@ -12702,7 +13821,7 @@ body.sp-presentation-mode .sp-view-container.is-license-guide-view {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  padding: 14px 24px;
+  padding: 15px 28px;
   background: #F8FAFC;
   border-top: 1px solid #E2E8F0;
 }
@@ -12753,7 +13872,7 @@ body.sp-presentation-mode .sp-view-container.is-license-guide-view {
   <div id="sp-drawer-root"></div>
   <div id="sp-toast-root" aria-live="polite" aria-atomic="true"></div>
 
-  <script id="sp-seed-override">window.SP_IS_STANDALONE = true; window.SP_APP_VERSION = "v2.7.6"; window.SP_APP_META = {"version": "v2.7.6", "env": "offline", "commit": "", "dirty": false};</script>
+  <script id="sp-seed-override">window.SP_IS_STANDALONE = true; window.SP_APP_VERSION = "v2.7.6"; window.SP_APP_META = {"version": "v2.7.6", "env": "offline", "commit": "151d18e", "dirty": true};</script>
 
   <script data-src="src/data/taxonomy.js">
 /* === src/data/taxonomy.js === */
@@ -13013,6 +14132,45 @@ window.SP.PRODUCTS_RIGHT = [
     targetSegments: ["SMB", "Mid-Market", "Enterprise", "MSP"],
     useCases: ["anti-ransomware", "hybrid-work", "compliance"],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Bậc 01 · EPP",
+      coreSectionLabel: "Nền tảng EPP cốt lõi",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      tierLadder: [
+        { label: "Endpoint", productId: "sophos-endpoint", fusionId: "ctrl-endpoint", state: "current" },
+        { label: "EDR", productId: "sophos-edr", fusionId: "secops-edr", state: "next" },
+        { label: "XDR", productId: "sophos-xdr", fusionId: "secops-xdr", state: "next" },
+        { label: "MDR 24/7", productId: "sophos-mdr", fusionId: "srv-mdr", state: "next" }
+      ],
+      coreChips: [
+        "Deep Learning AI",
+        "Exploit Prevention",
+        "Web & App Control",
+        "Device Control / DLP",
+        "WipeGuard"
+      ],
+      standoutTiles: [
+        { icon: "rollback", title: "CryptoGuard", sub: "Chặn mã hóa & khôi phục tệp" },
+        { icon: "shield", title: "Adaptive Attack Protection", sub: "Tự siết phòng thủ khi bị tấn công" },
+        { icon: "heartbeat", title: "Security Heartbeat™", sub: "Đồng bộ Firewall, tự động cô lập" },
+        { icon: "cloud", title: "Chung 1 Agent duy nhất", sub: "Nâng lên EDR/XDR không cài lại" }
+      ],
+      problemSolved: "Ngăn mã hóa ransomware, mã độc fileless và khai thác lỗ hổng ngay trên máy trạm và máy chủ.",
+      bestFor: "Mọi doanh nghiệp cần thay thế diệt virus truyền thống bằng lớp phòng thủ chống ransomware chuẩn.",
+      pricingSummary: "Theo User & Server · Thuê bao 1–3 năm · Windows, macOS, Linux.",
+      keyHighlights: [
+        "CryptoGuard chặn hành vi mã hóa trái phép và tự động khôi phục tệp bị ảnh hưởng.",
+        "Deep Learning AI & Exploit Prevention chặn mã độc chưa biết và tấn công lỗ hổng trình duyệt/Office.",
+        "Adaptive Attack Protection tự động siết phòng thủ khi phát hiện kẻ tấn công thao tác trực tiếp."
+      ],
+      quickLinks: {
+        licensing: { pillar: "secops", tierIdx: 0, label: "Bậc Endpoint (Tab 3)" },
+        compare: { subView: "matrix", label: "So sánh gói (Tab 4)" },
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     productUseCases: [
       {
         title: "Ngăn mã hóa tệp & khôi phục dữ liệu tự động (CryptoGuard)",
@@ -13087,6 +14245,45 @@ window.SP.PRODUCTS_RIGHT = [
     targetSegments: ["SMB", "Mid-Market", "Enterprise", "MSP"],
     useCases: ["anti-ransomware", "hybrid-work", "compliance"],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "NGFW · XGS / VM / Cloud",
+      coreSectionLabel: "Nền tảng NGFW cốt lõi & mở rộng",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "Network Protection",
+        "Web & App Control",
+        "Next-Gen IPS",
+        "Zero-Day Sandbox",
+        "TLS 1.3 DPI"
+      ],
+      addonChips: [
+        "+ WAF",
+        "+ Email Protection"
+      ],
+      standoutTiles: [
+        { icon: "ndr", title: "NDR Essentials", sub: "2 AI phân tích lưu lượng mã hóa" },
+        { icon: "cloud", title: "Cloud & SD-WAN", sub: "Quản trị tập trung đa chi nhánh" },
+        { icon: "shield", title: "Secure by Design", sub: "Tự vá hotfix không gián đoạn" },
+        { icon: "heartbeat", title: "Security Heartbeat™", sub: "Tự động cô lập máy nhiễm mã độc" },
+        { icon: "cpu", title: "Kiến trúc Xstream", sub: "Dual-Processor tăng tốc TLS 1.3" },
+        { icon: "browser", title: "WAF & Email Protection", sub: "Bảo vệ ứng dụng Web & Email" }
+      ],
+      problemSolved: "Tường lửa thế hệ mới đáp ứng đủ chuẩn bảo vệ biên mạng và tích hợp sẵn năng lực phát hiện, quản trị đa chi nhánh của Sophos.",
+      bestFor: "Trụ sở chính, hệ thống nhiều chi nhánh hoặc nhà máy cần tường lửa hiệu năng cao và SD-WAN tập trung.",
+      pricingSummary: "Phần cứng XGS (19 model) / VM / Cloud · Gói Standard, Xstream ★, Xstream Plus.",
+      keyHighlights: [
+        "NDR Essentials tích hợp sẵn 2 AI engine phát hiện C2 trong lưu lượng mã hóa.",
+        "Quản trị tập trung Cloud & Zero-Touch SD-WAN đa chi nhánh trên Sophos Fusion.",
+        "Secure by Design (CISA): tự vá hotfix không gián đoạn & tự cô lập qua Security Heartbeat™."
+      ],
+      quickLinks: {
+        licensing: { pillar: "firewall", tierIdx: 0, label: "Gói XGS (Tab 3)" },
+        compare: { subView: "firewall-matrix", label: "So sánh Firewall (Tab 4)" },
+        bom: { label: "Định cỡ XGS & BOM (Tab 6)" }
+      }
+    },
     productUseCases: [
       {
         title: "Kiểm tra lưu lượng mã hóa HTTPS/TLS 1.3 tốc độ cao",
@@ -13161,6 +14358,49 @@ window.SP.PRODUCTS_RIGHT = [
     targetSegments: ["SMB", "Mid-Market", "Enterprise", "MSP"],
     useCases: ["soc-247", "anti-ransomware", "identity-breach", "compliance"],
     requiresBefore: [],
+    includesProducts: ["sophos-endpoint", "sophos-edr", "sophos-xdr"],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Bậc 04–05 · SOC 24/7",
+      coreSectionLabel: "Phạm vi dịch vụ MDR",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      tierLadder: [
+        { label: "Endpoint", productId: "sophos-endpoint", fusionId: "ctrl-endpoint", state: "included" },
+        { label: "EDR", productId: "sophos-edr", fusionId: "secops-edr", state: "included" },
+        { label: "XDR", productId: "sophos-xdr", fusionId: "secops-xdr", state: "included" },
+        { label: "MDR 24/7", productId: "sophos-mdr", fusionId: "srv-mdr", state: "current" }
+      ],
+      kpiStrip: [
+        { value: "24/7/365", label: "Đội ngũ SOC" },
+        { value: "~89 giây", label: "AI xử lý ~52% sự cố" },
+        { value: "Tới $1M", label: "Breach Warranty" }
+      ],
+      coreChips: [
+        "✓ Endpoint + EDR + XDR",
+        "500+ Tích hợp",
+        "Context Lake 90 ngày",
+        "3 chế độ ứng phó"
+      ],
+      standoutTiles: [
+        { icon: "mdr", title: "Giám sát 24/7/365", sub: "Chuyên gia chủ động săn tìm & cô lập" },
+        { icon: "sparkles", title: "Agentic AI & SOC", sub: "Tương quan nhanh, trực ngoài giờ" },
+        { icon: "plug", title: "Tích hợp đa hãng", sub: "Hỗ trợ cả Endpoint bên thứ ba" },
+        { icon: "shield", title: "Gói MDR Plus", sub: "Xử lý sự cố toàn diện & IR Lead riêng" }
+      ],
+      problemSolved: "Cung cấp đội chuyên gia SOC & Agentic AI trực giám sát, săn tìm và chặn tấn công 24/7 thay doanh nghiệp.",
+      bestFor: "Doanh nghiệp chưa có SOC trực 24/7 (ban đêm, cuối tuần) hoặc cần xử lý sự cố đầu–cuối.",
+      pricingSummary: "Theo User & Server · Gói MDR / MDR Plus · Hỗ trợ Endpoint đa hãng.",
+      keyHighlights: [
+        "Đã bao gồm Sophos Endpoint, EDR, XDR cùng 500+ tích hợp đa hãng và lưu trữ Context Lake 90 ngày.",
+        "Agentic AI tự động xử lý ~52% vụ việc trong ~89 giây kết hợp chuyên gia SOC trực tiếp ứng phó 24/7.",
+        "Gói MDR Plus bổ sung ứng phó sự cố toàn diện (Full-Scale IR), IR Lead chuyên trách và Breach Protection Warranty tới 1 triệu USD."
+      ],
+      quickLinks: {
+        licensing: { pillar: "secops", tierIdx: 3, label: "Bậc MDR (Tab 3)" },
+        compare: { subView: "mdr-vs-soc", label: "MDR vs SOC (Tab 4)" },
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     productUseCases: [
       {
         title: "Giám sát, săn tìm & ứng phó sự cố 24/7/365 ngoài giờ",
@@ -13230,6 +14470,41 @@ window.SP.PRODUCTS_RIGHT = [
     targetSegments: ["SMB", "Mid-Market", "Enterprise", "MSP"],
     useCases: ["anti-ransomware", "hybrid-work", "compliance"],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "SaaS · M365 / Google / On-prem",
+      coreSectionLabel: "Bảo mật Email cốt lõi & mở rộng",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "Anti-Phishing & BEC",
+        "Time-of-Click URL",
+        "Quishing (Mã QR)",
+        "Zero-Day Sandbox",
+        "DLP & Mã hóa"
+      ],
+      addonChips: [
+        "+ Email Plus (DMARC)",
+        "+ Phish Threat"
+      ],
+      standoutTiles: [
+        { icon: "phish", title: "Chặn giả mạo BEC", sub: "AI phân tích ngữ cảnh không cần tệp" },
+        { icon: "rollback", title: "Tự động thu hồi thư", sub: "Gỡ email độc hại sau khi đã nhận" },
+        { icon: "plug", title: "Triển khai API nhanh", sub: "Kết nối M365/Google không đổi MX" },
+        { icon: "lock", title: "DLP & Email Plus", sub: "DMARC Manager, lưu cách ly 90 ngày" }
+      ],
+      problemSolved: "Chặn email lừa đảo giả mạo lãnh đạo (BEC), mã QR độc hại (Quishing) và tự thu hồi thư rủi ro sau khi nhận.",
+      bestFor: "Doanh nghiệp dùng Microsoft 365, Google Workspace hoặc mail tại chỗ cần lớp chặn phishing chuyên sâu.",
+      pricingSummary: "Theo Mailbox / User (không tính alias) · Triển khai API hoặc Gateway MX.",
+      keyHighlights: [
+        "AI phân tích ngữ cảnh chặn giả mạo hóa đơn, chuyển tiền (BEC) dù không có tệp hay liên kết độc hại.",
+        "Quét liên kết lúc nhấp (Time-of-Click), kiểm tra mã QR (Quishing) và Sandbox tệp zero-day.",
+        "Tự động gỡ thư độc hại khỏi hộp thư nhân viên sau khi phát hiện (Post-delivery Auto-remediation)."
+      ],
+      quickLinks: {
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     productUseCases: [
       {
         title: "Chặn lừa đảo giả mạo lãnh đạo, đối tác & hóa đơn (BEC)",
@@ -13304,6 +14579,37 @@ window.SP.PRODUCTS_RIGHT = [
     targetSegments: ["Mid-Market", "Enterprise", "MSP"],
     useCases: ["vciso-risk", "compliance", "anti-ransomware"],
     requiresBefore: ["sophos-mdr"],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Add-on MDR · Powered by Tenable",
+      coreSectionLabel: "Phạm vi quản lý lỗ hổng (VRM)",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "Quét EASM không agent",
+        "Đánh giá lỗ hổng nội bộ",
+        "Chấm điểm Tenable VPR",
+        "Cảnh báo CVE nguy cấp"
+      ],
+      standoutTiles: [
+        { icon: "radar", title: "Bề mặt bên ngoài (EASM)", sub: "Phát hiện IP, tên miền, cổng mở lộ" },
+        { icon: "chart", title: "Ưu tiên Tenable VPR", sub: "Lọc lỗ hổng bị khai thác thực tế" },
+        { icon: "managed-risk", title: "Chuyên gia Sophos", sub: "Cảnh báo sớm & rà soát vá lỗi định kỳ" },
+        { icon: "advisory", title: "Báo cáo kiểm toán", sub: "Đáp ứng ISO 27001 & PCI-DSS" }
+      ],
+      problemSolved: "Rà soát liên tục tài sản lộ ra Internet và xếp hạng ưu tiên lỗ hổng có nguy cơ bị tin tặc khai thác cao nhất.",
+      bestFor: "Khách hàng dùng Sophos MDR có nhiều máy chủ công khai, VPN/RDP nhưng thiếu nhân sự rà quét CVE.",
+      pricingSummary: "Add-on theo tổng User & Server khớp gói MDR · Chuyên gia Sophos vận hành trên Tenable.",
+      keyHighlights: [
+        "Quét bề mặt tấn công bên ngoài (EASM) không cần cài agent: tên miền phụ, IP công khai, cổng mở, SSL.",
+        "Chấm điểm ưu tiên Tenable VPR lọc nhiễu so với CVSS thuần túy để đội IT tập trung vá đúng trọng tâm.",
+        "Chuyên gia Sophos cảnh báo sớm lỗ hổng nguy cấp và đồng hành rà soát tiến độ khắc phục định kỳ."
+      ],
+      quickLinks: {
+        licensing: { pillar: "secops", tierIdx: 3, label: "Xem nền tảng MDR (Tab 3)" },
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     productUseCases: [
       {
         title: "Khám phá liên tục bề mặt tấn công bên ngoài (EASM)",
@@ -13370,6 +14676,44 @@ window.SP.PRODUCTS_RIGHT = [
     targetSegments: ["SMB", "Mid-Market", "Enterprise", "MSP"],
     useCases: ["anti-ransomware", "soc-247", "compliance"],
     requiresBefore: [],
+    includesProducts: ["sophos-endpoint"],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Bậc 02 · Gồm Endpoint",
+      coreSectionLabel: "Năng lực EDR cốt lõi",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      tierLadder: [
+        { label: "Endpoint", productId: "sophos-endpoint", fusionId: "ctrl-endpoint", state: "included" },
+        { label: "EDR", productId: "sophos-edr", fusionId: "secops-edr", state: "current" },
+        { label: "XDR", productId: "sophos-xdr", fusionId: "secops-xdr", state: "next" },
+        { label: "MDR 24/7", productId: "sophos-mdr", fusionId: "srv-mdr", state: "next" }
+      ],
+      coreChips: [
+        "✓ Trọn bộ Endpoint",
+        "Root Cause Analysis",
+        "Live Discover",
+        "Live Response"
+      ],
+      standoutTiles: [
+        { icon: "edr", title: "Phân tích RCA", sub: "Truy vết nguyên nhân gốc sự cố" },
+        { icon: "terminal", title: "Live Response", sub: "Truy cập CLI từ xa, không cần VPN" },
+        { icon: "sparkles", title: "Sophos AI Core", sub: "Tóm tắt sự cố & phân tích lệnh" },
+        { icon: "cloud", title: "Chung 1 Agent duy nhất", sub: "Kích hoạt trực tiếp qua License" }
+      ],
+      problemSolved: "Giúp đội IT/Security nội bộ truy vết nguyên nhân gốc rễ tấn công và điều tra, xử lý máy trạm từ xa.",
+      bestFor: "Doanh nghiệp có nhân sự IT/Security muốn chủ động điều tra sự cố thay vì chỉ dừng ở bước chặn mã độc.",
+      pricingSummary: "Theo User & Server · Đã gồm Sophos Endpoint · Mở rộng XDR / AI Defense.",
+      keyHighlights: [
+        "Bao gồm toàn bộ Sophos Endpoint, không cần mua riêng hay cài lại phần mềm máy trạm.",
+        "Sơ đồ Root Cause Analysis (RCA) hiển thị rõ cây tiến trình, tệp, registry và kết nối của sự cố.",
+        "Live Discover (OSQuery), Live Response (CLI từ xa) và Sophos AI Core rút ngắn thời gian truy vết."
+      ],
+      quickLinks: {
+        licensing: { pillar: "secops", tierIdx: 1, label: "Bậc EDR (Tab 3)" },
+        compare: { subView: "matrix", label: "So sánh gói (Tab 4)" },
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     productUseCases: [
       {
         title: "Điều tra nguyên nhân gốc rễ sự cố (Root Cause Analysis)",
@@ -13388,7 +14732,7 @@ window.SP.PRODUCTS_RIGHT = [
       }
     ],
     shortSummary:
-      "Công cụ điều tra chuyên sâu và săn tìm mối đe dọa trên máy trạm/máy chủ, tích hợp trợ lý AI giúp đội ngũ IT nhanh chóng truy vết nguyên nhân gốc rễ và xử lý từ xa.",
+      "Công cụ điều tra chuyên sâu và săn tìm mối đe dọa trên máy trạm/máy chủ, tích hợp Sophos AI Core giúp đội ngũ IT nhanh chóng truy vết nguyên nhân gốc rễ và xử lý từ xa.",
     positioning: {
       headline: "Công cụ điều tra nguyên nhân gốc rễ và xử lý sự cố từ xa cho đội ngũ IT/Security nội bộ",
       whereItFits:
@@ -13398,7 +14742,7 @@ window.SP.PRODUCTS_RIGHT = [
     },
     strengths: [
       "Sơ đồ phân tích nguyên nhân gốc rễ (Root Cause Analysis) trực quan hóa toàn bộ cây tiến trình, tệp, registry và kết nối mạng của sự cố.",
-      "Sophos AI Assistant tóm tắt chuỗi sự kiện phức tạp thành ngôn ngữ tự nhiên và gợi ý câu truy vấn điều tra cho quản trị viên.",
+      "Sophos AI Core hỗ trợ tóm tắt sự kiện (AI Case Summary), phân tích câu lệnh đáng ngờ và truy vấn dữ liệu bằng ngôn ngữ tự nhiên cho quản trị viên.",
       "Live Discover (SQL/OSQuery) cho phép truy vấn trạng thái bảo mật, phần mềm cài đặt, lỗ hổng trên toàn bộ máy trạm và máy chủ từ bảng điều khiển tập trung.",
       "Live Response cung cấp dòng lệnh từ xa bảo mật (CLI) để chuyên viên IT xử lý sự cố trên thiết bị ở bất kỳ đâu mà không cần VPN.",
       "Dùng chung một agent gọn nhẹ với Sophos Endpoint, giúp nâng cấp nhanh qua license mà không cần triển khai lại phần mềm."
@@ -13409,7 +14753,7 @@ window.SP.PRODUCTS_RIGHT = [
     licensing: {
       model: "Độc lập (Nâng cấp gồm sẵn Endpoint)",
       packages: [
-        "Sophos EDR – User / Server (gồm sẵn Sophos Endpoint + điều tra RCA, Live Discover/Response, AI Assistant)"
+        "Sophos EDR – User / Server (gồm sẵn Sophos Endpoint + điều tra RCA, Live Discover/Response, Sophos AI Core)"
       ],
       prerequisites:
         "Không cần mua riêng Endpoint; nâng cấp từ Endpoint qua license trên Sophos Fusion.",
@@ -13437,6 +14781,40 @@ window.SP.PRODUCTS_RIGHT = [
     targetSegments: ["Mid-Market", "Enterprise"],
     useCases: ["soc-247", "anti-ransomware", "compliance"],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Độc lập hoặc bổ sung XDR/MDR",
+      coreSectionLabel: "Giám sát lưu lượng mạng (NDR)",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "Lưu lượng East–West",
+        "Thiết bị IoT / OT",
+        "Phát hiện C2 & DGA",
+        "Rò rỉ dữ liệu"
+      ],
+      addonChips: [
+        "+ Phần cứng NDR 5500",
+        "+ IDS/IPS Inline"
+      ],
+      standoutTiles: [
+        { icon: "radar", title: "Giám sát lây lan ngang", sub: "Soát SMB/RDP bên trong mạng LAN" },
+        { icon: "lock", title: "Phân tích TLS bằng AI", sub: "Phát hiện C2 không cần giải mã gói" },
+        { icon: "server", title: "Bảo vệ IoT / OT / Camera", sub: "Giám sát thiết bị không cài được agent" },
+        { icon: "ndr", title: "Triển khai thụ động", sub: "Qua cổng SPAN/TAP, không trễ mạng" }
+      ],
+      problemSolved: "Giám sát lưu lượng nội bộ (East–West) và thiết bị IoT/OT không cài được agent để phát hiện lây lan ngang.",
+      bestFor: "Nhà máy (OT/ICS), bệnh viện, ngân hàng hoặc trung tâm dữ liệu có nhiều thiết bị IoT/camera/máy chủ cũ.",
+      pricingSummary: "Theo User & Server (độc lập hoặc bổ sung XDR/MDR) · Triển khai thụ động qua cổng SPAN/TAP.",
+      keyHighlights: [
+        "Phát hiện lây lan ngang SMB/RDP, kênh C2 và thiết bị lạ trong mạng LAN nơi tường lửa biên không thấy.",
+        "Phân tích lưu lượng mã hóa TLS bằng Deep Learning theo metadata, không làm chậm đường truyền.",
+        "Chạy độc lập trên Sophos Fusion hoặc đẩy telemetry trực tiếp vào XDR/MDR để điều tra tổng thể."
+      ],
+      quickLinks: {
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     productUseCases: [
       {
         title: "Giám sát lưu lượng nội bộ (East–West) trong LAN / Data Center",
@@ -13505,6 +14883,44 @@ window.SP.PRODUCTS_RIGHT = [
     targetSegments: ["Mid-Market", "Enterprise", "MSP"],
     useCases: ["soc-247", "identity-breach", "anti-ransomware", "compliance"],
     requiresBefore: [],
+    includesProducts: ["sophos-endpoint", "sophos-edr"],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Bậc 03 · Gồm Endpoint + EDR",
+      coreSectionLabel: "Nền tảng XDR đa miền",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      tierLadder: [
+        { label: "Endpoint", productId: "sophos-endpoint", fusionId: "ctrl-endpoint", state: "included" },
+        { label: "EDR", productId: "sophos-edr", fusionId: "secops-edr", state: "included" },
+        { label: "XDR", productId: "sophos-xdr", fusionId: "secops-xdr", state: "current" },
+        { label: "MDR 24/7", productId: "sophos-mdr", fusionId: "srv-mdr", state: "next" }
+      ],
+      coreChips: [
+        "✓ Endpoint + EDR",
+        "500+ Tích hợp",
+        "Context Lake 90 ngày",
+        "SOAR Playbooks"
+      ],
+      standoutTiles: [
+        { icon: "plug", title: "500+ Tích hợp đa hãng", sub: "Firewall, Cloud, Email & Identity" },
+        { icon: "sparkles", title: "Sophos AI Assistant", sub: "Trợ lý AI điều tra & tương quan đa lớp" },
+        { icon: "ciso-advantage", title: "Tự động hóa SOAR", sub: "Cô lập máy, khóa AD/Entra, chặn IP" },
+        { icon: "next-gen-siem", title: "Context Lake 90 ngày", sub: "Sẵn sàng mở rộng Next-Gen SIEM" }
+      ],
+      problemSolved: "Tương quan cảnh báo rời rạc từ Endpoint, Firewall, Email, Cloud và 500+ nguồn thành hồ sơ sự cố thống nhất cho SOC.",
+      bestFor: "Doanh nghiệp Mid-Market/Enterprise có đội IT/SOC nội bộ vận hành hệ thống bảo mật đa hãng.",
+      pricingSummary: "Theo User & Server · Đã gồm Endpoint & EDR · Chung 1 Agent.",
+      keyHighlights: [
+        "Bao gồm sẵn Sophos Endpoint và Sophos EDR — chọn 1 bậc XDR duy nhất, không cần mua riêng.",
+        "Hợp nhất công nghệ Secureworks Taegis™ với 500+ tích hợp đa hãng & Unified Context Lake 90 ngày.",
+        "Tích hợp sẵn SOAR Playbook và Sophos AI Assistant để tự động cô lập máy, khóa tài khoản và chặn IP."
+      ],
+      quickLinks: {
+        licensing: { pillar: "secops", tierIdx: 2, label: "Bậc XDR (Tab 3)" },
+        compare: { subView: "matrix", label: "So sánh gói (Tab 4)" },
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     productUseCases: [
       {
         title: "Tương quan chuỗi tấn công đa lớp trên một giao diện điều tra",
@@ -13536,7 +14952,7 @@ window.SP.PRODUCTS_RIGHT = [
       "Hệ sinh thái mở cung cấp hơn 500 tích hợp sẵn với Microsoft, CrowdStrike, Palo Alto, Fortinet, Okta, AWS, Azure, Google Cloud...",
       "Agentic AI tự động gom nhóm cảnh báo thành vụ việc liên kết (Case Correlation), giảm tình trạng quá tải cảnh báo nhiễu (Alert Fatigue).",
       "Tích hợp các Playbook phản ứng tự động (SOAR): khóa tài khoản AD/Entra ID, chặn IP trên tường lửa, cô lập máy trạm từ một giao diện quản trị.",
-      "Trợ lý AI điều tra bằng ngôn ngữ tự nhiên giúp chuyên viên SOC rút ngắn thời gian truy vấn và tổng hợp báo cáo sự cố."
+      "Sophos AI Assistant hỗ trợ phân tích bảo mật và điều tra bằng ngôn ngữ tự nhiên giúp chuyên viên SOC rút ngắn thời gian truy vấn và tổng hợp báo cáo sự cố."
     ],
     synchronizedWith: [],
     syncStory:
@@ -13613,6 +15029,37 @@ window.SP.PRODUCTS_LEFT = [
       "Định hướng nhân viên chuyển sang các nền tảng AI được phê duyệt thay vì áp dụng biện pháp cấm cứng nhắc."
     ],
     requiresBefore: ["sophos-edr", "sophos-xdr", "sophos-mdr"],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Add-on · Quản trị Shadow AI",
+      coreSectionLabel: "Kiểm soát ứng dụng GenAI",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "Khám phá Shadow AI",
+        "Chatbot & LLM",
+        "Tiện ích trình duyệt",
+        "AI Agent & Coding"
+      ],
+      standoutTiles: [
+        { icon: "radar", title: "Thống kê Shadow AI", sub: "Nhận diện công cụ AI ngoài danh mục IT" },
+        { icon: "lock", title: "Ngăn rò rỉ qua Prompt", sub: "Kiểm soát dán mã nguồn & dữ liệu nội bộ" },
+        { icon: "shield", title: "Chính sách phân cấp", sub: "Ghi nhận, cảnh báo hoặc chặn theo nhóm" },
+        { icon: "next-gen-siem", title: "Về Context Lake", sub: "Theo dõi tập trung cùng EDR / XDR / MDR" }
+      ],
+      problemSolved: "Phát hiện nhân viên dùng công cụ GenAI/tiện ích ngoài kiểm soát (Shadow AI) và ngăn rò rỉ dữ liệu qua prompt.",
+      bestFor: "Tổ chức có nhân sự dùng chatbot AI, trợ lý lập trình cần kiểm soát rò rỉ mã nguồn & dữ liệu khách hàng.",
+      pricingSummary: "Add-on khớp 1:1 User & Server với nền tảng EDR, XDR hoặc MDR hiện có · Quản trị tập trung.",
+      keyHighlights: [
+        "Thống kê tự động công cụ GenAI, tiện ích trình duyệt và AI agent đang hoạt động ngoài danh mục IT.",
+        "Áp dụng chính sách linh hoạt theo phòng ban: ghi nhận, cảnh báo hướng dẫn hoặc chặn công cụ rủi ro.",
+        "Hạn chế dán dữ liệu tài chính, mã nguồn và tài liệu nội bộ lên các dịch vụ AI công cộng."
+      ],
+      quickLinks: {
+        licensing: { pillar: "secops", tierIdx: 1, label: "Xem nền tảng EDR/XDR (Tab 3)" },
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     synchronizedWith: [],
     syncStory:
       "Hoạt động trên nền tảng Sophos EDR / XDR / MDR, Sophos AI Defense chia sẻ dữ liệu nhận diện ứng dụng và AI agent với Unified Context Lake; khi kết hợp cùng Sophos Workspace Protection và CISO Advantage, tổ chức có thêm cơ chế thực thi trên trình duyệt và số liệu đưa vào báo cáo quản trị rủi ro.",
@@ -13679,6 +15126,37 @@ window.SP.PRODUCTS_LEFT = [
       "Trang bị các tính năng mạng lớp truy cập tiêu chuẩn như VLAN, QoS, STP, Link Aggregation và xác thực cổng 802.1X."
     ],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Phần cứng 8/24/48 cổng + Cloud",
+      coreSectionLabel: "Tính năng Switch lớp truy cập",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "VLAN & QoS",
+        "Xác thực 802.1X",
+        "PoE / PoE+",
+        "DHCP Snooping & ARP",
+        "LACP / STP"
+      ],
+      standoutTiles: [
+        { icon: "heartbeat", title: "Cô lập tại Layer 2", sub: "Tự chuyển VLAN khi Heartbeat Đỏ" },
+        { icon: "cloud", title: "Quản trị Cloud tập trung", sub: "Cấu hình nhiều chi nhánh từ xa" },
+        { icon: "firewall", title: "Đồng bộ Hạ tầng mạng", sub: "Quản lý chung Firewall & Wi-Fi AP6" },
+        { icon: "cpu", title: "Linh hoạt 8 / 24 / 48 cổng", sub: "Cấp nguồn PoE+ cho AP, Camera, IP Phone" }
+      ],
+      problemSolved: "Cung cấp switch lớp truy cập quản trị cloud và tự cô lập cổng mạng LAN khi máy trạm nhiễm mã độc.",
+      bestFor: "Văn phòng, chuỗi chi nhánh, trường học muốn đồng bộ hạ tầng Firewall – Switch – Wi-Fi tập trung.",
+      pricingSummary: "Phần cứng 8/24/48 cổng (tùy chọn PoE/PoE+) + gói Support and Services quản trị cloud.",
+      keyHighlights: [
+        "Phối hợp Security Heartbeat™ tự động chuyển cổng máy nhiễm mã độc sang VLAN cô lập tại Layer 2.",
+        "Cấu hình VLAN, 802.1X, PoE/PoE+ cho nhiều chi nhánh từ xa mà không cần kỹ sư trực tại chỗ.",
+        "Vận hành thống nhất cùng Sophos Firewall và Sophos Wireless trên giao diện Sophos Fusion."
+      ],
+      quickLinks: {
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     synchronizedWith: [],
     syncStory:
       "Khi kết hợp Sophos Switch với Sophos Endpoint và Sophos Firewall, trạng thái Security Heartbeat™ được chia sẻ xuyên suốt từ thiết bị đầu cuối xuống cổng chuyển mạch; nếu một máy trạm chuyển sang trạng thái Security Heartbeat™ Đỏ, cổng switch tương ứng có thể tự động chuyển sang VLAN cô lập theo chính sách.",
@@ -13747,6 +15225,36 @@ window.SP.PRODUCTS_LEFT = [
       "Cho phép đội IT khóa máy hoặc xóa dữ liệu công việc từ xa khi thiết bị bị thất lạc."
     ],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "UEM + Mobile Threat Defense",
+      coreSectionLabel: "Năng lực bảo mật & quản lý di động",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "MDM / UEM",
+        "Mobile Threat Defense",
+        "Container BYOD",
+        "iOS / Android / ChromeOS"
+      ],
+      standoutTiles: [
+        { icon: "lock", title: "Container BYOD", sub: "Tách dữ liệu công việc & khóa/xóa từ xa" },
+        { icon: "phish", title: "Chặn Phishing di động", sub: "Lọc link SMS, app độc hại & Root/Jailbreak" },
+        { icon: "plug", title: "Tích hợp Intune & ZTNA", sub: "Chặn truy cập khi thiết bị mất tuân thủ" },
+        { icon: "mobile", title: "3 gói chọn linh hoạt", sub: "Chọn riêng MTD, riêng MDM hoặc trọn gói" }
+      ],
+      problemSolved: "Quản lý thiết bị di động (UEM), tách dữ liệu công việc trên máy cá nhân (BYOD) và chặn phishing/mã độc mobile.",
+      bestFor: "Doanh nghiệp có nhân sự kinh doanh, hiện trường truy cập email/ứng dụng công ty trên iOS & Android.",
+      pricingSummary: "Theo User hoặc thiết bị (1–3 năm) · Linh hoạt chọn riêng MTD, riêng MDM hoặc trọn gói.",
+      keyHighlights: [
+        "Tách vùng dữ liệu công ty và cá nhân qua container bảo mật, hỗ trợ khóa/xóa dữ liệu từ xa khi mất máy.",
+        "Phát hiện ứng dụng độc hại, liên kết lừa đảo qua SMS/nhắn tin và thiết bị bị root/jailbreak.",
+        "Tích hợp Microsoft Intune, Entra ID và Sophos ZTNA để chặn thiết bị mất tuân thủ truy cập tài nguyên."
+      ],
+      quickLinks: {
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     synchronizedWith: [],
     syncStory:
       "Khi Sophos Mobile phát hiện thiết bị bị root/jailbreak hoặc cài ứng dụng không đạt chuẩn, trạng thái không tuân thủ được cập nhật về hệ thống quản lý để chính sách truy cập trên Workspace Protection / ZTNA hoặc hệ thống định danh hạn chế kết nối vào tài nguyên doanh nghiệp.",
@@ -13815,6 +15323,37 @@ window.SP.PRODUCTS_LEFT = [
       "Dễ dàng cấp nguồn qua PoE/PoE+ từ Sophos Switch và kết hợp chính sách tường lửa trên Sophos Firewall."
     ],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "AP6 Series · Wi-Fi 6 / 6E",
+      coreSectionLabel: "Năng lực Wi-Fi doanh nghiệp",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "Wi-Fi 6 / 6E (AP6)",
+        "WPA3 & 802.1X",
+        "Captive Portal",
+        "VLAN Khách & IoT",
+        "Trong nhà / Ngoài trời"
+      ],
+      standoutTiles: [
+        { icon: "cloud", title: "Không cần Controller", sub: "Quản trị toàn bộ AP đa chi nhánh trên Cloud" },
+        { icon: "wifi", title: "Mật độ kết nối cao", sub: "Wi-Fi 6/6E tối ưu văn phòng & nhà xưởng" },
+        { icon: "radar", title: "Cảnh báo Rogue AP", sub: "Phát hiện điểm phát sóng giả mạo lân cận" },
+        { icon: "switch", title: "Đồng bộ Switch & Firewall", sub: "Cấp nguồn PoE+ & đồng bộ chính sách VLAN" }
+      ],
+      problemSolved: "Triển khai Wi-Fi 6/6E đa chi nhánh quản trị hoàn toàn trên cloud không cần bộ điều khiển vật lý.",
+      bestFor: "Văn phòng, chuỗi bán lẻ, trường học, bệnh viện cần phân tách Wi-Fi nhân viên – khách – IoT tập trung.",
+      pricingSummary: "Phần cứng AP6 Series (trong nhà/ngoài trời) + gói AP6 Support and Services theo thiết bị.",
+      keyHighlights: [
+        "Hỗ trợ chuẩn Wi-Fi 6 và Wi-Fi 6E mật độ cao, quản lý tập trung toàn bộ chi nhánh trên Sophos Fusion.",
+        "Phân tách rõ SSID nhân viên (802.1X/RADIUS), mạng khách (Captive Portal) và cảnh báo Rogue AP.",
+        "Cấp nguồn PoE/PoE+ trực tiếp từ Sophos Switch và đồng bộ chính sách phân vùng với Sophos Firewall."
+      ],
+      quickLinks: {
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     synchronizedWith: [],
     syncStory:
       "Khi triển khai Sophos AP6 cùng Sophos Switch và Sophos Firewall trên cùng nền tảng Sophos Fusion, đội ngũ IT theo dõi được toàn bộ đường đi từ kết nối Wi-Fi đến cổng Switch và biên Firewall, giúp xử lý sự cố và áp dụng phân tách VLAN mạng khách – nội bộ nhất quán.",
@@ -13888,6 +15427,37 @@ window.SP.PRODUCTS_LEFT = [
       "Bảo vệ nhà thầu và thiết bị cá nhân BYOD nhanh chóng qua trình duyệt doanh nghiệp mà không cần can thiệp sâu vào hệ điều hành máy riêng."
     ],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "SASE gọn nhẹ · Hybrid & BYOD",
+      coreSectionLabel: "4 lớp bảo vệ không gian làm việc",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "Protected Browser (Island)",
+        "Sophos ZTNA",
+        "DNS Protection",
+        "Email Monitoring (EMS)",
+        "30.000+ App SaaS"
+      ],
+      standoutTiles: [
+        { icon: "browser", title: "Protected Browser", sub: "Chặn copy, chụp màn hình, đóng watermark" },
+        { icon: "ztna", title: "ZTNA thay thế VPN", sub: "Cấp quyền theo ứng dụng & Device Health" },
+        { icon: "dns", title: "DNS & Giám sát Email", sub: "Lọc tên miền độc hại khi làm việc từ xa" },
+        { icon: "cloud", title: "Gọn nhẹ hơn SASE", sub: "Không định tuyến vòng proxy, nhanh cho BYOD" }
+      ],
+      problemSolved: "Bảo vệ nhân sự làm việc từ xa và nhà thầu (BYOD) bằng trình duyệt doanh nghiệp & truy cập ZTNA thay VPN.",
+      bestFor: "Doanh nghiệp có nhân sự hybrid, cộng tác viên ngoài hoặc muốn thay VPN gọn nhẹ hơn SASE truyền thống.",
+      pricingSummary: "Theo User (1–3 năm) · Mua độc lập hoặc gói Bundle cùng Sophos Endpoint.",
+      keyHighlights: [
+        "Sophos Protected Browser (Island) chặn sao chép, chụp màn hình, tải tệp và đóng watermark trên web/SaaS.",
+        "Sophos ZTNA cấp quyền theo từng ứng dụng nội bộ dựa trên danh tính & tình trạng thiết bị thay VPN cũ.",
+        "Gồm sẵn DNS Protection và giám sát email bổ sung, kiểm soát hơn 30.000 ứng dụng SaaS không độ trễ proxy."
+      ],
+      quickLinks: {
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     synchronizedWith: [],
     syncStory:
       "Sophos Workspace Protection có thể triển khai độc lập cho người dùng Hybrid/BYOD; khi dùng cùng Sophos Endpoint hoặc Sophos Mobile, ZTNA kiểm tra thêm trạng thái bảo mật thiết bị (Device Health) trước khi cho phép truy cập ứng dụng nội bộ, đồng thời kết nối với ITDR và AI Defense để tăng cường kiểm soát danh tính và dữ liệu trên trình duyệt.",
@@ -13961,6 +15531,42 @@ window.SP.PRODUCTS_LEFT = [
       "Cung cấp ngữ cảnh danh tính trực tiếp vào Unified Context Lake để kết hợp điều tra cùng XDR/MDR hoặc cảnh báo sớm khi tài khoản bị lợi dụng."
     ],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Entra ID & Active Directory",
+      coreSectionLabel: "Phạm vi bảo vệ danh tính (ITDR)",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      kpiStrip: [
+        { value: "160+", label: "Tiêu chí kiểm tra" },
+        { value: "Mỗi 2 giờ", label: "Rà soát tự động" },
+        { value: "Entra + AD", label: "Cloud & On-prem" }
+      ],
+      coreChips: [
+        "Microsoft Entra ID",
+        "On-prem AD",
+        "MITRE ATT&CK",
+        "Non-Human Identities",
+        "AI Risk Scoring"
+      ],
+      standoutTiles: [
+        { icon: "itdr", title: "Phát hiện chiếm đoạt", sub: "Vượt MFA, Kerberoasting, Pass-the-Hash" },
+        { icon: "globe", title: "Giám sát Dark Web", sub: "Cảnh báo sớm tài khoản lộ mật khẩu" },
+        { icon: "chart", title: "Chấm điểm rủi ro AI", sub: "Xếp hạng rủi ro User, Admin & API Key" },
+        { icon: "lock", title: "Thu hồi phiên tức thì", sub: "Khóa tài khoản & liên thông XDR / MDR" }
+      ],
+      problemSolved: "Phát hiện sớm chiếm đoạt tài khoản, sai cấu hình đặc quyền trên Microsoft Entra ID & Active Directory và rò rỉ Dark Web.",
+      bestFor: "Doanh nghiệp dùng Microsoft 365 / Entra ID (P1/P2) hoặc Active Directory nội bộ muốn chặn leo thang đặc quyền.",
+      pricingSummary: "Theo User định danh (1–3 năm) · Mua độc lập hoặc bổ sung ngữ cảnh cho XDR/MDR.",
+      keyHighlights: [
+        "Chạy 160+ tiêu chí kiểm tra cấu hình Entra ID/AD tự động mỗi 2 giờ ánh xạ theo MITRE ATT&CK.",
+        "Chấm điểm rủi ro AI hằng ngày cho tài khoản người dùng, admin và tài khoản hệ thống (Non-Human Identities).",
+        "Cảnh báo rò rỉ mật khẩu trên Dark Web, vượt MFA, Kerberoasting và hỗ trợ thu hồi phiên tức thì."
+      ],
+      quickLinks: {
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     synchronizedWith: [],
     syncStory:
       "Nhiều chuỗi tấn công ransomware hiện đại khởi phát từ thông tin đăng nhập bị đánh cắp. Khi Sophos ITDR ghi nhận tài khoản AD hoặc Entra ID có điểm rủi ro tăng cao hay đăng nhập bất thường, cảnh báo được đối chiếu ngay với telemetry trên Sophos XDR / MDR để khóa phiên hoặc xử lý kịp thời.",
@@ -14028,6 +15634,45 @@ window.SP.PRODUCTS_LEFT = [
       "Giảm khối lượng vận hành hạ tầng lưu trữ và viết parser thủ công nhờ kiến trúc cloud-native quản trị trên Sophos Fusion."
     ],
     requiresBefore: ["sophos-xdr", "sophos-mdr"],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Add-on XDR/MDR · Theo User/Server",
+      coreSectionLabel: "Năng lực SIEM thế hệ mới",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      kpiStrip: [
+        { value: "13 tháng", label: "Lưu trữ chuẩn" },
+        { value: "3–10 năm", label: "Mở rộng lưu log" },
+        { value: "0 phí GB", label: "Tính theo User/Server" }
+      ],
+      coreChips: [
+        "500+ Nguồn tích hợp",
+        "Unified Context Lake",
+        "Chuẩn hóa log bằng AI",
+        "ISO 27001 / PCI-DSS"
+      ],
+      addonChips: [
+        "+ Data Retention 3–10 năm"
+      ],
+      standoutTiles: [
+        { icon: "chart", title: "Không tính theo GB/ngày", sub: "Dự toán gọn theo User & Server" },
+        { icon: "clock", title: "Lưu log 13 tháng – 10 năm", sub: "Sẵn sàng kiểm toán & điều tra lịch sử" },
+        { icon: "sparkles", title: "Chuẩn hóa log bằng AI", sub: "Giảm công sức viết parser thủ công" },
+        { icon: "next-gen-siem", title: "Chung giao diện XDR/MDR", sub: "Không phải vận hành SIEM rời rạc" }
+      ],
+      problemSolved: "Lưu trữ log kiểm toán dài hạn (13 tháng – 10 năm) từ 500+ nguồn mà không lo đội chi phí theo GB log/ngày.",
+      bestFor: "Tổ chức tài chính, sản xuất, y tế đang dùng XDR/MDR cần lưu log dài hạn cho ISO 27001, PCI-DSS.",
+      pricingSummary: "Add-on khớp 1:1 User & Server với XDR/MDR · Không tính phí theo lưu lượng GB log/ngày.",
+      keyHighlights: [
+        "Lưu trữ chuẩn 13 tháng kèm tùy chọn Data Retention mở rộng 3, 5, 7 hoặc 10 năm ngay trên Context Lake.",
+        "Thu thập và chuẩn hóa log bằng AI từ 500+ nguồn hạ tầng đa hãng, giảm công sức viết parser thủ công.",
+        "Tra cứu lịch sử ngay trên cùng giao diện điều tra XDR/MDR, không phải vận hành SIEM rời rạc."
+      ],
+      quickLinks: {
+        licensing: { pillar: "secops", tierIdx: 2, label: "Xem nền tảng XDR/MDR (Tab 3)" },
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     synchronizedWith: [],
     syncStory:
       "Được xây dựng như phần mở rộng trên Unified Context Lake (500+ tích hợp) của Sophos XDR và MDR, Sophos Next-Gen SIEM cho phép chuyên gia SOC hoặc đội nội bộ truy vấn ngược dữ liệu log đa nguồn trong 13 tháng đến 10 năm ngay trên cùng màn hình điều tra sự cố, đồng thời cung cấp dữ liệu phục vụ đánh giá tuân thủ sang CISO Advantage.",
@@ -14095,6 +15740,37 @@ window.SP.PRODUCTS_LEFT = [
       "Cung cấp nền tảng chuẩn hóa cho MSP và đối tác trên Sophos Fusion để tổ chức các buổi đánh giá định kỳ (QBR) và vận hành dịch vụ vCISO."
     ],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "SaaS độc lập · Agentic AI vCISO",
+      coreSectionLabel: "Quản trị rủi ro & tuân thủ (GRC)",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "NIST CSF",
+        "ISO 27001",
+        "CIS Controls v8",
+        "Board-Ready Reports",
+        "Multi-tenant MSP"
+      ],
+      standoutTiles: [
+        { icon: "chart", title: "Báo cáo Ban giám đốc", sub: "Trực quan hóa rủi ro & lộ trình đầu tư" },
+        { icon: "advisory", title: "Ánh xạ khung chuẩn", sub: "Tự đối chiếu NIST, ISO 27001, CIS v8" },
+        { icon: "sparkles", title: "Đề xuất bằng Agentic AI", sub: "Xếp thứ tự ưu tiên giảm thiểu rủi ro" },
+        { icon: "ciso-advantage", title: "Hỗ trợ dịch vụ vCISO", sub: "Quản lý đa khách hàng cho đối tác MSP" }
+      ],
+      problemSolved: "Đánh giá mức độ sẵn sàng theo NIST CSF, ISO 27001, CIS v8 và tạo báo cáo rủi ro trực quan trình Ban giám đốc.",
+      bestFor: "Doanh nghiệp chưa có CISO chuyên trách, IT Manager cần lập lộ trình đầu tư hoặc MSP làm dịch vụ vCISO.",
+      pricingSummary: "Theo User (1–3 năm hoặc MSP Flex) · Chạy độc lập trên cloud, tự khai thác thêm tín hiệu Sophos.",
+      keyHighlights: [
+        "Agentic AI tự động đối chiếu hiện trạng bảo mật vào khung NIST CSF, ISO 27001 và CIS Controls v8.",
+        "Xuất báo cáo rủi ro và thứ tự ưu tiên đầu tư rõ ràng (board-ready) cho Ban lãnh đạo.",
+        "Cung cấp không gian đa khách hàng (multi-tenant) giúp đối tác MSP chuẩn hóa dịch vụ tư vấn vCISO."
+      ],
+      quickLinks: {
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     synchronizedWith: [],
     syncStory:
       "Sophos CISO Advantage vận hành độc lập trên Sophos Fusion và có thể khai thác thêm tín hiệu từ Sophos Managed Risk, ITDR, AI Defense, XDR / MDR và Next-Gen SIEM, qua đó cập nhật mức độ tuân thủ NIST CSF, ISO 27001, CIS v8 dựa trên dữ liệu thực tế thay vì tổng hợp bảng tính thủ công.",
@@ -14382,6 +16058,7 @@ window.SP = window.SP || {};
                   'Cấp phép độc lập theo User và Server (1–3 năm hoặc MSP Flex hằng tháng) với 2 gói Sophos MDR và Sophos MDR Plus (đã bao gồm Endpoint/XDR).'
               },
               relatedProductIds: ['sophos-mdr', 'sophos-xdr', 'sophos-managed-risk'],
+              includedFusionIds: ['ctrl-endpoint', 'secops-edr', 'secops-xdr', 'secops-soar', 'int-third-party', 'tier-unified-context-lake'],
               relatedFusionIds: ['srv-incident-response', 'srv-vulnerability-management', 'secops-xdr']
             },
             {
@@ -14468,6 +16145,7 @@ window.SP = window.SP || {};
                   'Là gói bổ sung (Add-on) yêu cầu bắt buộc có Sophos MDR hoặc MDR Plus trước (tính phí khớp tổng User và Server).'
               },
               relatedProductIds: ['sophos-managed-risk', 'sophos-mdr', 'sophos-ciso-advantage'],
+              requiresFusionIds: ['srv-mdr'],
               relatedFusionIds: ['srv-mdr', 'srv-penetration-testing', 'xops-threat-research']
             },
             {
@@ -15231,14 +16909,14 @@ window.SP = window.SP || {};
               managementModels: ALL_MODELS,
               officialRef: 'Sophos EDR (Workstations & Servers)',
               shortSummary:
-                'Công cụ điều tra chuyên sâu và săn tìm mối đe dọa trên máy trạm/máy chủ, cung cấp sơ đồ nguyên nhân gốc rễ (RCA), truy vấn Live Discover/Response và trợ lý AI trên cùng agent với Endpoint.',
+                'Công cụ điều tra chuyên sâu và săn tìm mối đe dọa trên máy trạm/máy chủ, cung cấp sơ đồ nguyên nhân gốc rễ (RCA), truy vấn Live Discover/Response và Sophos AI Core trên cùng agent với Endpoint.',
               headline:
                 'Giúp đội ngũ IT/Security nội bộ truy vết tận gốc diễn biến tấn công và xử lý thiết bị từ xa.',
               highlights: [
                 'Root Cause Analysis (RCA) trực quan hóa toàn bộ cây tiến trình, tệp, registry và kết nối mạng của sự cố.',
                 'Live Discover (SQL/OSQuery) truy vấn trạng thái bảo mật và phần mềm trên toàn bộ máy trạm/máy chủ.',
                 'Live Response mở phiên dòng lệnh từ xa (CLI) an toàn để khắc phục sự cố mà không cần VPN.',
-                'Sophos AI Assistant tóm tắt sự kiện phức tạp và gợi ý truy vấn điều tra nhanh; nâng cấp từ Endpoint không cần cài lại agent.'
+                'Sophos AI Core hỗ trợ tóm tắt sự kiện (AI Case Summary), phân tích lệnh và truy vấn bằng ngôn ngữ tự nhiên; nâng cấp từ Endpoint không cần cài lại agent.'
               ],
               details: {
                 overview:
@@ -15256,6 +16934,7 @@ window.SP = window.SP || {};
                   'Cấp phép độc lập theo User và Server (đã gồm sẵn Sophos Endpoint; thuê bao 1–3 năm hoặc MSP Flex hằng tháng).'
               },
               relatedProductIds: ['sophos-edr', 'sophos-endpoint', 'sophos-xdr'],
+              includedFusionIds: ['ctrl-endpoint'],
               relatedFusionIds: ['ctrl-endpoint', 'secops-xdr', 'aiae-critical-attack-warning']
             },
             {
@@ -15280,7 +16959,7 @@ window.SP = window.SP || {};
               highlights: [
                 'Kết hợp công nghệ phân tích Secureworks Taegis™ để gom nhóm cảnh báo đa miền thành hồ sơ vụ việc ưu tiên (Case Correlation).',
                 'Khai thác trực tiếp dữ liệu từ sản phẩm Sophos cùng hơn 500 tích hợp bên thứ ba trên Unified Context Lake.',
-                'Tích hợp sẵn kịch bản phản ứng tự động (SOAR Playbooks) và trợ lý AI hỗ trợ điều tra bằng ngôn ngữ tự nhiên.',
+                'Tích hợp sẵn kịch bản phản ứng tự động (SOAR Playbooks) và Sophos AI Assistant hỗ trợ phân tích bảo mật, điều tra bằng ngôn ngữ tự nhiên.',
                 'Là gói nền tảng bắt buộc để mở rộng lên Sophos Next-Gen SIEM hoặc kết hợp bổ sung AI Defense và NDR.'
               ],
               details: {
@@ -15299,6 +16978,7 @@ window.SP = window.SP || {};
                   'Cấp phép độc lập theo User và Server (đã gồm Endpoint + EDR và 500+ tích hợp; thuê bao 1–3 năm hoặc MSP Flex hằng tháng).'
               },
               relatedProductIds: ['sophos-xdr', 'sophos-next-gen-siem', 'sophos-ndr', 'sophos-edr'],
+              includedFusionIds: ['ctrl-endpoint', 'secops-edr', 'secops-soar', 'int-third-party', 'tier-unified-context-lake'],
               relatedFusionIds: ['secops-soar', 'secops-siem', 'int-third-party', 'tier-unified-context-lake']
             },
             {
@@ -15342,6 +17022,7 @@ window.SP = window.SP || {};
                   'Là gói bổ sung (Add-on) yêu cầu bắt buộc có Sophos XDR hoặc Sophos MDR / MDR Plus trước (khớp 1:1 User và Server), kèm tùy chọn Data Retention Add-on 3, 5, 7 hoặc 10 năm.'
               },
               relatedProductIds: ['sophos-next-gen-siem', 'sophos-xdr', 'sophos-mdr'],
+              requiresFusionIds: ['secops-xdr', 'srv-mdr'],
               relatedFusionIds: ['tier-unified-context-lake', 'secops-xdr', 'int-third-party']
             },
             {
@@ -16158,6 +17839,318 @@ window.SP = window.SP || {};
     return labels.join(' · ');
   }
 
+  var VISUAL_PITCH_BY_ID = {
+    'srv-incident-response': {
+      layout: 'visual-bento',
+      badgeLabel: 'Dịch vụ DFIR khẩn cấp',
+      coreSectionLabel: 'Phạm vi ứng phó sự cố (IR)',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Ứng phó khẩn cấp 24/7', 'Cô lập ransomware', 'Điều tra số (DFIR)', 'Truy vết nguyên nhân gốc'],
+      standoutTiles: [
+        { icon: 'clock', title: 'Phản ứng khẩn cấp 24/7', sub: 'Chuyên gia DFIR vào cuộc ngay khi có sự cố' },
+        { icon: 'lock', title: 'Chặn lây lan tức thì', sub: 'Cô lập thiết bị & khóa tài khoản bị xâm nhập' },
+        { icon: 'edr', title: 'Điều tra nguyên nhân gốc', sub: 'Xác định điểm xâm nhập & ngăn tái diễn' },
+        { icon: 'shield', title: 'Bao gồm trong MDR Plus', sub: 'Hoặc thuê theo gói khẩn cấp cố định' }
+      ],
+      pricingSummary: 'Theo gói Retainer/khẩn cấp (45 ngày) hoặc đi kèm sẵn trong Sophos MDR Plus.'
+    },
+    'srv-professional-services': {
+      layout: 'visual-bento',
+      badgeLabel: 'Dịch vụ triển khai chuẩn hãng',
+      coreSectionLabel: 'Phạm vi Professional Services',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Thiết kế kiến trúc', 'Triển khai & Di chuyển', 'Tối ưu chính sách', 'Kỹ sư chuyên trách'],
+      standoutTiles: [
+        { icon: 'advisory', title: 'Triển khai chuẩn hãng', sub: 'Áp dụng đúng Best Practice Sophos ngay từ đầu' },
+        { icon: 'firewall', title: 'Di chuyển an toàn', sub: 'Chuyển đổi từ hãng cũ hạn chế gián đoạn' },
+        { icon: 'ciso-advantage', title: 'Tối ưu cấu hình', sub: 'Rà soát chính sách & giảm cảnh báo nhiễu' },
+        { icon: 'managed-risk', title: 'Chuyển giao vận hành', sub: 'Đào tạo đội ngũ IT nội bộ tự tin sử dụng' }
+      ],
+      pricingSummary: 'Theo gói dịch vụ dự án (SOW) hoặc kỹ sư chuyên trách (TAM) theo năm.'
+    },
+    'srv-penetration-testing': {
+      layout: 'visual-bento',
+      badgeLabel: 'Advisory · Kiểm thử xâm nhập',
+      coreSectionLabel: 'Phạm vi Penetration Testing',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Web & API', 'Mạng biên & Nội bộ', 'Cloud & Mobile', 'Báo cáo khắc phục'],
+      standoutTiles: [
+        { icon: 'radar', title: 'Giả lập tấn công thực tế', sub: 'Tìm chuỗi lỗ hổng mà công cụ quét tự động bỏ sót' },
+        { icon: 'clock', title: 'Kiểm tra trước Go-Live', sub: 'Rà soát ứng dụng mới & đáp ứng PCI-DSS/ISO' },
+        { icon: 'advisory', title: 'Hướng dẫn vá chi tiết', sub: 'Báo cáo kỹ thuật rõ ràng cho đội phát triển & IT' },
+        { icon: 'rollback', title: 'Kiểm thử lại (Retest)', sub: 'Xác nhận lỗ hổng đã được khắc phục triệt để' }
+      ],
+      pricingSummary: 'Theo phạm vi mục tiêu (IP, ứng dụng Web/API, hệ thống) và chu kỳ kiểm thử.'
+    },
+    'srv-security-assessments': {
+      layout: 'visual-bento',
+      badgeLabel: 'Advisory · Đánh giá an ninh',
+      coreSectionLabel: 'Phạm vi Security Assessments',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Rà soát AD / Entra ID', 'Đánh giá Cloud & M365', 'Compromise Assessment', 'Lộ trình cải thiện'],
+      standoutTiles: [
+        { icon: 'mdr', title: 'Tìm dấu vết ẩn mình', sub: 'Phát hiện sớm kẻ tấn công đã xâm nhập từ trước' },
+        { icon: 'itdr', title: 'Soát đặc quyền & AD', sub: 'Chỉ ra sai cấu hình tài khoản dễ bị leo thang' },
+        { icon: 'cloud', title: 'Đánh giá đa môi trường', sub: 'Kiểm tra đồng bộ On-prem, M365 & Public Cloud' },
+        { icon: 'chart', title: 'Lộ trình ưu tiên rõ', sub: 'Xếp hạng hạng mục cần xử lý theo mức độ rủi ro' }
+      ],
+      pricingSummary: 'Theo gói đánh giá chuyên sâu (AD, M365, Cloud hoặc Compromise Assessment).'
+    },
+    'srv-red-team-exercises': {
+      layout: 'visual-bento',
+      badgeLabel: 'Advisory · Diễn tập đối kháng',
+      coreSectionLabel: 'Phạm vi Red Team Exercises',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Mô phỏng APT', 'Tấn công đa kênh', 'Kiểm chứng SOC', 'Phối hợp Purple Team'],
+      standoutTiles: [
+        { icon: 'radar', title: 'Mô phỏng tin tặc thực', sub: 'Kết hợp kỹ thuật xã hội, mạng biên và nội bộ' },
+        { icon: 'shield', title: 'Kiểm chứng năng lực SOC', sub: 'Đo tốc độ phát hiện và phản ứng thực tế của đội ngũ' },
+        { icon: 'sparkles', title: 'Phối hợp Purple Team', sub: 'Bổ sung luật phát hiện ngay sau từng kịch bản' },
+        { icon: 'chart', title: 'Báo cáo cấp lãnh đạo', sub: 'Chứng minh hiệu quả đầu tư an toàn thông tin' }
+      ],
+      pricingSummary: 'Theo phạm vi kịch bản diễn tập đối kháng (Red Team / Purple Team).'
+    },
+    'srv-incident-readiness': {
+      layout: 'visual-bento',
+      badgeLabel: 'Advisory · Sẵn sàng ứng phó',
+      coreSectionLabel: 'Phạm vi Incident Readiness',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Diễn tập Tabletop', 'Rà soát Playbook IR', 'Phân vai xử lý', 'Đáp ứng kiểm toán'],
+      standoutTiles: [
+        { icon: 'advisory', title: 'Diễn tập Ban lãnh đạo', sub: 'Thực hành xử lý khủng hoảng ransomware & truyền thông' },
+        { icon: 'ciso-advantage', title: 'Chuẩn hóa Playbook IR', sub: 'Rà soát lỗ hổng quy trình liên lạc và cô lập' },
+        { icon: 'clock', title: 'Rút ngắn thời gian xử lý', sub: 'Giảm lúng túng giữa IT, Pháp chế và Ban giám đốc' },
+        { icon: 'chart', title: 'Chứng cứ tuân thủ', sub: 'Đáp ứng yêu cầu diễn tập định kỳ của kiểm toán' }
+      ],
+      pricingSummary: 'Theo gói diễn tập Tabletop & tư vấn xây dựng quy trình ứng phó sự cố.'
+    },
+    'ctrl-cloud': {
+      layout: 'visual-bento',
+      badgeLabel: 'Bảo mật hạ tầng đa đám mây',
+      coreSectionLabel: 'Phạm vi bảo vệ Cloud',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['AWS · Azure · GCP', 'Cloud Workload Server', 'Virtual Firewall', 'Log đa đám mây'],
+      standoutTiles: [
+        { icon: 'server', title: 'Bảo vệ Cloud Workload', sub: "Chống ransomware & khai thác trên Linux/Windows Server" },
+        { icon: 'firewall', title: 'Firewall ảo đa Cloud', sub: 'Kiểm soát lưu lượng VPC/VNet đồng bộ với trụ sở' },
+        { icon: 'xdr', title: 'Tương quan XDR / MDR', sub: 'Nạp log AWS, Azure, GCP về Unified Context Lake' },
+        { icon: 'cloud', title: 'Quản trị thống nhất', sub: 'Theo dõi hạ tầng On-prem & Cloud trên Sophos Fusion' }
+      ],
+      pricingSummary: 'Triển khai qua Sophos Server/XDR/MDR và Sophos Firewall Cloud (BYOL hoặc Marketplace).'
+    },
+    'int-third-party': {
+      layout: 'visual-bento',
+      badgeLabel: 'Hệ sinh thái mở đa hãng',
+      coreSectionLabel: 'Nguồn dữ liệu kết nối sẵn',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      kpiStrip: [
+        { value: '500+', label: 'Tích hợp sẵn' },
+        { value: 'Đa hãng', label: 'Mở rộng linh hoạt' },
+        { value: '90 ngày', label: 'Context Lake' }
+      ],
+      coreChips: ['Firewall bên thứ ba', 'AWS / Azure / GCP', 'Okta / Entra ID', 'Email & Endpoint hãng khác'],
+      standoutTiles: [
+        { icon: 'plug', title: 'Tận dụng hạ tầng sẵn có', sub: 'Không bắt buộc thay mới tường lửa hay thiết bị cũ' },
+        { icon: 'xdr', title: 'Tương quan chéo đa hãng', sub: 'Gom cảnh báo đa nguồn vào một vụ việc duy nhất' },
+        { icon: 'sparkles', title: 'Chuẩn hóa tự động', sub: 'Giảm công sức tích hợp và viết bộ phân tích log' },
+        { icon: 'next-gen-siem', title: 'Nền tảng cho XDR/MDR', sub: 'Kèm sẵn trong Sophos XDR, MDR và Next-Gen SIEM' }
+      ],
+      pricingSummary: 'Bao gồm sẵn trong Sophos XDR, Sophos MDR và mở rộng lưu trữ dài hạn với Next-Gen SIEM.'
+    },
+    'secops-soar': {
+      layout: 'visual-bento',
+      badgeLabel: 'Tích hợp sẵn trong XDR & MDR',
+      coreSectionLabel: 'Tự động hóa phản ứng (SOAR)',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Playbook tự động', 'Cô lập Endpoint', 'Khóa AD / Entra ID', 'Chặn IP trên Firewall'],
+      standoutTiles: [
+        { icon: 'ciso-advantage', title: 'Phản ứng đồng thời đa lớp', sub: 'Thực thi lệnh chặn xuyên suốt Endpoint, Identity & Mạng' },
+        { icon: 'xdr', title: 'Tích hợp sẵn XDR / MDR', sub: 'Không cần mua hay vận hành công cụ SOAR rời rạc' },
+        { icon: 'clock', title: 'Giảm thao tác thủ công', sub: 'Rút ngắn thời gian phản ứng cho đội SOC nội bộ' },
+        { icon: 'shield', title: 'Kiểm soát duyệt linh hoạt', sub: 'Tùy chọn tự động hoàn toàn hoặc duyệt trước khi chạy' }
+      ],
+      pricingSummary: 'Tích hợp sẵn trong Sophos XDR và Sophos MDR, không phát sinh license SOAR riêng.'
+    },
+    'xops-adversary-tracking': {
+      layout: 'visual-bento',
+      badgeLabel: 'Sophos X-Ops · Tình báo tin tặc',
+      coreSectionLabel: 'Năng lực theo dõi nhóm tấn công',
+      standoutSectionLabel: 'Giá trị mang lại cho hệ thống',
+      coreChips: ['Nhóm Ransomware', 'Hồ sơ TTP', 'MITRE ATT&CK', 'Hạ tầng C2'],
+      standoutTiles: [
+        { icon: 'radar', title: 'Theo dõi nhóm tin tặc', sub: 'Cập nhật liên tục thủ đoạn của các băng nhóm ransomware' },
+        { icon: 'shield', title: 'Chặn sớm hạ tầng C2', sub: 'Cập nhật tên miền, IP điều khiển trực tiếp xuống Firewall' },
+        { icon: 'edr', title: 'Bám sát chuỗi TTP', sub: 'Nhận diện sớm leo thang đặc quyền & lây lan ngang' },
+        { icon: 'globe', title: 'Dữ liệu từ 625.000+ tổ chức', sub: 'Phát hiện 1 nơi, cập nhật bảo vệ cho toàn hệ thống' }
+      ],
+      pricingSummary: 'Tích hợp tự động vào toàn bộ sản phẩm và dịch vụ Sophos Fusion (không tính phí riêng).'
+    },
+    'xops-threat-research': {
+      layout: 'visual-bento',
+      badgeLabel: 'Sophos X-Ops · Nghiên cứu chuyên sâu',
+      coreSectionLabel: 'Phạm vi nghiên cứu mối đe dọa',
+      standoutSectionLabel: 'Giá trị mang lại cho hệ thống',
+      coreChips: ['Lỗ hổng Zero-Day', 'Chiến dịch mới', 'State of Ransomware', 'Khuyến nghị phòng thủ'],
+      standoutTiles: [
+        { icon: 'sparkles', title: 'Nghiên cứu kỹ thuật mới', sub: 'Phân tích sớm các phương thức né tránh phòng thủ mới' },
+        { icon: 'radar', title: 'Cảnh báo lỗ hổng nóng', sub: 'Hướng dẫn vá & biện pháp giảm thiểu ngay khi CVE bùng phát' },
+        { icon: 'shield', title: 'Chuyển hóa thành luật chặn', sub: 'Đưa kết quả nghiên cứu thành luật phát hiện tức thì' },
+        { icon: 'advisory', title: 'Báo cáo uy tín toàn cầu', sub: 'Cung cấp số liệu tham chiếu tin cậy cho CIO & CISO' }
+      ],
+      pricingSummary: 'Tích hợp tự động qua cập nhật tình báo trên nền tảng Sophos Fusion.'
+    },
+    'xops-breach-forensics': {
+      layout: 'visual-bento',
+      badgeLabel: 'Sophos X-Ops · Pháp chứng số',
+      coreSectionLabel: 'Năng lực điều tra hậu sự cố',
+      standoutSectionLabel: 'Giá trị mang lại cho hệ thống',
+      coreChips: ['Tái dựng chuỗi tấn công', 'Bằng chứng số', 'Điểm xâm nhập đầu', 'Củng cố phòng thủ'],
+      standoutTiles: [
+        { icon: 'edr', title: 'Tái dựng toàn bộ vụ việc', sub: 'Làm rõ thời điểm, phạm vi và dữ liệu bị tác động' },
+        { icon: 'radar', title: 'Tìm đúng điểm xâm nhập', sub: 'Khắc phục tận gốc lỗ hổng để ngăn tin tặc quay lại' },
+        { icon: 'advisory', title: 'Phục vụ báo cáo pháp lý', sub: 'Hồ sơ minh bạch cho kiểm toán & cơ quan quản lý' },
+        { icon: 'mdr', title: 'Bồi đắp tri thức MDR', sub: 'Kinh nghiệm từ các ca thực tế nâng chất lượng săn tìm 24/7' }
+      ],
+      pricingSummary: 'Khai thác trực tiếp trong các ca Sophos MDR Plus và dịch vụ Incident Response.'
+    },
+    'xops-malware-analysis': {
+      layout: 'visual-bento',
+      badgeLabel: 'Sophos X-Ops · Phân tích mã độc',
+      coreSectionLabel: 'Quy trình xử lý mẫu mã độc',
+      standoutSectionLabel: 'Giá trị mang lại cho hệ thống',
+      coreChips: ['Dịch ngược mã độc', 'Phân tích hành vi', 'Huấn luyện AI Model', 'Cập nhật thời gian thực'],
+      standoutTiles: [
+        { icon: 'cpu', title: 'Phân tích biến thể mới', sub: 'Giải mã hành vi ransomware, infostealer và mã độc fileless' },
+        { icon: 'sparkles', title: 'Huấn luyện Deep Learning', sub: 'Nâng độ chính xác nhận diện mã độc chưa từng xuất hiện' },
+        { icon: 'rollback', title: 'Cập nhật tức thì', sub: 'Đẩy mẫu chặn nhanh xuống Endpoint, Firewall và Email' },
+        { icon: 'shield', title: 'Giảm cảnh báo giả', sub: 'Cân bằng giữa khả năng chặn triệt để và độ ổn định vận hành' }
+      ],
+      pricingSummary: 'Tích hợp mặc định vào toàn bộ động cơ bảo vệ Endpoint, Firewall và Email của Sophos.'
+    },
+    'xops-industry-collaboration': {
+      layout: 'visual-bento',
+      badgeLabel: 'Sophos X-Ops · Liên minh ngành',
+      coreSectionLabel: 'Hợp tác tình báo an ninh',
+      standoutSectionLabel: 'Giá trị mang lại cho hệ thống',
+      coreChips: ['Liên minh ATTT', 'Chia sẻ IoC', 'Cơ quan thực thi', 'Cộng đồng nghiên cứu'],
+      standoutTiles: [
+        { icon: 'globe', title: 'Mạng lưới tình báo rộng', sub: 'Trao đổi dấu hiệu tấn công với đối tác an ninh toàn cầu' },
+        { icon: 'radar', title: 'Cảnh báo chiến dịch sớm', sub: 'Nhận diện sớm đợt tấn công nhắm theo từng ngành nghề' },
+        { icon: 'shield', title: 'Phối hợp triệt phá C2', sub: 'Góp phần vô hiệu hóa hạ tầng phát tán mã độc diện rộng' },
+        { icon: 'clock', title: 'Tăng tốc độ cập nhật', sub: 'Rút ngắn độ trễ từ lúc phát hiện đến lúc chặn toàn cầu' }
+      ],
+      pricingSummary: 'Giá trị tình báo nền tảng tích hợp sẵn trong hệ sinh thái Sophos Fusion.'
+    },
+    'aiae-adaptive-attack-protection': {
+      layout: 'visual-bento',
+      badgeLabel: 'Tự động hóa phòng thủ thiết bị',
+      coreSectionLabel: 'Cơ chế Adaptive Attack Protection',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Chống thao tác trực tiếp', 'Tự siết chính sách', 'Chặn công cụ lạm dụng', 'Tích hợp Endpoint / EDR'],
+      standoutTiles: [
+        { icon: 'radar', title: 'Nhận diện kẻ tấn công', sub: 'Phát hiện hành vi điều khiển trực tiếp (hands-on-keyboard)' },
+        { icon: 'shield', title: 'Tự nâng mức chặn tức thì', sub: 'Kích hoạt chế độ phòng thủ siết chặt không cần chờ IT' },
+        { icon: 'clock', title: 'Tạo thời gian cho đội SOC', sub: 'Ngăn tin tặc tắt bảo mật hoặc chạy mã hóa hàng loạt' },
+        { icon: 'rollback', title: 'Tự khôi phục an toàn', sub: 'Trả thiết bị về trạng thái bình thường sau khi xử lý xong' }
+      ],
+      pricingSummary: 'Tích hợp sẵn từ gói Sophos Endpoint, EDR, XDR và MDR (không tính phí thêm).'
+    },
+    'aiae-critical-attack-warning': {
+      layout: 'visual-bento',
+      badgeLabel: 'Cảnh báo sớm nguy cơ diện rộng',
+      coreSectionLabel: 'Cơ chế Critical Attack Warning',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Tín hiệu nguy cấp', 'Cảnh báo đa tầng', 'Ưu tiên xử lý ngay', 'Tích hợp Fusion'],
+      standoutTiles: [
+        { icon: 'radar', title: 'Phát hiện sớm tấn công lớn', sub: 'Nhận diện chuỗi hành vi tiền ransomware đang manh nha' },
+        { icon: 'heartbeat', title: 'Cảnh báo nổi bật tức thì', sub: 'Đẩy thông báo khẩn trực tiếp trên Sophos Fusion' },
+        { icon: 'advisory', title: 'Hướng dẫn chặn rõ ràng', sub: 'Gợi ý bước cô lập cụ thể cho đội ngũ IT vận hành' },
+        { icon: 'shield', title: 'Giảm nguy cơ lây lan', sub: 'Can thiệp trước khi sự cố lan rộng toàn doanh nghiệp' }
+      ],
+      pricingSummary: 'Tích hợp sẵn trên Sophos Endpoint, EDR, XDR và Sophos MDR.'
+    },
+    'aiae-security-analytics': {
+      layout: 'visual-bento',
+      badgeLabel: 'Phân tích dữ liệu an ninh AI',
+      coreSectionLabel: 'Năng lực Security Analytics',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Phân tích hành vi', 'Chấm điểm rủi ro AI', 'Tương quan đa miền', 'Unified Context Lake'],
+      standoutTiles: [
+        { icon: 'sparkles', title: 'Lọc nhiễu cảnh báo', sub: 'Giảm mạnh tình trạng quá tải cảnh báo (Alert Fatigue)' },
+        { icon: 'chart', title: 'Xếp hạng vụ việc ưu tiên', sub: 'Tập trung nguồn lực SOC vào mối đe dọa thực sự nghiêm trọng' },
+        { icon: 'xdr', title: 'Nhận diện bất thường tinh vi', sub: 'Kết nối tín hiệu rời rạc giữa Identity, Mạng và Máy trạm' },
+        { icon: 'clock', title: 'Tăng hiệu suất điều tra', sub: 'Rút ngắn thời gian phân tích sự cố từ hàng giờ xuống vài phút' }
+      ],
+      pricingSummary: 'Tích hợp trong lớp phân tích của Sophos XDR, MDR, ITDR và Next-Gen SIEM.'
+    },
+    'aiae-detection-logic': {
+      layout: 'visual-bento',
+      badgeLabel: 'Hệ thống luật phát hiện chuẩn hóa',
+      coreSectionLabel: 'Cấu trúc Detection Logic',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Ánh xạ MITRE ATT&CK', 'Phát hiện hành vi', 'Kiểm chứng bởi X-Ops', 'Cập nhật tự động'],
+      standoutTiles: [
+        { icon: 'advisory', title: 'Chuẩn hóa luật đa nguồn', sub: 'Áp dụng nhất quán trên cả nguồn Sophos & bên thứ ba' },
+        { icon: 'terminal', title: 'Bắt sớm Living-off-the-Land', sub: 'Phát hiện lạm dụng PowerShell, WMI và công cụ hệ thống' },
+        { icon: 'shield', title: 'Kiểm chứng bởi X-Ops', sub: 'Tinh chỉnh liên tục giúp giảm tỷ lệ cảnh báo giả' },
+        { icon: 'cloud', title: 'Cập nhật không gián đoạn', sub: 'Tự động đồng bộ luật mới xuống XDR, EDR, NDR & ITDR' }
+      ],
+      pricingSummary: 'Cập nhật tự động đi kèm các gói Sophos EDR, XDR, NDR, ITDR và MDR.'
+    },
+    'aiae-threat-protection': {
+      layout: 'visual-bento',
+      badgeLabel: 'Động cơ phòng thủ thời gian thực',
+      coreSectionLabel: 'Các lớp Threat Protection',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Deep Learning AI', 'CryptoGuard', 'Exploit Prevention', 'Web & TLS Inspection'],
+      standoutTiles: [
+        { icon: 'shield', title: 'Ngăn chặn thời gian thực', sub: 'Chặn mã độc, ransomware và khai thác trước khi kích hoạt' },
+        { icon: 'heartbeat', title: 'Đa lớp liên thông', sub: 'Đồng bộ từ Firewall biên mạng tới Endpoint và Email' },
+        { icon: 'rollback', title: 'Tự động khôi phục tệp', sub: 'Giảm thiểu tối đa tổn thất dữ liệu nếu mã hóa xảy ra' },
+        { icon: 'cpu', title: 'Vận hành gọn nhẹ', sub: 'Tối ưu hiệu năng trên cả thiết bị đầu cuối lẫn Firewall XGS' }
+      ],
+      pricingSummary: 'Động cơ cốt lõi tích hợp sẵn trên Endpoint, Firewall, Email và Workspace Protection.'
+    },
+    'tier-unified-context-lake': {
+      layout: 'visual-bento',
+      badgeLabel: 'Tầng 4 · Kho dữ liệu ngữ cảnh hợp nhất',
+      coreSectionLabel: 'Vai trò Unified Context Lake',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      kpiStrip: [
+        { value: '500+', label: 'Nguồn dữ liệu' },
+        { value: '90 ngày', label: 'Lưu mặc định' },
+        { value: '10 năm', label: 'Mở rộng SIEM' }
+      ],
+      coreChips: ['16 Control Points', 'Chuẩn hóa đa hãng', 'Nền tảng XDR / MDR / SIEM', 'Truy vấn tức thì'],
+      standoutTiles: [
+        { icon: 'next-gen-siem', title: 'Hợp nhất ngữ cảnh đa miền', sub: 'Gom Endpoint, Firewall, Identity, Email & Cloud về 1 nơi' },
+        { icon: 'plug', title: 'Không phải xây SIEM rời', sub: 'Chuẩn hóa sẵn 500+ nguồn tích hợp bên thứ ba' },
+        { icon: 'sparkles', title: 'Nạp trực tiếp cho AI', sub: 'Cung cấp dữ liệu sạch cho Agentic AI và chuyên gia SOC' },
+        { icon: 'clock', title: 'Mở rộng lưu trữ linh hoạt', sub: 'Nâng từ 90 ngày lên 13 tháng – 10 năm với Next-Gen SIEM' }
+      ],
+      pricingSummary: 'Bao gồm 90 ngày mặc định trong XDR/MDR; mở rộng 13 tháng – 10 năm qua Next-Gen SIEM.'
+    },
+    'foundation-ai-native': {
+      layout: 'visual-bento',
+      badgeLabel: 'Nền tảng lõi Sophos Fusion',
+      coreSectionLabel: 'Trụ cột AI-Native Defense System',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      kpiStrip: [
+        { value: '625.000+', label: 'Tổ chức bảo vệ' },
+        { value: '~89 giây', label: 'AI xử lý ~52% sự cố' },
+        { value: '24/7', label: 'AI + Chuyên gia' }
+      ],
+      coreChips: ['Deep Learning AI', 'Agentic AI', 'Sophos AI Core & Assistant', 'Synchronized Security™'],
+      standoutTiles: [
+        { icon: 'sparkles', title: 'AI tích hợp từ kiến trúc lõi', sub: 'Không gắn rời — xuyên suốt từ ngăn chặn đến điều tra' },
+        { icon: 'ciso-advantage', title: 'Tự động hóa có kiểm soát', sub: 'Tăng tốc xử lý cảnh báo nhưng vẫn giữ quyền duyệt của IT' },
+        { icon: 'mdr', title: 'Kết hợp chuyên gia SOC', sub: 'Agentic AI sàng lọc nhanh, chuyên gia xử lý ca phức tạp' },
+        { icon: 'heartbeat', title: 'Liên thông toàn hệ sinh thái', sub: 'Cả 16 Control Points & 500+ tích hợp cùng chia sẻ tín hiệu' }
+      ],
+      pricingSummary: 'Triết lý nền tảng hợp nhất trên toàn bộ hệ sinh thái Sophos Fusion.'
+    }
+  };
+
   var nodesById = {};
   var slideIds = [];
   var itemSlideIds = [];
@@ -16166,6 +18159,9 @@ window.SP = window.SP || {};
 
   function registerNode(node) {
     if (!node || !node.id) return;
+    if (!node.consultPitch && VISUAL_PITCH_BY_ID[node.id]) {
+      node.consultPitch = VISUAL_PITCH_BY_ID[node.id];
+    }
     if (!node.tierLabel) {
       if (node.kind === 'model') {
         node.tierLabel = 'Mô hình vận hành — SOPHOS FUSION';
@@ -24089,7 +26085,67 @@ window.SP = window.SP || {};
 
     shield:
       '<path d="M12 3.2l7 3v5.4c0 4.4-2.9 8-7 9.4-4.1-1.4-7-5-7-9.4V6.2l7-3z"/>' +
-      '<path d="M9.2 12.2l2 2 3.8-4"/>'
+      '<path d="M9.2 12.2l2 2 3.8-4"/>',
+
+    // 6 Visual Bento Feature Micro-Icons
+    heartbeat:
+      '<path d="M12 20.2s-7.2-4.6-8.6-9.1A4.8 4.8 0 0 1 12 6.8a4.8 4.8 0 0 1 8.6 4.3c-1.4 4.5-8.6 9.1-8.6 9.1z"/>' +
+      '<path d="M6.8 11.6h2.4l1.3-2.6 2 5 1.4-2.4h3.3"/>',
+
+    cpu:
+      '<rect x="7" y="7" width="10" height="10" rx="1.6"/>' +
+      '<rect x="10" y="10" width="4" height="4" rx="0.6"/>' +
+      '<path d="M9.5 4v3M14.5 4v3M9.5 17v3M14.5 17v3M4 9.5h3M4 14.5h3M17 9.5h3M17 14.5h3"/>',
+
+    sparkles:
+      '<path d="M10.5 3.5c.8 4.2 2.8 6.2 7 7-4.2.8-6.2 2.8-7 7-.8-4.2-2.8-6.2-7-7 4.2-.8 6.2-2.8 7-7z"/>' +
+      '<path d="M18.5 3.5c.3 1.7 1.1 2.5 2.8 2.8-1.7.3-2.5 1.1-2.8 2.8-.3-1.7-1.1-2.5-2.8-2.8 1.7-.3 2.5-1.1 2.8-2.8z"/>',
+
+    terminal:
+      '<rect x="3.5" y="4.5" width="17" height="15" rx="1.8"/>' +
+      '<path d="M7.5 10l3 2.5-3 2.5M12.5 15h4"/>',
+
+    rollback:
+      '<path d="M4.5 11.5A7.5 7.5 0 1 1 6.7 17"/>' +
+      '<path d="M4.5 6.5v5h5"/>' +
+      '<path d="M11.5 9v3.5l2.5 1.5"/>',
+
+    plug:
+      '<path d="M9 3.5v4.5M15 3.5v4.5"/>' +
+      '<path d="M6.5 8h11v2.8a5.5 5.5 0 0 1-11 0V8z"/>' +
+      '<path d="M12 16.3V20.5"/>',
+
+    lock:
+      '<rect x="5" y="10.5" width="14" height="10" rx="1.8"/>' +
+      '<path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/>' +
+      '<circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none"/>',
+
+    radar:
+      '<circle cx="12" cy="12" r="8.5"/>' +
+      '<circle cx="12" cy="12" r="4.8"/>' +
+      '<path d="M12 12l5.6-5.6"/>' +
+      '<circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/>',
+
+    clock:
+      '<circle cx="12" cy="12" r="8.5"/>' +
+      '<path d="M12 7.2V12l3.4 2.1"/>',
+
+    chart:
+      '<path d="M4 19.5h16"/>' +
+      '<rect x="5.5" y="12.5" width="3" height="7" rx="0.6"/>' +
+      '<rect x="10.5" y="8.5" width="3" height="11" rx="0.6"/>' +
+      '<rect x="15.5" y="5" width="3" height="14.5" rx="0.6"/>',
+
+    globe:
+      '<circle cx="12" cy="12" r="8.5"/>' +
+      '<ellipse cx="12" cy="12" rx="4.2" ry="8.5"/>' +
+      '<path d="M3.8 12h16.4M5.4 7.8h13.2M5.4 16.2h13.2"/>',
+
+    wifi:
+      '<path d="M3.6 9.6a12 12 0 0 1 16.8 0"/>' +
+      '<path d="M6.7 13a7.8 7.8 0 0 1 10.6 0"/>' +
+      '<path d="M9.8 16.2a3.4 3.4 0 0 1 4.4 0"/>' +
+      '<circle cx="12" cy="19" r="1.1" fill="currentColor" stroke="none"/>'
   };
 
   function escapeAttr(str) {
@@ -24624,6 +26680,7 @@ window.SP = window.SP || {};
       ? '<button type="button" class="sp-inspector-btn" data-inspector-action="unpin">× Bỏ ghim</button>'
       : '<button type="button" class="sp-inspector-btn is-primary" data-inspector-action="pin-preview">Ghim chi tiết</button>' +
         '<button type="button" class="sp-inspector-btn" data-inspector-action="back-overview">← Tổng quan</button>';
+    var quickLinksHtml = buildQuickActionsHtml(product, 'inspector');
 
     return (
       '<div class="sp-inspector-header">' +
@@ -24645,7 +26702,7 @@ window.SP = window.SP || {};
       '</div>' +
       '</div>' +
       '</div>' +
-      '<div class="sp-inspector-actions">' + actionsHtml + '</div>' +
+      '<div class="sp-inspector-actions">' + actionsHtml + quickLinksHtml + '</div>' +
       '</div>' +
       '<div class="sp-inspector-body">' + sectionsHtml + '</div>'
     );
@@ -24712,9 +26769,202 @@ window.SP = window.SP || {};
     var resolved = [];
     for (var k = 0; k < prereqIds.length; k++) {
       var tp = productById && productById[prereqIds[k]];
-      if (tp) resolved.push(tp);
+      if (tp && tp.id !== product.id) resolved.push(tp);
     }
     return resolved;
+  }
+
+  function resolveIncludedProducts(product, productById) {
+    var incIds = Array.isArray(product && product.includesProducts) ? product.includesProducts : [];
+    var resolved = [];
+    for (var k = 0; k < incIds.length; k++) {
+      var tp = productById && productById[incIds[k]];
+      if (tp && tp.id !== product.id) resolved.push(tp);
+    }
+    return resolved;
+  }
+
+  function getConsultPitch(product) {
+    var cp = (product && product.consultPitch && typeof product.consultPitch === 'object') ? product.consultPitch : {};
+    var pos = (product && product.positioning) || {};
+    var lic = (product && product.licensing) || {};
+    var highlights = Array.isArray(cp.keyHighlights) && cp.keyHighlights.length > 0
+      ? cp.keyHighlights.slice(0, 3)
+      : extractProductHighlightPoints(product, 3);
+    var coreCapabilities = Array.isArray(cp.coreCapabilities) ? cp.coreCapabilities : [];
+    var coreChips = Array.isArray(cp.coreChips) && cp.coreChips.length > 0
+      ? cp.coreChips
+      : coreCapabilities.map(function (c) { return c && c.name ? c.name : ''; }).filter(Boolean);
+    var addonChips = Array.isArray(cp.addonChips) ? cp.addonChips : [];
+    var standoutFeatures = Array.isArray(cp.standoutFeatures) ? cp.standoutFeatures : [];
+    var standoutTiles = Array.isArray(cp.standoutTiles) ? cp.standoutTiles : [];
+    var tierLadder = Array.isArray(cp.tierLadder) ? cp.tierLadder : [];
+    var kpiStrip = Array.isArray(cp.kpiStrip) ? cp.kpiStrip : [];
+    var isVisualBento = cp.layout === 'visual-bento' && standoutTiles.length > 0;
+    return {
+      layout: cp.layout || '',
+      isVisualBento: isVisualBento,
+      badgeLabel: cp.badgeLabel || '',
+      coreSectionLabel: cp.coreSectionLabel || 'Nền tảng cốt lõi',
+      standoutSectionLabel: cp.standoutSectionLabel || 'Điểm nổi trội Sophos',
+      coreCapabilities: coreCapabilities,
+      coreChips: coreChips,
+      addonChips: addonChips,
+      standoutFeatures: standoutFeatures,
+      standoutTiles: standoutTiles,
+      tierLadder: tierLadder,
+      kpiStrip: kpiStrip,
+      hasLayeredPitch: !isVisualBento && coreCapabilities.length > 0 && standoutFeatures.length > 0,
+      problemSolved: cp.problemSolved || product.shortSummary || pos.headline || '',
+      bestFor: cp.bestFor || pos.idealCustomer || '',
+      pricingSummary: cp.pricingSummary || lic.metric || getLicensingSummaryText(getLicensingPillMeta(product)),
+      keyHighlights: highlights,
+      quickLinks: (cp.quickLinks && typeof cp.quickLinks === 'object') ? cp.quickLinks : null
+    };
+  }
+
+  function buildVisualTierLadderHtml(ladder, interactive) {
+    if (!Array.isArray(ladder) || !ladder.length) return '';
+    var hasIncluded = ladder.some(function (s) { return s && s.state === 'included'; });
+    var stepsHtml = ladder.map(function (step, idx) {
+      var st = step.state || 'next';
+      var prefix = st === 'included' ? '✓ ' : (st === 'current' ? '● ' : '');
+      var sep = idx > 0 ? '<span class="sp-tier-arrow" aria-hidden="true">›</span>' : '';
+      var cls = 'sp-tier-step is-' + st;
+      if (interactive && st !== 'current' && step.productId) {
+        return (
+          sep +
+          '<button type="button" class="' + cls + ' is-clickable" data-spotlight-jump="' + escapeHtml(step.productId) + '">' +
+            prefix + escapeHtml(step.label) +
+          '</button>'
+        );
+      }
+      return sep + '<span class="' + cls + '">' + prefix + escapeHtml(step.label) + '</span>';
+    }).join('');
+
+    return (
+      '<div class="sp-tier-ladder' + (hasIncluded ? ' has-included' : '') + '">' +
+        '<div class="sp-tier-ladder-track">' + stepsHtml + '</div>' +
+      '</div>'
+    );
+  }
+
+  function buildVisualKpiStripHtml(kpiStrip) {
+    if (!Array.isArray(kpiStrip) || !kpiStrip.length) return '';
+    return (
+      '<div class="sp-visual-kpi-strip">' +
+        kpiStrip.map(function (k) {
+          return (
+            '<div class="sp-visual-kpi-card">' +
+              '<strong class="sp-visual-kpi-val">' + escapeHtml(k.value) + '</strong>' +
+              '<span class="sp-visual-kpi-lbl">' + escapeHtml(k.label) + '</span>' +
+            '</div>'
+          );
+        }).join('') +
+      '</div>'
+    );
+  }
+
+  function buildVisualCoreSectionHtml(pitch) {
+    if (!pitch.coreChips.length && !pitch.addonChips.length) return '';
+    var coreHtml = pitch.coreChips.map(function (chip) {
+      var isIncChip = chip.indexOf('✓') === 0;
+      return '<span class="sp-pop-core-chip' + (isIncChip ? ' is-included-chip' : '') + '">' + escapeHtml(chip) + '</span>';
+    }).join('');
+    var addonHtml = pitch.addonChips.map(function (chip) {
+      return '<span class="sp-pop-addon-chip">' + escapeHtml(chip) + '</span>';
+    }).join('');
+    return (
+      '<div class="sp-pop-section">' +
+        '<div class="sp-pop-section-label">' + escapeHtml(pitch.coreSectionLabel) + '</div>' +
+        '<div class="sp-pop-core-chips">' + coreHtml + addonHtml + '</div>' +
+      '</div>'
+    );
+  }
+
+  function buildVisualTileGridHtml(tiles, limit, iconSize) {
+    if (!Array.isArray(tiles) || !tiles.length) return '';
+    var slice = limit ? tiles.slice(0, limit) : tiles;
+    var sz = iconSize || 16;
+    return (
+      '<div class="sp-visual-tile-grid">' +
+        slice.map(function (t) {
+          var ico = window.SP.renderIcon ? window.SP.renderIcon(t.icon || 'shield', sz) : '';
+          return (
+            '<div class="sp-visual-tile">' +
+              '<span class="sp-visual-tile-icon">' + ico + '</span>' +
+              '<span class="sp-visual-tile-text">' +
+                '<strong class="sp-visual-tile-title">' + escapeHtml(t.title) + '</strong>' +
+                (t.sub ? '<span class="sp-visual-tile-sub">' + escapeHtml(t.sub) + '</span>' : '') +
+              '</span>' +
+            '</div>'
+          );
+        }).join('') +
+      '</div>'
+    );
+  }
+
+  function formatIncludedShortLabel(prod) {
+    if (!prod) return '';
+    if (prod.id === 'sophos-endpoint') return 'Endpoint';
+    return prod.name || prod.fullName || '';
+  }
+
+  function getEffectivePopoverBadge(product, includedProds, licMeta, pitch) {
+    if (Array.isArray(includedProds) && includedProds.length > 0) {
+      var shortNames = includedProds.map(formatIncludedShortLabel);
+      return {
+        variant: 'is-included',
+        label: 'Gồm ' + shortNames.join(' + '),
+        title: 'Gói này đã bao gồm sẵn ' + includedProds.map(function (ip) { return ip.fullName || ip.name; }).join(', ')
+      };
+    }
+    if (pitch && pitch.badgeLabel) {
+      return {
+        variant: (licMeta && licMeta.variant) || 'is-standalone',
+        label: pitch.badgeLabel,
+        title: (licMeta && licMeta.title) || pitch.badgeLabel
+      };
+    }
+    return licMeta;
+  }
+
+  function buildQuickActionsHtml(product, variant) {
+    var pitch = getConsultPitch(product);
+    var ql = pitch.quickLinks;
+    if (!ql) return '';
+    var btnCls = variant === 'inspector' ? 'sp-inspector-btn sp-inspector-btn--quick' : 'sp-spotlight-quick-btn';
+    var btns = [];
+    if (ql.licensing) {
+      btns.push(
+        '<button type="button" class="' + btnCls + '" data-quick-tab="licensing" data-quick-pillar="' +
+        escapeHtml(ql.licensing.pillar || 'secops') + '" data-quick-tier="' +
+        escapeHtml(ql.licensing.tierIdx != null ? ql.licensing.tierIdx : 0) + '">' +
+        escapeHtml(ql.licensing.label || 'Xem Licensing (Tab 3)') + ' ↗</button>'
+      );
+    }
+    if (ql.compare) {
+      btns.push(
+        '<button type="button" class="' + btnCls + '" data-quick-tab="compare" data-quick-subview="' +
+        escapeHtml(ql.compare.subView || 'matrix') + '">' +
+        escapeHtml(ql.compare.label || 'So sánh (Tab 4)') + ' ↗</button>'
+      );
+    }
+    if (ql.bom) {
+      btns.push(
+        '<button type="button" class="' + btnCls + '" data-quick-tab="bom">' +
+        escapeHtml(ql.bom.label || 'Lập BOM (Tab 6)') + ' ↗</button>'
+      );
+    }
+    if (!btns.length) return '';
+    if (variant === 'inspector') {
+      return btns.slice(0, 2).join('');
+    }
+    return (
+      '<div class="sp-spotlight-quick-actions" role="group" aria-label="Chuyển nhanh bước tư vấn">' +
+      btns.join('') +
+      '</div>'
+    );
   }
 
   function getLicensingSummaryText(licMeta) {
@@ -24726,7 +26976,7 @@ window.SP = window.SP || {};
     }
     return (licMeta && licMeta.variant === 'is-hardware')
       ? 'Phần cứng + Thuê bao — triển khai độc lập'
-      : 'Độc lập — không cần gói nền tảng';
+      : 'Theo User / Thiết bị — triển khai độc lập';
   }
 
   function buildHoverPopoverProductHtml(product, catById, productById, isPresentationView) {
@@ -24734,15 +26984,28 @@ window.SP = window.SP || {};
     var catColor = getCategoryLightColor(cat || product.category);
     var catName = (cat && (cat.shortName || cat.name)) || product.category || 'Giải pháp';
     var licMeta = getLicensingPillMeta(product);
-    var iconMarkup = window.SP.renderIcon ? window.SP.renderIcon(product.iconKey, 20) : '';
-    var pos = product.positioning || {};
-    var headline = pos.headline || product.shortSummary || '';
-    var points = extractProductHighlightPoints(product, 3);
+    var iconMarkup = window.SP.renderIcon ? window.SP.renderIcon(product.iconKey, 19) : '';
+    var pitch = getConsultPitch(product);
     var prereqs = resolvePrereqProducts(product, productById);
+    var includedProds = resolveIncludedProducts(product, productById);
+    var badgeMeta = getEffectivePopoverBadge(product, includedProds, licMeta, pitch);
 
-    var licStripHtml = '';
+    var includedStripHtml = '';
+    if (includedProds.length > 0) {
+      includedStripHtml =
+        '<div class="sp-hover-popover-lic is-included">' +
+        '<span class="sp-hover-popover-lic-label">✓ Đã bao gồm:</span>' +
+        '<span class="sp-hover-popover-included-list">' +
+        includedProds.map(function (ip) {
+          return '<span class="sp-hover-popover-included-pill">✓ ' + escapeHtml(ip.name || ip.fullName) + '</span>';
+        }).join('') +
+        '</span>' +
+        '</div>';
+    }
+
+    var prereqStripHtml = '';
     if (prereqs.length > 0) {
-      licStripHtml =
+      prereqStripHtml =
         '<div class="sp-hover-popover-lic is-prereq">' +
         '<span class="sp-hover-popover-lic-label">Cần có trước:</span>' +
         '<span class="sp-hover-popover-prereq-list">' +
@@ -24751,21 +27014,85 @@ window.SP = window.SP || {};
         }).join('') +
         '</span>' +
         '</div>';
-    } else {
-      licStripHtml =
-        '<div class="sp-hover-popover-lic is-standalone">' +
-        '<span class="sp-hover-popover-lic-label">Cấp phép:</span>' +
-        '<span>' + escapeHtml(getLicensingSummaryText(licMeta)) + '</span>' +
-        '</div>';
     }
 
+    var bodyHtml = '';
     var hintText = isPresentationView
-      ? 'Nhấn để ghim thẻ &amp; chuyển slide'
+      ? 'Nhấn để mở thẻ tư vấn &amp; xem nhanh Tab 3 · 4 · 6'
       : 'Nhấn để ghim chi tiết ở bảng bên phải';
+
+    if (pitch.isVisualBento) {
+      var tileLimit = isPresentationView ? 4 : 2;
+      var tileIconSize = isPresentationView ? 18 : 16;
+      bodyHtml =
+        buildVisualTierLadderHtml(pitch.tierLadder, false) +
+        (isPresentationView ? buildVisualKpiStripHtml(pitch.kpiStrip) : '') +
+        buildVisualCoreSectionHtml(pitch) +
+        prereqStripHtml +
+        '<div class="sp-pop-section is-standout">' +
+          '<div class="sp-pop-section-label is-standout">★ ' + escapeHtml(pitch.standoutSectionLabel) + '</div>' +
+          buildVisualTileGridHtml(pitch.standoutTiles, tileLimit, tileIconSize) +
+        '</div>';
+      if (isPresentationView) {
+        hintText = 'Nhấn để mở thẻ tư vấn &amp; xem nhanh Tab 3 · 4 · 6';
+      }
+    } else if (pitch.hasLayeredPitch) {
+      var standoutSlice = pitch.standoutFeatures.slice(0, isPresentationView ? 4 : 3);
+      bodyHtml =
+        '<div class="sp-pop-section">' +
+          '<div class="sp-pop-section-label">' + escapeHtml(pitch.coreSectionLabel) + '</div>' +
+          '<div class="sp-pop-core-chips">' +
+            pitch.coreChips.map(function (chip) {
+              return '<span class="sp-pop-core-chip">' + escapeHtml(chip) + '</span>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        includedStripHtml +
+        prereqStripHtml +
+        '<div class="sp-pop-section is-standout">' +
+          '<div class="sp-pop-section-label is-standout">★ ' + escapeHtml(pitch.standoutSectionLabel) + '</div>' +
+          '<ul class="sp-pop-standout-list">' +
+            standoutSlice.map(function (sf) {
+              return (
+                '<li class="sp-pop-standout-item">' +
+                  '<strong>' + escapeHtml(sf.title) + ':</strong> ' +
+                  '<span>' + escapeHtml(sf.detail) + '</span>' +
+                '</li>'
+              );
+            }).join('') +
+          '</ul>' +
+        '</div>';
+      if (isPresentationView) {
+        hintText = 'Nhấn để xem chi tiết đầy đủ &amp; so sánh gói XGS';
+      }
+    } else {
+      var consultRowsHtml = '<div class="sp-hover-popover-consult">';
+      if (isPresentationView && pitch.bestFor) {
+        consultRowsHtml +=
+          '<div class="sp-hover-popover-kv">' +
+          '<span class="sp-hover-popover-kv-k">Phù hợp:</span>' +
+          '<span class="sp-hover-popover-kv-v">' + escapeHtml(pitch.bestFor) + '</span>' +
+          '</div>';
+      }
+      if (pitch.pricingSummary) {
+        consultRowsHtml +=
+          '<div class="sp-hover-popover-kv">' +
+          '<span class="sp-hover-popover-kv-k">Tính phí:</span>' +
+          '<span class="sp-hover-popover-kv-v">' + escapeHtml(pitch.pricingSummary) + '</span>' +
+          '</div>';
+      }
+      consultRowsHtml += '</div>';
+
+      bodyHtml =
+        (pitch.problemSolved ? '<div class="sp-hover-popover-headline">' + escapeHtml(pitch.problemSolved) + '</div>' : '') +
+        includedStripHtml +
+        prereqStripHtml +
+        consultRowsHtml;
+    }
 
     return (
       '<div class="sp-hover-popover-accent" style="background:' + escapeHtml(catColor) + '"></div>' +
-      '<div class="sp-hover-popover-inner" style="--pop-cat-color:' + escapeHtml(catColor) + '">' +
+      '<div class="sp-hover-popover-inner' + (!isPresentationView ? ' is-compact-peek' : '') + '" style="--pop-cat-color:' + escapeHtml(catColor) + '">' +
       '<div class="sp-hover-popover-head">' +
       '<div class="sp-hover-popover-medallion">' + iconMarkup + '</div>' +
       '<div class="sp-hover-popover-title-wrap">' +
@@ -24773,23 +27100,15 @@ window.SP = window.SP || {};
       '<span class="sp-cat-badge" style="--cat-color:' + escapeHtml(catColor) + '">' +
       '<span class="sp-cat-dot"></span>' + escapeHtml(catName) +
       '</span>' +
-      (licMeta
-        ? '<span class="sp-inspector-lic-pill ' + licMeta.variant + '">' + escapeHtml(licMeta.label) + '</span>'
+      (badgeMeta
+        ? '<span class="sp-inspector-lic-pill ' + badgeMeta.variant + '">' + escapeHtml(badgeMeta.label) + '</span>'
         : '') +
       (product.poweredBy ? '<span class="sp-powered-badge">' + escapeHtml(product.poweredBy) + '</span>' : '') +
       '</div>' +
       '<h4 class="sp-hover-popover-title">' + escapeHtml(product.fullName || product.name) + '</h4>' +
       '</div>' +
       '</div>' +
-      (headline ? '<div class="sp-hover-popover-headline">' + escapeHtml(headline) + '</div>' : '') +
-      (points.length > 0
-        ? '<ul class="sp-hover-popover-points">' +
-          points.map(function (pt) {
-            return '<li>' + escapeHtml(pt) + '</li>';
-          }).join('') +
-          '</ul>'
-        : '') +
-      licStripHtml +
+      bodyHtml +
       '<div class="sp-hover-popover-hint">' + hintText + '</div>' +
       '</div>'
     );
@@ -24830,7 +27149,7 @@ window.SP = window.SP || {};
     var catName = (cat && (cat.shortName || cat.name)) || product.category || 'Giải pháp';
     var licMeta = getLicensingPillMeta(product);
     var iconMarkup = window.SP.renderIcon ? window.SP.renderIcon(product.iconKey, 28) : '';
-    var pos = product.positioning || {};
+    var pitch = getConsultPitch(product);
 
     var slideIdx = 0;
     for (var i = 0; i < wheelProducts.length; i++) {
@@ -24841,8 +27160,26 @@ window.SP = window.SP || {};
     }
     var totalSlides = wheelProducts.length || 1;
     var progressPct = Math.round(((slideIdx + 1) / totalSlides) * 100);
-    var points = extractProductHighlightPoints(product, 3);
+    var points = pitch.keyHighlights;
     var prereqs = resolvePrereqProducts(product, productById);
+    var includedProds = resolveIncludedProducts(product, productById);
+    var badgeMeta = getEffectivePopoverBadge(product, includedProds, licMeta, pitch);
+
+    var includedBlockHtml = '';
+    if (includedProds.length > 0) {
+      var includedChips = includedProds.map(function (ip) {
+        return (
+          '<button type="button" class="sp-spotlight-included-chip" data-spotlight-jump="' + escapeHtml(ip.id) + '">' +
+          '✓ ' + escapeHtml(ip.fullName || ip.name) + ' →' +
+          '</button>'
+        );
+      });
+      includedBlockHtml =
+        '<div class="sp-spotlight-lic is-included">' +
+        '<span class="sp-spotlight-lic-label">✓ Đã bao gồm sẵn (không cần mua trùng):</span>' +
+        '<div class="sp-spotlight-prereq-list">' + includedChips.join('') + '</div>' +
+        '</div>';
+    }
 
     var prereqChips = prereqs.map(function (tp) {
       return (
@@ -24856,20 +27193,79 @@ window.SP = window.SP || {};
     if (prereqChips.length > 0) {
       licStripHtml =
         '<div class="sp-spotlight-lic is-prereq">' +
-        '<span class="sp-spotlight-lic-label">Cần có trước:</span>' +
+        '<span class="sp-spotlight-lic-label">Cần có nền tảng trước:</span>' +
         '<div class="sp-spotlight-prereq-list">' + prereqChips.join('') + '</div>' +
+        (pitch.pricingSummary ? '<div class="sp-spotlight-lic-sub">Tính phí: ' + escapeHtml(pitch.pricingSummary) + '</div>' : '') +
         '</div>';
     } else {
       licStripHtml =
         '<div class="sp-spotlight-lic is-standalone">' +
-        '<span class="sp-spotlight-lic-label">Cấp phép:</span>' +
-        '<span>' + escapeHtml(getLicensingSummaryText(licMeta)) + '</span>' +
+        '<span class="sp-spotlight-lic-label">Tính phí &amp; Triển khai:</span>' +
+        '<span>' + escapeHtml(pitch.pricingSummary) + '</span>' +
         '</div>';
+    }
+
+    var quickActionsHtml = buildQuickActionsHtml(product, 'spotlight');
+
+    var spotlightBodyHtml = '';
+    if (pitch.isVisualBento) {
+      spotlightBodyHtml =
+        buildVisualTierLadderHtml(pitch.tierLadder, true) +
+        buildVisualKpiStripHtml(pitch.kpiStrip) +
+        buildVisualCoreSectionHtml(pitch) +
+        '<div class="sp-pop-section is-standout">' +
+          '<div class="sp-pop-section-label is-standout">★ ' + escapeHtml(pitch.standoutSectionLabel) + '</div>' +
+          buildVisualTileGridHtml(pitch.standoutTiles, 6, 19) +
+        '</div>' +
+        licStripHtml;
+    } else if (pitch.hasLayeredPitch) {
+      spotlightBodyHtml =
+        '<div class="sp-spot-section">' +
+          '<div class="sp-pop-section-label">' + escapeHtml(pitch.coreSectionLabel) + '</div>' +
+          '<div class="sp-spot-core-grid">' +
+            pitch.coreCapabilities.map(function (cap) {
+              return (
+                '<div class="sp-spot-core-card">' +
+                  '<strong class="sp-spot-core-title">' + escapeHtml(cap.name) + '</strong>' +
+                  '<p class="sp-spot-core-desc">' + escapeHtml(cap.shortDesc) + '</p>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        includedBlockHtml +
+        '<div class="sp-spot-section is-standout">' +
+          '<div class="sp-pop-section-label is-standout">★ ' + escapeHtml(pitch.standoutSectionLabel) + '</div>' +
+          '<ul class="sp-spotlight-points sp-spotlight-standouts">' +
+            pitch.standoutFeatures.map(function (sf) {
+              return '<li><strong>' + escapeHtml(sf.title) + ':</strong> ' + escapeHtml(sf.detail) + '</li>';
+            }).join('') +
+          '</ul>' +
+        '</div>' +
+        licStripHtml;
+    } else {
+      spotlightBodyHtml =
+        (pitch.problemSolved ? '<div class="sp-spotlight-headline">' + escapeHtml(pitch.problemSolved) + '</div>' : '') +
+        includedBlockHtml +
+        (pitch.bestFor
+          ? '<div class="sp-spotlight-fit-box">' +
+            '<span class="sp-spotlight-fit-label">Phù hợp với khách hàng</span>' +
+            '<p class="sp-spotlight-summary">' + escapeHtml(pitch.bestFor) + '</p>' +
+            '</div>'
+          : (product.shortSummary ? '<p class="sp-spotlight-summary">' + escapeHtml(product.shortSummary) + '</p>' : '')) +
+        (points.length > 0
+          ? '<ul class="sp-spotlight-points">' +
+            points.map(function (pt) {
+              return '<li>' + escapeHtml(pt) + '</li>';
+            }).join('') +
+            '</ul>'
+          : '') +
+        licStripHtml;
     }
 
     return (
       '<div class="sp-spotlight-backdrop" data-spotlight-backdrop="1">' +
-      '<div class="sp-spotlight-modal" role="dialog" aria-modal="true" aria-labelledby="sp-spotlight-title" style="--spot-cat-color:' + escapeHtml(catColor) + '">' +
+      '<div class="sp-spotlight-modal' + (pitch.isVisualBento ? ' is-visual-bento' : '') + '" role="dialog" aria-modal="true" aria-labelledby="sp-spotlight-title" style="--spot-cat-color:' + escapeHtml(catColor) + '">' +
       '<div class="sp-spotlight-accent" style="background:' + escapeHtml(catColor) + '"></div>' +
       '<div class="sp-spotlight-progress" aria-hidden="true"><div class="sp-spotlight-progress-fill" style="width:' + progressPct + '%;background:' + escapeHtml(catColor) + '"></div></div>' +
       '<div class="sp-spotlight-header">' +
@@ -24880,8 +27276,8 @@ window.SP = window.SP || {};
       '<span class="sp-cat-badge" style="--cat-color:' + escapeHtml(catColor) + '">' +
       '<span class="sp-cat-dot"></span>' + escapeHtml(catName) +
       '</span>' +
-      (licMeta
-        ? '<span class="sp-inspector-lic-pill ' + licMeta.variant + '" title="' + escapeHtml(licMeta.title) + '">' + escapeHtml(licMeta.label) + '</span>'
+      (badgeMeta
+        ? '<span class="sp-inspector-lic-pill ' + badgeMeta.variant + '" title="' + escapeHtml(badgeMeta.title) + '">' + escapeHtml(badgeMeta.label) + '</span>'
         : '') +
       (product.poweredBy ? '<span class="sp-powered-badge">' + escapeHtml(product.poweredBy) + '</span>' : '') +
       '<span class="sp-spotlight-counter">' + (slideIdx + 1) + ' / ' + totalSlides + '</span>' +
@@ -24893,17 +27289,9 @@ window.SP = window.SP || {};
       '<button type="button" class="sp-spotlight-close" data-spotlight-action="close" aria-label="Đóng thẻ thuyết trình">✕</button>' +
       '</div>' +
       '<div class="sp-spotlight-body">' +
-      (pos.headline ? '<div class="sp-spotlight-headline">' + escapeHtml(pos.headline) + '</div>' : '') +
-      (product.shortSummary ? '<p class="sp-spotlight-summary">' + escapeHtml(product.shortSummary) + '</p>' : '') +
-      (points.length > 0
-        ? '<ul class="sp-spotlight-points">' +
-          points.map(function (pt) {
-            return '<li>' + escapeHtml(pt) + '</li>';
-          }).join('') +
-          '</ul>'
-        : '') +
-      licStripHtml +
+      spotlightBodyHtml +
       '</div>' +
+      quickActionsHtml +
       '<div class="sp-spotlight-footer">' +
       '<div class="sp-spotlight-nav">' +
       '<button type="button" class="sp-spotlight-btn" data-spotlight-action="prev">← Trước</button>' +
@@ -25129,6 +27517,8 @@ window.SP = window.SP || {};
         var discMarkup =
           '<circle class="sp-node-active-halo" cx="' + nx.toFixed(2) + '" cy="' + ny.toFixed(2) + '" r="' + (rNode + 4.5) + '" ' +
           'fill="none" stroke="rgba(0, 91, 200, 0.18)" stroke-width="6"/>' +
+          '<circle class="sp-node-included-halo" cx="' + nx.toFixed(2) + '" cy="' + ny.toFixed(2) + '" r="' + (rNode + 5) + '" ' +
+          'fill="none" stroke="rgba(16, 185, 129, 0.28)" stroke-width="6"/>' +
           '<circle class="sp-node-circle" cx="' + nx.toFixed(2) + '" cy="' + ny.toFixed(2) + '" r="' + rNode + '" ' +
           'fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#sp-medallion-shadow)"/>';
 
@@ -25136,9 +27526,16 @@ window.SP = window.SP || {};
           ? '<circle class="sp-node-filter-ring" cx="' + nx.toFixed(2) + '" cy="' + ny.toFixed(2) + '" r="' + (rNode + 5.5) + '" stroke="' + escapeHtml(filterRingColor) + '"/>'
           : '';
 
+        var bx = nx + rNode * 0.72;
+        var by = ny - rNode * 0.72;
         var addonDotMarkup = isStrictAddon
-          ? '<circle class="sp-node-addon-dot" cx="' + (nx + rNode * 0.72).toFixed(2) + '" cy="' + (ny - rNode * 0.72).toFixed(2) + '" r="4.2" fill="#D97706" stroke="#FFFFFF" stroke-width="1.6"/>'
+          ? '<circle class="sp-node-addon-dot" cx="' + bx.toFixed(2) + '" cy="' + by.toFixed(2) + '" r="4.2" fill="#D97706" stroke="#FFFFFF" stroke-width="1.6"/>'
           : '';
+        var includedBadgeMarkup =
+          '<g class="sp-node-included-badge" aria-hidden="true">' +
+          '<circle cx="' + bx.toFixed(2) + '" cy="' + by.toFixed(2) + '" r="7.2" fill="#059669" stroke="#FFFFFF" stroke-width="1.7"/>' +
+          '<path d="M ' + (bx - 3.0).toFixed(2) + ' ' + (by + 0.2).toFixed(2) + ' l 2.1 2.1 l 4.0 -4.2" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</g>';
 
         nodesMarkup +=
           '<g class="' + classes.join(' ') + '" data-product-id="' + escapeHtml(p.id) + '" ' +
@@ -25149,6 +27546,7 @@ window.SP = window.SP || {};
           discMarkup +
           renderSvgIconMarkup(p.iconKey, iconSize, nx, ny) +
           addonDotMarkup +
+          includedBadgeMarkup +
           '</g>' +
           '<g class="sp-node-label-group">' +
           brandSvg +
@@ -25292,12 +27690,18 @@ window.SP = window.SP || {};
       }
 
       function buildProductStatusHtml(prod, isPinnedView) {
-        var prereqIds = Array.isArray(prod.requiresBefore) ? prod.requiresBefore : [];
+        var includedIds = (Array.isArray(prod.includesProducts) ? prod.includesProducts : []).filter(function (id) {
+          return id && id !== prod.id;
+        });
+        var prereqIds = (Array.isArray(prod.requiresBefore) ? prod.requiresBefore : []).filter(function (id) {
+          return id && id !== prod.id && includedIds.indexOf(id) === -1;
+        });
         var syncIds = Array.isArray(prod.synchronizedWith) ? prod.synchronizedWith : [];
         var filteredPartners = syncIds.filter(function (id) {
-          return id !== prod.id && prereqIds.indexOf(id) === -1;
+          return id !== prod.id && includedIds.indexOf(id) === -1 && prereqIds.indexOf(id) === -1;
         });
 
+        var includedNames = resolveProductNames(includedIds);
         var prereqNames = resolveProductNames(prereqIds);
         var partnerNames = resolveProductNames(filteredPartners);
 
@@ -25308,6 +27712,15 @@ window.SP = window.SP || {};
           '<strong>' + escapeHtml(prod.fullName || prod.name) + '</strong>' +
           '</span>'
         ];
+
+        if (includedNames.length > 0) {
+          items.push(
+            '<span class="sp-status-item sp-status-item--included">' +
+            '<span class="sp-status-dot sp-status-dot--included"></span>' +
+            'Đã bao gồm: <strong>' + escapeHtml(includedNames.join(', ')) + '</strong>' +
+            '</span>'
+          );
+        }
 
         if (prereqNames.length > 0) {
           items.push(
@@ -25341,16 +27754,18 @@ window.SP = window.SP || {};
         );
       }
 
-      var addonLegendHtml =
+      var statusLegendPillsHtml =
+        '<div class="sp-status-legend-pills">' +
         '<span class="sp-addon-legend-pill">' +
         '<span class="sp-addon-legend-dot"></span>Chấm cam = Add-on cần nền tảng' +
-        '</span>';
+        '</span>' +
+        '</div>';
       var idlePresentationHint =
-        '<span><span class="sp-wheel-status-dot"></span>Rê chuột vào sản phẩm hoặc vòng lõi để xem thẻ nổi trong suốt • Nhấn để ghim thẻ &amp; chuyển slide (← →, Esc)</span>' +
-        addonLegendHtml;
+        '<span><span class="sp-wheel-status-dot"></span>Rê chuột vào sản phẩm hoặc vòng lõi để xem nhanh • Nhấn để mở thẻ tư vấn (← →, Esc)</span>' +
+        statusLegendPillsHtml;
       var idleDetailHint =
         '<span><span class="sp-wheel-status-dot"></span>Rê chuột vào sản phẩm hoặc vòng lõi để xem nhanh • Nhấn để ghim chi tiết bên phải</span>' +
-        addonLegendHtml;
+        statusLegendPillsHtml;
 
       var initialStatusHtml = pinnedProduct
         ? buildProductStatusHtml(pinnedProduct, true)
@@ -25480,6 +27895,7 @@ window.SP = window.SP || {};
         for (idx = 0; idx < nodeEls.length; idx++) {
           nodeEls[idx].classList.remove(
             'is-hovered',
+            'is-included',
             'is-prereq',
             'is-partner',
             'is-ring-highlighted',
@@ -25499,10 +27915,18 @@ window.SP = window.SP || {};
         }
 
         if (focusProduct) {
+          var includedSet = {};
+          var includedIds = Array.isArray(focusProduct.includesProducts) ? focusProduct.includesProducts : [];
+          for (var incIdx = 0; incIdx < includedIds.length; incIdx++) {
+            if (includedIds[incIdx] && includedIds[incIdx] !== focusProduct.id) {
+              includedSet[includedIds[incIdx]] = true;
+            }
+          }
+
           var prereqSet = {};
           var prereqIds = Array.isArray(focusProduct.requiresBefore) ? focusProduct.requiresBefore : [];
           for (var pIdx = 0; pIdx < prereqIds.length; pIdx++) {
-            if (prereqIds[pIdx] && prereqIds[pIdx] !== focusProduct.id) {
+            if (prereqIds[pIdx] && prereqIds[pIdx] !== focusProduct.id && !includedSet[prereqIds[pIdx]]) {
               prereqSet[prereqIds[pIdx]] = true;
             }
           }
@@ -25511,11 +27935,18 @@ window.SP = window.SP || {};
           var syncIds = Array.isArray(focusProduct.synchronizedWith) ? focusProduct.synchronizedWith : [];
           for (var s = 0; s < syncIds.length; s++) {
             var sid = syncIds[s];
-            if (sid && sid !== focusProduct.id && !prereqSet[sid]) {
+            if (sid && sid !== focusProduct.id && !includedSet[sid] && !prereqSet[sid]) {
               partnerSet[sid] = true;
             }
           }
 
+          var hasIncluded = false;
+          for (var ik in includedSet) {
+            if (Object.prototype.hasOwnProperty.call(includedSet, ik)) {
+              hasIncluded = true;
+              break;
+            }
+          }
           var hasPrereq = false;
           for (var pk in prereqSet) {
             if (Object.prototype.hasOwnProperty.call(prereqSet, pk)) {
@@ -25530,7 +27961,7 @@ window.SP = window.SP || {};
               break;
             }
           }
-          var hasLinked = hasPrereq || hasPartner;
+          var hasLinked = hasIncluded || hasPrereq || hasPartner;
 
           for (idx = 0; idx < nodeEls.length; idx++) {
             var el = nodeEls[idx];
@@ -25538,6 +27969,8 @@ window.SP = window.SP || {};
             if (pid === focusProduct.id) {
               if (isHovering) el.classList.add('is-hovered');
               if (pinnedProduct && pinnedProduct.id === pid) el.classList.add('is-selected');
+            } else if (includedSet[pid]) {
+              el.classList.add('is-included');
             } else if (prereqSet[pid]) {
               el.classList.add('is-prereq');
             } else if (partnerSet[pid]) {
@@ -25654,6 +28087,31 @@ window.SP = window.SP || {};
             });
           })(overviewCoreBtns[oc]);
         }
+
+        bindQuickTabButtons(inspectorEl);
+      }
+
+      function bindQuickTabButtons(scopeEl) {
+        if (!scopeEl) return;
+        var qBtns = scopeEl.querySelectorAll('[data-quick-tab]');
+        for (var qb = 0; qb < qBtns.length; qb++) {
+          (function (btn) {
+            btn.addEventListener('click', function (e) {
+              if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+              var qTab = btn.getAttribute('data-quick-tab');
+              if (qTab === 'licensing' && typeof callbacks.onOpenLicensing === 'function') {
+                var pillar = btn.getAttribute('data-quick-pillar') || 'secops';
+                var tierRaw = btn.getAttribute('data-quick-tier');
+                var tierIdx = tierRaw !== null && tierRaw !== '' ? Number(tierRaw) : 0;
+                callbacks.onOpenLicensing(pillar, isNaN(tierIdx) ? 0 : tierIdx);
+              } else if (qTab === 'compare' && typeof callbacks.onOpenCompare === 'function') {
+                callbacks.onOpenCompare(btn.getAttribute('data-quick-subview') || 'matrix');
+              } else if (qTab === 'bom' && typeof callbacks.onOpenBom === 'function') {
+                callbacks.onOpenBom();
+              }
+            });
+          })(qBtns[qb]);
+        }
       }
 
       function hideHoverPopover() {
@@ -25689,8 +28147,13 @@ window.SP = window.SP || {};
         }
 
         var pad = 16;
-        var popW = Math.min(336, Math.max(256, stageW - pad * 2));
-        var popH = (popoverEl.offsetHeight && popoverEl.offsetHeight > 40) ? popoverEl.offsetHeight : 280;
+        var isLayeredPop = !!(popoverEl && popoverEl.classList && popoverEl.classList.contains('is-layered-pitch'));
+        var fallbackPopW = isLayeredPop
+          ? (isPresentationView ? 452 : 372)
+          : (isPresentationView ? 384 : 316);
+        var measuredPopW = (popoverEl.offsetWidth && popoverEl.offsetWidth > 120) ? popoverEl.offsetWidth : fallbackPopW;
+        var popW = Math.min(measuredPopW, Math.max(252, stageW - pad * 2));
+        var popH = (popoverEl.offsetHeight && popoverEl.offsetHeight > 40) ? popoverEl.offsetHeight : 230;
         var left = pad;
         var top = pad;
         var placement = 'right';
@@ -25706,6 +28169,34 @@ window.SP = window.SP || {};
           var lblLeft = originX + pos.labelLeft * scale;
           var lblRight = originX + pos.labelRight * scale;
           var medGap = (pos.rNode || 24) * scale + 20;
+
+          var focusProd = pos.product || productById[targetKey] || null;
+          var relatedIds = [];
+          if (focusProd) {
+            if (Array.isArray(focusProd.includesProducts)) relatedIds = relatedIds.concat(focusProd.includesProducts);
+            if (Array.isArray(focusProd.requiresBefore)) relatedIds = relatedIds.concat(focusProd.requiresBefore);
+          }
+
+          function scoreOverlapWithHighlighted(candLeft, candTop) {
+            var cL = Math.max(pad, Math.min(candLeft, stageW - popW - pad));
+            var cT = Math.max(pad, Math.min(candTop, stageH - popH - pad));
+            var cR = cL + popW;
+            var cB = cT + popH;
+            var score = 0;
+            var checkIds = [targetKey].concat(relatedIds);
+            for (var ci = 0; ci < checkIds.length; ci++) {
+              var np = nodePositions[checkIds[ci]];
+              if (!np) continue;
+              var nL = originX + Math.min(np.x - (np.rNode || 24), np.labelLeft) * scale - 8;
+              var nR = originX + Math.max(np.x + (np.rNode || 24), np.labelRight) * scale + 8;
+              var nT = originY + Math.min(np.y - (np.rNode || 24), np.labelTop) * scale - 8;
+              var nB = originY + Math.max(np.y + (np.rNode || 24), np.labelBottom) * scale + 8;
+              var ox = Math.max(0, Math.min(cR, nR) - Math.max(cL, nL));
+              var oy = Math.max(0, Math.min(cB, nB) - Math.max(cT, nT));
+              score += ox * oy;
+            }
+            return score;
+          }
 
           if (Math.abs(pos.cos) <= 0.15) {
             var apexRight = lblRight + 22;
@@ -25723,24 +28214,58 @@ window.SP = window.SP || {};
             top = pos.sin < 0 ? (py - 12) : (py - popH + 28);
           } else if (pos.cos > 0) {
             var rightCandidate = lblRight + 18;
+            var farLeftCandidate = pad;
+            var candTop = py - popH * 0.45;
             if (rightCandidate + popW <= stageW - pad) {
               left = rightCandidate;
               placement = 'right';
+              top = candTop;
+            } else if (relatedIds.length > 0 && scoreOverlapWithHighlighted(farLeftCandidate, candTop) < scoreOverlapWithHighlighted(px - medGap - popW, candTop)) {
+              left = farLeftCandidate;
+              placement = 'left';
+              top = candTop;
             } else {
               left = px - medGap - popW;
               placement = 'left';
+              top = candTop;
             }
-            top = py - popH * 0.45;
           } else {
             var leftCandidate = lblLeft - popW - 18;
+            var farRightCandidate = stageW - popW - pad;
+            var candTopL = py - popH * 0.45;
             if (leftCandidate >= pad) {
               left = leftCandidate;
               placement = 'left';
+              top = candTopL;
+            } else if (relatedIds.length > 0 && scoreOverlapWithHighlighted(farRightCandidate, candTopL) < scoreOverlapWithHighlighted(px + medGap, candTopL)) {
+              left = farRightCandidate;
+              placement = 'right';
+              top = candTopL;
             } else {
               left = px + medGap;
               placement = 'right';
+              top = candTopL;
             }
-            top = py - popH * 0.45;
+          }
+
+          // If highlighted green/amber nodes still overlap popover, prefer the clearest corner
+          if (relatedIds.length > 0 && scoreOverlapWithHighlighted(left, top) > 0) {
+            var altSpots = [
+              { l: pad, t: pad, p: 'left' },
+              { l: pad, t: stageH - popH - pad, p: 'left' },
+              { l: stageW - popW - pad, t: pad, p: 'right' },
+              { l: stageW - popW - pad, t: stageH - popH - pad, p: 'right' }
+            ];
+            var bestScore = scoreOverlapWithHighlighted(left, top);
+            for (var asIdx = 0; asIdx < altSpots.length; asIdx++) {
+              var sAlt = scoreOverlapWithHighlighted(altSpots[asIdx].l, altSpots[asIdx].t);
+              if (sAlt < bestScore) {
+                bestScore = sAlt;
+                left = altSpots[asIdx].l;
+                top = altSpots[asIdx].t;
+                placement = altSpots[asIdx].p;
+              }
+            }
           }
         }
 
@@ -25766,6 +28291,11 @@ window.SP = window.SP || {};
         if (!canShowPres && !canShowDetailPeek) {
           hideHoverPopover();
           return;
+        }
+        if (html && html.indexOf('sp-pop-section') !== -1) {
+          popoverEl.classList.add('is-layered-pitch');
+        } else {
+          popoverEl.classList.remove('is-layered-pitch');
         }
         popoverEl.innerHTML = html;
         positionHoverPopover(targetType, targetKey);
@@ -26092,6 +28622,10 @@ window.SP = window.SP || {};
         })(spotJumpBtns[i]);
       }
 
+      if (isPresentationView) {
+        bindQuickTabButtons(workspaceEl);
+      }
+
       // Bind mobile quick strip buttons
       var mobCoreBtns = workspaceEl.querySelectorAll('[data-mobile-core]');
       for (i = 0; i < mobCoreBtns.length; i++) {
@@ -26280,6 +28814,8 @@ window.SP = window.SP || {};
       return '<p class="sp-drawer-muted">Chưa có sản phẩm liên kết.</p>';
     }
     var isPrereq = variant === 'prereq';
+    var isIncluded = variant === 'included';
+    var chipCls = isIncluded ? 'sp-included-chip' : (isPrereq ? 'sp-prereq-chip' : 'sp-sync-chip');
     var html = '<div class="sp-chip-list">';
     var rendered = 0;
     for (var i = 0; i < ids.length; i++) {
@@ -26289,7 +28825,8 @@ window.SP = window.SP || {};
       var cat = findById(categories, target.category);
       var catColor = getCategoryLightColor(cat || target.category);
       html += (
-        '<button type="button" class="' + (isPrereq ? 'sp-prereq-chip' : 'sp-sync-chip') + '" data-drawer-action="jump-product" data-product-id="' + esc(target.id) + '" style="--chip-accent:' + esc(catColor) + '">' +
+        '<button type="button" class="' + chipCls + '" data-drawer-action="jump-product" data-product-id="' + esc(target.id) + '" style="--chip-accent:' + esc(catColor) + '">' +
+          (isIncluded ? '<span class="sp-included-tag">✓ Đã gồm</span>' : '') +
           (isPrereq ? '<span class="sp-prereq-tag">Cần có trước</span>' : '') +
           '<span class="sp-sync-chip-icon">' + renderIconSafe(target.iconKey, 16) + '</span>' +
           '<span class="sp-sync-chip-name">' + esc(target.fullName || target.name) + '</span>' +
@@ -26317,9 +28854,10 @@ window.SP = window.SP || {};
     var segments = Array.isArray(product.targetSegments) ? product.targetSegments : [];
     var prodUseCases = Array.isArray(product.useCases) ? product.useCases : [];
     var specificUseCases = Array.isArray(product.productUseCases) ? product.productUseCases : [];
+    var includedIds = Array.isArray(product.includesProducts) ? product.includesProducts : [];
     var prereqIds = Array.isArray(product.requiresBefore) ? product.requiresBefore : [];
     var syncIds = (Array.isArray(product.synchronizedWith) ? product.synchronizedWith : []).filter(function (id) {
-      return prereqIds.indexOf(id) === -1;
+      return prereqIds.indexOf(id) === -1 && includedIds.indexOf(id) === -1;
     });
     var lic = product.licensing && typeof product.licensing === 'object' ? product.licensing : null;
 
@@ -26448,7 +28986,14 @@ window.SP = window.SP || {};
       var metricText = lic.metric || 'Theo User và Server hoặc thiết bị (1–3 năm hoặc MSP Flex hằng tháng).';
 
       licHeadBadgeHtml = '<span class="sp-lic-model-badge ' + licMeta.cls + '">' + esc(licMeta.fullLabel) + '</span>';
+      var includedChipsBlockHtml = includedIds.length > 0
+        ? '<div class="sp-included-links-wrap">' +
+            '<div class="sp-meta-label sp-included-label">✓ Đã bao gồm sẵn trong gói này (không cần mua trùng):</div>' +
+            renderProductChips(includedIds, products, categories, 'included') +
+          '</div>'
+        : '';
       licBodyHtml =
+        includedChipsBlockHtml +
         (packages.length
           ? '<div class="sp-lic-block">' +
               '<div class="sp-lic-sub-label">Các gói cấp phép</div>' +
@@ -26573,8 +29118,11 @@ window.SP = window.SP || {};
     return 'Thành phần';
   }
 
-  function renderFusionChips(ids, fusionData) {
+  function renderFusionChips(ids, fusionData, variant) {
     if (!Array.isArray(ids) || ids.length === 0) return '';
+    var isIncluded = variant === 'included';
+    var isPrereq = variant === 'prereq';
+    var chipCls = isIncluded ? 'sp-included-chip' : (isPrereq ? 'sp-prereq-chip' : 'sp-sync-chip');
     var html = '<div class="sp-chip-list">';
     var count = 0;
     for (var i = 0; i < ids.length; i++) {
@@ -26583,7 +29131,9 @@ window.SP = window.SP || {};
       count++;
       var accent = target.accentColor || '#005BC8';
       html += (
-        '<button type="button" class="sp-sync-chip" data-drawer-action="jump-fusion" data-fusion-id="' + esc(target.id) + '" style="--chip-accent:' + esc(accent) + '">' +
+        '<button type="button" class="' + chipCls + '" data-drawer-action="jump-fusion" data-fusion-id="' + esc(target.id) + '" style="--chip-accent:' + esc(accent) + '">' +
+          (isIncluded ? '<span class="sp-included-tag">✓ Đã gồm</span>' : '') +
+          (isPrereq ? '<span class="sp-prereq-tag">Cần có trước</span>' : '') +
           '<span class="sp-sync-chip-icon">' + renderIconSafe(target.iconKey, 16) + '</span>' +
           '<span class="sp-sync-chip-name">' + esc(target.enName || target.viTitle) + '</span>' +
           '<span class="sp-sync-chip-arrow" aria-hidden="true">→</span>' +
@@ -26608,7 +29158,11 @@ window.SP = window.SP || {};
     var highlights = Array.isArray(node.highlights) ? node.highlights : [];
     var capabilities = Array.isArray(details.capabilities) ? details.capabilities : [];
     var childIds = Array.isArray(node.childIds) ? node.childIds : [];
-    var relatedFusionIds = Array.isArray(node.relatedFusionIds) ? node.relatedFusionIds : [];
+    var includedFusionIds = Array.isArray(node.includedFusionIds) ? node.includedFusionIds : [];
+    var requiresFusionIds = Array.isArray(node.requiresFusionIds) ? node.requiresFusionIds : [];
+    var relatedFusionIds = (Array.isArray(node.relatedFusionIds) ? node.relatedFusionIds : []).filter(function (fid) {
+      return includedFusionIds.indexOf(fid) === -1 && requiresFusionIds.indexOf(fid) === -1;
+    });
     var relatedProductIds = Array.isArray(node.relatedProductIds) ? node.relatedProductIds : [];
 
     var tierGroupText = node.tierLabel || getFusionKindLabel(node.kind);
@@ -26669,12 +29223,26 @@ window.SP = window.SP || {};
       detailCards.push({ title: 'Năng lực thực thi #' + (c + 1), desc: capabilities[c] });
     }
 
+    var includedFusionChipsHtml = includedFusionIds.length ? renderFusionChips(includedFusionIds, fusionData, 'included') : '';
+    var prereqFusionChipsHtml = requiresFusionIds.length ? renderFusionChips(requiresFusionIds, fusionData, 'prereq') : '';
     var childChipsHtml = childIds.length ? renderFusionChips(childIds, fusionData) : '';
     var relFusionChipsHtml = relatedFusionIds.length ? renderFusionChips(relatedFusionIds, fusionData) : '';
 
     var sec3Html =
       '<section class="sp-drawer-section">' +
         '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">03</span> Chi tiết triển khai &amp; Vận hành</h3>' +
+        (includedFusionChipsHtml
+          ? '<div class="sp-included-links-wrap">' +
+              '<div class="sp-meta-label sp-included-label">✓ Đã bao gồm sẵn trong gói này:</div>' +
+              includedFusionChipsHtml +
+            '</div>'
+          : '') +
+        (prereqFusionChipsHtml
+          ? '<div class="sp-prereq-links-wrap">' +
+              '<div class="sp-meta-label sp-prereq-label">Cần có nền tảng trước:</div>' +
+              prereqFusionChipsHtml +
+            '</div>'
+          : '') +
         (details.overview ? '<p class="sp-drawer-summary">' + esc(details.overview) + '</p>' : '') +
         (detailCards.length
           ? '<div class="sp-uc-badge-grid">' +
@@ -27198,14 +29766,241 @@ window.SP = window.SP || {};
     );
   }
 
-  function buildStatusTextHtml(node, isPinned) {
+  var PRIMARY_PRODUCT_BY_FUSION_ID = {
+    'srv-mdr': 'sophos-mdr',
+    'srv-vulnerability-management': 'sophos-managed-risk',
+    'ctrl-endpoint': 'sophos-endpoint',
+    'ctrl-firewall': 'sophos-firewall',
+    'ctrl-identity': 'sophos-itdr',
+    'ctrl-email': 'sophos-email',
+    'ctrl-access': 'sophos-workspace-protection',
+    'secops-edr': 'sophos-edr',
+    'secops-xdr': 'sophos-xdr',
+    'secops-siem': 'sophos-next-gen-siem',
+    'secops-itdr': 'sophos-itdr',
+    'secops-ndr': 'sophos-ndr'
+  };
+
+  function resolvePrimaryProduct(node, state) {
+    if (!node) return null;
+    var pid = PRIMARY_PRODUCT_BY_FUSION_ID[node.id];
+    if (!pid) return null;
+    var products = (state && Array.isArray(state.products)) ? state.products : [];
+    for (var i = 0; i < products.length; i++) {
+      if (products[i] && products[i].id === pid) return products[i];
+    }
+    return null;
+  }
+
+  function resolveFusionNodesByIds(ids, index) {
+    if (!Array.isArray(ids) || !ids.length || !index || !index.nodeById) return [];
+    var list = [];
+    for (var i = 0; i < ids.length; i++) {
+      var n = index.nodeById[ids[i]];
+      if (n) list.push(n);
+    }
+    return list;
+  }
+
+  function getFusionConsultData(node, state) {
+    var primaryProd = resolvePrimaryProduct(node, state);
+    var cp = (primaryProd && primaryProd.consultPitch && typeof primaryProd.consultPitch === 'object')
+      ? primaryProd.consultPitch
+      : ((node && node.consultPitch && typeof node.consultPitch === 'object') ? node.consultPitch : null);
+    var details = (node && node.details && typeof node.details === 'object') ? node.details : {};
+    var fallbackHighlights = Array.isArray(node && node.highlights) ? node.highlights.slice(0, 3) : [];
+    var coreCapabilities = (cp && Array.isArray(cp.coreCapabilities)) ? cp.coreCapabilities : [];
+    var coreChips = (cp && Array.isArray(cp.coreChips) && cp.coreChips.length > 0)
+      ? cp.coreChips
+      : coreCapabilities.map(function (c) { return c && c.name ? c.name : ''; }).filter(Boolean);
+    var addonChips = (cp && Array.isArray(cp.addonChips)) ? cp.addonChips : [];
+    var standoutFeatures = (cp && Array.isArray(cp.standoutFeatures)) ? cp.standoutFeatures : [];
+    var standoutTiles = (cp && Array.isArray(cp.standoutTiles)) ? cp.standoutTiles : [];
+    var tierLadder = (cp && Array.isArray(cp.tierLadder)) ? cp.tierLadder : [];
+    var kpiStrip = (cp && Array.isArray(cp.kpiStrip)) ? cp.kpiStrip : [];
+    var isVisualBento = Boolean(cp && cp.layout === 'visual-bento' && standoutTiles.length > 0);
+
+    return {
+      primaryProduct: primaryProd,
+      layout: (cp && cp.layout) || '',
+      isVisualBento: isVisualBento,
+      badgeLabel: (cp && cp.badgeLabel) || '',
+      coreSectionLabel: (cp && cp.coreSectionLabel) || 'Nền tảng cốt lõi',
+      standoutSectionLabel: (cp && cp.standoutSectionLabel) || 'Điểm nổi trội Sophos',
+      coreCapabilities: coreCapabilities,
+      coreChips: coreChips,
+      addonChips: addonChips,
+      standoutFeatures: standoutFeatures,
+      standoutTiles: standoutTiles,
+      tierLadder: tierLadder,
+      kpiStrip: kpiStrip,
+      hasLayeredPitch: !isVisualBento && coreCapabilities.length > 0 && standoutFeatures.length > 0,
+      problemSolved: (cp && cp.problemSolved) || (node && (node.headline || node.shortSummary)) || '',
+      bestFor: (cp && cp.bestFor) || details.managementRelevance || '',
+      pricingSummary: (cp && cp.pricingSummary) || details.licensingOrScope || (node && node.officialRef) || '',
+      keyHighlights: (cp && Array.isArray(cp.keyHighlights) && cp.keyHighlights.length)
+        ? cp.keyHighlights.slice(0, 3)
+        : fallbackHighlights,
+      quickLinks: (cp && cp.quickLinks && typeof cp.quickLinks === 'object') ? cp.quickLinks : null
+    };
+  }
+
+  function buildFusionTierLadderHtml(ladder, interactive) {
+    if (!Array.isArray(ladder) || !ladder.length) return '';
+    var hasIncluded = ladder.some(function (s) { return s && s.state === 'included'; });
+    var stepsHtml = ladder.map(function (step, idx) {
+      var st = step.state || 'next';
+      var prefix = st === 'included' ? '✓ ' : (st === 'current' ? '● ' : '');
+      var sep = idx > 0 ? '<span class="sp-tier-arrow" aria-hidden="true">›</span>' : '';
+      var cls = 'sp-tier-step is-' + st;
+      if (interactive && st !== 'current' && step.fusionId) {
+        return (
+          sep +
+          '<button type="button" class="' + cls + ' is-clickable" data-spotlight-fusion="' + escapeHtml(step.fusionId) + '">' +
+            prefix + escapeHtml(step.label) +
+          '</button>'
+        );
+      }
+      return sep + '<span class="' + cls + '">' + prefix + escapeHtml(step.label) + '</span>';
+    }).join('');
+    return (
+      '<div class="sp-tier-ladder' + (hasIncluded ? ' has-included' : '') + '">' +
+        '<div class="sp-tier-ladder-track">' + stepsHtml + '</div>' +
+      '</div>'
+    );
+  }
+
+  function buildFusionKpiStripHtml(kpiStrip) {
+    if (!Array.isArray(kpiStrip) || !kpiStrip.length) return '';
+    return (
+      '<div class="sp-visual-kpi-strip">' +
+        kpiStrip.map(function (k) {
+          return (
+            '<div class="sp-visual-kpi-card">' +
+              '<strong class="sp-visual-kpi-val">' + escapeHtml(k.value) + '</strong>' +
+              '<span class="sp-visual-kpi-lbl">' + escapeHtml(k.label) + '</span>' +
+            '</div>'
+          );
+        }).join('') +
+      '</div>'
+    );
+  }
+
+  function buildFusionCoreSectionHtml(consult) {
+    if (!consult.coreChips.length && !consult.addonChips.length) return '';
+    var coreHtml = consult.coreChips.map(function (chip) {
+      var isIncChip = chip.indexOf('✓') === 0;
+      return '<span class="sp-pop-core-chip' + (isIncChip ? ' is-included-chip' : '') + '">' + escapeHtml(chip) + '</span>';
+    }).join('');
+    var addonHtml = consult.addonChips.map(function (chip) {
+      return '<span class="sp-pop-addon-chip">' + escapeHtml(chip) + '</span>';
+    }).join('');
+    return (
+      '<div class="sp-pop-section">' +
+        '<div class="sp-pop-section-label">' + escapeHtml(consult.coreSectionLabel) + '</div>' +
+        '<div class="sp-pop-core-chips">' + coreHtml + addonHtml + '</div>' +
+      '</div>'
+    );
+  }
+
+  function buildFusionTileGridHtml(tiles, limit, iconSize) {
+    if (!Array.isArray(tiles) || !tiles.length) return '';
+    var slice = limit ? tiles.slice(0, limit) : tiles;
+    var sz = iconSize || 16;
+    return (
+      '<div class="sp-visual-tile-grid">' +
+        slice.map(function (t) {
+          return (
+            '<div class="sp-visual-tile">' +
+              '<span class="sp-visual-tile-icon">' + renderIconSafe(t.icon || 'shield', sz) + '</span>' +
+              '<span class="sp-visual-tile-text">' +
+                '<strong class="sp-visual-tile-title">' + escapeHtml(t.title) + '</strong>' +
+                (t.sub ? '<span class="sp-visual-tile-sub">' + escapeHtml(t.sub) + '</span>' : '') +
+              '</span>' +
+            '</div>'
+          );
+        }).join('') +
+      '</div>'
+    );
+  }
+
+  function buildFusionQuickActionsHtml(consult, variant) {
+    var ql = consult && consult.quickLinks;
+    if (!ql) return '';
+    var btnCls = variant === 'inspector' ? 'sp-inspector-btn sp-inspector-btn--quick' : 'sp-spotlight-quick-btn';
+    var btns = [];
+    if (ql.licensing) {
+      btns.push(
+        '<button type="button" class="' + btnCls + '" data-quick-tab="licensing" data-quick-pillar="' +
+        escapeHtml(ql.licensing.pillar || 'secops') + '" data-quick-tier="' +
+        escapeHtml(ql.licensing.tierIdx != null ? ql.licensing.tierIdx : 0) + '">' +
+        escapeHtml(ql.licensing.label || 'Xem Licensing (Tab 3)') + ' ↗</button>'
+      );
+    }
+    if (ql.compare) {
+      btns.push(
+        '<button type="button" class="' + btnCls + '" data-quick-tab="compare" data-quick-subview="' +
+        escapeHtml(ql.compare.subView || 'matrix') + '">' +
+        escapeHtml(ql.compare.label || 'So sánh (Tab 4)') + ' ↗</button>'
+      );
+    }
+    if (ql.bom) {
+      btns.push(
+        '<button type="button" class="' + btnCls + '" data-quick-tab="bom">' +
+        escapeHtml(ql.bom.label || 'Lập BOM (Tab 6)') + ' ↗</button>'
+      );
+    }
+    if (!btns.length) return '';
+    if (variant === 'inspector') {
+      return btns.slice(0, 2).join('');
+    }
+    return (
+      '<div class="sp-spotlight-quick-actions" role="group" aria-label="Chuyển nhanh bước tư vấn">' +
+      btns.join('') +
+      '</div>'
+    );
+  }
+
+  function buildStatusTextHtml(node, isPinned, index) {
     if (!node) return '';
     var prefix = isPinned ? 'Đang ghim:' : 'Đang xem:';
-    var badge = node.viBadge ? ' &middot; <span>' + escapeHtml(node.viBadge) + '</span>' : '';
-    return (
-      '<span class="sp-wheel-status-dot" style="background:' + escapeHtml(getTierAccentColor(node)) + '"></span>' +
-      '<span>' + prefix + ' <strong>' + escapeHtml(node.enName) + '</strong> — ' + escapeHtml(node.viTitle) + badge + '</span>'
-    );
+    var includedNodes = resolveFusionNodesByIds(node.includedFusionIds, index);
+    var prereqNodes = resolveFusionNodesByIds(node.requiresFusionIds, index);
+
+    var parts = [
+      '<span class="sp-status-item">' +
+        '<span class="sp-status-dot" style="background:' + escapeHtml(getTierAccentColor(node)) + '"></span>' +
+        prefix + ' <strong>' + escapeHtml(node.enName) + '</strong>' +
+        (includedNodes.length === 0 && prereqNodes.length === 0 && node.viTitle
+          ? ' — ' + escapeHtml(node.viTitle)
+          : '') +
+      '</span>'
+    ];
+
+    if (includedNodes.length > 0) {
+      var incLabels = includedNodes.map(function (n) {
+        return n.enName === '500+ Third Party Integrations' ? '500+ Tích hợp'
+          : (n.enName === 'UNIFIED CONTEXT LAKE' ? 'Context Lake' : n.enName);
+      });
+      parts.push(
+        '<span class="sp-status-item sp-status-item--included">' +
+          '<span class="sp-status-dot sp-status-dot--included"></span>' +
+          'Đã bao gồm: <strong>' + escapeHtml(incLabels.join(', ')) + '</strong>' +
+        '</span>'
+      );
+    }
+
+    if (prereqNodes.length > 0) {
+      var reqLabels = prereqNodes.map(function (n) { return n.enName; });
+      parts.push(
+        '<span class="sp-status-item">' +
+          '<span class="sp-status-dot sp-status-dot--prereq"></span>' +
+          'Cần có trước: <strong>' + escapeHtml(reqLabels.join(', ')) + '</strong>' +
+        '</span>'
+      );
+    }
+
+    return '<div class="sp-status-legend">' + parts.join('') + '</div>';
   }
 
   function buildFallbackSectionsHtml(node) {
@@ -27333,6 +30128,7 @@ window.SP = window.SP || {};
       ? '<button type="button" class="sp-inspector-btn" data-inspector-action="unpin">× Bỏ ghim</button>'
       : '<button type="button" class="sp-inspector-btn is-primary" data-inspector-action="pin-preview">Ghim chi tiết</button>' +
         '<button type="button" class="sp-inspector-btn" data-inspector-action="back-overview">← Tổng quan</button>';
+    var quickHtml = buildFusionQuickActionsHtml(getFusionConsultData(node, state), 'inspector');
 
     return (
       '<div class="sp-inspector-header">' +
@@ -27350,53 +30146,145 @@ window.SP = window.SP || {};
             '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="sp-inspector-actions">' + actionsHtml + '</div>' +
+        '<div class="sp-inspector-actions">' + actionsHtml + quickHtml + '</div>' +
       '</div>' +
       '<div class="sp-inspector-body">' + sectionsHtml + '</div>'
     );
   }
 
-  function buildHoverPopoverNodeHtml(node, isPresentationView) {
+  function buildHoverPopoverNodeHtml(node, isPresentationView, index, state) {
     var accent = getTierAccentColor(node);
-    var iconMarkup = renderIconSafe(node.iconKey, 20);
-    var highlights = Array.isArray(node.highlights) ? node.highlights.slice(0, 3) : [];
-    var scopeText = (node.details && node.details.licensingOrScope)
-      ? node.details.licensingOrScope
-      : (node.officialRef || '');
+    var iconMarkup = renderIconSafe(node.iconKey, 19);
+    var consult = getFusionConsultData(node, state);
+    var includedNodes = resolveFusionNodesByIds(node.includedFusionIds, index);
+    var prereqNodes = resolveFusionNodesByIds(node.requiresFusionIds, index);
 
+    var includedStripHtml = '';
+    if (includedNodes.length > 0) {
+      includedStripHtml =
+        '<div class="sp-hover-popover-lic is-included">' +
+          '<span class="sp-hover-popover-lic-label">✓ Đã bao gồm:</span>' +
+          '<span class="sp-hover-popover-included-list">' +
+            includedNodes.map(function (incNode) {
+              var lbl = incNode.enName === '500+ Third Party Integrations' ? '500+ Tích hợp'
+                : (incNode.enName === 'UNIFIED CONTEXT LAKE' ? 'Context Lake' : incNode.enName);
+              return '<span class="sp-hover-popover-included-pill">✓ ' + escapeHtml(lbl) + '</span>';
+            }).join('') +
+          '</span>' +
+        '</div>';
+    }
+
+    var prereqStripHtml = '';
+    if (prereqNodes.length > 0) {
+      prereqStripHtml =
+        '<div class="sp-hover-popover-lic is-prereq">' +
+          '<span class="sp-hover-popover-lic-label">Cần có trước:</span>' +
+          '<span class="sp-hover-popover-prereq-list">' +
+            prereqNodes.map(function (reqNode) {
+              return '<span class="sp-hover-popover-prereq-pill">' + escapeHtml(reqNode.enName) + '</span>';
+            }).join('') +
+          '</span>' +
+        '</div>';
+    }
+
+    var bodyHtml = '';
     var hintText = isPresentationView
-      ? 'Nhấn để ghim thẻ &amp; trình chiếu'
-      : 'Nhấn để ghim thay thế thẻ hiện tại trên bảng chi tiết';
+      ? 'Nhấn để mở thẻ tư vấn &amp; chuyển nhanh (← / →)'
+      : 'Nhấn để ghim chi tiết ở bảng bên phải';
+
+    if (consult.isVisualBento) {
+      var tileLimit = isPresentationView ? 4 : 2;
+      var tileIconSize = isPresentationView ? 18 : 16;
+      bodyHtml =
+        buildFusionTierLadderHtml(consult.tierLadder, false) +
+        (isPresentationView ? buildFusionKpiStripHtml(consult.kpiStrip) : '') +
+        buildFusionCoreSectionHtml(consult) +
+        prereqStripHtml +
+        '<div class="sp-pop-section is-standout">' +
+          '<div class="sp-pop-section-label is-standout">★ ' + escapeHtml(consult.standoutSectionLabel) + '</div>' +
+          buildFusionTileGridHtml(consult.standoutTiles, tileLimit, tileIconSize) +
+        '</div>';
+      if (isPresentationView) {
+        hintText = 'Nhấn để mở thẻ tư vấn &amp; xem nhanh Tab 3 · 4 · 6';
+      }
+    } else if (consult.hasLayeredPitch) {
+      var standoutSlice = consult.standoutFeatures.slice(0, isPresentationView ? 4 : 3);
+      bodyHtml =
+        '<div class="sp-pop-section">' +
+          '<div class="sp-pop-section-label">' + escapeHtml(consult.coreSectionLabel) + '</div>' +
+          '<div class="sp-pop-core-chips">' +
+            consult.coreChips.map(function (chip) {
+              return '<span class="sp-pop-core-chip">' + escapeHtml(chip) + '</span>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        includedStripHtml +
+        prereqStripHtml +
+        '<div class="sp-pop-section is-standout">' +
+          '<div class="sp-pop-section-label is-standout">★ ' + escapeHtml(consult.standoutSectionLabel) + '</div>' +
+          '<ul class="sp-pop-standout-list">' +
+            standoutSlice.map(function (sf) {
+              return (
+                '<li class="sp-pop-standout-item">' +
+                  '<strong>' + escapeHtml(sf.title) + ':</strong> ' +
+                  '<span>' + escapeHtml(sf.detail) + '</span>' +
+                '</li>'
+              );
+            }).join('') +
+          '</ul>' +
+        '</div>';
+      if (isPresentationView) {
+        hintText = 'Nhấn để xem chi tiết đầy đủ &amp; so sánh gói XGS';
+      }
+    } else {
+      var consultRowsHtml = '<div class="sp-hover-popover-consult">';
+      if (isPresentationView && consult.bestFor) {
+        consultRowsHtml +=
+          '<div class="sp-hover-popover-kv">' +
+            '<span class="sp-hover-popover-kv-k">Phù hợp:</span>' +
+            '<span class="sp-hover-popover-kv-v">' + escapeHtml(consult.bestFor) + '</span>' +
+          '</div>';
+      }
+      if (consult.pricingSummary) {
+        consultRowsHtml +=
+          '<div class="sp-hover-popover-kv">' +
+            '<span class="sp-hover-popover-kv-k">' + (consult.primaryProduct ? 'Tính phí:' : 'Phạm vi:') + '</span>' +
+            '<span class="sp-hover-popover-kv-v">' + escapeHtml(consult.pricingSummary) + '</span>' +
+          '</div>';
+      }
+      consultRowsHtml += '</div>';
+
+      bodyHtml =
+        (consult.problemSolved
+          ? '<div class="sp-hover-popover-headline" style="border-left-color:' + escapeHtml(accent) + '">' + escapeHtml(consult.problemSolved) + '</div>'
+          : '') +
+        includedStripHtml +
+        prereqStripHtml +
+        consultRowsHtml;
+    }
+
+    var pillHtml = includedNodes.length > 0
+      ? '<span class="sp-inspector-lic-pill is-included">Đã gồm ' + includedNodes.length + ' thành phần</span>'
+      : (prereqNodes.length > 0
+        ? '<span class="sp-inspector-lic-pill is-addon">Add-on cần nền tảng</span>'
+        : (consult.badgeLabel
+          ? '<span class="sp-inspector-lic-pill is-hardware">' + escapeHtml(consult.badgeLabel) + '</span>'
+          : (node.viBadge ? '<span class="sp-fusion-nature-pill">' + escapeHtml(node.viBadge) + '</span>' : '')));
 
     return (
       '<div class="sp-hover-popover-accent" style="background:' + escapeHtml(accent) + '"></div>' +
-      '<div class="sp-hover-popover-inner" style="--pop-cat-color:' + escapeHtml(accent) + '">' +
+      '<div class="sp-hover-popover-inner' + (!isPresentationView ? ' is-compact-peek' : '') + '" style="--pop-cat-color:' + escapeHtml(accent) + '">' +
         '<div class="sp-hover-popover-head">' +
           '<div class="sp-hover-popover-medallion" style="color:' + escapeHtml(accent) + '">' + iconMarkup + '</div>' +
           '<div class="sp-hover-popover-title-wrap">' +
             '<div class="sp-hover-popover-badges">' +
               '<span class="sp-powered-badge">' + escapeHtml(getKindLabel(node.kind)) + '</span>' +
-              (node.viBadge ? '<span class="sp-fusion-nature-pill">' + escapeHtml(node.viBadge) + '</span>' : '') +
+              pillHtml +
             '</div>' +
             '<h4 class="sp-hover-popover-title">' + escapeHtml(node.enName) + '</h4>' +
           '</div>' +
         '</div>' +
-        (node.headline
-          ? '<div class="sp-hover-popover-headline" style="border-left-color:' + escapeHtml(accent) + '">' + escapeHtml(node.headline) + '</div>'
-          : (node.shortSummary
-            ? '<div class="sp-hover-popover-headline" style="border-left-color:' + escapeHtml(accent) + '">' + escapeHtml(node.shortSummary) + '</div>'
-            : '')) +
-        (highlights.length
-          ? '<ol class="sp-hover-popover-points">' +
-              highlights.map(function (pt) { return '<li>' + escapeHtml(pt) + '</li>'; }).join('') +
-            '</ol>'
-          : '') +
-        (scopeText
-          ? '<div class="sp-hover-popover-lic is-standalone">' +
-              '<span class="sp-hover-popover-lic-label">Phạm vi:</span> ' +
-              '<span>' + escapeHtml(scopeText) + '</span>' +
-            '</div>'
-          : '') +
+        bodyHtml +
         '<div class="sp-hover-popover-hint">' + hintText + '</div>' +
       '</div>'
     );
@@ -27411,10 +30299,10 @@ window.SP = window.SP || {};
     if (curIdx === -1) curIdx = 0;
     var total = slideList.length || 1;
     var progressPct = Math.round(((curIdx + 1) / total) * 100);
-    var highlights = Array.isArray(node.highlights) ? node.highlights.slice(0, 3) : [];
-    var scopeText = (node.details && node.details.licensingOrScope)
-      ? node.details.licensingOrScope
-      : (node.officialRef || '');
+    var consult = getFusionConsultData(node, state);
+    var highlights = consult.keyHighlights;
+    var includedNodes = resolveFusionNodesByIds(node.includedFusionIds, index);
+    var prereqNodes = resolveFusionNodesByIds(node.requiresFusionIds, index);
 
     var products = (state && Array.isArray(state.products)) ? state.products : [];
     var prodById = {};
@@ -27425,9 +30313,123 @@ window.SP = window.SP || {};
       .map(function (pid) { return prodById[pid]; })
       .filter(Boolean);
 
+    var includedBlockHtml = '';
+    if (includedNodes.length > 0) {
+      includedBlockHtml =
+        '<div class="sp-spotlight-lic is-included">' +
+          '<span class="sp-spotlight-lic-label">✓ Đã bao gồm sẵn trong gói:</span>' +
+          '<div class="sp-spotlight-prereq-list">' +
+            includedNodes.map(function (incNode) {
+              var lbl = incNode.enName === '500+ Third Party Integrations' ? '500+ Tích hợp'
+                : (incNode.enName === 'UNIFIED CONTEXT LAKE' ? 'Unified Context Lake' : incNode.enName);
+              return (
+                '<button type="button" class="sp-spotlight-included-chip" data-spotlight-fusion="' + escapeHtml(incNode.id) + '">' +
+                  '✓ ' + escapeHtml(lbl) + ' →' +
+                '</button>'
+              );
+            }).join('') +
+          '</div>' +
+        '</div>';
+    }
+
+    var prereqBlockHtml = '';
+    if (prereqNodes.length > 0) {
+      prereqBlockHtml =
+        '<div class="sp-spotlight-lic is-prereq">' +
+          '<span class="sp-spotlight-lic-label">Cần có nền tảng trước:</span>' +
+          '<div class="sp-spotlight-prereq-list">' +
+            prereqNodes.map(function (reqNode) {
+              return (
+                '<button type="button" class="sp-spotlight-prereq-chip" data-spotlight-fusion="' + escapeHtml(reqNode.id) + '">' +
+                  escapeHtml(reqNode.enName) + ' →' +
+                '</button>'
+              );
+            }).join('') +
+          '</div>' +
+          (consult.pricingSummary ? '<div class="sp-spotlight-lic-sub">Tính phí: ' + escapeHtml(consult.pricingSummary) + '</div>' : '') +
+        '</div>';
+    }
+
+    var pricingBlockHtml = (!prereqBlockHtml && consult.pricingSummary)
+      ? '<div class="sp-spotlight-lic is-standalone">' +
+          '<span class="sp-spotlight-lic-label">' + (consult.primaryProduct ? 'Tính phí &amp; Triển khai:' : 'Phạm vi &amp; Cấp phép:') + '</span> ' +
+          '<span>' + escapeHtml(consult.pricingSummary) + '</span>' +
+        '</div>'
+      : '';
+
+    var quickActionsHtml = buildFusionQuickActionsHtml(consult, 'spotlight');
+
+    var spotPillHtml = includedNodes.length > 0
+      ? '<span class="sp-inspector-lic-pill is-included">Đã gồm ' + includedNodes.length + ' thành phần</span>'
+      : (prereqNodes.length > 0
+        ? '<span class="sp-inspector-lic-pill is-addon">Add-on cần nền tảng</span>'
+        : (consult.badgeLabel
+          ? '<span class="sp-inspector-lic-pill is-hardware">' + escapeHtml(consult.badgeLabel) + '</span>'
+          : (node.viBadge ? '<span class="sp-fusion-nature-pill">' + escapeHtml(node.viBadge) + '</span>' : '')));
+
+    var spotBodyInnerHtml = '';
+    if (consult.isVisualBento) {
+      spotBodyInnerHtml =
+        buildFusionTierLadderHtml(consult.tierLadder, true) +
+        buildFusionKpiStripHtml(consult.kpiStrip) +
+        buildFusionCoreSectionHtml(consult) +
+        '<div class="sp-pop-section is-standout">' +
+          '<div class="sp-pop-section-label is-standout">★ ' + escapeHtml(consult.standoutSectionLabel) + '</div>' +
+          buildFusionTileGridHtml(consult.standoutTiles, 6, 19) +
+        '</div>' +
+        (consult.tierLadder.length ? '' : includedBlockHtml) +
+        prereqBlockHtml +
+        pricingBlockHtml;
+    } else if (consult.hasLayeredPitch) {
+      spotBodyInnerHtml =
+        '<div class="sp-spot-section">' +
+          '<div class="sp-pop-section-label">' + escapeHtml(consult.coreSectionLabel) + '</div>' +
+          '<div class="sp-spot-core-grid">' +
+            consult.coreCapabilities.map(function (cap) {
+              return (
+                '<div class="sp-spot-core-card">' +
+                  '<strong class="sp-spot-core-title">' + escapeHtml(cap.name) + '</strong>' +
+                  '<p class="sp-spot-core-desc">' + escapeHtml(cap.shortDesc) + '</p>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        includedBlockHtml +
+        '<div class="sp-spot-section is-standout">' +
+          '<div class="sp-pop-section-label is-standout">★ ' + escapeHtml(consult.standoutSectionLabel) + '</div>' +
+          '<ol class="sp-spotlight-points sp-spotlight-standouts">' +
+            consult.standoutFeatures.map(function (sf) {
+              return '<li><strong>' + escapeHtml(sf.title) + ':</strong> ' + escapeHtml(sf.detail) + '</li>';
+            }).join('') +
+          '</ol>' +
+        '</div>' +
+        prereqBlockHtml +
+        pricingBlockHtml;
+    } else {
+      spotBodyInnerHtml =
+        (consult.problemSolved
+          ? '<div class="sp-spotlight-headline" style="border-left-color:' + escapeHtml(accent) + '">' + escapeHtml(consult.problemSolved) + '</div>'
+          : '') +
+        includedBlockHtml +
+        (consult.bestFor
+          ? '<div class="sp-spotlight-fit-box">' +
+              '<span class="sp-spotlight-fit-label">Phù hợp với khách hàng</span>' +
+              '<p class="sp-spotlight-summary">' + escapeHtml(consult.bestFor) + '</p>' +
+            '</div>'
+          : (node.shortSummary ? '<p class="sp-spotlight-summary">' + escapeHtml(node.shortSummary) + '</p>' : '')) +
+        (highlights.length
+          ? '<ol class="sp-spotlight-points">' +
+              highlights.map(function (pt) { return '<li>' + escapeHtml(pt) + '</li>'; }).join('') +
+            '</ol>'
+          : '') +
+        prereqBlockHtml +
+        pricingBlockHtml;
+    }
+
     return (
       '<div class="sp-spotlight-backdrop" data-spotlight-backdrop="1">' +
-        '<section class="sp-spotlight-modal" role="dialog" aria-modal="true" aria-labelledby="sp-fusion-spotlight-title" style="--spot-cat-color:' + escapeHtml(accent) + '">' +
+        '<section class="sp-spotlight-modal' + (consult.isVisualBento ? ' is-visual-bento' : '') + '" role="dialog" aria-modal="true" aria-labelledby="sp-fusion-spotlight-title" style="--spot-cat-color:' + escapeHtml(accent) + '">' +
           '<div class="sp-spotlight-accent" style="background:' + escapeHtml(accent) + '"></div>' +
           '<div class="sp-spotlight-progress">' +
             '<div class="sp-spotlight-progress-fill" style="width:' + progressPct + '%;background:' + escapeHtml(accent) + '"></div>' +
@@ -27439,7 +30441,7 @@ window.SP = window.SP || {};
                 '<div class="sp-spotlight-badges">' +
                   '<span class="sp-spotlight-counter">' + (curIdx + 1) + ' / ' + total + '</span>' +
                   '<span class="sp-spotlight-ring-badge">' + escapeHtml(getKindLabel(node.kind)) + '</span>' +
-                  (node.viBadge ? '<span class="sp-fusion-nature-pill">' + escapeHtml(node.viBadge) + '</span>' : '') +
+                  spotPillHtml +
                 '</div>' +
                 '<h3 class="sp-spotlight-title" id="sp-fusion-spotlight-title">' + escapeHtml(node.enName) + '</h3>' +
                 '<p class="sp-spotlight-type">' + escapeHtml(node.viTitle || '') + '</p>' +
@@ -27448,21 +30450,7 @@ window.SP = window.SP || {};
             '<button type="button" class="sp-spotlight-close" data-spotlight-action="close" aria-label="Đóng thẻ thuyết trình">✕</button>' +
           '</header>' +
           '<div class="sp-spotlight-body">' +
-            (node.headline
-              ? '<div class="sp-spotlight-headline" style="border-left-color:' + escapeHtml(accent) + '">“' + escapeHtml(node.headline) + '”</div>'
-              : '') +
-            (node.shortSummary ? '<p class="sp-spotlight-summary">' + escapeHtml(node.shortSummary) + '</p>' : '') +
-            (highlights.length
-              ? '<ol class="sp-spotlight-points">' +
-                  highlights.map(function (pt) { return '<li>' + escapeHtml(pt) + '</li>'; }).join('') +
-                '</ol>'
-              : '') +
-            (scopeText
-              ? '<div class="sp-spotlight-lic is-standalone">' +
-                  '<span class="sp-spotlight-lic-label">Phạm vi &amp; Cấp phép:</span> ' +
-                  '<span>' + escapeHtml(scopeText) + '</span>' +
-                '</div>'
-              : '') +
+            spotBodyInnerHtml +
             (relProds.length
               ? '<div class="sp-spotlight-lic is-standalone" style="background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a">' +
                   '<span class="sp-spotlight-lic-label">Giải pháp liên quan:</span>' +
@@ -27478,6 +30466,7 @@ window.SP = window.SP || {};
                 '</div>'
               : '') +
           '</div>' +
+          quickActionsHtml +
           '<footer class="sp-spotlight-footer">' +
             '<div class="sp-spotlight-nav">' +
               '<button type="button" class="sp-spotlight-btn" data-spotlight-action="prev">← Trước</button>' +
@@ -27647,8 +30636,12 @@ window.SP = window.SP || {};
         '<button type="button" class="sp-wheel-view-btn' + (isPresentationView ? ' is-active' : '') + '" data-fusion-view="presentation" aria-pressed="' + (isPresentationView ? 'true' : 'false') + '">Thuyết trình</button>' +
       '</div>';
 
-    var idleDetailHint = 'Rê chuột vào từng tầng, nhóm hoặc thành phần trên sơ đồ để xem nhanh • Nhấn để ghim và xem chi tiết.';
-    var idlePresentationHint = 'Chế độ Thuyết trình: Rê chuột để xem nhanh • Nhấn để mở thẻ chi tiết và chuyển mục (← / →).';
+    var fusionLegendSuffix =
+      ' <span class="sp-fusion-legend-inline">' +
+      '<span class="sp-addon-legend-pill"><span class="sp-addon-legend-dot"></span>Cam = Cần nền tảng</span>' +
+      '</span>';
+    var idleDetailHint = '<span>Rê chuột vào từng thành phần để xem nhanh • Nhấn để ghim chi tiết.</span>' + fusionLegendSuffix;
+    var idlePresentationHint = '<span>Chế độ Thuyết trình: Rê chuột để xem nhanh • Nhấn để mở thẻ tư vấn (← / →).</span>' + fusionLegendSuffix;
 
     var workspaceCls = 'sp-fusion-workspace' +
       (isPresentationView ? ' is-presentation-view' : '') +
@@ -27755,23 +30748,31 @@ window.SP = window.SP || {};
       for (k = 0; k < fusionBtns.length; k++) {
         fusionBtns[k].classList.remove('is-hovered');
         fusionBtns[k].classList.remove('is-selected');
+        fusionBtns[k].classList.remove('is-included');
+        fusionBtns[k].classList.remove('is-prereq');
         fusionBtns[k].classList.remove('is-linked');
         fusionBtns[k].classList.remove('is-dimmed');
       }
       for (k = 0; k < cardEls.length; k++) {
         cardEls[k].classList.remove('is-hovered');
         cardEls[k].classList.remove('is-selected');
+        cardEls[k].classList.remove('is-included');
+        cardEls[k].classList.remove('is-prereq');
         cardEls[k].classList.remove('is-linked');
         cardEls[k].classList.remove('is-dimmed');
       }
       for (k = 0; k < tierScopeEls.length; k++) {
         tierScopeEls[k].classList.remove('is-hovered');
         tierScopeEls[k].classList.remove('is-selected');
+        tierScopeEls[k].classList.remove('is-included');
+        tierScopeEls[k].classList.remove('is-prereq');
         tierScopeEls[k].classList.remove('is-linked');
       }
       for (k = 0; k < groupScopeEls.length; k++) {
         groupScopeEls[k].classList.remove('is-hovered');
         groupScopeEls[k].classList.remove('is-selected');
+        groupScopeEls[k].classList.remove('is-included');
+        groupScopeEls[k].classList.remove('is-prereq');
         groupScopeEls[k].classList.remove('is-linked');
       }
     }
@@ -27785,20 +30786,61 @@ window.SP = window.SP || {};
         scopeById[node.id].classList.add(stateCls);
       }
 
+      var includedIds = Array.isArray(node.includedFusionIds) ? node.includedFusionIds : [];
+      var prereqIds = Array.isArray(node.requiresFusionIds) ? node.requiresFusionIds : [];
+      var includedSet = {};
+      var prereqSet = {};
+      var k;
+      for (k = 0; k < includedIds.length; k++) {
+        if (includedIds[k] && includedIds[k] !== node.id) includedSet[includedIds[k]] = true;
+      }
+      for (k = 0; k < prereqIds.length; k++) {
+        if (prereqIds[k] && prereqIds[k] !== node.id && !includedSet[prereqIds[k]]) prereqSet[prereqIds[k]] = true;
+      }
+
+      var incKeys = Object.keys(includedSet);
+      for (k = 0; k < incKeys.length; k++) {
+        var iid = incKeys[k];
+        if (btnById[iid]) btnById[iid].classList.add('is-included');
+        if (cardById[iid]) cardById[iid].classList.add('is-included');
+        if (scopeById[iid]) scopeById[iid].classList.add('is-included');
+      }
+
+      var reqKeys = Object.keys(prereqSet);
+      for (k = 0; k < reqKeys.length; k++) {
+        var rid = reqKeys[k];
+        if (btnById[rid]) btnById[rid].classList.add('is-prereq');
+        if (cardById[rid]) cardById[rid].classList.add('is-prereq');
+        if (scopeById[rid]) scopeById[rid].classList.add('is-prereq');
+      }
+
       var relIds = Array.isArray(node.relatedFusionIds) ? node.relatedFusionIds : [];
       var childIds = Array.isArray(node.childIds) ? node.childIds : [];
       var linkedSet = {};
-      var k;
       for (k = 0; k < relIds.length; k++) linkedSet[relIds[k]] = true;
       for (k = 0; k < childIds.length; k++) linkedSet[childIds[k]] = true;
 
       var linkedKeys = Object.keys(linkedSet);
       for (k = 0; k < linkedKeys.length; k++) {
         var lid = linkedKeys[k];
-        if (lid === node.id) continue;
+        if (lid === node.id || includedSet[lid] || prereqSet[lid]) continue;
         if (btnById[lid]) btnById[lid].classList.add('is-linked');
         if (cardById[lid]) cardById[lid].classList.add('is-linked');
         if (scopeById[lid]) scopeById[lid].classList.add('is-linked');
+      }
+
+      // Spotlight dimming when inspecting a package with included/prerequisite scope
+      if (incKeys.length > 0 || reqKeys.length > 0) {
+        for (k = 0; k < cardEls.length; k++) {
+          var cardId = cardEls[k].getAttribute('data-fusion-id');
+          if (cardId !== node.id && !includedSet[cardId] && !prereqSet[cardId]) {
+            cardEls[k].classList.add('is-dimmed');
+          }
+        }
+        var uclBtn = btnById['tier-unified-context-lake'];
+        if (uclBtn && node.id !== 'tier-unified-context-lake' && !includedSet['tier-unified-context-lake'] && !prereqSet['tier-unified-context-lake']) {
+          uclBtn.classList.add('is-dimmed');
+        }
       }
     }
 
@@ -27809,7 +30851,8 @@ window.SP = window.SP || {};
         var cid = cardEls[k].getAttribute('data-fusion-id');
         var cNode = index.nodeById[cid];
         var isFocus = focusNode && (focusNode.id === cid || (Array.isArray(focusNode.childIds) && focusNode.childIds.indexOf(cid) !== -1));
-        if (!isFocus && !nodeMatchesFilter(cNode, activeFilterModel)) {
+        var isIncludedOrReq = cardEls[k].classList.contains('is-included') || cardEls[k].classList.contains('is-prereq');
+        if (!isFocus && !isIncludedOrReq && !nodeMatchesFilter(cNode, activeFilterModel)) {
           cardEls[k].classList.add('is-dimmed');
           if (btnById[cid]) btnById[cid].classList.add('is-dimmed');
         }
@@ -27818,13 +30861,18 @@ window.SP = window.SP || {};
 
     function applyDiagramFocusState(hoverNode) {
       clearVisualClasses();
-      if (pinnedNode) {
+      var activeFocus = hoverNode || pinnedNode;
+      if (pinnedNode && (!hoverNode || hoverNode.id === pinnedNode.id)) {
         applyFocusNodeClasses(pinnedNode, 'is-selected');
       }
       if (hoverNode) {
         applyFocusNodeClasses(hoverNode, 'is-hovered');
+        if (pinnedNode && pinnedNode.id !== hoverNode.id) {
+          if (btnById[pinnedNode.id]) btnById[pinnedNode.id].classList.add('is-selected');
+          if (cardById[pinnedNode.id]) cardById[pinnedNode.id].classList.add('is-selected');
+        }
       }
-      applyFilterDimming(hoverNode || pinnedNode);
+      applyFilterDimming(activeFocus);
     }
 
     function hideHoverPopover() {
@@ -27847,8 +30895,13 @@ window.SP = window.SP || {};
       var scrollLeft = stageEl ? (Number(stageEl.scrollLeft) || 0) : 0;
       var scrollTop = stageEl ? (Number(stageEl.scrollTop) || 0) : 0;
       var pad = 16;
-      var popW = Math.min(336, Math.max(256, stageW - pad * 2));
-      var popH = (popoverEl.offsetHeight && popoverEl.offsetHeight > 40) ? popoverEl.offsetHeight : 270;
+      var isLayeredPop = !!(popoverEl && popoverEl.classList && popoverEl.classList.contains('is-layered-pitch'));
+      var fallbackPopW = isLayeredPop
+        ? (isPresentationView ? 452 : 372)
+        : (isPresentationView ? 384 : 316);
+      var measuredPopW = (popoverEl.offsetWidth && popoverEl.offsetWidth > 120) ? popoverEl.offsetWidth : fallbackPopW;
+      var popW = Math.min(measuredPopW, Math.max(252, stageW - pad * 2));
+      var popH = (popoverEl.offsetHeight && popoverEl.offsetHeight > 40) ? popoverEl.offsetHeight : 230;
 
       var left = pad;
       var top = pad;
@@ -27895,10 +30948,39 @@ window.SP = window.SP || {};
         hideHoverPopover();
         return;
       }
-      popoverEl.innerHTML = buildHoverPopoverNodeHtml(node, isPresentationView);
+      var html = buildHoverPopoverNodeHtml(node, isPresentationView, index, state);
+      if (html && html.indexOf('sp-pop-section') !== -1) {
+        popoverEl.classList.add('is-layered-pitch');
+      } else {
+        popoverEl.classList.remove('is-layered-pitch');
+      }
+      popoverEl.innerHTML = html;
       positionHoverPopover(targetEl);
       popoverEl.setAttribute('aria-hidden', 'false');
       popoverEl.classList.add('is-visible');
+    }
+
+    function bindQuickTabButtons(scopeEl) {
+      if (!scopeEl) return;
+      var qBtns = scopeEl.querySelectorAll('[data-quick-tab]');
+      for (var qb = 0; qb < qBtns.length; qb++) {
+        (function (btn) {
+          btn.addEventListener('click', function (e) {
+            if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+            var qTab = btn.getAttribute('data-quick-tab');
+            if (qTab === 'licensing' && typeof callbacks.onOpenLicensing === 'function') {
+              var pillar = btn.getAttribute('data-quick-pillar') || 'secops';
+              var tierRaw = btn.getAttribute('data-quick-tier');
+              var tierIdx = tierRaw !== null && tierRaw !== '' ? Number(tierRaw) : 0;
+              callbacks.onOpenLicensing(pillar, isNaN(tierIdx) ? 0 : tierIdx);
+            } else if (qTab === 'compare' && typeof callbacks.onOpenCompare === 'function') {
+              callbacks.onOpenCompare(btn.getAttribute('data-quick-subview') || 'matrix');
+            } else if (qTab === 'bom' && typeof callbacks.onOpenBom === 'function') {
+              callbacks.onOpenBom();
+            }
+          });
+        })(qBtns[qb]);
+      }
     }
 
     function bindInspectorEvents() {
@@ -27968,7 +31050,7 @@ window.SP = window.SP || {};
           btn.addEventListener('pointerenter', function (e) {
             if (e.pointerType === 'touch') return;
             applyDiagramFocusState(targetNode);
-            setStatusHtml(buildStatusTextHtml(targetNode, false));
+            setStatusHtml(buildStatusTextHtml(targetNode, false, index));
           });
           btn.addEventListener('pointerleave', function (e) {
             if (e.pointerType === 'touch') return;
@@ -27981,6 +31063,8 @@ window.SP = window.SP || {};
           });
         })(overviewBtns[ob]);
       }
+
+      bindQuickTabButtons(inspectorEl);
     }
 
     function restoreIdleOrPinned() {
@@ -27989,7 +31073,7 @@ window.SP = window.SP || {};
       hideHoverPopover();
       applyDiagramFocusState(null);
       if (pinnedNode) {
-        setStatusHtml(buildStatusTextHtml(pinnedNode, true));
+        setStatusHtml(buildStatusTextHtml(pinnedNode, true, index));
       } else {
         setStatusHtml(isPresentationView ? idlePresentationHint : idleDetailHint);
       }
@@ -28000,7 +31084,7 @@ window.SP = window.SP || {};
       activeHoverId = node.id;
       activeHoverEl = targetEl || null;
       applyDiagramFocusState(node);
-      setStatusHtml(buildStatusTextHtml(node, false));
+      setStatusHtml(buildStatusTextHtml(node, false, index));
       showHoverPopover(node, targetEl);
 
       if (!isPresentationView && !pinnedNode && inspectorEl) {
@@ -28157,6 +31241,21 @@ window.SP = window.SP || {};
           });
         })(spotProdBtns[sp]);
       }
+
+      var spotFusionBtns = spotScope.querySelectorAll('[data-spotlight-fusion]');
+      for (var sf = 0; sf < spotFusionBtns.length; sf++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            var targetFid = btn.getAttribute('data-spotlight-fusion');
+            var targetNode = index.nodeById[targetFid];
+            if (targetNode && typeof callbacks.onSelectNode === 'function') {
+              callbacks.onSelectNode(targetNode);
+            }
+          });
+        })(spotFusionBtns[sf]);
+      }
+
+      bindQuickTabButtons(spotScope);
     }
 
     function updateInPlace(nextState, nextCallbacks) {
@@ -42958,6 +46057,19 @@ window.SP = window.SP || {};
     return Boolean(runtime.state.spotlightId && runtime.state.viewMode === 'presentation');
   }
 
+  function setFocus(pillar, tierIdx) {
+    if (pillar === 'firewall' || pillar === 'secops') {
+      runtime.state.activePillar = pillar;
+    }
+    if (typeof tierIdx === 'number' && !isNaN(tierIdx)) {
+      var clamped = Math.max(0, Math.min(SECOPS_TIERS.length - 1, Math.floor(tierIdx)));
+      runtime.state.secTierIdx = clamped;
+    }
+    runtime.state.focusTopicId = null;
+    runtime.state.spotlightId = null;
+    if (runtime.mounted) rerender();
+  }
+
   function render(containerEl, snapshot, callbacks) {
     if (!containerEl) return;
     runtime.mounted = true;
@@ -42993,6 +46105,7 @@ window.SP = window.SP || {};
     PILLAR_ORDER: PILLAR_ORDER,
     render: render,
     unmount: unmount,
+    setFocus: setFocus,
     setViewMode: setViewMode,
     openSpotlight: openSpotlight,
     closeSpotlight: closeSpotlight,
@@ -43995,6 +47108,21 @@ window.SP = window.SP || {};
           onFilterUseCase: function (ucIdOrNull) {
             appState.activeUseCase = ucIdOrNull || null;
             renderActiveView();
+          },
+          onOpenLicensing: function (pillar, tierIdx) {
+            if (window.SP.LicenseGuide && typeof window.SP.LicenseGuide.setFocus === 'function') {
+              window.SP.LicenseGuide.setFocus(pillar, tierIdx);
+            }
+            setActiveTab('licensing');
+          },
+          onOpenCompare: function (subView) {
+            if (window.SP.EppCompare && typeof window.SP.EppCompare.setSubView === 'function') {
+              window.SP.EppCompare.setSubView(subView);
+            }
+            setActiveTab('epp-compare');
+          },
+          onOpenBom: function () {
+            setActiveTab('bom');
           }
         });
       } else {
@@ -44027,6 +47155,21 @@ window.SP = window.SP || {};
             if (prod && window.SP.Drawer && typeof window.SP.Drawer.openProduct === 'function') {
               window.SP.Drawer.openProduct(prod, getComponentStateSnapshot(), buildDrawerCallbacks());
             }
+          },
+          onOpenLicensing: function (pillar, tierIdx) {
+            if (window.SP.LicenseGuide && typeof window.SP.LicenseGuide.setFocus === 'function') {
+              window.SP.LicenseGuide.setFocus(pillar, tierIdx);
+            }
+            setActiveTab('licensing');
+          },
+          onOpenCompare: function (subView) {
+            if (window.SP.EppCompare && typeof window.SP.EppCompare.setSubView === 'function') {
+              window.SP.EppCompare.setSubView(subView);
+            }
+            setActiveTab('epp-compare');
+          },
+          onOpenBom: function () {
+            setActiveTab('bom');
           }
         });
       } else {

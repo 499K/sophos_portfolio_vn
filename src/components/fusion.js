@@ -178,14 +178,241 @@ window.SP = window.SP || {};
     );
   }
 
-  function buildStatusTextHtml(node, isPinned) {
+  var PRIMARY_PRODUCT_BY_FUSION_ID = {
+    'srv-mdr': 'sophos-mdr',
+    'srv-vulnerability-management': 'sophos-managed-risk',
+    'ctrl-endpoint': 'sophos-endpoint',
+    'ctrl-firewall': 'sophos-firewall',
+    'ctrl-identity': 'sophos-itdr',
+    'ctrl-email': 'sophos-email',
+    'ctrl-access': 'sophos-workspace-protection',
+    'secops-edr': 'sophos-edr',
+    'secops-xdr': 'sophos-xdr',
+    'secops-siem': 'sophos-next-gen-siem',
+    'secops-itdr': 'sophos-itdr',
+    'secops-ndr': 'sophos-ndr'
+  };
+
+  function resolvePrimaryProduct(node, state) {
+    if (!node) return null;
+    var pid = PRIMARY_PRODUCT_BY_FUSION_ID[node.id];
+    if (!pid) return null;
+    var products = (state && Array.isArray(state.products)) ? state.products : [];
+    for (var i = 0; i < products.length; i++) {
+      if (products[i] && products[i].id === pid) return products[i];
+    }
+    return null;
+  }
+
+  function resolveFusionNodesByIds(ids, index) {
+    if (!Array.isArray(ids) || !ids.length || !index || !index.nodeById) return [];
+    var list = [];
+    for (var i = 0; i < ids.length; i++) {
+      var n = index.nodeById[ids[i]];
+      if (n) list.push(n);
+    }
+    return list;
+  }
+
+  function getFusionConsultData(node, state) {
+    var primaryProd = resolvePrimaryProduct(node, state);
+    var cp = (primaryProd && primaryProd.consultPitch && typeof primaryProd.consultPitch === 'object')
+      ? primaryProd.consultPitch
+      : ((node && node.consultPitch && typeof node.consultPitch === 'object') ? node.consultPitch : null);
+    var details = (node && node.details && typeof node.details === 'object') ? node.details : {};
+    var fallbackHighlights = Array.isArray(node && node.highlights) ? node.highlights.slice(0, 3) : [];
+    var coreCapabilities = (cp && Array.isArray(cp.coreCapabilities)) ? cp.coreCapabilities : [];
+    var coreChips = (cp && Array.isArray(cp.coreChips) && cp.coreChips.length > 0)
+      ? cp.coreChips
+      : coreCapabilities.map(function (c) { return c && c.name ? c.name : ''; }).filter(Boolean);
+    var addonChips = (cp && Array.isArray(cp.addonChips)) ? cp.addonChips : [];
+    var standoutFeatures = (cp && Array.isArray(cp.standoutFeatures)) ? cp.standoutFeatures : [];
+    var standoutTiles = (cp && Array.isArray(cp.standoutTiles)) ? cp.standoutTiles : [];
+    var tierLadder = (cp && Array.isArray(cp.tierLadder)) ? cp.tierLadder : [];
+    var kpiStrip = (cp && Array.isArray(cp.kpiStrip)) ? cp.kpiStrip : [];
+    var isVisualBento = Boolean(cp && cp.layout === 'visual-bento' && standoutTiles.length > 0);
+
+    return {
+      primaryProduct: primaryProd,
+      layout: (cp && cp.layout) || '',
+      isVisualBento: isVisualBento,
+      badgeLabel: (cp && cp.badgeLabel) || '',
+      coreSectionLabel: (cp && cp.coreSectionLabel) || 'Nền tảng cốt lõi',
+      standoutSectionLabel: (cp && cp.standoutSectionLabel) || 'Điểm nổi trội Sophos',
+      coreCapabilities: coreCapabilities,
+      coreChips: coreChips,
+      addonChips: addonChips,
+      standoutFeatures: standoutFeatures,
+      standoutTiles: standoutTiles,
+      tierLadder: tierLadder,
+      kpiStrip: kpiStrip,
+      hasLayeredPitch: !isVisualBento && coreCapabilities.length > 0 && standoutFeatures.length > 0,
+      problemSolved: (cp && cp.problemSolved) || (node && (node.headline || node.shortSummary)) || '',
+      bestFor: (cp && cp.bestFor) || details.managementRelevance || '',
+      pricingSummary: (cp && cp.pricingSummary) || details.licensingOrScope || (node && node.officialRef) || '',
+      keyHighlights: (cp && Array.isArray(cp.keyHighlights) && cp.keyHighlights.length)
+        ? cp.keyHighlights.slice(0, 3)
+        : fallbackHighlights,
+      quickLinks: (cp && cp.quickLinks && typeof cp.quickLinks === 'object') ? cp.quickLinks : null
+    };
+  }
+
+  function buildFusionTierLadderHtml(ladder, interactive) {
+    if (!Array.isArray(ladder) || !ladder.length) return '';
+    var hasIncluded = ladder.some(function (s) { return s && s.state === 'included'; });
+    var stepsHtml = ladder.map(function (step, idx) {
+      var st = step.state || 'next';
+      var prefix = st === 'included' ? '✓ ' : (st === 'current' ? '● ' : '');
+      var sep = idx > 0 ? '<span class="sp-tier-arrow" aria-hidden="true">›</span>' : '';
+      var cls = 'sp-tier-step is-' + st;
+      if (interactive && st !== 'current' && step.fusionId) {
+        return (
+          sep +
+          '<button type="button" class="' + cls + ' is-clickable" data-spotlight-fusion="' + escapeHtml(step.fusionId) + '">' +
+            prefix + escapeHtml(step.label) +
+          '</button>'
+        );
+      }
+      return sep + '<span class="' + cls + '">' + prefix + escapeHtml(step.label) + '</span>';
+    }).join('');
+    return (
+      '<div class="sp-tier-ladder' + (hasIncluded ? ' has-included' : '') + '">' +
+        '<div class="sp-tier-ladder-track">' + stepsHtml + '</div>' +
+      '</div>'
+    );
+  }
+
+  function buildFusionKpiStripHtml(kpiStrip) {
+    if (!Array.isArray(kpiStrip) || !kpiStrip.length) return '';
+    return (
+      '<div class="sp-visual-kpi-strip">' +
+        kpiStrip.map(function (k) {
+          return (
+            '<div class="sp-visual-kpi-card">' +
+              '<strong class="sp-visual-kpi-val">' + escapeHtml(k.value) + '</strong>' +
+              '<span class="sp-visual-kpi-lbl">' + escapeHtml(k.label) + '</span>' +
+            '</div>'
+          );
+        }).join('') +
+      '</div>'
+    );
+  }
+
+  function buildFusionCoreSectionHtml(consult) {
+    if (!consult.coreChips.length && !consult.addonChips.length) return '';
+    var coreHtml = consult.coreChips.map(function (chip) {
+      var isIncChip = chip.indexOf('✓') === 0;
+      return '<span class="sp-pop-core-chip' + (isIncChip ? ' is-included-chip' : '') + '">' + escapeHtml(chip) + '</span>';
+    }).join('');
+    var addonHtml = consult.addonChips.map(function (chip) {
+      return '<span class="sp-pop-addon-chip">' + escapeHtml(chip) + '</span>';
+    }).join('');
+    return (
+      '<div class="sp-pop-section">' +
+        '<div class="sp-pop-section-label">' + escapeHtml(consult.coreSectionLabel) + '</div>' +
+        '<div class="sp-pop-core-chips">' + coreHtml + addonHtml + '</div>' +
+      '</div>'
+    );
+  }
+
+  function buildFusionTileGridHtml(tiles, limit, iconSize) {
+    if (!Array.isArray(tiles) || !tiles.length) return '';
+    var slice = limit ? tiles.slice(0, limit) : tiles;
+    var sz = iconSize || 16;
+    return (
+      '<div class="sp-visual-tile-grid">' +
+        slice.map(function (t) {
+          return (
+            '<div class="sp-visual-tile">' +
+              '<span class="sp-visual-tile-icon">' + renderIconSafe(t.icon || 'shield', sz) + '</span>' +
+              '<span class="sp-visual-tile-text">' +
+                '<strong class="sp-visual-tile-title">' + escapeHtml(t.title) + '</strong>' +
+                (t.sub ? '<span class="sp-visual-tile-sub">' + escapeHtml(t.sub) + '</span>' : '') +
+              '</span>' +
+            '</div>'
+          );
+        }).join('') +
+      '</div>'
+    );
+  }
+
+  function buildFusionQuickActionsHtml(consult, variant) {
+    var ql = consult && consult.quickLinks;
+    if (!ql) return '';
+    var btnCls = variant === 'inspector' ? 'sp-inspector-btn sp-inspector-btn--quick' : 'sp-spotlight-quick-btn';
+    var btns = [];
+    if (ql.licensing) {
+      btns.push(
+        '<button type="button" class="' + btnCls + '" data-quick-tab="licensing" data-quick-pillar="' +
+        escapeHtml(ql.licensing.pillar || 'secops') + '" data-quick-tier="' +
+        escapeHtml(ql.licensing.tierIdx != null ? ql.licensing.tierIdx : 0) + '">' +
+        escapeHtml(ql.licensing.label || 'Xem Licensing (Tab 3)') + ' ↗</button>'
+      );
+    }
+    if (ql.compare) {
+      btns.push(
+        '<button type="button" class="' + btnCls + '" data-quick-tab="compare" data-quick-subview="' +
+        escapeHtml(ql.compare.subView || 'matrix') + '">' +
+        escapeHtml(ql.compare.label || 'So sánh (Tab 4)') + ' ↗</button>'
+      );
+    }
+    if (ql.bom) {
+      btns.push(
+        '<button type="button" class="' + btnCls + '" data-quick-tab="bom">' +
+        escapeHtml(ql.bom.label || 'Lập BOM (Tab 6)') + ' ↗</button>'
+      );
+    }
+    if (!btns.length) return '';
+    if (variant === 'inspector') {
+      return btns.slice(0, 2).join('');
+    }
+    return (
+      '<div class="sp-spotlight-quick-actions" role="group" aria-label="Chuyển nhanh bước tư vấn">' +
+      btns.join('') +
+      '</div>'
+    );
+  }
+
+  function buildStatusTextHtml(node, isPinned, index) {
     if (!node) return '';
     var prefix = isPinned ? 'Đang ghim:' : 'Đang xem:';
-    var badge = node.viBadge ? ' &middot; <span>' + escapeHtml(node.viBadge) + '</span>' : '';
-    return (
-      '<span class="sp-wheel-status-dot" style="background:' + escapeHtml(getTierAccentColor(node)) + '"></span>' +
-      '<span>' + prefix + ' <strong>' + escapeHtml(node.enName) + '</strong> — ' + escapeHtml(node.viTitle) + badge + '</span>'
-    );
+    var includedNodes = resolveFusionNodesByIds(node.includedFusionIds, index);
+    var prereqNodes = resolveFusionNodesByIds(node.requiresFusionIds, index);
+
+    var parts = [
+      '<span class="sp-status-item">' +
+        '<span class="sp-status-dot" style="background:' + escapeHtml(getTierAccentColor(node)) + '"></span>' +
+        prefix + ' <strong>' + escapeHtml(node.enName) + '</strong>' +
+        (includedNodes.length === 0 && prereqNodes.length === 0 && node.viTitle
+          ? ' — ' + escapeHtml(node.viTitle)
+          : '') +
+      '</span>'
+    ];
+
+    if (includedNodes.length > 0) {
+      var incLabels = includedNodes.map(function (n) {
+        return n.enName === '500+ Third Party Integrations' ? '500+ Tích hợp'
+          : (n.enName === 'UNIFIED CONTEXT LAKE' ? 'Context Lake' : n.enName);
+      });
+      parts.push(
+        '<span class="sp-status-item sp-status-item--included">' +
+          '<span class="sp-status-dot sp-status-dot--included"></span>' +
+          'Đã bao gồm: <strong>' + escapeHtml(incLabels.join(', ')) + '</strong>' +
+        '</span>'
+      );
+    }
+
+    if (prereqNodes.length > 0) {
+      var reqLabels = prereqNodes.map(function (n) { return n.enName; });
+      parts.push(
+        '<span class="sp-status-item">' +
+          '<span class="sp-status-dot sp-status-dot--prereq"></span>' +
+          'Cần có trước: <strong>' + escapeHtml(reqLabels.join(', ')) + '</strong>' +
+        '</span>'
+      );
+    }
+
+    return '<div class="sp-status-legend">' + parts.join('') + '</div>';
   }
 
   function buildFallbackSectionsHtml(node) {
@@ -313,6 +540,7 @@ window.SP = window.SP || {};
       ? '<button type="button" class="sp-inspector-btn" data-inspector-action="unpin">× Bỏ ghim</button>'
       : '<button type="button" class="sp-inspector-btn is-primary" data-inspector-action="pin-preview">Ghim chi tiết</button>' +
         '<button type="button" class="sp-inspector-btn" data-inspector-action="back-overview">← Tổng quan</button>';
+    var quickHtml = buildFusionQuickActionsHtml(getFusionConsultData(node, state), 'inspector');
 
     return (
       '<div class="sp-inspector-header">' +
@@ -330,53 +558,145 @@ window.SP = window.SP || {};
             '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="sp-inspector-actions">' + actionsHtml + '</div>' +
+        '<div class="sp-inspector-actions">' + actionsHtml + quickHtml + '</div>' +
       '</div>' +
       '<div class="sp-inspector-body">' + sectionsHtml + '</div>'
     );
   }
 
-  function buildHoverPopoverNodeHtml(node, isPresentationView) {
+  function buildHoverPopoverNodeHtml(node, isPresentationView, index, state) {
     var accent = getTierAccentColor(node);
-    var iconMarkup = renderIconSafe(node.iconKey, 20);
-    var highlights = Array.isArray(node.highlights) ? node.highlights.slice(0, 3) : [];
-    var scopeText = (node.details && node.details.licensingOrScope)
-      ? node.details.licensingOrScope
-      : (node.officialRef || '');
+    var iconMarkup = renderIconSafe(node.iconKey, 19);
+    var consult = getFusionConsultData(node, state);
+    var includedNodes = resolveFusionNodesByIds(node.includedFusionIds, index);
+    var prereqNodes = resolveFusionNodesByIds(node.requiresFusionIds, index);
 
+    var includedStripHtml = '';
+    if (includedNodes.length > 0) {
+      includedStripHtml =
+        '<div class="sp-hover-popover-lic is-included">' +
+          '<span class="sp-hover-popover-lic-label">✓ Đã bao gồm:</span>' +
+          '<span class="sp-hover-popover-included-list">' +
+            includedNodes.map(function (incNode) {
+              var lbl = incNode.enName === '500+ Third Party Integrations' ? '500+ Tích hợp'
+                : (incNode.enName === 'UNIFIED CONTEXT LAKE' ? 'Context Lake' : incNode.enName);
+              return '<span class="sp-hover-popover-included-pill">✓ ' + escapeHtml(lbl) + '</span>';
+            }).join('') +
+          '</span>' +
+        '</div>';
+    }
+
+    var prereqStripHtml = '';
+    if (prereqNodes.length > 0) {
+      prereqStripHtml =
+        '<div class="sp-hover-popover-lic is-prereq">' +
+          '<span class="sp-hover-popover-lic-label">Cần có trước:</span>' +
+          '<span class="sp-hover-popover-prereq-list">' +
+            prereqNodes.map(function (reqNode) {
+              return '<span class="sp-hover-popover-prereq-pill">' + escapeHtml(reqNode.enName) + '</span>';
+            }).join('') +
+          '</span>' +
+        '</div>';
+    }
+
+    var bodyHtml = '';
     var hintText = isPresentationView
-      ? 'Nhấn để ghim thẻ &amp; trình chiếu'
-      : 'Nhấn để ghim thay thế thẻ hiện tại trên bảng chi tiết';
+      ? 'Nhấn để mở thẻ tư vấn &amp; chuyển nhanh (← / →)'
+      : 'Nhấn để ghim chi tiết ở bảng bên phải';
+
+    if (consult.isVisualBento) {
+      var tileLimit = isPresentationView ? 4 : 2;
+      var tileIconSize = isPresentationView ? 18 : 16;
+      bodyHtml =
+        buildFusionTierLadderHtml(consult.tierLadder, false) +
+        (isPresentationView ? buildFusionKpiStripHtml(consult.kpiStrip) : '') +
+        buildFusionCoreSectionHtml(consult) +
+        prereqStripHtml +
+        '<div class="sp-pop-section is-standout">' +
+          '<div class="sp-pop-section-label is-standout">★ ' + escapeHtml(consult.standoutSectionLabel) + '</div>' +
+          buildFusionTileGridHtml(consult.standoutTiles, tileLimit, tileIconSize) +
+        '</div>';
+      if (isPresentationView) {
+        hintText = 'Nhấn để mở thẻ tư vấn &amp; xem nhanh Tab 3 · 4 · 6';
+      }
+    } else if (consult.hasLayeredPitch) {
+      var standoutSlice = consult.standoutFeatures.slice(0, isPresentationView ? 4 : 3);
+      bodyHtml =
+        '<div class="sp-pop-section">' +
+          '<div class="sp-pop-section-label">' + escapeHtml(consult.coreSectionLabel) + '</div>' +
+          '<div class="sp-pop-core-chips">' +
+            consult.coreChips.map(function (chip) {
+              return '<span class="sp-pop-core-chip">' + escapeHtml(chip) + '</span>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        includedStripHtml +
+        prereqStripHtml +
+        '<div class="sp-pop-section is-standout">' +
+          '<div class="sp-pop-section-label is-standout">★ ' + escapeHtml(consult.standoutSectionLabel) + '</div>' +
+          '<ul class="sp-pop-standout-list">' +
+            standoutSlice.map(function (sf) {
+              return (
+                '<li class="sp-pop-standout-item">' +
+                  '<strong>' + escapeHtml(sf.title) + ':</strong> ' +
+                  '<span>' + escapeHtml(sf.detail) + '</span>' +
+                '</li>'
+              );
+            }).join('') +
+          '</ul>' +
+        '</div>';
+      if (isPresentationView) {
+        hintText = 'Nhấn để xem chi tiết đầy đủ &amp; so sánh gói XGS';
+      }
+    } else {
+      var consultRowsHtml = '<div class="sp-hover-popover-consult">';
+      if (isPresentationView && consult.bestFor) {
+        consultRowsHtml +=
+          '<div class="sp-hover-popover-kv">' +
+            '<span class="sp-hover-popover-kv-k">Phù hợp:</span>' +
+            '<span class="sp-hover-popover-kv-v">' + escapeHtml(consult.bestFor) + '</span>' +
+          '</div>';
+      }
+      if (consult.pricingSummary) {
+        consultRowsHtml +=
+          '<div class="sp-hover-popover-kv">' +
+            '<span class="sp-hover-popover-kv-k">' + (consult.primaryProduct ? 'Tính phí:' : 'Phạm vi:') + '</span>' +
+            '<span class="sp-hover-popover-kv-v">' + escapeHtml(consult.pricingSummary) + '</span>' +
+          '</div>';
+      }
+      consultRowsHtml += '</div>';
+
+      bodyHtml =
+        (consult.problemSolved
+          ? '<div class="sp-hover-popover-headline" style="border-left-color:' + escapeHtml(accent) + '">' + escapeHtml(consult.problemSolved) + '</div>'
+          : '') +
+        includedStripHtml +
+        prereqStripHtml +
+        consultRowsHtml;
+    }
+
+    var pillHtml = includedNodes.length > 0
+      ? '<span class="sp-inspector-lic-pill is-included">Đã gồm ' + includedNodes.length + ' thành phần</span>'
+      : (prereqNodes.length > 0
+        ? '<span class="sp-inspector-lic-pill is-addon">Add-on cần nền tảng</span>'
+        : (consult.badgeLabel
+          ? '<span class="sp-inspector-lic-pill is-hardware">' + escapeHtml(consult.badgeLabel) + '</span>'
+          : (node.viBadge ? '<span class="sp-fusion-nature-pill">' + escapeHtml(node.viBadge) + '</span>' : '')));
 
     return (
       '<div class="sp-hover-popover-accent" style="background:' + escapeHtml(accent) + '"></div>' +
-      '<div class="sp-hover-popover-inner" style="--pop-cat-color:' + escapeHtml(accent) + '">' +
+      '<div class="sp-hover-popover-inner' + (!isPresentationView ? ' is-compact-peek' : '') + '" style="--pop-cat-color:' + escapeHtml(accent) + '">' +
         '<div class="sp-hover-popover-head">' +
           '<div class="sp-hover-popover-medallion" style="color:' + escapeHtml(accent) + '">' + iconMarkup + '</div>' +
           '<div class="sp-hover-popover-title-wrap">' +
             '<div class="sp-hover-popover-badges">' +
               '<span class="sp-powered-badge">' + escapeHtml(getKindLabel(node.kind)) + '</span>' +
-              (node.viBadge ? '<span class="sp-fusion-nature-pill">' + escapeHtml(node.viBadge) + '</span>' : '') +
+              pillHtml +
             '</div>' +
             '<h4 class="sp-hover-popover-title">' + escapeHtml(node.enName) + '</h4>' +
           '</div>' +
         '</div>' +
-        (node.headline
-          ? '<div class="sp-hover-popover-headline" style="border-left-color:' + escapeHtml(accent) + '">' + escapeHtml(node.headline) + '</div>'
-          : (node.shortSummary
-            ? '<div class="sp-hover-popover-headline" style="border-left-color:' + escapeHtml(accent) + '">' + escapeHtml(node.shortSummary) + '</div>'
-            : '')) +
-        (highlights.length
-          ? '<ol class="sp-hover-popover-points">' +
-              highlights.map(function (pt) { return '<li>' + escapeHtml(pt) + '</li>'; }).join('') +
-            '</ol>'
-          : '') +
-        (scopeText
-          ? '<div class="sp-hover-popover-lic is-standalone">' +
-              '<span class="sp-hover-popover-lic-label">Phạm vi:</span> ' +
-              '<span>' + escapeHtml(scopeText) + '</span>' +
-            '</div>'
-          : '') +
+        bodyHtml +
         '<div class="sp-hover-popover-hint">' + hintText + '</div>' +
       '</div>'
     );
@@ -391,10 +711,10 @@ window.SP = window.SP || {};
     if (curIdx === -1) curIdx = 0;
     var total = slideList.length || 1;
     var progressPct = Math.round(((curIdx + 1) / total) * 100);
-    var highlights = Array.isArray(node.highlights) ? node.highlights.slice(0, 3) : [];
-    var scopeText = (node.details && node.details.licensingOrScope)
-      ? node.details.licensingOrScope
-      : (node.officialRef || '');
+    var consult = getFusionConsultData(node, state);
+    var highlights = consult.keyHighlights;
+    var includedNodes = resolveFusionNodesByIds(node.includedFusionIds, index);
+    var prereqNodes = resolveFusionNodesByIds(node.requiresFusionIds, index);
 
     var products = (state && Array.isArray(state.products)) ? state.products : [];
     var prodById = {};
@@ -405,9 +725,123 @@ window.SP = window.SP || {};
       .map(function (pid) { return prodById[pid]; })
       .filter(Boolean);
 
+    var includedBlockHtml = '';
+    if (includedNodes.length > 0) {
+      includedBlockHtml =
+        '<div class="sp-spotlight-lic is-included">' +
+          '<span class="sp-spotlight-lic-label">✓ Đã bao gồm sẵn trong gói:</span>' +
+          '<div class="sp-spotlight-prereq-list">' +
+            includedNodes.map(function (incNode) {
+              var lbl = incNode.enName === '500+ Third Party Integrations' ? '500+ Tích hợp'
+                : (incNode.enName === 'UNIFIED CONTEXT LAKE' ? 'Unified Context Lake' : incNode.enName);
+              return (
+                '<button type="button" class="sp-spotlight-included-chip" data-spotlight-fusion="' + escapeHtml(incNode.id) + '">' +
+                  '✓ ' + escapeHtml(lbl) + ' →' +
+                '</button>'
+              );
+            }).join('') +
+          '</div>' +
+        '</div>';
+    }
+
+    var prereqBlockHtml = '';
+    if (prereqNodes.length > 0) {
+      prereqBlockHtml =
+        '<div class="sp-spotlight-lic is-prereq">' +
+          '<span class="sp-spotlight-lic-label">Cần có nền tảng trước:</span>' +
+          '<div class="sp-spotlight-prereq-list">' +
+            prereqNodes.map(function (reqNode) {
+              return (
+                '<button type="button" class="sp-spotlight-prereq-chip" data-spotlight-fusion="' + escapeHtml(reqNode.id) + '">' +
+                  escapeHtml(reqNode.enName) + ' →' +
+                '</button>'
+              );
+            }).join('') +
+          '</div>' +
+          (consult.pricingSummary ? '<div class="sp-spotlight-lic-sub">Tính phí: ' + escapeHtml(consult.pricingSummary) + '</div>' : '') +
+        '</div>';
+    }
+
+    var pricingBlockHtml = (!prereqBlockHtml && consult.pricingSummary)
+      ? '<div class="sp-spotlight-lic is-standalone">' +
+          '<span class="sp-spotlight-lic-label">' + (consult.primaryProduct ? 'Tính phí &amp; Triển khai:' : 'Phạm vi &amp; Cấp phép:') + '</span> ' +
+          '<span>' + escapeHtml(consult.pricingSummary) + '</span>' +
+        '</div>'
+      : '';
+
+    var quickActionsHtml = buildFusionQuickActionsHtml(consult, 'spotlight');
+
+    var spotPillHtml = includedNodes.length > 0
+      ? '<span class="sp-inspector-lic-pill is-included">Đã gồm ' + includedNodes.length + ' thành phần</span>'
+      : (prereqNodes.length > 0
+        ? '<span class="sp-inspector-lic-pill is-addon">Add-on cần nền tảng</span>'
+        : (consult.badgeLabel
+          ? '<span class="sp-inspector-lic-pill is-hardware">' + escapeHtml(consult.badgeLabel) + '</span>'
+          : (node.viBadge ? '<span class="sp-fusion-nature-pill">' + escapeHtml(node.viBadge) + '</span>' : '')));
+
+    var spotBodyInnerHtml = '';
+    if (consult.isVisualBento) {
+      spotBodyInnerHtml =
+        buildFusionTierLadderHtml(consult.tierLadder, true) +
+        buildFusionKpiStripHtml(consult.kpiStrip) +
+        buildFusionCoreSectionHtml(consult) +
+        '<div class="sp-pop-section is-standout">' +
+          '<div class="sp-pop-section-label is-standout">★ ' + escapeHtml(consult.standoutSectionLabel) + '</div>' +
+          buildFusionTileGridHtml(consult.standoutTiles, 6, 19) +
+        '</div>' +
+        (consult.tierLadder.length ? '' : includedBlockHtml) +
+        prereqBlockHtml +
+        pricingBlockHtml;
+    } else if (consult.hasLayeredPitch) {
+      spotBodyInnerHtml =
+        '<div class="sp-spot-section">' +
+          '<div class="sp-pop-section-label">' + escapeHtml(consult.coreSectionLabel) + '</div>' +
+          '<div class="sp-spot-core-grid">' +
+            consult.coreCapabilities.map(function (cap) {
+              return (
+                '<div class="sp-spot-core-card">' +
+                  '<strong class="sp-spot-core-title">' + escapeHtml(cap.name) + '</strong>' +
+                  '<p class="sp-spot-core-desc">' + escapeHtml(cap.shortDesc) + '</p>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        includedBlockHtml +
+        '<div class="sp-spot-section is-standout">' +
+          '<div class="sp-pop-section-label is-standout">★ ' + escapeHtml(consult.standoutSectionLabel) + '</div>' +
+          '<ol class="sp-spotlight-points sp-spotlight-standouts">' +
+            consult.standoutFeatures.map(function (sf) {
+              return '<li><strong>' + escapeHtml(sf.title) + ':</strong> ' + escapeHtml(sf.detail) + '</li>';
+            }).join('') +
+          '</ol>' +
+        '</div>' +
+        prereqBlockHtml +
+        pricingBlockHtml;
+    } else {
+      spotBodyInnerHtml =
+        (consult.problemSolved
+          ? '<div class="sp-spotlight-headline" style="border-left-color:' + escapeHtml(accent) + '">' + escapeHtml(consult.problemSolved) + '</div>'
+          : '') +
+        includedBlockHtml +
+        (consult.bestFor
+          ? '<div class="sp-spotlight-fit-box">' +
+              '<span class="sp-spotlight-fit-label">Phù hợp với khách hàng</span>' +
+              '<p class="sp-spotlight-summary">' + escapeHtml(consult.bestFor) + '</p>' +
+            '</div>'
+          : (node.shortSummary ? '<p class="sp-spotlight-summary">' + escapeHtml(node.shortSummary) + '</p>' : '')) +
+        (highlights.length
+          ? '<ol class="sp-spotlight-points">' +
+              highlights.map(function (pt) { return '<li>' + escapeHtml(pt) + '</li>'; }).join('') +
+            '</ol>'
+          : '') +
+        prereqBlockHtml +
+        pricingBlockHtml;
+    }
+
     return (
       '<div class="sp-spotlight-backdrop" data-spotlight-backdrop="1">' +
-        '<section class="sp-spotlight-modal" role="dialog" aria-modal="true" aria-labelledby="sp-fusion-spotlight-title" style="--spot-cat-color:' + escapeHtml(accent) + '">' +
+        '<section class="sp-spotlight-modal' + (consult.isVisualBento ? ' is-visual-bento' : '') + '" role="dialog" aria-modal="true" aria-labelledby="sp-fusion-spotlight-title" style="--spot-cat-color:' + escapeHtml(accent) + '">' +
           '<div class="sp-spotlight-accent" style="background:' + escapeHtml(accent) + '"></div>' +
           '<div class="sp-spotlight-progress">' +
             '<div class="sp-spotlight-progress-fill" style="width:' + progressPct + '%;background:' + escapeHtml(accent) + '"></div>' +
@@ -419,7 +853,7 @@ window.SP = window.SP || {};
                 '<div class="sp-spotlight-badges">' +
                   '<span class="sp-spotlight-counter">' + (curIdx + 1) + ' / ' + total + '</span>' +
                   '<span class="sp-spotlight-ring-badge">' + escapeHtml(getKindLabel(node.kind)) + '</span>' +
-                  (node.viBadge ? '<span class="sp-fusion-nature-pill">' + escapeHtml(node.viBadge) + '</span>' : '') +
+                  spotPillHtml +
                 '</div>' +
                 '<h3 class="sp-spotlight-title" id="sp-fusion-spotlight-title">' + escapeHtml(node.enName) + '</h3>' +
                 '<p class="sp-spotlight-type">' + escapeHtml(node.viTitle || '') + '</p>' +
@@ -428,21 +862,7 @@ window.SP = window.SP || {};
             '<button type="button" class="sp-spotlight-close" data-spotlight-action="close" aria-label="Đóng thẻ thuyết trình">✕</button>' +
           '</header>' +
           '<div class="sp-spotlight-body">' +
-            (node.headline
-              ? '<div class="sp-spotlight-headline" style="border-left-color:' + escapeHtml(accent) + '">“' + escapeHtml(node.headline) + '”</div>'
-              : '') +
-            (node.shortSummary ? '<p class="sp-spotlight-summary">' + escapeHtml(node.shortSummary) + '</p>' : '') +
-            (highlights.length
-              ? '<ol class="sp-spotlight-points">' +
-                  highlights.map(function (pt) { return '<li>' + escapeHtml(pt) + '</li>'; }).join('') +
-                '</ol>'
-              : '') +
-            (scopeText
-              ? '<div class="sp-spotlight-lic is-standalone">' +
-                  '<span class="sp-spotlight-lic-label">Phạm vi &amp; Cấp phép:</span> ' +
-                  '<span>' + escapeHtml(scopeText) + '</span>' +
-                '</div>'
-              : '') +
+            spotBodyInnerHtml +
             (relProds.length
               ? '<div class="sp-spotlight-lic is-standalone" style="background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a">' +
                   '<span class="sp-spotlight-lic-label">Giải pháp liên quan:</span>' +
@@ -458,6 +878,7 @@ window.SP = window.SP || {};
                 '</div>'
               : '') +
           '</div>' +
+          quickActionsHtml +
           '<footer class="sp-spotlight-footer">' +
             '<div class="sp-spotlight-nav">' +
               '<button type="button" class="sp-spotlight-btn" data-spotlight-action="prev">← Trước</button>' +
@@ -627,8 +1048,12 @@ window.SP = window.SP || {};
         '<button type="button" class="sp-wheel-view-btn' + (isPresentationView ? ' is-active' : '') + '" data-fusion-view="presentation" aria-pressed="' + (isPresentationView ? 'true' : 'false') + '">Thuyết trình</button>' +
       '</div>';
 
-    var idleDetailHint = 'Rê chuột vào từng tầng, nhóm hoặc thành phần trên sơ đồ để xem nhanh • Nhấn để ghim và xem chi tiết.';
-    var idlePresentationHint = 'Chế độ Thuyết trình: Rê chuột để xem nhanh • Nhấn để mở thẻ chi tiết và chuyển mục (← / →).';
+    var fusionLegendSuffix =
+      ' <span class="sp-fusion-legend-inline">' +
+      '<span class="sp-addon-legend-pill"><span class="sp-addon-legend-dot"></span>Cam = Cần nền tảng</span>' +
+      '</span>';
+    var idleDetailHint = '<span>Rê chuột vào từng thành phần để xem nhanh • Nhấn để ghim chi tiết.</span>' + fusionLegendSuffix;
+    var idlePresentationHint = '<span>Chế độ Thuyết trình: Rê chuột để xem nhanh • Nhấn để mở thẻ tư vấn (← / →).</span>' + fusionLegendSuffix;
 
     var workspaceCls = 'sp-fusion-workspace' +
       (isPresentationView ? ' is-presentation-view' : '') +
@@ -735,23 +1160,31 @@ window.SP = window.SP || {};
       for (k = 0; k < fusionBtns.length; k++) {
         fusionBtns[k].classList.remove('is-hovered');
         fusionBtns[k].classList.remove('is-selected');
+        fusionBtns[k].classList.remove('is-included');
+        fusionBtns[k].classList.remove('is-prereq');
         fusionBtns[k].classList.remove('is-linked');
         fusionBtns[k].classList.remove('is-dimmed');
       }
       for (k = 0; k < cardEls.length; k++) {
         cardEls[k].classList.remove('is-hovered');
         cardEls[k].classList.remove('is-selected');
+        cardEls[k].classList.remove('is-included');
+        cardEls[k].classList.remove('is-prereq');
         cardEls[k].classList.remove('is-linked');
         cardEls[k].classList.remove('is-dimmed');
       }
       for (k = 0; k < tierScopeEls.length; k++) {
         tierScopeEls[k].classList.remove('is-hovered');
         tierScopeEls[k].classList.remove('is-selected');
+        tierScopeEls[k].classList.remove('is-included');
+        tierScopeEls[k].classList.remove('is-prereq');
         tierScopeEls[k].classList.remove('is-linked');
       }
       for (k = 0; k < groupScopeEls.length; k++) {
         groupScopeEls[k].classList.remove('is-hovered');
         groupScopeEls[k].classList.remove('is-selected');
+        groupScopeEls[k].classList.remove('is-included');
+        groupScopeEls[k].classList.remove('is-prereq');
         groupScopeEls[k].classList.remove('is-linked');
       }
     }
@@ -765,20 +1198,61 @@ window.SP = window.SP || {};
         scopeById[node.id].classList.add(stateCls);
       }
 
+      var includedIds = Array.isArray(node.includedFusionIds) ? node.includedFusionIds : [];
+      var prereqIds = Array.isArray(node.requiresFusionIds) ? node.requiresFusionIds : [];
+      var includedSet = {};
+      var prereqSet = {};
+      var k;
+      for (k = 0; k < includedIds.length; k++) {
+        if (includedIds[k] && includedIds[k] !== node.id) includedSet[includedIds[k]] = true;
+      }
+      for (k = 0; k < prereqIds.length; k++) {
+        if (prereqIds[k] && prereqIds[k] !== node.id && !includedSet[prereqIds[k]]) prereqSet[prereqIds[k]] = true;
+      }
+
+      var incKeys = Object.keys(includedSet);
+      for (k = 0; k < incKeys.length; k++) {
+        var iid = incKeys[k];
+        if (btnById[iid]) btnById[iid].classList.add('is-included');
+        if (cardById[iid]) cardById[iid].classList.add('is-included');
+        if (scopeById[iid]) scopeById[iid].classList.add('is-included');
+      }
+
+      var reqKeys = Object.keys(prereqSet);
+      for (k = 0; k < reqKeys.length; k++) {
+        var rid = reqKeys[k];
+        if (btnById[rid]) btnById[rid].classList.add('is-prereq');
+        if (cardById[rid]) cardById[rid].classList.add('is-prereq');
+        if (scopeById[rid]) scopeById[rid].classList.add('is-prereq');
+      }
+
       var relIds = Array.isArray(node.relatedFusionIds) ? node.relatedFusionIds : [];
       var childIds = Array.isArray(node.childIds) ? node.childIds : [];
       var linkedSet = {};
-      var k;
       for (k = 0; k < relIds.length; k++) linkedSet[relIds[k]] = true;
       for (k = 0; k < childIds.length; k++) linkedSet[childIds[k]] = true;
 
       var linkedKeys = Object.keys(linkedSet);
       for (k = 0; k < linkedKeys.length; k++) {
         var lid = linkedKeys[k];
-        if (lid === node.id) continue;
+        if (lid === node.id || includedSet[lid] || prereqSet[lid]) continue;
         if (btnById[lid]) btnById[lid].classList.add('is-linked');
         if (cardById[lid]) cardById[lid].classList.add('is-linked');
         if (scopeById[lid]) scopeById[lid].classList.add('is-linked');
+      }
+
+      // Spotlight dimming when inspecting a package with included/prerequisite scope
+      if (incKeys.length > 0 || reqKeys.length > 0) {
+        for (k = 0; k < cardEls.length; k++) {
+          var cardId = cardEls[k].getAttribute('data-fusion-id');
+          if (cardId !== node.id && !includedSet[cardId] && !prereqSet[cardId]) {
+            cardEls[k].classList.add('is-dimmed');
+          }
+        }
+        var uclBtn = btnById['tier-unified-context-lake'];
+        if (uclBtn && node.id !== 'tier-unified-context-lake' && !includedSet['tier-unified-context-lake'] && !prereqSet['tier-unified-context-lake']) {
+          uclBtn.classList.add('is-dimmed');
+        }
       }
     }
 
@@ -789,7 +1263,8 @@ window.SP = window.SP || {};
         var cid = cardEls[k].getAttribute('data-fusion-id');
         var cNode = index.nodeById[cid];
         var isFocus = focusNode && (focusNode.id === cid || (Array.isArray(focusNode.childIds) && focusNode.childIds.indexOf(cid) !== -1));
-        if (!isFocus && !nodeMatchesFilter(cNode, activeFilterModel)) {
+        var isIncludedOrReq = cardEls[k].classList.contains('is-included') || cardEls[k].classList.contains('is-prereq');
+        if (!isFocus && !isIncludedOrReq && !nodeMatchesFilter(cNode, activeFilterModel)) {
           cardEls[k].classList.add('is-dimmed');
           if (btnById[cid]) btnById[cid].classList.add('is-dimmed');
         }
@@ -798,13 +1273,18 @@ window.SP = window.SP || {};
 
     function applyDiagramFocusState(hoverNode) {
       clearVisualClasses();
-      if (pinnedNode) {
+      var activeFocus = hoverNode || pinnedNode;
+      if (pinnedNode && (!hoverNode || hoverNode.id === pinnedNode.id)) {
         applyFocusNodeClasses(pinnedNode, 'is-selected');
       }
       if (hoverNode) {
         applyFocusNodeClasses(hoverNode, 'is-hovered');
+        if (pinnedNode && pinnedNode.id !== hoverNode.id) {
+          if (btnById[pinnedNode.id]) btnById[pinnedNode.id].classList.add('is-selected');
+          if (cardById[pinnedNode.id]) cardById[pinnedNode.id].classList.add('is-selected');
+        }
       }
-      applyFilterDimming(hoverNode || pinnedNode);
+      applyFilterDimming(activeFocus);
     }
 
     function hideHoverPopover() {
@@ -827,8 +1307,13 @@ window.SP = window.SP || {};
       var scrollLeft = stageEl ? (Number(stageEl.scrollLeft) || 0) : 0;
       var scrollTop = stageEl ? (Number(stageEl.scrollTop) || 0) : 0;
       var pad = 16;
-      var popW = Math.min(336, Math.max(256, stageW - pad * 2));
-      var popH = (popoverEl.offsetHeight && popoverEl.offsetHeight > 40) ? popoverEl.offsetHeight : 270;
+      var isLayeredPop = !!(popoverEl && popoverEl.classList && popoverEl.classList.contains('is-layered-pitch'));
+      var fallbackPopW = isLayeredPop
+        ? (isPresentationView ? 452 : 372)
+        : (isPresentationView ? 384 : 316);
+      var measuredPopW = (popoverEl.offsetWidth && popoverEl.offsetWidth > 120) ? popoverEl.offsetWidth : fallbackPopW;
+      var popW = Math.min(measuredPopW, Math.max(252, stageW - pad * 2));
+      var popH = (popoverEl.offsetHeight && popoverEl.offsetHeight > 40) ? popoverEl.offsetHeight : 230;
 
       var left = pad;
       var top = pad;
@@ -875,10 +1360,39 @@ window.SP = window.SP || {};
         hideHoverPopover();
         return;
       }
-      popoverEl.innerHTML = buildHoverPopoverNodeHtml(node, isPresentationView);
+      var html = buildHoverPopoverNodeHtml(node, isPresentationView, index, state);
+      if (html && html.indexOf('sp-pop-section') !== -1) {
+        popoverEl.classList.add('is-layered-pitch');
+      } else {
+        popoverEl.classList.remove('is-layered-pitch');
+      }
+      popoverEl.innerHTML = html;
       positionHoverPopover(targetEl);
       popoverEl.setAttribute('aria-hidden', 'false');
       popoverEl.classList.add('is-visible');
+    }
+
+    function bindQuickTabButtons(scopeEl) {
+      if (!scopeEl) return;
+      var qBtns = scopeEl.querySelectorAll('[data-quick-tab]');
+      for (var qb = 0; qb < qBtns.length; qb++) {
+        (function (btn) {
+          btn.addEventListener('click', function (e) {
+            if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+            var qTab = btn.getAttribute('data-quick-tab');
+            if (qTab === 'licensing' && typeof callbacks.onOpenLicensing === 'function') {
+              var pillar = btn.getAttribute('data-quick-pillar') || 'secops';
+              var tierRaw = btn.getAttribute('data-quick-tier');
+              var tierIdx = tierRaw !== null && tierRaw !== '' ? Number(tierRaw) : 0;
+              callbacks.onOpenLicensing(pillar, isNaN(tierIdx) ? 0 : tierIdx);
+            } else if (qTab === 'compare' && typeof callbacks.onOpenCompare === 'function') {
+              callbacks.onOpenCompare(btn.getAttribute('data-quick-subview') || 'matrix');
+            } else if (qTab === 'bom' && typeof callbacks.onOpenBom === 'function') {
+              callbacks.onOpenBom();
+            }
+          });
+        })(qBtns[qb]);
+      }
     }
 
     function bindInspectorEvents() {
@@ -948,7 +1462,7 @@ window.SP = window.SP || {};
           btn.addEventListener('pointerenter', function (e) {
             if (e.pointerType === 'touch') return;
             applyDiagramFocusState(targetNode);
-            setStatusHtml(buildStatusTextHtml(targetNode, false));
+            setStatusHtml(buildStatusTextHtml(targetNode, false, index));
           });
           btn.addEventListener('pointerleave', function (e) {
             if (e.pointerType === 'touch') return;
@@ -961,6 +1475,8 @@ window.SP = window.SP || {};
           });
         })(overviewBtns[ob]);
       }
+
+      bindQuickTabButtons(inspectorEl);
     }
 
     function restoreIdleOrPinned() {
@@ -969,7 +1485,7 @@ window.SP = window.SP || {};
       hideHoverPopover();
       applyDiagramFocusState(null);
       if (pinnedNode) {
-        setStatusHtml(buildStatusTextHtml(pinnedNode, true));
+        setStatusHtml(buildStatusTextHtml(pinnedNode, true, index));
       } else {
         setStatusHtml(isPresentationView ? idlePresentationHint : idleDetailHint);
       }
@@ -980,7 +1496,7 @@ window.SP = window.SP || {};
       activeHoverId = node.id;
       activeHoverEl = targetEl || null;
       applyDiagramFocusState(node);
-      setStatusHtml(buildStatusTextHtml(node, false));
+      setStatusHtml(buildStatusTextHtml(node, false, index));
       showHoverPopover(node, targetEl);
 
       if (!isPresentationView && !pinnedNode && inspectorEl) {
@@ -1137,6 +1653,21 @@ window.SP = window.SP || {};
           });
         })(spotProdBtns[sp]);
       }
+
+      var spotFusionBtns = spotScope.querySelectorAll('[data-spotlight-fusion]');
+      for (var sf = 0; sf < spotFusionBtns.length; sf++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            var targetFid = btn.getAttribute('data-spotlight-fusion');
+            var targetNode = index.nodeById[targetFid];
+            if (targetNode && typeof callbacks.onSelectNode === 'function') {
+              callbacks.onSelectNode(targetNode);
+            }
+          });
+        })(spotFusionBtns[sf]);
+      }
+
+      bindQuickTabButtons(spotScope);
     }
 
     function updateInPlace(nextState, nextCallbacks) {

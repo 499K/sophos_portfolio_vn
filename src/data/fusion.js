@@ -266,6 +266,7 @@ window.SP = window.SP || {};
                   'Cấp phép độc lập theo User và Server (1–3 năm hoặc MSP Flex hằng tháng) với 2 gói Sophos MDR và Sophos MDR Plus (đã bao gồm Endpoint/XDR).'
               },
               relatedProductIds: ['sophos-mdr', 'sophos-xdr', 'sophos-managed-risk'],
+              includedFusionIds: ['ctrl-endpoint', 'secops-edr', 'secops-xdr', 'secops-soar', 'int-third-party', 'tier-unified-context-lake'],
               relatedFusionIds: ['srv-incident-response', 'srv-vulnerability-management', 'secops-xdr']
             },
             {
@@ -352,6 +353,7 @@ window.SP = window.SP || {};
                   'Là gói bổ sung (Add-on) yêu cầu bắt buộc có Sophos MDR hoặc MDR Plus trước (tính phí khớp tổng User và Server).'
               },
               relatedProductIds: ['sophos-managed-risk', 'sophos-mdr', 'sophos-ciso-advantage'],
+              requiresFusionIds: ['srv-mdr'],
               relatedFusionIds: ['srv-mdr', 'srv-penetration-testing', 'xops-threat-research']
             },
             {
@@ -1115,14 +1117,14 @@ window.SP = window.SP || {};
               managementModels: ALL_MODELS,
               officialRef: 'Sophos EDR (Workstations & Servers)',
               shortSummary:
-                'Công cụ điều tra chuyên sâu và săn tìm mối đe dọa trên máy trạm/máy chủ, cung cấp sơ đồ nguyên nhân gốc rễ (RCA), truy vấn Live Discover/Response và trợ lý AI trên cùng agent với Endpoint.',
+                'Công cụ điều tra chuyên sâu và săn tìm mối đe dọa trên máy trạm/máy chủ, cung cấp sơ đồ nguyên nhân gốc rễ (RCA), truy vấn Live Discover/Response và Sophos AI Core trên cùng agent với Endpoint.',
               headline:
                 'Giúp đội ngũ IT/Security nội bộ truy vết tận gốc diễn biến tấn công và xử lý thiết bị từ xa.',
               highlights: [
                 'Root Cause Analysis (RCA) trực quan hóa toàn bộ cây tiến trình, tệp, registry và kết nối mạng của sự cố.',
                 'Live Discover (SQL/OSQuery) truy vấn trạng thái bảo mật và phần mềm trên toàn bộ máy trạm/máy chủ.',
                 'Live Response mở phiên dòng lệnh từ xa (CLI) an toàn để khắc phục sự cố mà không cần VPN.',
-                'Sophos AI Assistant tóm tắt sự kiện phức tạp và gợi ý truy vấn điều tra nhanh; nâng cấp từ Endpoint không cần cài lại agent.'
+                'Sophos AI Core hỗ trợ tóm tắt sự kiện (AI Case Summary), phân tích lệnh và truy vấn bằng ngôn ngữ tự nhiên; nâng cấp từ Endpoint không cần cài lại agent.'
               ],
               details: {
                 overview:
@@ -1140,6 +1142,7 @@ window.SP = window.SP || {};
                   'Cấp phép độc lập theo User và Server (đã gồm sẵn Sophos Endpoint; thuê bao 1–3 năm hoặc MSP Flex hằng tháng).'
               },
               relatedProductIds: ['sophos-edr', 'sophos-endpoint', 'sophos-xdr'],
+              includedFusionIds: ['ctrl-endpoint'],
               relatedFusionIds: ['ctrl-endpoint', 'secops-xdr', 'aiae-critical-attack-warning']
             },
             {
@@ -1164,7 +1167,7 @@ window.SP = window.SP || {};
               highlights: [
                 'Kết hợp công nghệ phân tích Secureworks Taegis™ để gom nhóm cảnh báo đa miền thành hồ sơ vụ việc ưu tiên (Case Correlation).',
                 'Khai thác trực tiếp dữ liệu từ sản phẩm Sophos cùng hơn 500 tích hợp bên thứ ba trên Unified Context Lake.',
-                'Tích hợp sẵn kịch bản phản ứng tự động (SOAR Playbooks) và trợ lý AI hỗ trợ điều tra bằng ngôn ngữ tự nhiên.',
+                'Tích hợp sẵn kịch bản phản ứng tự động (SOAR Playbooks) và Sophos AI Assistant hỗ trợ phân tích bảo mật, điều tra bằng ngôn ngữ tự nhiên.',
                 'Là gói nền tảng bắt buộc để mở rộng lên Sophos Next-Gen SIEM hoặc kết hợp bổ sung AI Defense và NDR.'
               ],
               details: {
@@ -1183,6 +1186,7 @@ window.SP = window.SP || {};
                   'Cấp phép độc lập theo User và Server (đã gồm Endpoint + EDR và 500+ tích hợp; thuê bao 1–3 năm hoặc MSP Flex hằng tháng).'
               },
               relatedProductIds: ['sophos-xdr', 'sophos-next-gen-siem', 'sophos-ndr', 'sophos-edr'],
+              includedFusionIds: ['ctrl-endpoint', 'secops-edr', 'secops-soar', 'int-third-party', 'tier-unified-context-lake'],
               relatedFusionIds: ['secops-soar', 'secops-siem', 'int-third-party', 'tier-unified-context-lake']
             },
             {
@@ -1226,6 +1230,7 @@ window.SP = window.SP || {};
                   'Là gói bổ sung (Add-on) yêu cầu bắt buộc có Sophos XDR hoặc Sophos MDR / MDR Plus trước (khớp 1:1 User và Server), kèm tùy chọn Data Retention Add-on 3, 5, 7 hoặc 10 năm.'
               },
               relatedProductIds: ['sophos-next-gen-siem', 'sophos-xdr', 'sophos-mdr'],
+              requiresFusionIds: ['secops-xdr', 'srv-mdr'],
               relatedFusionIds: ['tier-unified-context-lake', 'secops-xdr', 'int-third-party']
             },
             {
@@ -2042,6 +2047,318 @@ window.SP = window.SP || {};
     return labels.join(' · ');
   }
 
+  var VISUAL_PITCH_BY_ID = {
+    'srv-incident-response': {
+      layout: 'visual-bento',
+      badgeLabel: 'Dịch vụ DFIR khẩn cấp',
+      coreSectionLabel: 'Phạm vi ứng phó sự cố (IR)',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Ứng phó khẩn cấp 24/7', 'Cô lập ransomware', 'Điều tra số (DFIR)', 'Truy vết nguyên nhân gốc'],
+      standoutTiles: [
+        { icon: 'clock', title: 'Phản ứng khẩn cấp 24/7', sub: 'Chuyên gia DFIR vào cuộc ngay khi có sự cố' },
+        { icon: 'lock', title: 'Chặn lây lan tức thì', sub: 'Cô lập thiết bị & khóa tài khoản bị xâm nhập' },
+        { icon: 'edr', title: 'Điều tra nguyên nhân gốc', sub: 'Xác định điểm xâm nhập & ngăn tái diễn' },
+        { icon: 'shield', title: 'Bao gồm trong MDR Plus', sub: 'Hoặc thuê theo gói khẩn cấp cố định' }
+      ],
+      pricingSummary: 'Theo gói Retainer/khẩn cấp (45 ngày) hoặc đi kèm sẵn trong Sophos MDR Plus.'
+    },
+    'srv-professional-services': {
+      layout: 'visual-bento',
+      badgeLabel: 'Dịch vụ triển khai chuẩn hãng',
+      coreSectionLabel: 'Phạm vi Professional Services',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Thiết kế kiến trúc', 'Triển khai & Di chuyển', 'Tối ưu chính sách', 'Kỹ sư chuyên trách'],
+      standoutTiles: [
+        { icon: 'advisory', title: 'Triển khai chuẩn hãng', sub: 'Áp dụng đúng Best Practice Sophos ngay từ đầu' },
+        { icon: 'firewall', title: 'Di chuyển an toàn', sub: 'Chuyển đổi từ hãng cũ hạn chế gián đoạn' },
+        { icon: 'ciso-advantage', title: 'Tối ưu cấu hình', sub: 'Rà soát chính sách & giảm cảnh báo nhiễu' },
+        { icon: 'managed-risk', title: 'Chuyển giao vận hành', sub: 'Đào tạo đội ngũ IT nội bộ tự tin sử dụng' }
+      ],
+      pricingSummary: 'Theo gói dịch vụ dự án (SOW) hoặc kỹ sư chuyên trách (TAM) theo năm.'
+    },
+    'srv-penetration-testing': {
+      layout: 'visual-bento',
+      badgeLabel: 'Advisory · Kiểm thử xâm nhập',
+      coreSectionLabel: 'Phạm vi Penetration Testing',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Web & API', 'Mạng biên & Nội bộ', 'Cloud & Mobile', 'Báo cáo khắc phục'],
+      standoutTiles: [
+        { icon: 'radar', title: 'Giả lập tấn công thực tế', sub: 'Tìm chuỗi lỗ hổng mà công cụ quét tự động bỏ sót' },
+        { icon: 'clock', title: 'Kiểm tra trước Go-Live', sub: 'Rà soát ứng dụng mới & đáp ứng PCI-DSS/ISO' },
+        { icon: 'advisory', title: 'Hướng dẫn vá chi tiết', sub: 'Báo cáo kỹ thuật rõ ràng cho đội phát triển & IT' },
+        { icon: 'rollback', title: 'Kiểm thử lại (Retest)', sub: 'Xác nhận lỗ hổng đã được khắc phục triệt để' }
+      ],
+      pricingSummary: 'Theo phạm vi mục tiêu (IP, ứng dụng Web/API, hệ thống) và chu kỳ kiểm thử.'
+    },
+    'srv-security-assessments': {
+      layout: 'visual-bento',
+      badgeLabel: 'Advisory · Đánh giá an ninh',
+      coreSectionLabel: 'Phạm vi Security Assessments',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Rà soát AD / Entra ID', 'Đánh giá Cloud & M365', 'Compromise Assessment', 'Lộ trình cải thiện'],
+      standoutTiles: [
+        { icon: 'mdr', title: 'Tìm dấu vết ẩn mình', sub: 'Phát hiện sớm kẻ tấn công đã xâm nhập từ trước' },
+        { icon: 'itdr', title: 'Soát đặc quyền & AD', sub: 'Chỉ ra sai cấu hình tài khoản dễ bị leo thang' },
+        { icon: 'cloud', title: 'Đánh giá đa môi trường', sub: 'Kiểm tra đồng bộ On-prem, M365 & Public Cloud' },
+        { icon: 'chart', title: 'Lộ trình ưu tiên rõ', sub: 'Xếp hạng hạng mục cần xử lý theo mức độ rủi ro' }
+      ],
+      pricingSummary: 'Theo gói đánh giá chuyên sâu (AD, M365, Cloud hoặc Compromise Assessment).'
+    },
+    'srv-red-team-exercises': {
+      layout: 'visual-bento',
+      badgeLabel: 'Advisory · Diễn tập đối kháng',
+      coreSectionLabel: 'Phạm vi Red Team Exercises',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Mô phỏng APT', 'Tấn công đa kênh', 'Kiểm chứng SOC', 'Phối hợp Purple Team'],
+      standoutTiles: [
+        { icon: 'radar', title: 'Mô phỏng tin tặc thực', sub: 'Kết hợp kỹ thuật xã hội, mạng biên và nội bộ' },
+        { icon: 'shield', title: 'Kiểm chứng năng lực SOC', sub: 'Đo tốc độ phát hiện và phản ứng thực tế của đội ngũ' },
+        { icon: 'sparkles', title: 'Phối hợp Purple Team', sub: 'Bổ sung luật phát hiện ngay sau từng kịch bản' },
+        { icon: 'chart', title: 'Báo cáo cấp lãnh đạo', sub: 'Chứng minh hiệu quả đầu tư an toàn thông tin' }
+      ],
+      pricingSummary: 'Theo phạm vi kịch bản diễn tập đối kháng (Red Team / Purple Team).'
+    },
+    'srv-incident-readiness': {
+      layout: 'visual-bento',
+      badgeLabel: 'Advisory · Sẵn sàng ứng phó',
+      coreSectionLabel: 'Phạm vi Incident Readiness',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Diễn tập Tabletop', 'Rà soát Playbook IR', 'Phân vai xử lý', 'Đáp ứng kiểm toán'],
+      standoutTiles: [
+        { icon: 'advisory', title: 'Diễn tập Ban lãnh đạo', sub: 'Thực hành xử lý khủng hoảng ransomware & truyền thông' },
+        { icon: 'ciso-advantage', title: 'Chuẩn hóa Playbook IR', sub: 'Rà soát lỗ hổng quy trình liên lạc và cô lập' },
+        { icon: 'clock', title: 'Rút ngắn thời gian xử lý', sub: 'Giảm lúng túng giữa IT, Pháp chế và Ban giám đốc' },
+        { icon: 'chart', title: 'Chứng cứ tuân thủ', sub: 'Đáp ứng yêu cầu diễn tập định kỳ của kiểm toán' }
+      ],
+      pricingSummary: 'Theo gói diễn tập Tabletop & tư vấn xây dựng quy trình ứng phó sự cố.'
+    },
+    'ctrl-cloud': {
+      layout: 'visual-bento',
+      badgeLabel: 'Bảo mật hạ tầng đa đám mây',
+      coreSectionLabel: 'Phạm vi bảo vệ Cloud',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['AWS · Azure · GCP', 'Cloud Workload Server', 'Virtual Firewall', 'Log đa đám mây'],
+      standoutTiles: [
+        { icon: 'server', title: 'Bảo vệ Cloud Workload', sub: "Chống ransomware & khai thác trên Linux/Windows Server" },
+        { icon: 'firewall', title: 'Firewall ảo đa Cloud', sub: 'Kiểm soát lưu lượng VPC/VNet đồng bộ với trụ sở' },
+        { icon: 'xdr', title: 'Tương quan XDR / MDR', sub: 'Nạp log AWS, Azure, GCP về Unified Context Lake' },
+        { icon: 'cloud', title: 'Quản trị thống nhất', sub: 'Theo dõi hạ tầng On-prem & Cloud trên Sophos Fusion' }
+      ],
+      pricingSummary: 'Triển khai qua Sophos Server/XDR/MDR và Sophos Firewall Cloud (BYOL hoặc Marketplace).'
+    },
+    'int-third-party': {
+      layout: 'visual-bento',
+      badgeLabel: 'Hệ sinh thái mở đa hãng',
+      coreSectionLabel: 'Nguồn dữ liệu kết nối sẵn',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      kpiStrip: [
+        { value: '500+', label: 'Tích hợp sẵn' },
+        { value: 'Đa hãng', label: 'Mở rộng linh hoạt' },
+        { value: '90 ngày', label: 'Context Lake' }
+      ],
+      coreChips: ['Firewall bên thứ ba', 'AWS / Azure / GCP', 'Okta / Entra ID', 'Email & Endpoint hãng khác'],
+      standoutTiles: [
+        { icon: 'plug', title: 'Tận dụng hạ tầng sẵn có', sub: 'Không bắt buộc thay mới tường lửa hay thiết bị cũ' },
+        { icon: 'xdr', title: 'Tương quan chéo đa hãng', sub: 'Gom cảnh báo đa nguồn vào một vụ việc duy nhất' },
+        { icon: 'sparkles', title: 'Chuẩn hóa tự động', sub: 'Giảm công sức tích hợp và viết bộ phân tích log' },
+        { icon: 'next-gen-siem', title: 'Nền tảng cho XDR/MDR', sub: 'Kèm sẵn trong Sophos XDR, MDR và Next-Gen SIEM' }
+      ],
+      pricingSummary: 'Bao gồm sẵn trong Sophos XDR, Sophos MDR và mở rộng lưu trữ dài hạn với Next-Gen SIEM.'
+    },
+    'secops-soar': {
+      layout: 'visual-bento',
+      badgeLabel: 'Tích hợp sẵn trong XDR & MDR',
+      coreSectionLabel: 'Tự động hóa phản ứng (SOAR)',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Playbook tự động', 'Cô lập Endpoint', 'Khóa AD / Entra ID', 'Chặn IP trên Firewall'],
+      standoutTiles: [
+        { icon: 'ciso-advantage', title: 'Phản ứng đồng thời đa lớp', sub: 'Thực thi lệnh chặn xuyên suốt Endpoint, Identity & Mạng' },
+        { icon: 'xdr', title: 'Tích hợp sẵn XDR / MDR', sub: 'Không cần mua hay vận hành công cụ SOAR rời rạc' },
+        { icon: 'clock', title: 'Giảm thao tác thủ công', sub: 'Rút ngắn thời gian phản ứng cho đội SOC nội bộ' },
+        { icon: 'shield', title: 'Kiểm soát duyệt linh hoạt', sub: 'Tùy chọn tự động hoàn toàn hoặc duyệt trước khi chạy' }
+      ],
+      pricingSummary: 'Tích hợp sẵn trong Sophos XDR và Sophos MDR, không phát sinh license SOAR riêng.'
+    },
+    'xops-adversary-tracking': {
+      layout: 'visual-bento',
+      badgeLabel: 'Sophos X-Ops · Tình báo tin tặc',
+      coreSectionLabel: 'Năng lực theo dõi nhóm tấn công',
+      standoutSectionLabel: 'Giá trị mang lại cho hệ thống',
+      coreChips: ['Nhóm Ransomware', 'Hồ sơ TTP', 'MITRE ATT&CK', 'Hạ tầng C2'],
+      standoutTiles: [
+        { icon: 'radar', title: 'Theo dõi nhóm tin tặc', sub: 'Cập nhật liên tục thủ đoạn của các băng nhóm ransomware' },
+        { icon: 'shield', title: 'Chặn sớm hạ tầng C2', sub: 'Cập nhật tên miền, IP điều khiển trực tiếp xuống Firewall' },
+        { icon: 'edr', title: 'Bám sát chuỗi TTP', sub: 'Nhận diện sớm leo thang đặc quyền & lây lan ngang' },
+        { icon: 'globe', title: 'Dữ liệu từ 625.000+ tổ chức', sub: 'Phát hiện 1 nơi, cập nhật bảo vệ cho toàn hệ thống' }
+      ],
+      pricingSummary: 'Tích hợp tự động vào toàn bộ sản phẩm và dịch vụ Sophos Fusion (không tính phí riêng).'
+    },
+    'xops-threat-research': {
+      layout: 'visual-bento',
+      badgeLabel: 'Sophos X-Ops · Nghiên cứu chuyên sâu',
+      coreSectionLabel: 'Phạm vi nghiên cứu mối đe dọa',
+      standoutSectionLabel: 'Giá trị mang lại cho hệ thống',
+      coreChips: ['Lỗ hổng Zero-Day', 'Chiến dịch mới', 'State of Ransomware', 'Khuyến nghị phòng thủ'],
+      standoutTiles: [
+        { icon: 'sparkles', title: 'Nghiên cứu kỹ thuật mới', sub: 'Phân tích sớm các phương thức né tránh phòng thủ mới' },
+        { icon: 'radar', title: 'Cảnh báo lỗ hổng nóng', sub: 'Hướng dẫn vá & biện pháp giảm thiểu ngay khi CVE bùng phát' },
+        { icon: 'shield', title: 'Chuyển hóa thành luật chặn', sub: 'Đưa kết quả nghiên cứu thành luật phát hiện tức thì' },
+        { icon: 'advisory', title: 'Báo cáo uy tín toàn cầu', sub: 'Cung cấp số liệu tham chiếu tin cậy cho CIO & CISO' }
+      ],
+      pricingSummary: 'Tích hợp tự động qua cập nhật tình báo trên nền tảng Sophos Fusion.'
+    },
+    'xops-breach-forensics': {
+      layout: 'visual-bento',
+      badgeLabel: 'Sophos X-Ops · Pháp chứng số',
+      coreSectionLabel: 'Năng lực điều tra hậu sự cố',
+      standoutSectionLabel: 'Giá trị mang lại cho hệ thống',
+      coreChips: ['Tái dựng chuỗi tấn công', 'Bằng chứng số', 'Điểm xâm nhập đầu', 'Củng cố phòng thủ'],
+      standoutTiles: [
+        { icon: 'edr', title: 'Tái dựng toàn bộ vụ việc', sub: 'Làm rõ thời điểm, phạm vi và dữ liệu bị tác động' },
+        { icon: 'radar', title: 'Tìm đúng điểm xâm nhập', sub: 'Khắc phục tận gốc lỗ hổng để ngăn tin tặc quay lại' },
+        { icon: 'advisory', title: 'Phục vụ báo cáo pháp lý', sub: 'Hồ sơ minh bạch cho kiểm toán & cơ quan quản lý' },
+        { icon: 'mdr', title: 'Bồi đắp tri thức MDR', sub: 'Kinh nghiệm từ các ca thực tế nâng chất lượng săn tìm 24/7' }
+      ],
+      pricingSummary: 'Khai thác trực tiếp trong các ca Sophos MDR Plus và dịch vụ Incident Response.'
+    },
+    'xops-malware-analysis': {
+      layout: 'visual-bento',
+      badgeLabel: 'Sophos X-Ops · Phân tích mã độc',
+      coreSectionLabel: 'Quy trình xử lý mẫu mã độc',
+      standoutSectionLabel: 'Giá trị mang lại cho hệ thống',
+      coreChips: ['Dịch ngược mã độc', 'Phân tích hành vi', 'Huấn luyện AI Model', 'Cập nhật thời gian thực'],
+      standoutTiles: [
+        { icon: 'cpu', title: 'Phân tích biến thể mới', sub: 'Giải mã hành vi ransomware, infostealer và mã độc fileless' },
+        { icon: 'sparkles', title: 'Huấn luyện Deep Learning', sub: 'Nâng độ chính xác nhận diện mã độc chưa từng xuất hiện' },
+        { icon: 'rollback', title: 'Cập nhật tức thì', sub: 'Đẩy mẫu chặn nhanh xuống Endpoint, Firewall và Email' },
+        { icon: 'shield', title: 'Giảm cảnh báo giả', sub: 'Cân bằng giữa khả năng chặn triệt để và độ ổn định vận hành' }
+      ],
+      pricingSummary: 'Tích hợp mặc định vào toàn bộ động cơ bảo vệ Endpoint, Firewall và Email của Sophos.'
+    },
+    'xops-industry-collaboration': {
+      layout: 'visual-bento',
+      badgeLabel: 'Sophos X-Ops · Liên minh ngành',
+      coreSectionLabel: 'Hợp tác tình báo an ninh',
+      standoutSectionLabel: 'Giá trị mang lại cho hệ thống',
+      coreChips: ['Liên minh ATTT', 'Chia sẻ IoC', 'Cơ quan thực thi', 'Cộng đồng nghiên cứu'],
+      standoutTiles: [
+        { icon: 'globe', title: 'Mạng lưới tình báo rộng', sub: 'Trao đổi dấu hiệu tấn công với đối tác an ninh toàn cầu' },
+        { icon: 'radar', title: 'Cảnh báo chiến dịch sớm', sub: 'Nhận diện sớm đợt tấn công nhắm theo từng ngành nghề' },
+        { icon: 'shield', title: 'Phối hợp triệt phá C2', sub: 'Góp phần vô hiệu hóa hạ tầng phát tán mã độc diện rộng' },
+        { icon: 'clock', title: 'Tăng tốc độ cập nhật', sub: 'Rút ngắn độ trễ từ lúc phát hiện đến lúc chặn toàn cầu' }
+      ],
+      pricingSummary: 'Giá trị tình báo nền tảng tích hợp sẵn trong hệ sinh thái Sophos Fusion.'
+    },
+    'aiae-adaptive-attack-protection': {
+      layout: 'visual-bento',
+      badgeLabel: 'Tự động hóa phòng thủ thiết bị',
+      coreSectionLabel: 'Cơ chế Adaptive Attack Protection',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Chống thao tác trực tiếp', 'Tự siết chính sách', 'Chặn công cụ lạm dụng', 'Tích hợp Endpoint / EDR'],
+      standoutTiles: [
+        { icon: 'radar', title: 'Nhận diện kẻ tấn công', sub: 'Phát hiện hành vi điều khiển trực tiếp (hands-on-keyboard)' },
+        { icon: 'shield', title: 'Tự nâng mức chặn tức thì', sub: 'Kích hoạt chế độ phòng thủ siết chặt không cần chờ IT' },
+        { icon: 'clock', title: 'Tạo thời gian cho đội SOC', sub: 'Ngăn tin tặc tắt bảo mật hoặc chạy mã hóa hàng loạt' },
+        { icon: 'rollback', title: 'Tự khôi phục an toàn', sub: 'Trả thiết bị về trạng thái bình thường sau khi xử lý xong' }
+      ],
+      pricingSummary: 'Tích hợp sẵn từ gói Sophos Endpoint, EDR, XDR và MDR (không tính phí thêm).'
+    },
+    'aiae-critical-attack-warning': {
+      layout: 'visual-bento',
+      badgeLabel: 'Cảnh báo sớm nguy cơ diện rộng',
+      coreSectionLabel: 'Cơ chế Critical Attack Warning',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Tín hiệu nguy cấp', 'Cảnh báo đa tầng', 'Ưu tiên xử lý ngay', 'Tích hợp Fusion'],
+      standoutTiles: [
+        { icon: 'radar', title: 'Phát hiện sớm tấn công lớn', sub: 'Nhận diện chuỗi hành vi tiền ransomware đang manh nha' },
+        { icon: 'heartbeat', title: 'Cảnh báo nổi bật tức thì', sub: 'Đẩy thông báo khẩn trực tiếp trên Sophos Fusion' },
+        { icon: 'advisory', title: 'Hướng dẫn chặn rõ ràng', sub: 'Gợi ý bước cô lập cụ thể cho đội ngũ IT vận hành' },
+        { icon: 'shield', title: 'Giảm nguy cơ lây lan', sub: 'Can thiệp trước khi sự cố lan rộng toàn doanh nghiệp' }
+      ],
+      pricingSummary: 'Tích hợp sẵn trên Sophos Endpoint, EDR, XDR và Sophos MDR.'
+    },
+    'aiae-security-analytics': {
+      layout: 'visual-bento',
+      badgeLabel: 'Phân tích dữ liệu an ninh AI',
+      coreSectionLabel: 'Năng lực Security Analytics',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Phân tích hành vi', 'Chấm điểm rủi ro AI', 'Tương quan đa miền', 'Unified Context Lake'],
+      standoutTiles: [
+        { icon: 'sparkles', title: 'Lọc nhiễu cảnh báo', sub: 'Giảm mạnh tình trạng quá tải cảnh báo (Alert Fatigue)' },
+        { icon: 'chart', title: 'Xếp hạng vụ việc ưu tiên', sub: 'Tập trung nguồn lực SOC vào mối đe dọa thực sự nghiêm trọng' },
+        { icon: 'xdr', title: 'Nhận diện bất thường tinh vi', sub: 'Kết nối tín hiệu rời rạc giữa Identity, Mạng và Máy trạm' },
+        { icon: 'clock', title: 'Tăng hiệu suất điều tra', sub: 'Rút ngắn thời gian phân tích sự cố từ hàng giờ xuống vài phút' }
+      ],
+      pricingSummary: 'Tích hợp trong lớp phân tích của Sophos XDR, MDR, ITDR và Next-Gen SIEM.'
+    },
+    'aiae-detection-logic': {
+      layout: 'visual-bento',
+      badgeLabel: 'Hệ thống luật phát hiện chuẩn hóa',
+      coreSectionLabel: 'Cấu trúc Detection Logic',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Ánh xạ MITRE ATT&CK', 'Phát hiện hành vi', 'Kiểm chứng bởi X-Ops', 'Cập nhật tự động'],
+      standoutTiles: [
+        { icon: 'advisory', title: 'Chuẩn hóa luật đa nguồn', sub: 'Áp dụng nhất quán trên cả nguồn Sophos & bên thứ ba' },
+        { icon: 'terminal', title: 'Bắt sớm Living-off-the-Land', sub: 'Phát hiện lạm dụng PowerShell, WMI và công cụ hệ thống' },
+        { icon: 'shield', title: 'Kiểm chứng bởi X-Ops', sub: 'Tinh chỉnh liên tục giúp giảm tỷ lệ cảnh báo giả' },
+        { icon: 'cloud', title: 'Cập nhật không gián đoạn', sub: 'Tự động đồng bộ luật mới xuống XDR, EDR, NDR & ITDR' }
+      ],
+      pricingSummary: 'Cập nhật tự động đi kèm các gói Sophos EDR, XDR, NDR, ITDR và MDR.'
+    },
+    'aiae-threat-protection': {
+      layout: 'visual-bento',
+      badgeLabel: 'Động cơ phòng thủ thời gian thực',
+      coreSectionLabel: 'Các lớp Threat Protection',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      coreChips: ['Deep Learning AI', 'CryptoGuard', 'Exploit Prevention', 'Web & TLS Inspection'],
+      standoutTiles: [
+        { icon: 'shield', title: 'Ngăn chặn thời gian thực', sub: 'Chặn mã độc, ransomware và khai thác trước khi kích hoạt' },
+        { icon: 'heartbeat', title: 'Đa lớp liên thông', sub: 'Đồng bộ từ Firewall biên mạng tới Endpoint và Email' },
+        { icon: 'rollback', title: 'Tự động khôi phục tệp', sub: 'Giảm thiểu tối đa tổn thất dữ liệu nếu mã hóa xảy ra' },
+        { icon: 'cpu', title: 'Vận hành gọn nhẹ', sub: 'Tối ưu hiệu năng trên cả thiết bị đầu cuối lẫn Firewall XGS' }
+      ],
+      pricingSummary: 'Động cơ cốt lõi tích hợp sẵn trên Endpoint, Firewall, Email và Workspace Protection.'
+    },
+    'tier-unified-context-lake': {
+      layout: 'visual-bento',
+      badgeLabel: 'Tầng 4 · Kho dữ liệu ngữ cảnh hợp nhất',
+      coreSectionLabel: 'Vai trò Unified Context Lake',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      kpiStrip: [
+        { value: '500+', label: 'Nguồn dữ liệu' },
+        { value: '90 ngày', label: 'Lưu mặc định' },
+        { value: '10 năm', label: 'Mở rộng SIEM' }
+      ],
+      coreChips: ['16 Control Points', 'Chuẩn hóa đa hãng', 'Nền tảng XDR / MDR / SIEM', 'Truy vấn tức thì'],
+      standoutTiles: [
+        { icon: 'next-gen-siem', title: 'Hợp nhất ngữ cảnh đa miền', sub: 'Gom Endpoint, Firewall, Identity, Email & Cloud về 1 nơi' },
+        { icon: 'plug', title: 'Không phải xây SIEM rời', sub: 'Chuẩn hóa sẵn 500+ nguồn tích hợp bên thứ ba' },
+        { icon: 'sparkles', title: 'Nạp trực tiếp cho AI', sub: 'Cung cấp dữ liệu sạch cho Agentic AI và chuyên gia SOC' },
+        { icon: 'clock', title: 'Mở rộng lưu trữ linh hoạt', sub: 'Nâng từ 90 ngày lên 13 tháng – 10 năm với Next-Gen SIEM' }
+      ],
+      pricingSummary: 'Bao gồm 90 ngày mặc định trong XDR/MDR; mở rộng 13 tháng – 10 năm qua Next-Gen SIEM.'
+    },
+    'foundation-ai-native': {
+      layout: 'visual-bento',
+      badgeLabel: 'Nền tảng lõi Sophos Fusion',
+      coreSectionLabel: 'Trụ cột AI-Native Defense System',
+      standoutSectionLabel: 'Điểm nổi trội Sophos',
+      kpiStrip: [
+        { value: '625.000+', label: 'Tổ chức bảo vệ' },
+        { value: '~89 giây', label: 'AI xử lý ~52% sự cố' },
+        { value: '24/7', label: 'AI + Chuyên gia' }
+      ],
+      coreChips: ['Deep Learning AI', 'Agentic AI', 'Sophos AI Core & Assistant', 'Synchronized Security™'],
+      standoutTiles: [
+        { icon: 'sparkles', title: 'AI tích hợp từ kiến trúc lõi', sub: 'Không gắn rời — xuyên suốt từ ngăn chặn đến điều tra' },
+        { icon: 'ciso-advantage', title: 'Tự động hóa có kiểm soát', sub: 'Tăng tốc xử lý cảnh báo nhưng vẫn giữ quyền duyệt của IT' },
+        { icon: 'mdr', title: 'Kết hợp chuyên gia SOC', sub: 'Agentic AI sàng lọc nhanh, chuyên gia xử lý ca phức tạp' },
+        { icon: 'heartbeat', title: 'Liên thông toàn hệ sinh thái', sub: 'Cả 16 Control Points & 500+ tích hợp cùng chia sẻ tín hiệu' }
+      ],
+      pricingSummary: 'Triết lý nền tảng hợp nhất trên toàn bộ hệ sinh thái Sophos Fusion.'
+    }
+  };
+
   var nodesById = {};
   var slideIds = [];
   var itemSlideIds = [];
@@ -2050,6 +2367,9 @@ window.SP = window.SP || {};
 
   function registerNode(node) {
     if (!node || !node.id) return;
+    if (!node.consultPitch && VISUAL_PITCH_BY_ID[node.id]) {
+      node.consultPitch = VISUAL_PITCH_BY_ID[node.id];
+    }
     if (!node.tierLabel) {
       if (node.kind === 'model') {
         node.tierLabel = 'Mô hình vận hành — SOPHOS FUSION';

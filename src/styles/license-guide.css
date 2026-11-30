@@ -1364,14 +1364,20 @@ body.sp-presentation-mode .sp-view-container.is-license-guide-view {
 
 .sp-lg-spotlight-modal {
   position: relative;
-  width: min(700px, 100%);
+  width: min(820px, 92vw);
+  max-height: calc(100vh - 44px);
+  max-height: calc(100dvh - 44px);
   background: rgba(255, 255, 255, 0.98);
   border: 1px solid #CBD5E1;
-  border-radius: 20px;
+  border-radius: 22px;
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+body.sp-presentation-mode .sp-lg-spotlight-modal {
+  width: min(880px, 92vw);
 }
 
 .sp-lg-spotlight-accent {
@@ -1380,10 +1386,11 @@ body.sp-presentation-mode .sp-view-container.is-license-guide-view {
 }
 
 .sp-lg-spotlight-body {
-  padding: 20px 24px;
+  padding: 24px 28px;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .sp-lg-spotlight-head {
@@ -1396,30 +1403,31 @@ body.sp-presentation-mode .sp-view-container.is-license-guide-view {
 .sp-lg-spotlight-progress {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
+  padding: 4px 12px;
   border-radius: 999px;
   background: #EFF6FF;
   border: 1px solid #BFDBFE;
   color: #005BC8;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 
 .sp-lg-spotlight-title {
   margin: 0;
-  font-size: 20px;
+  font-size: 23px;
   font-weight: 800;
   color: #0A1633;
 }
 
 .sp-lg-spotlight-formula {
-  padding: 12px 14px;
+  padding: 14px 16px;
   border-radius: 12px;
   background: #EFF6FF;
   border: 1px solid #BFDBFE;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 700;
   color: #005BC8;
+  line-height: 1.45;
 }
 
 .sp-lg-spotlight-footer {
@@ -1428,7 +1436,7 @@ body.sp-presentation-mode .sp-view-container.is-license-guide-view {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  padding: 14px 24px;
+  padding: 15px 28px;
   background: #F8FAFC;
   border-top: 1px solid #E2E8F0;
 }

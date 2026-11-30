@@ -5,6 +5,33 @@ Bản đơn tệp chạy Offline: [`dist/Sophos-Portfolio-VN-Offline.html`](dist
 
 ---
 
+## [Unreleased]
+
+### Tính năng mới (Added)
+- **Highlight màu xanh lá (`is-included`) làm rõ phạm vi kế thừa gói trên Tab `1. Fusion` & Tab `2. Hệ sinh thái` (`src/data/products-*.js`, `src/data/fusion.js`, `src/components/wheel.js`, `src/components/fusion.js`, `src/components/drawer.js`, `src/styles/wheel.css`, `src/styles/fusion.css`, `src/styles/catalog.css`)**:
+  - **Tab `1. Fusion` (Vòng tròn)**: Bổ sung trường `includesProducts` — khi rê chuột hoặc chọn **`Sophos EDR`** (*tô xanh `Endpoint`*), **`Sophos XDR`** (*tô xanh `Endpoint`, `EDR`*) hoặc **`Sophos MDR`** (*tô xanh `Endpoint`, `EDR`, `XDR`*), các nút đã nằm sẵn trong gói sáng viền/nền xanh lá kèm dấu tích `✓` SVG, các nút ngoài phạm vi mờ nhẹ và thanh trạng thái hiển thị rõ `Đã bao gồm: ...`.
+  - **Tab `2. Hệ sinh thái` (Sơ đồ xanh dương)**: Bổ sung `includedFusionIds` và `requiresFusionIds` — tô thẻ **xanh lá Emerald** kèm dấu `✓` cho các thành phần đi kèm trong `EDR`, `XDR`, `MDR` (*Endpoint, EDR, [XDR], SOAR, 500+ Third Party Integrations, UNIFIED CONTEXT LAKE*) và tô thẻ **cam Amber** cho điều kiện bắt buộc của `SIEM` (*XDR/MDR*) và `Vulnerability Management` (*MDR*).
+  - **Inspector & Drawer**: Bổ sung hộp xanh lá `✓ Đã bao gồm sẵn trong gói này` kèm chip nhảy nhanh ngay trong phần Cấp phép / Chi tiết.
+- **Điều hướng tư vấn 1 chạm từ Tab `1` & Tab `2` sang Tab `3`, Tab `4` và Tab `6` (`src/components/license-guide.js`, `src/app.js`)**: Bổ sung `SP.LicenseGuide.setFocus(pillar, tierIdx)` và thanh nút đi tiếp ngữ cảnh (mở đúng bậc *Endpoint/EDR/XDR/MDR* hoặc *Firewall XGS* trên Tab `3. Licensing`, bảng so sánh/TCO trên Tab `4. So sánh` hoặc *Lập BOM* trên Tab `6`).
+
+### Thay đổi & Cải tiến (Changed)
+- **Tái cấu trúc toàn bộ Popup (Hover Popover & Spotlight Modal) theo góc nhìn tư vấn Pre-Sales (`src/data/products-*.js`, `src/components/wheel.js`, `src/components/fusion.js`, `src/styles/wheel.css`)**:
+  - Bổ sung dữ liệu `consultPitch` cho cả 16 giải pháp (bài toán thực tế giải quyết, chân dung khách hàng phù hợp, đơn vị tính phí & triển khai thực tế, 3 điểm nổi bật có dẫn chứng và liên kết nhanh).
+  - Thu gọn Hover Popover (`316px`) hiển thị đúng 4 thông tin khách cần trong 3 giây (Bài toán, Chip Xanh/Cam phạm vi gói, Phù hợp, Tính phí thực tế — bỏ câu chung chung *"Độc lập — không cần gói nền tảng"*), đồng thời cải tiến định vị tránh che cụm nút xanh/cam đang sáng.
+  - Nâng cấp Spotlight Modal thành **Thẻ Tư vấn Khách hàng** có hộp xanh lá `✓ Đã bao gồm sẵn`, hộp chân dung khách hàng phù hợp, 3 điểm nổi bật thực tế, thông tin tính phí & thanh nút chuyển nhanh Tab `3`/`4`/`6`.
+  - **Chuẩn hóa 100% Popup phong cách Visual Bento (ít chữ, giàu trực quan) cho toàn bộ 16/16 giải pháp Tab `1. Fusion` & 31/31 thành phần + 2 thanh nền tảng Tab `2. Hệ sinh thái` (`src/components/icons.js`, `src/data/products-right.js`, `src/data/products-left.js`, `src/data/fusion.js`, `src/components/wheel.js`, `src/components/fusion.js`, `src/styles/wheel.css`)**:
+    - Bổ sung 12 micro-icon SVG nội bộ (`heartbeat`, `cpu`, `sparkles`, `terminal`, `rollback`, `plug`, `lock`, `radar`, `clock`, `chart`, `globe`, `wifi`) nâng tổng kho lên **`36` biểu tượng** (0 CDN ngoài).
+    - **`Sophos Firewall`**: Chip cốt lõi (*Network Protection, Web & App Control, Next-Gen IPS, Zero-Day Sandbox, TLS 1.3 DPI*) + chip mở rộng **`+ WAF`**, **`+ Email Protection`** và lưới thẻ Visual Icon 2×2 (Hover) / 2×3 (Spotlight), kèm nút mở thẳng **`So sánh Firewall (Tab 4)`** (`firewall-matrix`).
+    - **`Endpoint`, `EDR`, `XDR`, `MDR`**: **Thanh bậc kế thừa 1 dòng** (`Endpoint › EDR › XDR › MDR 24/7`, tô xanh lá `✓`, bấm chuyển bậc trực tiếp trên Spotlight), **dải KPI 3 số lớn** cho `MDR` (`24/7/365` · `~89 giây` · `Tới $1M`), phân tách chính xác **`Sophos AI Core`** trên `EDR` và **`Sophos AI Assistant`** trên `XDR`, cùng liên kết `mdr-vs-soc` trên Tab `4`.
+    - **11 giải pháp còn lại Tab `1` (`Email`, `Managed Risk`, `NDR`, `AI Defense`, `Switch`, `Mobile`, `Wireless`, `Workspace Protection`, `ITDR`, `Next-Gen SIEM`, `CISO Advantage`) & 21 thành phần đặc thù Tab `2` (`Incident Response`, `Professional Services`, 4 `Advisory Services`, `Cloud`, `500+ Integrations`, `SOAR`, 5 `Sophos X-Ops`, 5 `AI/Automation/Engineering`, `Unified Context Lake`, `AI-Native Defense System`)**: Toàn bộ được chuyển sang Visual Bento đồng bộ (bổ sung dải KPI 3 số cho `ITDR`, `Next-Gen SIEM`, `500+ Integrations`, `Unified Context Lake`, `AI-Native`; giữ rõ khối điều kiện cam cho 3 gói Add-on bắt buộc nền tảng).
+    - **Cải thiện khả năng cập nhật tài nguyên cục bộ (`sw.js`) & phóng to cân đối Pop-up trong chế độ Thuyết trình (`src/styles/wheel.css`, `src/styles/fusion.css`, `src/styles/license-guide.css`, `src/components/wheel.js`, `src/components/fusion.js`)**:
+      - Áp dụng `cache: 'no-cache'` cho chiến lược `networkFirst` với tài nguyên tĩnh không có chuỗi `?v=` để tránh dính disk cache cũ khi phát triển cục bộ.
+      - Phóng to cân đối **Spotlight Modal** theo biến `--sp-spotlight-w` (`488px–540px` trên laptop `1280px–1440px`, `600px–640px` trên Full HD / Toàn màn hình) đồng bộ tự động dịch Vòng tròn (`Tab 1`) và chừa lề Sơ đồ xanh (`Tab 2`), nâng cỡ chữ trình chiếu (+18%–26%) và mở khóa chiều cao Toàn màn hình (`100dvh - 40px`) mà vẫn không tràn cuộn dọc.
+      - Tách kích thước **Hover Popover** riêng cho chế độ `Thuyết trình` (`384px–416px` thường / `452px–484px` Visual Bento; giữ nguyên `316px / 372px` ở chế độ `Chi tiết`), cập nhật đo kích thước thực (`offsetWidth`) trong `positionHoverPopover()` và nâng kích thước **Licensing Spotlight Modal** (`Tab 3`) lên `820px–880px`.
+- **Mở rộng kiểm thử QA (`scripts/validate.py`)**: Bổ sung kiểm tra schema `includesProducts` / `consultPitch`, kiểm thử DOM runtime `.is-included` & `.is-prereq` trên cả Tab `1` lẫn Tab `2`, kiểm tra nội dung popup tư vấn và luồng nhảy nhanh sang Tab `3. Licensing`.
+
+---
+
 ## [2.7.6] - 2026-11-29
 
 *(Tag `v2.7.6`, tiếp sau `v2.7.5`)*

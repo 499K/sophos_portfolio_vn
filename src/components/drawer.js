@@ -157,6 +157,8 @@ window.SP = window.SP || {};
       return '<p class="sp-drawer-muted">Chưa có sản phẩm liên kết.</p>';
     }
     var isPrereq = variant === 'prereq';
+    var isIncluded = variant === 'included';
+    var chipCls = isIncluded ? 'sp-included-chip' : (isPrereq ? 'sp-prereq-chip' : 'sp-sync-chip');
     var html = '<div class="sp-chip-list">';
     var rendered = 0;
     for (var i = 0; i < ids.length; i++) {
@@ -166,7 +168,8 @@ window.SP = window.SP || {};
       var cat = findById(categories, target.category);
       var catColor = getCategoryLightColor(cat || target.category);
       html += (
-        '<button type="button" class="' + (isPrereq ? 'sp-prereq-chip' : 'sp-sync-chip') + '" data-drawer-action="jump-product" data-product-id="' + esc(target.id) + '" style="--chip-accent:' + esc(catColor) + '">' +
+        '<button type="button" class="' + chipCls + '" data-drawer-action="jump-product" data-product-id="' + esc(target.id) + '" style="--chip-accent:' + esc(catColor) + '">' +
+          (isIncluded ? '<span class="sp-included-tag">✓ Đã gồm</span>' : '') +
           (isPrereq ? '<span class="sp-prereq-tag">Cần có trước</span>' : '') +
           '<span class="sp-sync-chip-icon">' + renderIconSafe(target.iconKey, 16) + '</span>' +
           '<span class="sp-sync-chip-name">' + esc(target.fullName || target.name) + '</span>' +
@@ -194,9 +197,10 @@ window.SP = window.SP || {};
     var segments = Array.isArray(product.targetSegments) ? product.targetSegments : [];
     var prodUseCases = Array.isArray(product.useCases) ? product.useCases : [];
     var specificUseCases = Array.isArray(product.productUseCases) ? product.productUseCases : [];
+    var includedIds = Array.isArray(product.includesProducts) ? product.includesProducts : [];
     var prereqIds = Array.isArray(product.requiresBefore) ? product.requiresBefore : [];
     var syncIds = (Array.isArray(product.synchronizedWith) ? product.synchronizedWith : []).filter(function (id) {
-      return prereqIds.indexOf(id) === -1;
+      return prereqIds.indexOf(id) === -1 && includedIds.indexOf(id) === -1;
     });
     var lic = product.licensing && typeof product.licensing === 'object' ? product.licensing : null;
 
@@ -325,7 +329,14 @@ window.SP = window.SP || {};
       var metricText = lic.metric || 'Theo User và Server hoặc thiết bị (1–3 năm hoặc MSP Flex hằng tháng).';
 
       licHeadBadgeHtml = '<span class="sp-lic-model-badge ' + licMeta.cls + '">' + esc(licMeta.fullLabel) + '</span>';
+      var includedChipsBlockHtml = includedIds.length > 0
+        ? '<div class="sp-included-links-wrap">' +
+            '<div class="sp-meta-label sp-included-label">✓ Đã bao gồm sẵn trong gói này (không cần mua trùng):</div>' +
+            renderProductChips(includedIds, products, categories, 'included') +
+          '</div>'
+        : '';
       licBodyHtml =
+        includedChipsBlockHtml +
         (packages.length
           ? '<div class="sp-lic-block">' +
               '<div class="sp-lic-sub-label">Các gói cấp phép</div>' +
@@ -450,8 +461,11 @@ window.SP = window.SP || {};
     return 'Thành phần';
   }
 
-  function renderFusionChips(ids, fusionData) {
+  function renderFusionChips(ids, fusionData, variant) {
     if (!Array.isArray(ids) || ids.length === 0) return '';
+    var isIncluded = variant === 'included';
+    var isPrereq = variant === 'prereq';
+    var chipCls = isIncluded ? 'sp-included-chip' : (isPrereq ? 'sp-prereq-chip' : 'sp-sync-chip');
     var html = '<div class="sp-chip-list">';
     var count = 0;
     for (var i = 0; i < ids.length; i++) {
@@ -460,7 +474,9 @@ window.SP = window.SP || {};
       count++;
       var accent = target.accentColor || '#005BC8';
       html += (
-        '<button type="button" class="sp-sync-chip" data-drawer-action="jump-fusion" data-fusion-id="' + esc(target.id) + '" style="--chip-accent:' + esc(accent) + '">' +
+        '<button type="button" class="' + chipCls + '" data-drawer-action="jump-fusion" data-fusion-id="' + esc(target.id) + '" style="--chip-accent:' + esc(accent) + '">' +
+          (isIncluded ? '<span class="sp-included-tag">✓ Đã gồm</span>' : '') +
+          (isPrereq ? '<span class="sp-prereq-tag">Cần có trước</span>' : '') +
           '<span class="sp-sync-chip-icon">' + renderIconSafe(target.iconKey, 16) + '</span>' +
           '<span class="sp-sync-chip-name">' + esc(target.enName || target.viTitle) + '</span>' +
           '<span class="sp-sync-chip-arrow" aria-hidden="true">→</span>' +
@@ -485,7 +501,11 @@ window.SP = window.SP || {};
     var highlights = Array.isArray(node.highlights) ? node.highlights : [];
     var capabilities = Array.isArray(details.capabilities) ? details.capabilities : [];
     var childIds = Array.isArray(node.childIds) ? node.childIds : [];
-    var relatedFusionIds = Array.isArray(node.relatedFusionIds) ? node.relatedFusionIds : [];
+    var includedFusionIds = Array.isArray(node.includedFusionIds) ? node.includedFusionIds : [];
+    var requiresFusionIds = Array.isArray(node.requiresFusionIds) ? node.requiresFusionIds : [];
+    var relatedFusionIds = (Array.isArray(node.relatedFusionIds) ? node.relatedFusionIds : []).filter(function (fid) {
+      return includedFusionIds.indexOf(fid) === -1 && requiresFusionIds.indexOf(fid) === -1;
+    });
     var relatedProductIds = Array.isArray(node.relatedProductIds) ? node.relatedProductIds : [];
 
     var tierGroupText = node.tierLabel || getFusionKindLabel(node.kind);
@@ -546,12 +566,26 @@ window.SP = window.SP || {};
       detailCards.push({ title: 'Năng lực thực thi #' + (c + 1), desc: capabilities[c] });
     }
 
+    var includedFusionChipsHtml = includedFusionIds.length ? renderFusionChips(includedFusionIds, fusionData, 'included') : '';
+    var prereqFusionChipsHtml = requiresFusionIds.length ? renderFusionChips(requiresFusionIds, fusionData, 'prereq') : '';
     var childChipsHtml = childIds.length ? renderFusionChips(childIds, fusionData) : '';
     var relFusionChipsHtml = relatedFusionIds.length ? renderFusionChips(relatedFusionIds, fusionData) : '';
 
     var sec3Html =
       '<section class="sp-drawer-section">' +
         '<h3 class="sp-drawer-sec-title"><span class="sp-sec-index">03</span> Chi tiết triển khai &amp; Vận hành</h3>' +
+        (includedFusionChipsHtml
+          ? '<div class="sp-included-links-wrap">' +
+              '<div class="sp-meta-label sp-included-label">✓ Đã bao gồm sẵn trong gói này:</div>' +
+              includedFusionChipsHtml +
+            '</div>'
+          : '') +
+        (prereqFusionChipsHtml
+          ? '<div class="sp-prereq-links-wrap">' +
+              '<div class="sp-meta-label sp-prereq-label">Cần có nền tảng trước:</div>' +
+              prereqFusionChipsHtml +
+            '</div>'
+          : '') +
         (details.overview ? '<p class="sp-drawer-summary">' + esc(details.overview) + '</p>' : '') +
         (detailCards.length
           ? '<div class="sp-uc-badge-grid">' +

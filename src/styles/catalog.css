@@ -467,6 +467,76 @@ body.sp-drawer-open {
   color: var(--sp-ink-body, #334155);
 }
 
+.sp-included-links-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ECFDF5;
+  border: 1px solid #6EE7B7;
+  margin-bottom: 12px;
+}
+
+.sp-included-links-wrap:last-child {
+  margin-bottom: 0;
+}
+
+.sp-included-label {
+  color: #065F46;
+  font-weight: 700;
+}
+
+.sp-included-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid #059669;
+  color: #065F46;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform var(--sp-spring-snappy, 0.22s cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.sp-included-chip:hover {
+  background: #059669;
+  border-color: #047857;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2);
+}
+
+.sp-included-chip .sp-sync-chip-icon,
+.sp-included-chip .sp-sync-chip-arrow {
+  color: #047857;
+}
+
+.sp-included-chip:hover .sp-sync-chip-icon,
+.sp-included-chip:hover .sp-sync-chip-arrow {
+  color: #FFFFFF;
+}
+
+.sp-included-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  background: #059669;
+  color: #FFFFFF;
+  letter-spacing: 0.02em;
+}
+
+.sp-included-chip:hover .sp-included-tag {
+  background: rgba(255, 255, 255, 0.22);
+}
+
 .sp-prereq-links-wrap {
   display: flex;
   flex-direction: column;

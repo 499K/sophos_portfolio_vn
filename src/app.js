@@ -988,6 +988,21 @@ window.SP = window.SP || {};
           onFilterUseCase: function (ucIdOrNull) {
             appState.activeUseCase = ucIdOrNull || null;
             renderActiveView();
+          },
+          onOpenLicensing: function (pillar, tierIdx) {
+            if (window.SP.LicenseGuide && typeof window.SP.LicenseGuide.setFocus === 'function') {
+              window.SP.LicenseGuide.setFocus(pillar, tierIdx);
+            }
+            setActiveTab('licensing');
+          },
+          onOpenCompare: function (subView) {
+            if (window.SP.EppCompare && typeof window.SP.EppCompare.setSubView === 'function') {
+              window.SP.EppCompare.setSubView(subView);
+            }
+            setActiveTab('epp-compare');
+          },
+          onOpenBom: function () {
+            setActiveTab('bom');
           }
         });
       } else {
@@ -1020,6 +1035,21 @@ window.SP = window.SP || {};
             if (prod && window.SP.Drawer && typeof window.SP.Drawer.openProduct === 'function') {
               window.SP.Drawer.openProduct(prod, getComponentStateSnapshot(), buildDrawerCallbacks());
             }
+          },
+          onOpenLicensing: function (pillar, tierIdx) {
+            if (window.SP.LicenseGuide && typeof window.SP.LicenseGuide.setFocus === 'function') {
+              window.SP.LicenseGuide.setFocus(pillar, tierIdx);
+            }
+            setActiveTab('licensing');
+          },
+          onOpenCompare: function (subView) {
+            if (window.SP.EppCompare && typeof window.SP.EppCompare.setSubView === 'function') {
+              window.SP.EppCompare.setSubView(subView);
+            }
+            setActiveTab('epp-compare');
+          },
+          onOpenBom: function () {
+            setActiveTab('bom');
           }
         });
       } else {

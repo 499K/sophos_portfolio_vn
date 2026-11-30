@@ -210,7 +210,67 @@ window.SP = window.SP || {};
 
     shield:
       '<path d="M12 3.2l7 3v5.4c0 4.4-2.9 8-7 9.4-4.1-1.4-7-5-7-9.4V6.2l7-3z"/>' +
-      '<path d="M9.2 12.2l2 2 3.8-4"/>'
+      '<path d="M9.2 12.2l2 2 3.8-4"/>',
+
+    // 6 Visual Bento Feature Micro-Icons
+    heartbeat:
+      '<path d="M12 20.2s-7.2-4.6-8.6-9.1A4.8 4.8 0 0 1 12 6.8a4.8 4.8 0 0 1 8.6 4.3c-1.4 4.5-8.6 9.1-8.6 9.1z"/>' +
+      '<path d="M6.8 11.6h2.4l1.3-2.6 2 5 1.4-2.4h3.3"/>',
+
+    cpu:
+      '<rect x="7" y="7" width="10" height="10" rx="1.6"/>' +
+      '<rect x="10" y="10" width="4" height="4" rx="0.6"/>' +
+      '<path d="M9.5 4v3M14.5 4v3M9.5 17v3M14.5 17v3M4 9.5h3M4 14.5h3M17 9.5h3M17 14.5h3"/>',
+
+    sparkles:
+      '<path d="M10.5 3.5c.8 4.2 2.8 6.2 7 7-4.2.8-6.2 2.8-7 7-.8-4.2-2.8-6.2-7-7 4.2-.8 6.2-2.8 7-7z"/>' +
+      '<path d="M18.5 3.5c.3 1.7 1.1 2.5 2.8 2.8-1.7.3-2.5 1.1-2.8 2.8-.3-1.7-1.1-2.5-2.8-2.8 1.7-.3 2.5-1.1 2.8-2.8z"/>',
+
+    terminal:
+      '<rect x="3.5" y="4.5" width="17" height="15" rx="1.8"/>' +
+      '<path d="M7.5 10l3 2.5-3 2.5M12.5 15h4"/>',
+
+    rollback:
+      '<path d="M4.5 11.5A7.5 7.5 0 1 1 6.7 17"/>' +
+      '<path d="M4.5 6.5v5h5"/>' +
+      '<path d="M11.5 9v3.5l2.5 1.5"/>',
+
+    plug:
+      '<path d="M9 3.5v4.5M15 3.5v4.5"/>' +
+      '<path d="M6.5 8h11v2.8a5.5 5.5 0 0 1-11 0V8z"/>' +
+      '<path d="M12 16.3V20.5"/>',
+
+    lock:
+      '<rect x="5" y="10.5" width="14" height="10" rx="1.8"/>' +
+      '<path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/>' +
+      '<circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none"/>',
+
+    radar:
+      '<circle cx="12" cy="12" r="8.5"/>' +
+      '<circle cx="12" cy="12" r="4.8"/>' +
+      '<path d="M12 12l5.6-5.6"/>' +
+      '<circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/>',
+
+    clock:
+      '<circle cx="12" cy="12" r="8.5"/>' +
+      '<path d="M12 7.2V12l3.4 2.1"/>',
+
+    chart:
+      '<path d="M4 19.5h16"/>' +
+      '<rect x="5.5" y="12.5" width="3" height="7" rx="0.6"/>' +
+      '<rect x="10.5" y="8.5" width="3" height="11" rx="0.6"/>' +
+      '<rect x="15.5" y="5" width="3" height="14.5" rx="0.6"/>',
+
+    globe:
+      '<circle cx="12" cy="12" r="8.5"/>' +
+      '<ellipse cx="12" cy="12" rx="4.2" ry="8.5"/>' +
+      '<path d="M3.8 12h16.4M5.4 7.8h13.2M5.4 16.2h13.2"/>',
+
+    wifi:
+      '<path d="M3.6 9.6a12 12 0 0 1 16.8 0"/>' +
+      '<path d="M6.7 13a7.8 7.8 0 0 1 10.6 0"/>' +
+      '<path d="M9.8 16.2a3.4 3.4 0 0 1 4.4 0"/>' +
+      '<circle cx="12" cy="19" r="1.1" fill="currentColor" stroke="none"/>'
   };
 
   function escapeAttr(str) {

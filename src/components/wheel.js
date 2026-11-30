@@ -466,6 +466,7 @@ window.SP = window.SP || {};
       ? '<button type="button" class="sp-inspector-btn" data-inspector-action="unpin">× Bỏ ghim</button>'
       : '<button type="button" class="sp-inspector-btn is-primary" data-inspector-action="pin-preview">Ghim chi tiết</button>' +
         '<button type="button" class="sp-inspector-btn" data-inspector-action="back-overview">← Tổng quan</button>';
+    var quickLinksHtml = buildQuickActionsHtml(product, 'inspector');
 
     return (
       '<div class="sp-inspector-header">' +
@@ -487,7 +488,7 @@ window.SP = window.SP || {};
       '</div>' +
       '</div>' +
       '</div>' +
-      '<div class="sp-inspector-actions">' + actionsHtml + '</div>' +
+      '<div class="sp-inspector-actions">' + actionsHtml + quickLinksHtml + '</div>' +
       '</div>' +
       '<div class="sp-inspector-body">' + sectionsHtml + '</div>'
     );
@@ -554,9 +555,202 @@ window.SP = window.SP || {};
     var resolved = [];
     for (var k = 0; k < prereqIds.length; k++) {
       var tp = productById && productById[prereqIds[k]];
-      if (tp) resolved.push(tp);
+      if (tp && tp.id !== product.id) resolved.push(tp);
     }
     return resolved;
+  }
+
+  function resolveIncludedProducts(product, productById) {
+    var incIds = Array.isArray(product && product.includesProducts) ? product.includesProducts : [];
+    var resolved = [];
+    for (var k = 0; k < incIds.length; k++) {
+      var tp = productById && productById[incIds[k]];
+      if (tp && tp.id !== product.id) resolved.push(tp);
+    }
+    return resolved;
+  }
+
+  function getConsultPitch(product) {
+    var cp = (product && product.consultPitch && typeof product.consultPitch === 'object') ? product.consultPitch : {};
+    var pos = (product && product.positioning) || {};
+    var lic = (product && product.licensing) || {};
+    var highlights = Array.isArray(cp.keyHighlights) && cp.keyHighlights.length > 0
+      ? cp.keyHighlights.slice(0, 3)
+      : extractProductHighlightPoints(product, 3);
+    var coreCapabilities = Array.isArray(cp.coreCapabilities) ? cp.coreCapabilities : [];
+    var coreChips = Array.isArray(cp.coreChips) && cp.coreChips.length > 0
+      ? cp.coreChips
+      : coreCapabilities.map(function (c) { return c && c.name ? c.name : ''; }).filter(Boolean);
+    var addonChips = Array.isArray(cp.addonChips) ? cp.addonChips : [];
+    var standoutFeatures = Array.isArray(cp.standoutFeatures) ? cp.standoutFeatures : [];
+    var standoutTiles = Array.isArray(cp.standoutTiles) ? cp.standoutTiles : [];
+    var tierLadder = Array.isArray(cp.tierLadder) ? cp.tierLadder : [];
+    var kpiStrip = Array.isArray(cp.kpiStrip) ? cp.kpiStrip : [];
+    var isVisualBento = cp.layout === 'visual-bento' && standoutTiles.length > 0;
+    return {
+      layout: cp.layout || '',
+      isVisualBento: isVisualBento,
+      badgeLabel: cp.badgeLabel || '',
+      coreSectionLabel: cp.coreSectionLabel || 'Nền tảng cốt lõi',
+      standoutSectionLabel: cp.standoutSectionLabel || 'Điểm nổi trội Sophos',
+      coreCapabilities: coreCapabilities,
+      coreChips: coreChips,
+      addonChips: addonChips,
+      standoutFeatures: standoutFeatures,
+      standoutTiles: standoutTiles,
+      tierLadder: tierLadder,
+      kpiStrip: kpiStrip,
+      hasLayeredPitch: !isVisualBento && coreCapabilities.length > 0 && standoutFeatures.length > 0,
+      problemSolved: cp.problemSolved || product.shortSummary || pos.headline || '',
+      bestFor: cp.bestFor || pos.idealCustomer || '',
+      pricingSummary: cp.pricingSummary || lic.metric || getLicensingSummaryText(getLicensingPillMeta(product)),
+      keyHighlights: highlights,
+      quickLinks: (cp.quickLinks && typeof cp.quickLinks === 'object') ? cp.quickLinks : null
+    };
+  }
+
+  function buildVisualTierLadderHtml(ladder, interactive) {
+    if (!Array.isArray(ladder) || !ladder.length) return '';
+    var hasIncluded = ladder.some(function (s) { return s && s.state === 'included'; });
+    var stepsHtml = ladder.map(function (step, idx) {
+      var st = step.state || 'next';
+      var prefix = st === 'included' ? '✓ ' : (st === 'current' ? '● ' : '');
+      var sep = idx > 0 ? '<span class="sp-tier-arrow" aria-hidden="true">›</span>' : '';
+      var cls = 'sp-tier-step is-' + st;
+      if (interactive && st !== 'current' && step.productId) {
+        return (
+          sep +
+          '<button type="button" class="' + cls + ' is-clickable" data-spotlight-jump="' + escapeHtml(step.productId) + '">' +
+            prefix + escapeHtml(step.label) +
+          '</button>'
+        );
+      }
+      return sep + '<span class="' + cls + '">' + prefix + escapeHtml(step.label) + '</span>';
+    }).join('');
+
+    return (
+      '<div class="sp-tier-ladder' + (hasIncluded ? ' has-included' : '') + '">' +
+        '<div class="sp-tier-ladder-track">' + stepsHtml + '</div>' +
+      '</div>'
+    );
+  }
+
+  function buildVisualKpiStripHtml(kpiStrip) {
+    if (!Array.isArray(kpiStrip) || !kpiStrip.length) return '';
+    return (
+      '<div class="sp-visual-kpi-strip">' +
+        kpiStrip.map(function (k) {
+          return (
+            '<div class="sp-visual-kpi-card">' +
+              '<strong class="sp-visual-kpi-val">' + escapeHtml(k.value) + '</strong>' +
+              '<span class="sp-visual-kpi-lbl">' + escapeHtml(k.label) + '</span>' +
+            '</div>'
+          );
+        }).join('') +
+      '</div>'
+    );
+  }
+
+  function buildVisualCoreSectionHtml(pitch) {
+    if (!pitch.coreChips.length && !pitch.addonChips.length) return '';
+    var coreHtml = pitch.coreChips.map(function (chip) {
+      var isIncChip = chip.indexOf('✓') === 0;
+      return '<span class="sp-pop-core-chip' + (isIncChip ? ' is-included-chip' : '') + '">' + escapeHtml(chip) + '</span>';
+    }).join('');
+    var addonHtml = pitch.addonChips.map(function (chip) {
+      return '<span class="sp-pop-addon-chip">' + escapeHtml(chip) + '</span>';
+    }).join('');
+    return (
+      '<div class="sp-pop-section">' +
+        '<div class="sp-pop-section-label">' + escapeHtml(pitch.coreSectionLabel) + '</div>' +
+        '<div class="sp-pop-core-chips">' + coreHtml + addonHtml + '</div>' +
+      '</div>'
+    );
+  }
+
+  function buildVisualTileGridHtml(tiles, limit, iconSize) {
+    if (!Array.isArray(tiles) || !tiles.length) return '';
+    var slice = limit ? tiles.slice(0, limit) : tiles;
+    var sz = iconSize || 16;
+    return (
+      '<div class="sp-visual-tile-grid">' +
+        slice.map(function (t) {
+          var ico = window.SP.renderIcon ? window.SP.renderIcon(t.icon || 'shield', sz) : '';
+          return (
+            '<div class="sp-visual-tile">' +
+              '<span class="sp-visual-tile-icon">' + ico + '</span>' +
+              '<span class="sp-visual-tile-text">' +
+                '<strong class="sp-visual-tile-title">' + escapeHtml(t.title) + '</strong>' +
+                (t.sub ? '<span class="sp-visual-tile-sub">' + escapeHtml(t.sub) + '</span>' : '') +
+              '</span>' +
+            '</div>'
+          );
+        }).join('') +
+      '</div>'
+    );
+  }
+
+  function formatIncludedShortLabel(prod) {
+    if (!prod) return '';
+    if (prod.id === 'sophos-endpoint') return 'Endpoint';
+    return prod.name || prod.fullName || '';
+  }
+
+  function getEffectivePopoverBadge(product, includedProds, licMeta, pitch) {
+    if (Array.isArray(includedProds) && includedProds.length > 0) {
+      var shortNames = includedProds.map(formatIncludedShortLabel);
+      return {
+        variant: 'is-included',
+        label: 'Gồm ' + shortNames.join(' + '),
+        title: 'Gói này đã bao gồm sẵn ' + includedProds.map(function (ip) { return ip.fullName || ip.name; }).join(', ')
+      };
+    }
+    if (pitch && pitch.badgeLabel) {
+      return {
+        variant: (licMeta && licMeta.variant) || 'is-standalone',
+        label: pitch.badgeLabel,
+        title: (licMeta && licMeta.title) || pitch.badgeLabel
+      };
+    }
+    return licMeta;
+  }
+
+  function buildQuickActionsHtml(product, variant) {
+    var pitch = getConsultPitch(product);
+    var ql = pitch.quickLinks;
+    if (!ql) return '';
+    var btnCls = variant === 'inspector' ? 'sp-inspector-btn sp-inspector-btn--quick' : 'sp-spotlight-quick-btn';
+    var btns = [];
+    if (ql.licensing) {
+      btns.push(
+        '<button type="button" class="' + btnCls + '" data-quick-tab="licensing" data-quick-pillar="' +
+        escapeHtml(ql.licensing.pillar || 'secops') + '" data-quick-tier="' +
+        escapeHtml(ql.licensing.tierIdx != null ? ql.licensing.tierIdx : 0) + '">' +
+        escapeHtml(ql.licensing.label || 'Xem Licensing (Tab 3)') + ' ↗</button>'
+      );
+    }
+    if (ql.compare) {
+      btns.push(
+        '<button type="button" class="' + btnCls + '" data-quick-tab="compare" data-quick-subview="' +
+        escapeHtml(ql.compare.subView || 'matrix') + '">' +
+        escapeHtml(ql.compare.label || 'So sánh (Tab 4)') + ' ↗</button>'
+      );
+    }
+    if (ql.bom) {
+      btns.push(
+        '<button type="button" class="' + btnCls + '" data-quick-tab="bom">' +
+        escapeHtml(ql.bom.label || 'Lập BOM (Tab 6)') + ' ↗</button>'
+      );
+    }
+    if (!btns.length) return '';
+    if (variant === 'inspector') {
+      return btns.slice(0, 2).join('');
+    }
+    return (
+      '<div class="sp-spotlight-quick-actions" role="group" aria-label="Chuyển nhanh bước tư vấn">' +
+      btns.join('') +
+      '</div>'
+    );
   }
 
   function getLicensingSummaryText(licMeta) {
@@ -568,7 +762,7 @@ window.SP = window.SP || {};
     }
     return (licMeta && licMeta.variant === 'is-hardware')
       ? 'Phần cứng + Thuê bao — triển khai độc lập'
-      : 'Độc lập — không cần gói nền tảng';
+      : 'Theo User / Thiết bị — triển khai độc lập';
   }
 
   function buildHoverPopoverProductHtml(product, catById, productById, isPresentationView) {
@@ -576,15 +770,28 @@ window.SP = window.SP || {};
     var catColor = getCategoryLightColor(cat || product.category);
     var catName = (cat && (cat.shortName || cat.name)) || product.category || 'Giải pháp';
     var licMeta = getLicensingPillMeta(product);
-    var iconMarkup = window.SP.renderIcon ? window.SP.renderIcon(product.iconKey, 20) : '';
-    var pos = product.positioning || {};
-    var headline = pos.headline || product.shortSummary || '';
-    var points = extractProductHighlightPoints(product, 3);
+    var iconMarkup = window.SP.renderIcon ? window.SP.renderIcon(product.iconKey, 19) : '';
+    var pitch = getConsultPitch(product);
     var prereqs = resolvePrereqProducts(product, productById);
+    var includedProds = resolveIncludedProducts(product, productById);
+    var badgeMeta = getEffectivePopoverBadge(product, includedProds, licMeta, pitch);
 
-    var licStripHtml = '';
+    var includedStripHtml = '';
+    if (includedProds.length > 0) {
+      includedStripHtml =
+        '<div class="sp-hover-popover-lic is-included">' +
+        '<span class="sp-hover-popover-lic-label">✓ Đã bao gồm:</span>' +
+        '<span class="sp-hover-popover-included-list">' +
+        includedProds.map(function (ip) {
+          return '<span class="sp-hover-popover-included-pill">✓ ' + escapeHtml(ip.name || ip.fullName) + '</span>';
+        }).join('') +
+        '</span>' +
+        '</div>';
+    }
+
+    var prereqStripHtml = '';
     if (prereqs.length > 0) {
-      licStripHtml =
+      prereqStripHtml =
         '<div class="sp-hover-popover-lic is-prereq">' +
         '<span class="sp-hover-popover-lic-label">Cần có trước:</span>' +
         '<span class="sp-hover-popover-prereq-list">' +
@@ -593,21 +800,85 @@ window.SP = window.SP || {};
         }).join('') +
         '</span>' +
         '</div>';
-    } else {
-      licStripHtml =
-        '<div class="sp-hover-popover-lic is-standalone">' +
-        '<span class="sp-hover-popover-lic-label">Cấp phép:</span>' +
-        '<span>' + escapeHtml(getLicensingSummaryText(licMeta)) + '</span>' +
-        '</div>';
     }
 
+    var bodyHtml = '';
     var hintText = isPresentationView
-      ? 'Nhấn để ghim thẻ &amp; chuyển slide'
+      ? 'Nhấn để mở thẻ tư vấn &amp; xem nhanh Tab 3 · 4 · 6'
       : 'Nhấn để ghim chi tiết ở bảng bên phải';
+
+    if (pitch.isVisualBento) {
+      var tileLimit = isPresentationView ? 4 : 2;
+      var tileIconSize = isPresentationView ? 18 : 16;
+      bodyHtml =
+        buildVisualTierLadderHtml(pitch.tierLadder, false) +
+        (isPresentationView ? buildVisualKpiStripHtml(pitch.kpiStrip) : '') +
+        buildVisualCoreSectionHtml(pitch) +
+        prereqStripHtml +
+        '<div class="sp-pop-section is-standout">' +
+          '<div class="sp-pop-section-label is-standout">★ ' + escapeHtml(pitch.standoutSectionLabel) + '</div>' +
+          buildVisualTileGridHtml(pitch.standoutTiles, tileLimit, tileIconSize) +
+        '</div>';
+      if (isPresentationView) {
+        hintText = 'Nhấn để mở thẻ tư vấn &amp; xem nhanh Tab 3 · 4 · 6';
+      }
+    } else if (pitch.hasLayeredPitch) {
+      var standoutSlice = pitch.standoutFeatures.slice(0, isPresentationView ? 4 : 3);
+      bodyHtml =
+        '<div class="sp-pop-section">' +
+          '<div class="sp-pop-section-label">' + escapeHtml(pitch.coreSectionLabel) + '</div>' +
+          '<div class="sp-pop-core-chips">' +
+            pitch.coreChips.map(function (chip) {
+              return '<span class="sp-pop-core-chip">' + escapeHtml(chip) + '</span>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        includedStripHtml +
+        prereqStripHtml +
+        '<div class="sp-pop-section is-standout">' +
+          '<div class="sp-pop-section-label is-standout">★ ' + escapeHtml(pitch.standoutSectionLabel) + '</div>' +
+          '<ul class="sp-pop-standout-list">' +
+            standoutSlice.map(function (sf) {
+              return (
+                '<li class="sp-pop-standout-item">' +
+                  '<strong>' + escapeHtml(sf.title) + ':</strong> ' +
+                  '<span>' + escapeHtml(sf.detail) + '</span>' +
+                '</li>'
+              );
+            }).join('') +
+          '</ul>' +
+        '</div>';
+      if (isPresentationView) {
+        hintText = 'Nhấn để xem chi tiết đầy đủ &amp; so sánh gói XGS';
+      }
+    } else {
+      var consultRowsHtml = '<div class="sp-hover-popover-consult">';
+      if (isPresentationView && pitch.bestFor) {
+        consultRowsHtml +=
+          '<div class="sp-hover-popover-kv">' +
+          '<span class="sp-hover-popover-kv-k">Phù hợp:</span>' +
+          '<span class="sp-hover-popover-kv-v">' + escapeHtml(pitch.bestFor) + '</span>' +
+          '</div>';
+      }
+      if (pitch.pricingSummary) {
+        consultRowsHtml +=
+          '<div class="sp-hover-popover-kv">' +
+          '<span class="sp-hover-popover-kv-k">Tính phí:</span>' +
+          '<span class="sp-hover-popover-kv-v">' + escapeHtml(pitch.pricingSummary) + '</span>' +
+          '</div>';
+      }
+      consultRowsHtml += '</div>';
+
+      bodyHtml =
+        (pitch.problemSolved ? '<div class="sp-hover-popover-headline">' + escapeHtml(pitch.problemSolved) + '</div>' : '') +
+        includedStripHtml +
+        prereqStripHtml +
+        consultRowsHtml;
+    }
 
     return (
       '<div class="sp-hover-popover-accent" style="background:' + escapeHtml(catColor) + '"></div>' +
-      '<div class="sp-hover-popover-inner" style="--pop-cat-color:' + escapeHtml(catColor) + '">' +
+      '<div class="sp-hover-popover-inner' + (!isPresentationView ? ' is-compact-peek' : '') + '" style="--pop-cat-color:' + escapeHtml(catColor) + '">' +
       '<div class="sp-hover-popover-head">' +
       '<div class="sp-hover-popover-medallion">' + iconMarkup + '</div>' +
       '<div class="sp-hover-popover-title-wrap">' +
@@ -615,23 +886,15 @@ window.SP = window.SP || {};
       '<span class="sp-cat-badge" style="--cat-color:' + escapeHtml(catColor) + '">' +
       '<span class="sp-cat-dot"></span>' + escapeHtml(catName) +
       '</span>' +
-      (licMeta
-        ? '<span class="sp-inspector-lic-pill ' + licMeta.variant + '">' + escapeHtml(licMeta.label) + '</span>'
+      (badgeMeta
+        ? '<span class="sp-inspector-lic-pill ' + badgeMeta.variant + '">' + escapeHtml(badgeMeta.label) + '</span>'
         : '') +
       (product.poweredBy ? '<span class="sp-powered-badge">' + escapeHtml(product.poweredBy) + '</span>' : '') +
       '</div>' +
       '<h4 class="sp-hover-popover-title">' + escapeHtml(product.fullName || product.name) + '</h4>' +
       '</div>' +
       '</div>' +
-      (headline ? '<div class="sp-hover-popover-headline">' + escapeHtml(headline) + '</div>' : '') +
-      (points.length > 0
-        ? '<ul class="sp-hover-popover-points">' +
-          points.map(function (pt) {
-            return '<li>' + escapeHtml(pt) + '</li>';
-          }).join('') +
-          '</ul>'
-        : '') +
-      licStripHtml +
+      bodyHtml +
       '<div class="sp-hover-popover-hint">' + hintText + '</div>' +
       '</div>'
     );
@@ -672,7 +935,7 @@ window.SP = window.SP || {};
     var catName = (cat && (cat.shortName || cat.name)) || product.category || 'Giải pháp';
     var licMeta = getLicensingPillMeta(product);
     var iconMarkup = window.SP.renderIcon ? window.SP.renderIcon(product.iconKey, 28) : '';
-    var pos = product.positioning || {};
+    var pitch = getConsultPitch(product);
 
     var slideIdx = 0;
     for (var i = 0; i < wheelProducts.length; i++) {
@@ -683,8 +946,26 @@ window.SP = window.SP || {};
     }
     var totalSlides = wheelProducts.length || 1;
     var progressPct = Math.round(((slideIdx + 1) / totalSlides) * 100);
-    var points = extractProductHighlightPoints(product, 3);
+    var points = pitch.keyHighlights;
     var prereqs = resolvePrereqProducts(product, productById);
+    var includedProds = resolveIncludedProducts(product, productById);
+    var badgeMeta = getEffectivePopoverBadge(product, includedProds, licMeta, pitch);
+
+    var includedBlockHtml = '';
+    if (includedProds.length > 0) {
+      var includedChips = includedProds.map(function (ip) {
+        return (
+          '<button type="button" class="sp-spotlight-included-chip" data-spotlight-jump="' + escapeHtml(ip.id) + '">' +
+          '✓ ' + escapeHtml(ip.fullName || ip.name) + ' →' +
+          '</button>'
+        );
+      });
+      includedBlockHtml =
+        '<div class="sp-spotlight-lic is-included">' +
+        '<span class="sp-spotlight-lic-label">✓ Đã bao gồm sẵn (không cần mua trùng):</span>' +
+        '<div class="sp-spotlight-prereq-list">' + includedChips.join('') + '</div>' +
+        '</div>';
+    }
 
     var prereqChips = prereqs.map(function (tp) {
       return (
@@ -698,20 +979,79 @@ window.SP = window.SP || {};
     if (prereqChips.length > 0) {
       licStripHtml =
         '<div class="sp-spotlight-lic is-prereq">' +
-        '<span class="sp-spotlight-lic-label">Cần có trước:</span>' +
+        '<span class="sp-spotlight-lic-label">Cần có nền tảng trước:</span>' +
         '<div class="sp-spotlight-prereq-list">' + prereqChips.join('') + '</div>' +
+        (pitch.pricingSummary ? '<div class="sp-spotlight-lic-sub">Tính phí: ' + escapeHtml(pitch.pricingSummary) + '</div>' : '') +
         '</div>';
     } else {
       licStripHtml =
         '<div class="sp-spotlight-lic is-standalone">' +
-        '<span class="sp-spotlight-lic-label">Cấp phép:</span>' +
-        '<span>' + escapeHtml(getLicensingSummaryText(licMeta)) + '</span>' +
+        '<span class="sp-spotlight-lic-label">Tính phí &amp; Triển khai:</span>' +
+        '<span>' + escapeHtml(pitch.pricingSummary) + '</span>' +
         '</div>';
+    }
+
+    var quickActionsHtml = buildQuickActionsHtml(product, 'spotlight');
+
+    var spotlightBodyHtml = '';
+    if (pitch.isVisualBento) {
+      spotlightBodyHtml =
+        buildVisualTierLadderHtml(pitch.tierLadder, true) +
+        buildVisualKpiStripHtml(pitch.kpiStrip) +
+        buildVisualCoreSectionHtml(pitch) +
+        '<div class="sp-pop-section is-standout">' +
+          '<div class="sp-pop-section-label is-standout">★ ' + escapeHtml(pitch.standoutSectionLabel) + '</div>' +
+          buildVisualTileGridHtml(pitch.standoutTiles, 6, 19) +
+        '</div>' +
+        licStripHtml;
+    } else if (pitch.hasLayeredPitch) {
+      spotlightBodyHtml =
+        '<div class="sp-spot-section">' +
+          '<div class="sp-pop-section-label">' + escapeHtml(pitch.coreSectionLabel) + '</div>' +
+          '<div class="sp-spot-core-grid">' +
+            pitch.coreCapabilities.map(function (cap) {
+              return (
+                '<div class="sp-spot-core-card">' +
+                  '<strong class="sp-spot-core-title">' + escapeHtml(cap.name) + '</strong>' +
+                  '<p class="sp-spot-core-desc">' + escapeHtml(cap.shortDesc) + '</p>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        includedBlockHtml +
+        '<div class="sp-spot-section is-standout">' +
+          '<div class="sp-pop-section-label is-standout">★ ' + escapeHtml(pitch.standoutSectionLabel) + '</div>' +
+          '<ul class="sp-spotlight-points sp-spotlight-standouts">' +
+            pitch.standoutFeatures.map(function (sf) {
+              return '<li><strong>' + escapeHtml(sf.title) + ':</strong> ' + escapeHtml(sf.detail) + '</li>';
+            }).join('') +
+          '</ul>' +
+        '</div>' +
+        licStripHtml;
+    } else {
+      spotlightBodyHtml =
+        (pitch.problemSolved ? '<div class="sp-spotlight-headline">' + escapeHtml(pitch.problemSolved) + '</div>' : '') +
+        includedBlockHtml +
+        (pitch.bestFor
+          ? '<div class="sp-spotlight-fit-box">' +
+            '<span class="sp-spotlight-fit-label">Phù hợp với khách hàng</span>' +
+            '<p class="sp-spotlight-summary">' + escapeHtml(pitch.bestFor) + '</p>' +
+            '</div>'
+          : (product.shortSummary ? '<p class="sp-spotlight-summary">' + escapeHtml(product.shortSummary) + '</p>' : '')) +
+        (points.length > 0
+          ? '<ul class="sp-spotlight-points">' +
+            points.map(function (pt) {
+              return '<li>' + escapeHtml(pt) + '</li>';
+            }).join('') +
+            '</ul>'
+          : '') +
+        licStripHtml;
     }
 
     return (
       '<div class="sp-spotlight-backdrop" data-spotlight-backdrop="1">' +
-      '<div class="sp-spotlight-modal" role="dialog" aria-modal="true" aria-labelledby="sp-spotlight-title" style="--spot-cat-color:' + escapeHtml(catColor) + '">' +
+      '<div class="sp-spotlight-modal' + (pitch.isVisualBento ? ' is-visual-bento' : '') + '" role="dialog" aria-modal="true" aria-labelledby="sp-spotlight-title" style="--spot-cat-color:' + escapeHtml(catColor) + '">' +
       '<div class="sp-spotlight-accent" style="background:' + escapeHtml(catColor) + '"></div>' +
       '<div class="sp-spotlight-progress" aria-hidden="true"><div class="sp-spotlight-progress-fill" style="width:' + progressPct + '%;background:' + escapeHtml(catColor) + '"></div></div>' +
       '<div class="sp-spotlight-header">' +
@@ -722,8 +1062,8 @@ window.SP = window.SP || {};
       '<span class="sp-cat-badge" style="--cat-color:' + escapeHtml(catColor) + '">' +
       '<span class="sp-cat-dot"></span>' + escapeHtml(catName) +
       '</span>' +
-      (licMeta
-        ? '<span class="sp-inspector-lic-pill ' + licMeta.variant + '" title="' + escapeHtml(licMeta.title) + '">' + escapeHtml(licMeta.label) + '</span>'
+      (badgeMeta
+        ? '<span class="sp-inspector-lic-pill ' + badgeMeta.variant + '" title="' + escapeHtml(badgeMeta.title) + '">' + escapeHtml(badgeMeta.label) + '</span>'
         : '') +
       (product.poweredBy ? '<span class="sp-powered-badge">' + escapeHtml(product.poweredBy) + '</span>' : '') +
       '<span class="sp-spotlight-counter">' + (slideIdx + 1) + ' / ' + totalSlides + '</span>' +
@@ -735,17 +1075,9 @@ window.SP = window.SP || {};
       '<button type="button" class="sp-spotlight-close" data-spotlight-action="close" aria-label="Đóng thẻ thuyết trình">✕</button>' +
       '</div>' +
       '<div class="sp-spotlight-body">' +
-      (pos.headline ? '<div class="sp-spotlight-headline">' + escapeHtml(pos.headline) + '</div>' : '') +
-      (product.shortSummary ? '<p class="sp-spotlight-summary">' + escapeHtml(product.shortSummary) + '</p>' : '') +
-      (points.length > 0
-        ? '<ul class="sp-spotlight-points">' +
-          points.map(function (pt) {
-            return '<li>' + escapeHtml(pt) + '</li>';
-          }).join('') +
-          '</ul>'
-        : '') +
-      licStripHtml +
+      spotlightBodyHtml +
       '</div>' +
+      quickActionsHtml +
       '<div class="sp-spotlight-footer">' +
       '<div class="sp-spotlight-nav">' +
       '<button type="button" class="sp-spotlight-btn" data-spotlight-action="prev">← Trước</button>' +
@@ -971,6 +1303,8 @@ window.SP = window.SP || {};
         var discMarkup =
           '<circle class="sp-node-active-halo" cx="' + nx.toFixed(2) + '" cy="' + ny.toFixed(2) + '" r="' + (rNode + 4.5) + '" ' +
           'fill="none" stroke="rgba(0, 91, 200, 0.18)" stroke-width="6"/>' +
+          '<circle class="sp-node-included-halo" cx="' + nx.toFixed(2) + '" cy="' + ny.toFixed(2) + '" r="' + (rNode + 5) + '" ' +
+          'fill="none" stroke="rgba(16, 185, 129, 0.28)" stroke-width="6"/>' +
           '<circle class="sp-node-circle" cx="' + nx.toFixed(2) + '" cy="' + ny.toFixed(2) + '" r="' + rNode + '" ' +
           'fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#sp-medallion-shadow)"/>';
 
@@ -978,9 +1312,16 @@ window.SP = window.SP || {};
           ? '<circle class="sp-node-filter-ring" cx="' + nx.toFixed(2) + '" cy="' + ny.toFixed(2) + '" r="' + (rNode + 5.5) + '" stroke="' + escapeHtml(filterRingColor) + '"/>'
           : '';
 
+        var bx = nx + rNode * 0.72;
+        var by = ny - rNode * 0.72;
         var addonDotMarkup = isStrictAddon
-          ? '<circle class="sp-node-addon-dot" cx="' + (nx + rNode * 0.72).toFixed(2) + '" cy="' + (ny - rNode * 0.72).toFixed(2) + '" r="4.2" fill="#D97706" stroke="#FFFFFF" stroke-width="1.6"/>'
+          ? '<circle class="sp-node-addon-dot" cx="' + bx.toFixed(2) + '" cy="' + by.toFixed(2) + '" r="4.2" fill="#D97706" stroke="#FFFFFF" stroke-width="1.6"/>'
           : '';
+        var includedBadgeMarkup =
+          '<g class="sp-node-included-badge" aria-hidden="true">' +
+          '<circle cx="' + bx.toFixed(2) + '" cy="' + by.toFixed(2) + '" r="7.2" fill="#059669" stroke="#FFFFFF" stroke-width="1.7"/>' +
+          '<path d="M ' + (bx - 3.0).toFixed(2) + ' ' + (by + 0.2).toFixed(2) + ' l 2.1 2.1 l 4.0 -4.2" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</g>';
 
         nodesMarkup +=
           '<g class="' + classes.join(' ') + '" data-product-id="' + escapeHtml(p.id) + '" ' +
@@ -991,6 +1332,7 @@ window.SP = window.SP || {};
           discMarkup +
           renderSvgIconMarkup(p.iconKey, iconSize, nx, ny) +
           addonDotMarkup +
+          includedBadgeMarkup +
           '</g>' +
           '<g class="sp-node-label-group">' +
           brandSvg +
@@ -1134,12 +1476,18 @@ window.SP = window.SP || {};
       }
 
       function buildProductStatusHtml(prod, isPinnedView) {
-        var prereqIds = Array.isArray(prod.requiresBefore) ? prod.requiresBefore : [];
+        var includedIds = (Array.isArray(prod.includesProducts) ? prod.includesProducts : []).filter(function (id) {
+          return id && id !== prod.id;
+        });
+        var prereqIds = (Array.isArray(prod.requiresBefore) ? prod.requiresBefore : []).filter(function (id) {
+          return id && id !== prod.id && includedIds.indexOf(id) === -1;
+        });
         var syncIds = Array.isArray(prod.synchronizedWith) ? prod.synchronizedWith : [];
         var filteredPartners = syncIds.filter(function (id) {
-          return id !== prod.id && prereqIds.indexOf(id) === -1;
+          return id !== prod.id && includedIds.indexOf(id) === -1 && prereqIds.indexOf(id) === -1;
         });
 
+        var includedNames = resolveProductNames(includedIds);
         var prereqNames = resolveProductNames(prereqIds);
         var partnerNames = resolveProductNames(filteredPartners);
 
@@ -1150,6 +1498,15 @@ window.SP = window.SP || {};
           '<strong>' + escapeHtml(prod.fullName || prod.name) + '</strong>' +
           '</span>'
         ];
+
+        if (includedNames.length > 0) {
+          items.push(
+            '<span class="sp-status-item sp-status-item--included">' +
+            '<span class="sp-status-dot sp-status-dot--included"></span>' +
+            'Đã bao gồm: <strong>' + escapeHtml(includedNames.join(', ')) + '</strong>' +
+            '</span>'
+          );
+        }
 
         if (prereqNames.length > 0) {
           items.push(
@@ -1183,16 +1540,18 @@ window.SP = window.SP || {};
         );
       }
 
-      var addonLegendHtml =
+      var statusLegendPillsHtml =
+        '<div class="sp-status-legend-pills">' +
         '<span class="sp-addon-legend-pill">' +
         '<span class="sp-addon-legend-dot"></span>Chấm cam = Add-on cần nền tảng' +
-        '</span>';
+        '</span>' +
+        '</div>';
       var idlePresentationHint =
-        '<span><span class="sp-wheel-status-dot"></span>Rê chuột vào sản phẩm hoặc vòng lõi để xem thẻ nổi trong suốt • Nhấn để ghim thẻ &amp; chuyển slide (← →, Esc)</span>' +
-        addonLegendHtml;
+        '<span><span class="sp-wheel-status-dot"></span>Rê chuột vào sản phẩm hoặc vòng lõi để xem nhanh • Nhấn để mở thẻ tư vấn (← →, Esc)</span>' +
+        statusLegendPillsHtml;
       var idleDetailHint =
         '<span><span class="sp-wheel-status-dot"></span>Rê chuột vào sản phẩm hoặc vòng lõi để xem nhanh • Nhấn để ghim chi tiết bên phải</span>' +
-        addonLegendHtml;
+        statusLegendPillsHtml;
 
       var initialStatusHtml = pinnedProduct
         ? buildProductStatusHtml(pinnedProduct, true)
@@ -1322,6 +1681,7 @@ window.SP = window.SP || {};
         for (idx = 0; idx < nodeEls.length; idx++) {
           nodeEls[idx].classList.remove(
             'is-hovered',
+            'is-included',
             'is-prereq',
             'is-partner',
             'is-ring-highlighted',
@@ -1341,10 +1701,18 @@ window.SP = window.SP || {};
         }
 
         if (focusProduct) {
+          var includedSet = {};
+          var includedIds = Array.isArray(focusProduct.includesProducts) ? focusProduct.includesProducts : [];
+          for (var incIdx = 0; incIdx < includedIds.length; incIdx++) {
+            if (includedIds[incIdx] && includedIds[incIdx] !== focusProduct.id) {
+              includedSet[includedIds[incIdx]] = true;
+            }
+          }
+
           var prereqSet = {};
           var prereqIds = Array.isArray(focusProduct.requiresBefore) ? focusProduct.requiresBefore : [];
           for (var pIdx = 0; pIdx < prereqIds.length; pIdx++) {
-            if (prereqIds[pIdx] && prereqIds[pIdx] !== focusProduct.id) {
+            if (prereqIds[pIdx] && prereqIds[pIdx] !== focusProduct.id && !includedSet[prereqIds[pIdx]]) {
               prereqSet[prereqIds[pIdx]] = true;
             }
           }
@@ -1353,11 +1721,18 @@ window.SP = window.SP || {};
           var syncIds = Array.isArray(focusProduct.synchronizedWith) ? focusProduct.synchronizedWith : [];
           for (var s = 0; s < syncIds.length; s++) {
             var sid = syncIds[s];
-            if (sid && sid !== focusProduct.id && !prereqSet[sid]) {
+            if (sid && sid !== focusProduct.id && !includedSet[sid] && !prereqSet[sid]) {
               partnerSet[sid] = true;
             }
           }
 
+          var hasIncluded = false;
+          for (var ik in includedSet) {
+            if (Object.prototype.hasOwnProperty.call(includedSet, ik)) {
+              hasIncluded = true;
+              break;
+            }
+          }
           var hasPrereq = false;
           for (var pk in prereqSet) {
             if (Object.prototype.hasOwnProperty.call(prereqSet, pk)) {
@@ -1372,7 +1747,7 @@ window.SP = window.SP || {};
               break;
             }
           }
-          var hasLinked = hasPrereq || hasPartner;
+          var hasLinked = hasIncluded || hasPrereq || hasPartner;
 
           for (idx = 0; idx < nodeEls.length; idx++) {
             var el = nodeEls[idx];
@@ -1380,6 +1755,8 @@ window.SP = window.SP || {};
             if (pid === focusProduct.id) {
               if (isHovering) el.classList.add('is-hovered');
               if (pinnedProduct && pinnedProduct.id === pid) el.classList.add('is-selected');
+            } else if (includedSet[pid]) {
+              el.classList.add('is-included');
             } else if (prereqSet[pid]) {
               el.classList.add('is-prereq');
             } else if (partnerSet[pid]) {
@@ -1496,6 +1873,31 @@ window.SP = window.SP || {};
             });
           })(overviewCoreBtns[oc]);
         }
+
+        bindQuickTabButtons(inspectorEl);
+      }
+
+      function bindQuickTabButtons(scopeEl) {
+        if (!scopeEl) return;
+        var qBtns = scopeEl.querySelectorAll('[data-quick-tab]');
+        for (var qb = 0; qb < qBtns.length; qb++) {
+          (function (btn) {
+            btn.addEventListener('click', function (e) {
+              if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+              var qTab = btn.getAttribute('data-quick-tab');
+              if (qTab === 'licensing' && typeof callbacks.onOpenLicensing === 'function') {
+                var pillar = btn.getAttribute('data-quick-pillar') || 'secops';
+                var tierRaw = btn.getAttribute('data-quick-tier');
+                var tierIdx = tierRaw !== null && tierRaw !== '' ? Number(tierRaw) : 0;
+                callbacks.onOpenLicensing(pillar, isNaN(tierIdx) ? 0 : tierIdx);
+              } else if (qTab === 'compare' && typeof callbacks.onOpenCompare === 'function') {
+                callbacks.onOpenCompare(btn.getAttribute('data-quick-subview') || 'matrix');
+              } else if (qTab === 'bom' && typeof callbacks.onOpenBom === 'function') {
+                callbacks.onOpenBom();
+              }
+            });
+          })(qBtns[qb]);
+        }
       }
 
       function hideHoverPopover() {
@@ -1531,8 +1933,13 @@ window.SP = window.SP || {};
         }
 
         var pad = 16;
-        var popW = Math.min(336, Math.max(256, stageW - pad * 2));
-        var popH = (popoverEl.offsetHeight && popoverEl.offsetHeight > 40) ? popoverEl.offsetHeight : 280;
+        var isLayeredPop = !!(popoverEl && popoverEl.classList && popoverEl.classList.contains('is-layered-pitch'));
+        var fallbackPopW = isLayeredPop
+          ? (isPresentationView ? 452 : 372)
+          : (isPresentationView ? 384 : 316);
+        var measuredPopW = (popoverEl.offsetWidth && popoverEl.offsetWidth > 120) ? popoverEl.offsetWidth : fallbackPopW;
+        var popW = Math.min(measuredPopW, Math.max(252, stageW - pad * 2));
+        var popH = (popoverEl.offsetHeight && popoverEl.offsetHeight > 40) ? popoverEl.offsetHeight : 230;
         var left = pad;
         var top = pad;
         var placement = 'right';
@@ -1548,6 +1955,34 @@ window.SP = window.SP || {};
           var lblLeft = originX + pos.labelLeft * scale;
           var lblRight = originX + pos.labelRight * scale;
           var medGap = (pos.rNode || 24) * scale + 20;
+
+          var focusProd = pos.product || productById[targetKey] || null;
+          var relatedIds = [];
+          if (focusProd) {
+            if (Array.isArray(focusProd.includesProducts)) relatedIds = relatedIds.concat(focusProd.includesProducts);
+            if (Array.isArray(focusProd.requiresBefore)) relatedIds = relatedIds.concat(focusProd.requiresBefore);
+          }
+
+          function scoreOverlapWithHighlighted(candLeft, candTop) {
+            var cL = Math.max(pad, Math.min(candLeft, stageW - popW - pad));
+            var cT = Math.max(pad, Math.min(candTop, stageH - popH - pad));
+            var cR = cL + popW;
+            var cB = cT + popH;
+            var score = 0;
+            var checkIds = [targetKey].concat(relatedIds);
+            for (var ci = 0; ci < checkIds.length; ci++) {
+              var np = nodePositions[checkIds[ci]];
+              if (!np) continue;
+              var nL = originX + Math.min(np.x - (np.rNode || 24), np.labelLeft) * scale - 8;
+              var nR = originX + Math.max(np.x + (np.rNode || 24), np.labelRight) * scale + 8;
+              var nT = originY + Math.min(np.y - (np.rNode || 24), np.labelTop) * scale - 8;
+              var nB = originY + Math.max(np.y + (np.rNode || 24), np.labelBottom) * scale + 8;
+              var ox = Math.max(0, Math.min(cR, nR) - Math.max(cL, nL));
+              var oy = Math.max(0, Math.min(cB, nB) - Math.max(cT, nT));
+              score += ox * oy;
+            }
+            return score;
+          }
 
           if (Math.abs(pos.cos) <= 0.15) {
             var apexRight = lblRight + 22;
@@ -1565,24 +2000,58 @@ window.SP = window.SP || {};
             top = pos.sin < 0 ? (py - 12) : (py - popH + 28);
           } else if (pos.cos > 0) {
             var rightCandidate = lblRight + 18;
+            var farLeftCandidate = pad;
+            var candTop = py - popH * 0.45;
             if (rightCandidate + popW <= stageW - pad) {
               left = rightCandidate;
               placement = 'right';
+              top = candTop;
+            } else if (relatedIds.length > 0 && scoreOverlapWithHighlighted(farLeftCandidate, candTop) < scoreOverlapWithHighlighted(px - medGap - popW, candTop)) {
+              left = farLeftCandidate;
+              placement = 'left';
+              top = candTop;
             } else {
               left = px - medGap - popW;
               placement = 'left';
+              top = candTop;
             }
-            top = py - popH * 0.45;
           } else {
             var leftCandidate = lblLeft - popW - 18;
+            var farRightCandidate = stageW - popW - pad;
+            var candTopL = py - popH * 0.45;
             if (leftCandidate >= pad) {
               left = leftCandidate;
               placement = 'left';
+              top = candTopL;
+            } else if (relatedIds.length > 0 && scoreOverlapWithHighlighted(farRightCandidate, candTopL) < scoreOverlapWithHighlighted(px + medGap, candTopL)) {
+              left = farRightCandidate;
+              placement = 'right';
+              top = candTopL;
             } else {
               left = px + medGap;
               placement = 'right';
+              top = candTopL;
             }
-            top = py - popH * 0.45;
+          }
+
+          // If highlighted green/amber nodes still overlap popover, prefer the clearest corner
+          if (relatedIds.length > 0 && scoreOverlapWithHighlighted(left, top) > 0) {
+            var altSpots = [
+              { l: pad, t: pad, p: 'left' },
+              { l: pad, t: stageH - popH - pad, p: 'left' },
+              { l: stageW - popW - pad, t: pad, p: 'right' },
+              { l: stageW - popW - pad, t: stageH - popH - pad, p: 'right' }
+            ];
+            var bestScore = scoreOverlapWithHighlighted(left, top);
+            for (var asIdx = 0; asIdx < altSpots.length; asIdx++) {
+              var sAlt = scoreOverlapWithHighlighted(altSpots[asIdx].l, altSpots[asIdx].t);
+              if (sAlt < bestScore) {
+                bestScore = sAlt;
+                left = altSpots[asIdx].l;
+                top = altSpots[asIdx].t;
+                placement = altSpots[asIdx].p;
+              }
+            }
           }
         }
 
@@ -1608,6 +2077,11 @@ window.SP = window.SP || {};
         if (!canShowPres && !canShowDetailPeek) {
           hideHoverPopover();
           return;
+        }
+        if (html && html.indexOf('sp-pop-section') !== -1) {
+          popoverEl.classList.add('is-layered-pitch');
+        } else {
+          popoverEl.classList.remove('is-layered-pitch');
         }
         popoverEl.innerHTML = html;
         positionHoverPopover(targetType, targetKey);
@@ -1932,6 +2406,10 @@ window.SP = window.SP || {};
             }
           });
         })(spotJumpBtns[i]);
+      }
+
+      if (isPresentationView) {
+        bindQuickTabButtons(workspaceEl);
       }
 
       // Bind mobile quick strip buttons

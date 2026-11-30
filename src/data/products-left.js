@@ -54,6 +54,37 @@ window.SP.PRODUCTS_LEFT = [
       "Định hướng nhân viên chuyển sang các nền tảng AI được phê duyệt thay vì áp dụng biện pháp cấm cứng nhắc."
     ],
     requiresBefore: ["sophos-edr", "sophos-xdr", "sophos-mdr"],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Add-on · Quản trị Shadow AI",
+      coreSectionLabel: "Kiểm soát ứng dụng GenAI",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "Khám phá Shadow AI",
+        "Chatbot & LLM",
+        "Tiện ích trình duyệt",
+        "AI Agent & Coding"
+      ],
+      standoutTiles: [
+        { icon: "radar", title: "Thống kê Shadow AI", sub: "Nhận diện công cụ AI ngoài danh mục IT" },
+        { icon: "lock", title: "Ngăn rò rỉ qua Prompt", sub: "Kiểm soát dán mã nguồn & dữ liệu nội bộ" },
+        { icon: "shield", title: "Chính sách phân cấp", sub: "Ghi nhận, cảnh báo hoặc chặn theo nhóm" },
+        { icon: "next-gen-siem", title: "Về Context Lake", sub: "Theo dõi tập trung cùng EDR / XDR / MDR" }
+      ],
+      problemSolved: "Phát hiện nhân viên dùng công cụ GenAI/tiện ích ngoài kiểm soát (Shadow AI) và ngăn rò rỉ dữ liệu qua prompt.",
+      bestFor: "Tổ chức có nhân sự dùng chatbot AI, trợ lý lập trình cần kiểm soát rò rỉ mã nguồn & dữ liệu khách hàng.",
+      pricingSummary: "Add-on khớp 1:1 User & Server với nền tảng EDR, XDR hoặc MDR hiện có · Quản trị tập trung.",
+      keyHighlights: [
+        "Thống kê tự động công cụ GenAI, tiện ích trình duyệt và AI agent đang hoạt động ngoài danh mục IT.",
+        "Áp dụng chính sách linh hoạt theo phòng ban: ghi nhận, cảnh báo hướng dẫn hoặc chặn công cụ rủi ro.",
+        "Hạn chế dán dữ liệu tài chính, mã nguồn và tài liệu nội bộ lên các dịch vụ AI công cộng."
+      ],
+      quickLinks: {
+        licensing: { pillar: "secops", tierIdx: 1, label: "Xem nền tảng EDR/XDR (Tab 3)" },
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     synchronizedWith: [],
     syncStory:
       "Hoạt động trên nền tảng Sophos EDR / XDR / MDR, Sophos AI Defense chia sẻ dữ liệu nhận diện ứng dụng và AI agent với Unified Context Lake; khi kết hợp cùng Sophos Workspace Protection và CISO Advantage, tổ chức có thêm cơ chế thực thi trên trình duyệt và số liệu đưa vào báo cáo quản trị rủi ro.",
@@ -120,6 +151,37 @@ window.SP.PRODUCTS_LEFT = [
       "Trang bị các tính năng mạng lớp truy cập tiêu chuẩn như VLAN, QoS, STP, Link Aggregation và xác thực cổng 802.1X."
     ],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Phần cứng 8/24/48 cổng + Cloud",
+      coreSectionLabel: "Tính năng Switch lớp truy cập",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "VLAN & QoS",
+        "Xác thực 802.1X",
+        "PoE / PoE+",
+        "DHCP Snooping & ARP",
+        "LACP / STP"
+      ],
+      standoutTiles: [
+        { icon: "heartbeat", title: "Cô lập tại Layer 2", sub: "Tự chuyển VLAN khi Heartbeat Đỏ" },
+        { icon: "cloud", title: "Quản trị Cloud tập trung", sub: "Cấu hình nhiều chi nhánh từ xa" },
+        { icon: "firewall", title: "Đồng bộ Hạ tầng mạng", sub: "Quản lý chung Firewall & Wi-Fi AP6" },
+        { icon: "cpu", title: "Linh hoạt 8 / 24 / 48 cổng", sub: "Cấp nguồn PoE+ cho AP, Camera, IP Phone" }
+      ],
+      problemSolved: "Cung cấp switch lớp truy cập quản trị cloud và tự cô lập cổng mạng LAN khi máy trạm nhiễm mã độc.",
+      bestFor: "Văn phòng, chuỗi chi nhánh, trường học muốn đồng bộ hạ tầng Firewall – Switch – Wi-Fi tập trung.",
+      pricingSummary: "Phần cứng 8/24/48 cổng (tùy chọn PoE/PoE+) + gói Support and Services quản trị cloud.",
+      keyHighlights: [
+        "Phối hợp Security Heartbeat™ tự động chuyển cổng máy nhiễm mã độc sang VLAN cô lập tại Layer 2.",
+        "Cấu hình VLAN, 802.1X, PoE/PoE+ cho nhiều chi nhánh từ xa mà không cần kỹ sư trực tại chỗ.",
+        "Vận hành thống nhất cùng Sophos Firewall và Sophos Wireless trên giao diện Sophos Fusion."
+      ],
+      quickLinks: {
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     synchronizedWith: [],
     syncStory:
       "Khi kết hợp Sophos Switch với Sophos Endpoint và Sophos Firewall, trạng thái Security Heartbeat™ được chia sẻ xuyên suốt từ thiết bị đầu cuối xuống cổng chuyển mạch; nếu một máy trạm chuyển sang trạng thái Security Heartbeat™ Đỏ, cổng switch tương ứng có thể tự động chuyển sang VLAN cô lập theo chính sách.",
@@ -188,6 +250,36 @@ window.SP.PRODUCTS_LEFT = [
       "Cho phép đội IT khóa máy hoặc xóa dữ liệu công việc từ xa khi thiết bị bị thất lạc."
     ],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "UEM + Mobile Threat Defense",
+      coreSectionLabel: "Năng lực bảo mật & quản lý di động",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "MDM / UEM",
+        "Mobile Threat Defense",
+        "Container BYOD",
+        "iOS / Android / ChromeOS"
+      ],
+      standoutTiles: [
+        { icon: "lock", title: "Container BYOD", sub: "Tách dữ liệu công việc & khóa/xóa từ xa" },
+        { icon: "phish", title: "Chặn Phishing di động", sub: "Lọc link SMS, app độc hại & Root/Jailbreak" },
+        { icon: "plug", title: "Tích hợp Intune & ZTNA", sub: "Chặn truy cập khi thiết bị mất tuân thủ" },
+        { icon: "mobile", title: "3 gói chọn linh hoạt", sub: "Chọn riêng MTD, riêng MDM hoặc trọn gói" }
+      ],
+      problemSolved: "Quản lý thiết bị di động (UEM), tách dữ liệu công việc trên máy cá nhân (BYOD) và chặn phishing/mã độc mobile.",
+      bestFor: "Doanh nghiệp có nhân sự kinh doanh, hiện trường truy cập email/ứng dụng công ty trên iOS & Android.",
+      pricingSummary: "Theo User hoặc thiết bị (1–3 năm) · Linh hoạt chọn riêng MTD, riêng MDM hoặc trọn gói.",
+      keyHighlights: [
+        "Tách vùng dữ liệu công ty và cá nhân qua container bảo mật, hỗ trợ khóa/xóa dữ liệu từ xa khi mất máy.",
+        "Phát hiện ứng dụng độc hại, liên kết lừa đảo qua SMS/nhắn tin và thiết bị bị root/jailbreak.",
+        "Tích hợp Microsoft Intune, Entra ID và Sophos ZTNA để chặn thiết bị mất tuân thủ truy cập tài nguyên."
+      ],
+      quickLinks: {
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     synchronizedWith: [],
     syncStory:
       "Khi Sophos Mobile phát hiện thiết bị bị root/jailbreak hoặc cài ứng dụng không đạt chuẩn, trạng thái không tuân thủ được cập nhật về hệ thống quản lý để chính sách truy cập trên Workspace Protection / ZTNA hoặc hệ thống định danh hạn chế kết nối vào tài nguyên doanh nghiệp.",
@@ -256,6 +348,37 @@ window.SP.PRODUCTS_LEFT = [
       "Dễ dàng cấp nguồn qua PoE/PoE+ từ Sophos Switch và kết hợp chính sách tường lửa trên Sophos Firewall."
     ],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "AP6 Series · Wi-Fi 6 / 6E",
+      coreSectionLabel: "Năng lực Wi-Fi doanh nghiệp",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "Wi-Fi 6 / 6E (AP6)",
+        "WPA3 & 802.1X",
+        "Captive Portal",
+        "VLAN Khách & IoT",
+        "Trong nhà / Ngoài trời"
+      ],
+      standoutTiles: [
+        { icon: "cloud", title: "Không cần Controller", sub: "Quản trị toàn bộ AP đa chi nhánh trên Cloud" },
+        { icon: "wifi", title: "Mật độ kết nối cao", sub: "Wi-Fi 6/6E tối ưu văn phòng & nhà xưởng" },
+        { icon: "radar", title: "Cảnh báo Rogue AP", sub: "Phát hiện điểm phát sóng giả mạo lân cận" },
+        { icon: "switch", title: "Đồng bộ Switch & Firewall", sub: "Cấp nguồn PoE+ & đồng bộ chính sách VLAN" }
+      ],
+      problemSolved: "Triển khai Wi-Fi 6/6E đa chi nhánh quản trị hoàn toàn trên cloud không cần bộ điều khiển vật lý.",
+      bestFor: "Văn phòng, chuỗi bán lẻ, trường học, bệnh viện cần phân tách Wi-Fi nhân viên – khách – IoT tập trung.",
+      pricingSummary: "Phần cứng AP6 Series (trong nhà/ngoài trời) + gói AP6 Support and Services theo thiết bị.",
+      keyHighlights: [
+        "Hỗ trợ chuẩn Wi-Fi 6 và Wi-Fi 6E mật độ cao, quản lý tập trung toàn bộ chi nhánh trên Sophos Fusion.",
+        "Phân tách rõ SSID nhân viên (802.1X/RADIUS), mạng khách (Captive Portal) và cảnh báo Rogue AP.",
+        "Cấp nguồn PoE/PoE+ trực tiếp từ Sophos Switch và đồng bộ chính sách phân vùng với Sophos Firewall."
+      ],
+      quickLinks: {
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     synchronizedWith: [],
     syncStory:
       "Khi triển khai Sophos AP6 cùng Sophos Switch và Sophos Firewall trên cùng nền tảng Sophos Fusion, đội ngũ IT theo dõi được toàn bộ đường đi từ kết nối Wi-Fi đến cổng Switch và biên Firewall, giúp xử lý sự cố và áp dụng phân tách VLAN mạng khách – nội bộ nhất quán.",
@@ -329,6 +452,37 @@ window.SP.PRODUCTS_LEFT = [
       "Bảo vệ nhà thầu và thiết bị cá nhân BYOD nhanh chóng qua trình duyệt doanh nghiệp mà không cần can thiệp sâu vào hệ điều hành máy riêng."
     ],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "SASE gọn nhẹ · Hybrid & BYOD",
+      coreSectionLabel: "4 lớp bảo vệ không gian làm việc",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "Protected Browser (Island)",
+        "Sophos ZTNA",
+        "DNS Protection",
+        "Email Monitoring (EMS)",
+        "30.000+ App SaaS"
+      ],
+      standoutTiles: [
+        { icon: "browser", title: "Protected Browser", sub: "Chặn copy, chụp màn hình, đóng watermark" },
+        { icon: "ztna", title: "ZTNA thay thế VPN", sub: "Cấp quyền theo ứng dụng & Device Health" },
+        { icon: "dns", title: "DNS & Giám sát Email", sub: "Lọc tên miền độc hại khi làm việc từ xa" },
+        { icon: "cloud", title: "Gọn nhẹ hơn SASE", sub: "Không định tuyến vòng proxy, nhanh cho BYOD" }
+      ],
+      problemSolved: "Bảo vệ nhân sự làm việc từ xa và nhà thầu (BYOD) bằng trình duyệt doanh nghiệp & truy cập ZTNA thay VPN.",
+      bestFor: "Doanh nghiệp có nhân sự hybrid, cộng tác viên ngoài hoặc muốn thay VPN gọn nhẹ hơn SASE truyền thống.",
+      pricingSummary: "Theo User (1–3 năm) · Mua độc lập hoặc gói Bundle cùng Sophos Endpoint.",
+      keyHighlights: [
+        "Sophos Protected Browser (Island) chặn sao chép, chụp màn hình, tải tệp và đóng watermark trên web/SaaS.",
+        "Sophos ZTNA cấp quyền theo từng ứng dụng nội bộ dựa trên danh tính & tình trạng thiết bị thay VPN cũ.",
+        "Gồm sẵn DNS Protection và giám sát email bổ sung, kiểm soát hơn 30.000 ứng dụng SaaS không độ trễ proxy."
+      ],
+      quickLinks: {
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     synchronizedWith: [],
     syncStory:
       "Sophos Workspace Protection có thể triển khai độc lập cho người dùng Hybrid/BYOD; khi dùng cùng Sophos Endpoint hoặc Sophos Mobile, ZTNA kiểm tra thêm trạng thái bảo mật thiết bị (Device Health) trước khi cho phép truy cập ứng dụng nội bộ, đồng thời kết nối với ITDR và AI Defense để tăng cường kiểm soát danh tính và dữ liệu trên trình duyệt.",
@@ -402,6 +556,42 @@ window.SP.PRODUCTS_LEFT = [
       "Cung cấp ngữ cảnh danh tính trực tiếp vào Unified Context Lake để kết hợp điều tra cùng XDR/MDR hoặc cảnh báo sớm khi tài khoản bị lợi dụng."
     ],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Entra ID & Active Directory",
+      coreSectionLabel: "Phạm vi bảo vệ danh tính (ITDR)",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      kpiStrip: [
+        { value: "160+", label: "Tiêu chí kiểm tra" },
+        { value: "Mỗi 2 giờ", label: "Rà soát tự động" },
+        { value: "Entra + AD", label: "Cloud & On-prem" }
+      ],
+      coreChips: [
+        "Microsoft Entra ID",
+        "On-prem AD",
+        "MITRE ATT&CK",
+        "Non-Human Identities",
+        "AI Risk Scoring"
+      ],
+      standoutTiles: [
+        { icon: "itdr", title: "Phát hiện chiếm đoạt", sub: "Vượt MFA, Kerberoasting, Pass-the-Hash" },
+        { icon: "globe", title: "Giám sát Dark Web", sub: "Cảnh báo sớm tài khoản lộ mật khẩu" },
+        { icon: "chart", title: "Chấm điểm rủi ro AI", sub: "Xếp hạng rủi ro User, Admin & API Key" },
+        { icon: "lock", title: "Thu hồi phiên tức thì", sub: "Khóa tài khoản & liên thông XDR / MDR" }
+      ],
+      problemSolved: "Phát hiện sớm chiếm đoạt tài khoản, sai cấu hình đặc quyền trên Microsoft Entra ID & Active Directory và rò rỉ Dark Web.",
+      bestFor: "Doanh nghiệp dùng Microsoft 365 / Entra ID (P1/P2) hoặc Active Directory nội bộ muốn chặn leo thang đặc quyền.",
+      pricingSummary: "Theo User định danh (1–3 năm) · Mua độc lập hoặc bổ sung ngữ cảnh cho XDR/MDR.",
+      keyHighlights: [
+        "Chạy 160+ tiêu chí kiểm tra cấu hình Entra ID/AD tự động mỗi 2 giờ ánh xạ theo MITRE ATT&CK.",
+        "Chấm điểm rủi ro AI hằng ngày cho tài khoản người dùng, admin và tài khoản hệ thống (Non-Human Identities).",
+        "Cảnh báo rò rỉ mật khẩu trên Dark Web, vượt MFA, Kerberoasting và hỗ trợ thu hồi phiên tức thì."
+      ],
+      quickLinks: {
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     synchronizedWith: [],
     syncStory:
       "Nhiều chuỗi tấn công ransomware hiện đại khởi phát từ thông tin đăng nhập bị đánh cắp. Khi Sophos ITDR ghi nhận tài khoản AD hoặc Entra ID có điểm rủi ro tăng cao hay đăng nhập bất thường, cảnh báo được đối chiếu ngay với telemetry trên Sophos XDR / MDR để khóa phiên hoặc xử lý kịp thời.",
@@ -469,6 +659,45 @@ window.SP.PRODUCTS_LEFT = [
       "Giảm khối lượng vận hành hạ tầng lưu trữ và viết parser thủ công nhờ kiến trúc cloud-native quản trị trên Sophos Fusion."
     ],
     requiresBefore: ["sophos-xdr", "sophos-mdr"],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "Add-on XDR/MDR · Theo User/Server",
+      coreSectionLabel: "Năng lực SIEM thế hệ mới",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      kpiStrip: [
+        { value: "13 tháng", label: "Lưu trữ chuẩn" },
+        { value: "3–10 năm", label: "Mở rộng lưu log" },
+        { value: "0 phí GB", label: "Tính theo User/Server" }
+      ],
+      coreChips: [
+        "500+ Nguồn tích hợp",
+        "Unified Context Lake",
+        "Chuẩn hóa log bằng AI",
+        "ISO 27001 / PCI-DSS"
+      ],
+      addonChips: [
+        "+ Data Retention 3–10 năm"
+      ],
+      standoutTiles: [
+        { icon: "chart", title: "Không tính theo GB/ngày", sub: "Dự toán gọn theo User & Server" },
+        { icon: "clock", title: "Lưu log 13 tháng – 10 năm", sub: "Sẵn sàng kiểm toán & điều tra lịch sử" },
+        { icon: "sparkles", title: "Chuẩn hóa log bằng AI", sub: "Giảm công sức viết parser thủ công" },
+        { icon: "next-gen-siem", title: "Chung giao diện XDR/MDR", sub: "Không phải vận hành SIEM rời rạc" }
+      ],
+      problemSolved: "Lưu trữ log kiểm toán dài hạn (13 tháng – 10 năm) từ 500+ nguồn mà không lo đội chi phí theo GB log/ngày.",
+      bestFor: "Tổ chức tài chính, sản xuất, y tế đang dùng XDR/MDR cần lưu log dài hạn cho ISO 27001, PCI-DSS.",
+      pricingSummary: "Add-on khớp 1:1 User & Server với XDR/MDR · Không tính phí theo lưu lượng GB log/ngày.",
+      keyHighlights: [
+        "Lưu trữ chuẩn 13 tháng kèm tùy chọn Data Retention mở rộng 3, 5, 7 hoặc 10 năm ngay trên Context Lake.",
+        "Thu thập và chuẩn hóa log bằng AI từ 500+ nguồn hạ tầng đa hãng, giảm công sức viết parser thủ công.",
+        "Tra cứu lịch sử ngay trên cùng giao diện điều tra XDR/MDR, không phải vận hành SIEM rời rạc."
+      ],
+      quickLinks: {
+        licensing: { pillar: "secops", tierIdx: 2, label: "Xem nền tảng XDR/MDR (Tab 3)" },
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     synchronizedWith: [],
     syncStory:
       "Được xây dựng như phần mở rộng trên Unified Context Lake (500+ tích hợp) của Sophos XDR và MDR, Sophos Next-Gen SIEM cho phép chuyên gia SOC hoặc đội nội bộ truy vấn ngược dữ liệu log đa nguồn trong 13 tháng đến 10 năm ngay trên cùng màn hình điều tra sự cố, đồng thời cung cấp dữ liệu phục vụ đánh giá tuân thủ sang CISO Advantage.",
@@ -536,6 +765,37 @@ window.SP.PRODUCTS_LEFT = [
       "Cung cấp nền tảng chuẩn hóa cho MSP và đối tác trên Sophos Fusion để tổ chức các buổi đánh giá định kỳ (QBR) và vận hành dịch vụ vCISO."
     ],
     requiresBefore: [],
+    includesProducts: [],
+    consultPitch: {
+      layout: "visual-bento",
+      badgeLabel: "SaaS độc lập · Agentic AI vCISO",
+      coreSectionLabel: "Quản trị rủi ro & tuân thủ (GRC)",
+      standoutSectionLabel: "Điểm nổi trội Sophos",
+      coreChips: [
+        "NIST CSF",
+        "ISO 27001",
+        "CIS Controls v8",
+        "Board-Ready Reports",
+        "Multi-tenant MSP"
+      ],
+      standoutTiles: [
+        { icon: "chart", title: "Báo cáo Ban giám đốc", sub: "Trực quan hóa rủi ro & lộ trình đầu tư" },
+        { icon: "advisory", title: "Ánh xạ khung chuẩn", sub: "Tự đối chiếu NIST, ISO 27001, CIS v8" },
+        { icon: "sparkles", title: "Đề xuất bằng Agentic AI", sub: "Xếp thứ tự ưu tiên giảm thiểu rủi ro" },
+        { icon: "ciso-advantage", title: "Hỗ trợ dịch vụ vCISO", sub: "Quản lý đa khách hàng cho đối tác MSP" }
+      ],
+      problemSolved: "Đánh giá mức độ sẵn sàng theo NIST CSF, ISO 27001, CIS v8 và tạo báo cáo rủi ro trực quan trình Ban giám đốc.",
+      bestFor: "Doanh nghiệp chưa có CISO chuyên trách, IT Manager cần lập lộ trình đầu tư hoặc MSP làm dịch vụ vCISO.",
+      pricingSummary: "Theo User (1–3 năm hoặc MSP Flex) · Chạy độc lập trên cloud, tự khai thác thêm tín hiệu Sophos.",
+      keyHighlights: [
+        "Agentic AI tự động đối chiếu hiện trạng bảo mật vào khung NIST CSF, ISO 27001 và CIS Controls v8.",
+        "Xuất báo cáo rủi ro và thứ tự ưu tiên đầu tư rõ ràng (board-ready) cho Ban lãnh đạo.",
+        "Cung cấp không gian đa khách hàng (multi-tenant) giúp đối tác MSP chuẩn hóa dịch vụ tư vấn vCISO."
+      ],
+      quickLinks: {
+        bom: { label: "Lập BOM (Tab 6)" }
+      }
+    },
     synchronizedWith: [],
     syncStory:
       "Sophos CISO Advantage vận hành độc lập trên Sophos Fusion và có thể khai thác thêm tín hiệu từ Sophos Managed Risk, ITDR, AI Defense, XDR / MDR và Next-Gen SIEM, qua đó cập nhật mức độ tuân thủ NIST CSF, ISO 27001, CIS v8 dựa trên dữ liệu thực tế thay vì tổng hợp bảng tính thủ công.",
