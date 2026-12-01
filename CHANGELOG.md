@@ -5,7 +5,9 @@ Bản đơn tệp chạy Offline: [`dist/Sophos-Portfolio-VN-Offline.html`](dist
 
 ---
 
-## [Unreleased]
+## [2.7.7] - 2026-12-01
+
+*(Tag `v2.7.7`, tiếp sau `v2.7.6`)*
 
 ### Tính năng mới (Added)
 - **Highlight màu xanh lá (`is-included`) làm rõ phạm vi kế thừa gói trên Tab `1. Fusion` & Tab `2. Hệ sinh thái` (`src/data/products-*.js`, `src/data/fusion.js`, `src/components/wheel.js`, `src/components/fusion.js`, `src/components/drawer.js`, `src/styles/wheel.css`, `src/styles/fusion.css`, `src/styles/catalog.css`)**:

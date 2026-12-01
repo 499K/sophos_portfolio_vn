@@ -1,7 +1,7 @@
 /* Service Worker — Sophos Portfolio VN (Online PWA Offline Cache) */
 'use strict';
 
-var CACHE_VERSION = 'v2.7.6';
+var CACHE_VERSION = 'v2.7.7';
 var CACHE_PREFIX = 'sophos-portfolio-vn-';
 var CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
