@@ -3,15 +3,6 @@ window.SP = window.SP || {};
 (function (SP) {
   'use strict';
 
-  var LIGHT_CAT_COLORS = {
-    endpoint: '#005BC8',
-    network: '#0284C7',
-    secops: '#2563EB',
-    identity: '#6D28D9',
-    workspace: '#059669',
-    governance: '#D97706'
-  };
-
   var _rootEl = null;
   var _isOpen = false;
   var _mode = null; // 'product' | 'layer' | 'fusion'
@@ -30,19 +21,11 @@ window.SP = window.SP || {};
   }
 
   function esc(val) {
-    return String(val == null ? '' : val)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return SP && typeof SP.escapeHtml === 'function' ? SP.escapeHtml(val) : String(val == null ? '' : val);
   }
 
   function renderIconSafe(key, size) {
-    if (SP && typeof SP.renderIcon === 'function') {
-      return SP.renderIcon(key || 'shield', size || 24);
-    }
-    return '<svg width="' + (size || 24) + '" height="' + (size || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/></svg>';
+    return SP && typeof SP.renderIconSafe === 'function' ? SP.renderIconSafe(key, size || 24) : '';
   }
 
   function findById(list, id) {
@@ -105,9 +88,7 @@ window.SP = window.SP || {};
   }
 
   function getCategoryLightColor(catOrId) {
-    var id = typeof catOrId === 'string' ? catOrId : (catOrId && catOrId.id);
-    if (id && LIGHT_CAT_COLORS[id]) return LIGHT_CAT_COLORS[id];
-    return '#005BC8';
+    return SP && typeof SP.getCategoryColor === 'function' ? SP.getCategoryColor(catOrId) : '#005BC8';
   }
 
   function classifyLicensingModel(lic) {

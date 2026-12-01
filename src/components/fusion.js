@@ -7,19 +7,11 @@ window.SP = window.SP || {};
   var _activeInstance = null;
 
   function escapeHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return window.SP && typeof window.SP.escapeHtml === 'function' ? window.SP.escapeHtml(str) : String(str == null ? '' : str);
   }
 
   function renderIconSafe(iconKey, size) {
-    if (window.SP && typeof window.SP.renderIcon === 'function') {
-      return window.SP.renderIcon(iconKey || 'shield', size || 22);
-    }
-    return '';
+    return window.SP && typeof window.SP.renderIconSafe === 'function' ? window.SP.renderIconSafe(iconKey, size || 22) : '';
   }
 
   function getFusionData(fusionDataOrState) {

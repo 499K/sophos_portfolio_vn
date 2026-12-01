@@ -17,21 +17,10 @@ window.SP = window.SP || {};
   var R3 = 210;
   var R4 = 282;
 
-  var LIGHT_CAT_COLORS = {
-    endpoint: '#005BC8',
-    network: '#0284C7',
-    secops: '#2563EB',
-    identity: '#6D28D9',
-    workspace: '#059669',
-    governance: '#D97706'
-  };
-
   var _wheelResizeObserver = null;
 
   function getCategoryLightColor(catOrId) {
-    var id = typeof catOrId === 'string' ? catOrId : (catOrId && catOrId.id);
-    if (id && LIGHT_CAT_COLORS[id]) return LIGHT_CAT_COLORS[id];
-    return '#005BC8';
+    return window.SP && typeof window.SP.getCategoryColor === 'function' ? window.SP.getCategoryColor(catOrId) : '#005BC8';
   }
 
   function getLicensingPillMeta(product) {
@@ -57,61 +46,8 @@ window.SP = window.SP || {};
     return { label: 'Độc lập', variant: 'is-standalone', title: raw };
   }
 
-  var DEFAULT_CORE_LAYERS = [
-    {
-      id: 'unified-context-lake',
-      ringIndex: 1,
-      enLabel: 'UNIFIED CONTEXT LAKE',
-      viTitle: 'Unified Context Lake — Kho dữ liệu ngữ cảnh hợp nhất',
-      shortSummary: 'Nền tảng dữ liệu trung tâm của Sophos Fusion, thu thập và chuẩn hóa telemetry từ các sản phẩm Sophos cùng hơn 500 nguồn tích hợp bên thứ ba.',
-      keyMetrics: ['500+ nguồn tích hợp đa hãng', 'Lưu trữ log dài hạn'],
-      relatedProductIds: ['sophos-xdr', 'sophos-next-gen-siem', 'sophos-mdr', 'sophos-ndr']
-    },
-    {
-      id: 'synchronized-security',
-      ringIndex: 2,
-      enLabel: 'SYNCHRONIZED SECURITY™',
-      viTitle: 'Synchronized Security™ — Bảo mật đồng bộ tự động',
-      shortSummary: 'Cơ chế Security Heartbeat™ giúp các điểm kiểm soát Sophos chia sẻ trạng thái an toàn và tự động cô lập thiết bị vi phạm chính sách trong vài giây.',
-      keyMetrics: ['Cô lập tự động theo chính sách', 'Liên thông đa điểm kiểm soát'],
-      relatedProductIds: ['sophos-endpoint', 'sophos-firewall', 'sophos-switch', 'sophos-wireless', 'sophos-itdr']
-    },
-    {
-      id: 'agentic-autonomy',
-      ringIndex: 3,
-      enLabel: 'AGENTIC AUTONOMY + HUMAN JUDGMENT',
-      viTitle: 'Agentic Autonomy + Human Judgment — Agentic AI & Chuyên gia SOC',
-      shortSummary: 'Kết hợp Agentic AI tự động xử lý ~52% vụ việc trong ~89 giây cùng đội ngũ chuyên gia SOC và CISO bảo vệ hơn 625.000 tổ chức toàn cầu.',
-      keyMetrics: ['625.000+ tổ chức', '~89 giây AI xử lý (TB)'],
-      relatedProductIds: ['sophos-mdr', 'sophos-xdr', 'sophos-ciso-advantage', 'sophos-edr', 'sophos-ai-defense']
-    },
-    {
-      id: 'control-points',
-      ringIndex: 4,
-      enLabel: 'CONTROL POINTS',
-      viTitle: 'Control Points — Hệ thống điểm kiểm soát đa lớp',
-      shortSummary: 'Vòng bảo vệ ngoài cùng gồm 16 giải pháp chuyên sâu bao phủ từ Endpoint, Network, Workspace, Identity đến quản trị rủi ro và bảo vệ AI.',
-      keyMetrics: ['16 giải pháp', 'Quản trị trên Sophos Fusion'],
-      relatedProductIds: ['sophos-endpoint', 'sophos-firewall', 'sophos-workspace-protection', 'sophos-ai-defense', 'sophos-itdr', 'sophos-managed-risk']
-    }
-  ];
-
   function escapeHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  function normalizeVi(str) {
-    return String(str || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/đ/g, 'd')
-      .replace(/Đ/g, 'D')
-      .toLowerCase();
+    return window.SP && typeof window.SP.escapeHtml === 'function' ? window.SP.escapeHtml(str) : String(str == null ? '' : str);
   }
 
   function buildMapById(listOrMap) {
@@ -160,30 +96,8 @@ window.SP = window.SP || {};
     return [words.slice(0, bestIdx).join(' '), words.slice(bestIdx).join(' ')];
   }
 
-  function productMatchesFilters(p, activeCat, activeUc, normQuery) {
-    if (activeCat && p.category !== activeCat) return false;
-    if (activeUc) {
-      var ucs = Array.isArray(p.useCases) ? p.useCases : [];
-      if (ucs.indexOf(activeUc) === -1) return false;
-    }
-    if (normQuery) {
-      var ucText = Array.isArray(p.productUseCases)
-        ? p.productUseCases.map(function (u) { return (u && (u.title || '') + ' ' + (u.scenario || '')) || ''; }).join(' ')
-        : '';
-      var haystack = normalizeVi(
-        [
-          p.fullName,
-          p.name,
-          p.shortSummary,
-          p.productType,
-          p.positioning && p.positioning.headline,
-          p.poweredBy,
-          ucText
-        ].join(' ')
-      );
-      if (haystack.indexOf(normQuery) === -1) return false;
-    }
-    return true;
+  function productMatchesFilters(p, activeCat) {
+    return !activeCat || (p && p.category === activeCat);
   }
 
   function renderSvgIconMarkup(iconKey, size, cx, cy) {
@@ -1156,10 +1070,10 @@ window.SP = window.SP || {};
       var products = toArray(state.products);
       var categories = toArray(state.categories);
       var useCases = toArray(state.useCases);
-      var coreLayersRaw = toArray(state.coreLayers);
+      var coreLayersRaw = toArray(state.coreLayers).length
+        ? toArray(state.coreLayers)
+        : toArray(window.SP && window.SP.CORE_LAYERS);
       var activeCat = state.activeCategory || null;
-      var activeUc = state.activeUseCase || null;
-      var normQuery = normalizeVi(state.searchQuery || '').trim();
       var selectedId = state.selectedId || null;
       var selectedLayerId = state.selectedLayerId || null;
       var wheelViewMode = state.wheelViewMode === 'presentation' ? 'presentation' : 'detail';
@@ -1172,10 +1086,6 @@ window.SP = window.SP || {};
       var layerByRing = {};
       var layerById = {};
       var i;
-      for (i = 0; i < DEFAULT_CORE_LAYERS.length; i++) {
-        layerByRing[DEFAULT_CORE_LAYERS[i].ringIndex] = DEFAULT_CORE_LAYERS[i];
-        layerById[DEFAULT_CORE_LAYERS[i].id] = DEFAULT_CORE_LAYERS[i];
-      }
       for (i = 0; i < coreLayersRaw.length; i++) {
         if (coreLayersRaw[i]) {
           if (coreLayersRaw[i].ringIndex) layerByRing[coreLayersRaw[i].ringIndex] = coreLayersRaw[i];
@@ -1208,7 +1118,7 @@ window.SP = window.SP || {};
       var N = wheelProducts.length;
       var rNode = N <= 16 ? 24 : Math.max(16, Math.round(24 * (16 / N)));
       var iconSize = N <= 16 ? 22 : Math.max(15, Math.round(22 * (16 / N)));
-      var hasActiveFilter = !!(activeCat || activeUc || normQuery);
+      var hasActiveFilter = !!activeCat;
 
       var nodePositions = {};
       var nodesMarkup = '';
@@ -1222,7 +1132,7 @@ window.SP = window.SP || {};
         var nx = CX + R4 * cos;
         var ny = CY + R4 * sin;
 
-        var matches = productMatchesFilters(p, activeCat, activeUc, normQuery);
+        var matches = productMatchesFilters(p, activeCat);
         var isSelected = pinnedProduct && pinnedProduct.id === p.id;
         var classes = ['sp-node-group'];
         if (hasActiveFilter && !matches) classes.push('is-dimmed');
@@ -1357,14 +1267,6 @@ window.SP = window.SP || {};
             '</button>'
           );
         }).join('');
-
-      if (activeUc) {
-        var ucObj = ucById[activeUc];
-        catChipsHtml +=
-          '<button type="button" class="sp-wheel-chip sp-wheel-chip--reset" data-clear-uc="1">' +
-          'Bài toán: ' + escapeHtml(ucObj ? (ucObj.shortName || ucObj.name) : activeUc) + ' ×' +
-          '</button>';
-      }
 
       var rText2 = 108;
       var rText3 = 173;
@@ -1765,7 +1667,7 @@ window.SP = window.SP || {};
               el.classList.add('is-dimmed');
             } else if (hasActiveFilter) {
               var fp = productById[pid];
-              if (!fp || !productMatchesFilters(fp, activeCat, activeUc, normQuery)) {
+              if (!fp || !productMatchesFilters(fp, activeCat)) {
                 el.classList.add('is-dimmed');
               }
             }
@@ -1801,7 +1703,7 @@ window.SP = window.SP || {};
           for (idx = 0; idx < nodeEls.length; idx++) {
             var fpid = nodeEls[idx].getAttribute('data-product-id');
             var fprod = productById[fpid];
-            if (!fprod || !productMatchesFilters(fprod, activeCat, activeUc, normQuery)) {
+            if (!fprod || !productMatchesFilters(fprod, activeCat)) {
               nodeEls[idx].classList.add('is-dimmed');
             }
           }
@@ -2305,15 +2207,6 @@ window.SP = window.SP || {};
             }
           });
         })(catBtns[i]);
-      }
-
-      var clearUcBtn = workspaceEl.querySelector('[data-clear-uc]');
-      if (clearUcBtn) {
-        clearUcBtn.addEventListener('click', function () {
-          if (typeof callbacks.onFilterUseCase === 'function') {
-            callbacks.onFilterUseCase(null);
-          }
-        });
       }
 
       // Bind wheel view mode segmented switch

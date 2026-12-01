@@ -273,7 +273,7 @@ window.SP = window.SP || {};
       '<circle cx="12" cy="19" r="1.1" fill="currentColor" stroke="none"/>'
   };
 
-  function escapeAttr(str) {
+  function escapeHtml(str) {
     return String(str == null ? '' : str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -281,6 +281,12 @@ window.SP = window.SP || {};
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
   }
+
+  window.SP.escapeHtml = escapeHtml;
+
+  window.SP.isRealBrowser = function () {
+    return typeof window !== 'undefined' && typeof window.getComputedStyle === 'function';
+  };
 
   window.SP.renderIcon = function (iconKey, size) {
     var sz = typeof size === 'number' && isFinite(size) && size > 0 ? size : 26;
@@ -290,13 +296,57 @@ window.SP = window.SP || {};
       ? iconsMap[safeKey]
       : iconsMap.shield;
     return (
-      '<svg class="sp-icon sp-icon--' + escapeAttr(safeKey) + '" ' +
+      '<svg class="sp-icon sp-icon--' + escapeHtml(safeKey) + '" ' +
       'width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" ' +
       'fill="none" stroke="currentColor" stroke-width="1.6" ' +
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       markup +
       '</svg>'
     );
+  };
+
+  window.SP.renderIconSafe = function (iconKey, size) {
+    if (typeof window.SP.renderIcon === 'function') {
+      return window.SP.renderIcon(iconKey || 'shield', size || 22);
+    }
+    return '';
+  };
+
+  window.SP.getCategoryColor = function (catOrId, categoriesMapOrList) {
+    if (catOrId && typeof catOrId === 'object' && catOrId.color) {
+      return catOrId.color;
+    }
+    var id = typeof catOrId === 'string' ? catOrId : (catOrId && catOrId.id);
+    if (!id) return '#005BC8';
+    var src = categoriesMapOrList || window.SP.CATEGORIES || [];
+    if (Array.isArray(src)) {
+      for (var i = 0; i < src.length; i++) {
+        if (src[i] && src[i].id === id && src[i].color) return src[i].color;
+      }
+    } else if (src[id] && src[id].color) {
+      return src[id].color;
+    }
+    var cats = window.SP.CATEGORIES || [];
+    for (var j = 0; j < cats.length; j++) {
+      if (cats[j] && cats[j].id === id && cats[j].color) return cats[j].color;
+    }
+    return '#005BC8';
+  };
+
+  window.SP.resolveFallbackState = function (snapshot) {
+    if (snapshot && Array.isArray(snapshot.products)) {
+      return snapshot;
+    }
+    var right = Array.isArray(window.SP.PRODUCTS_RIGHT) ? window.SP.PRODUCTS_RIGHT : [];
+    var left = Array.isArray(window.SP.PRODUCTS_LEFT) ? window.SP.PRODUCTS_LEFT : [];
+    return {
+      products: right.concat(left),
+      categories: window.SP.CATEGORIES || [],
+      useCases: window.SP.USE_CASES || [],
+      coreLayers: window.SP.CORE_LAYERS || [],
+      segments: window.SP.SEGMENTS || [],
+      fusionData: window.SP.FUSION_DATA || null
+    };
   };
 
   // Full Sophos Shield + Geometric SOPHOS Wordmark SVG

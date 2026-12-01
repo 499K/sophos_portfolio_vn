@@ -469,12 +469,6 @@ html.is-view-transitioning .sp-view-container > * {
   padding: 10px 16px 12px;
 }
 
-.sp-view-container.is-padded-view {
-  max-width: 1760px;
-  margin: 0 auto;
-  padding: 22px 24px 48px;
-}
-
 .sp-view-container.is-licensing-view {
   max-width: 1760px;
   margin: 0 auto;
@@ -495,10 +489,6 @@ body.sp-presentation-mode .sp-view-container.is-wheel-view,
 body.sp-presentation-mode .sp-view-container.is-network3d-view {
   max-width: 100%;
   padding: 8px 12px 8px;
-}
-
-body.sp-presentation-mode .sp-view-container.is-padded-view {
-  padding-top: 28px;
 }
 
 body.sp-presentation-mode .sp-view-container.is-licensing-view {
@@ -844,8 +834,7 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   }
 
   .sp-view-container.is-wheel-view,
-  .sp-view-container.is-network3d-view,
-  .sp-view-container.is-padded-view {
+  .sp-view-container.is-network3d-view {
     padding: 12px 12px 36px;
   }
 
@@ -1514,28 +1503,6 @@ body.sp-presentation-mode {
   align-items: center;
   gap: 6px;
   margin-left: auto;
-}
-
-.sp-included-legend-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: rgba(236, 253, 245, 0.94);
-  border: 1px solid #6ee7b7;
-  color: #065f46;
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.sp-included-legend-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #059669;
-  flex-shrink: 0;
 }
 
 .sp-addon-legend-pill {
@@ -2429,49 +2396,6 @@ body.sp-presentation-mode .is-presentation-view .sp-hover-popover .sp-visual-til
   line-height: 1.42;
 }
 
-.sp-hover-popover-points {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: sp-pt;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.sp-hover-popover-points li {
-  position: relative;
-  counter-increment: sp-pt;
-  padding: 6px 10px 6px 32px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.62);
-  border: 1px solid rgba(226, 232, 240, 0.85);
-  font-size: 12.3px;
-  font-weight: 600;
-  color: #0a1633;
-  line-height: 1.38;
-}
-
-.sp-hover-popover-points li::before {
-  content: counter(sp-pt);
-  position: absolute;
-  left: 9px;
-  top: 7px;
-  width: 17px;
-  height: 17px;
-  border-radius: 999px;
-  background: rgba(219, 234, 254, 0.92);
-  background: color-mix(in oklch, var(--pop-cat-color, #005BC8) 16%, #ffffff);
-  color: #005bc8;
-  color: var(--pop-cat-color, #005bc8);
-  font-size: 10.5px;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-
 .sp-hover-popover-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2703,13 +2627,6 @@ body.sp-presentation-mode .is-presentation-view .sp-hover-popover .sp-visual-til
   font-size: 12px;
   font-weight: 800;
   line-height: 1;
-}
-
-.sp-tier-ladder-note {
-  font-size: 10.6px;
-  font-weight: 650;
-  color: #065f46;
-  line-height: 1.25;
 }
 
 /* Visual KPI Stat Strip (MDR) */
@@ -3747,10 +3664,10 @@ body.sp-presentation-mode .sp-spotlight-modal.is-visual-bento .sp-visual-tile-su
 }
 
 </style>
-  <style data-src="src/styles/catalog.css">
-/* === src/styles/catalog.css === */
+  <style data-src="src/styles/drawer.css">
+/* === src/styles/drawer.css === */
 /* ==========================================================================
-   Sophos Portfolio — Executive Light Mode: Drawer, Catalog & Comparisons
+   Sophos Portfolio — Executive Light Mode: Drawer Drawer, Catalog & Comparisons Shared Badges
    ========================================================================== */
 
 /* ---------- Shared Button Modifiers & Badges ---------- */
@@ -3848,29 +3765,6 @@ body.sp-presentation-mode .sp-spotlight-modal.is-visual-bento .sp-visual-tile-su
   border-radius: 6px;
   font-size: 11px;
   font-weight: 600;
-}
-
-.sp-select {
-  appearance: none;
-  background: var(--sp-surface, #FFFFFF);
-  border: 1px solid var(--sp-border-strong, #CBD5E1);
-  color: var(--sp-ink-primary, #0A1633);
-  border-radius: 8px;
-  padding: 8px 30px 8px 12px;
-  font-size: 13px;
-  line-height: 1.4;
-  cursor: pointer;
-  background-image: linear-gradient(45deg, transparent 50%, #475569 50%), linear-gradient(135deg, #475569 50%, transparent 50%);
-  background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%;
-  background-size: 5px 5px, 5px 5px;
-  background-repeat: no-repeat;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.sp-select:focus {
-  outline: none;
-  border-color: var(--sp-blue, #005BC8);
-  box-shadow: 0 0 0 3px rgba(0, 91, 200, 0.14);
 }
 
 /* ==========================================================================
@@ -4442,10 +4336,6 @@ body.sp-drawer-open {
 
 .sp-lic-header-row .sp-drawer-sec-title {
   margin-bottom: 0;
-}
-
-.sp-lic-model-row {
-  margin-bottom: 8px;
 }
 
 .sp-lic-model-badge {
@@ -5695,16 +5585,6 @@ body.sp-presentation-mode .sp-lic-dock {
   gap: 8px;
 }
 
-.sp-lic-dock-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding-top: 8px;
-  border-top: 1px solid var(--sp-border);
-}
-
 .sp-lic-presets {
   display: flex;
   align-items: center;
@@ -6595,40 +6475,6 @@ body.sp-presentation-mode .sp-lic-calc-grid > [data-lic-slot="summary-rail"] {
   color: var(--sp-ink-muted);
 }
 
-.sp-lic-switch-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 12px;
-  border: 1px solid var(--sp-border-strong);
-  border-radius: 10px;
-  background: #FFFFFF;
-  color: var(--sp-ink-body);
-  font-family: var(--sp-font);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all var(--sp-transition);
-}
-
-.sp-lic-switch-btn.is-active {
-  background: #EFF6FF;
-  border-color: #005BC8;
-  color: #005BC8;
-}
-
-.sp-lic-switch-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: #CBD5E1;
-}
-
-.sp-lic-switch-btn.is-active .sp-lic-switch-dot {
-  background: #005BC8;
-}
-
 .sp-lic-sites-toolbar {
   display: flex;
   align-items: center;
@@ -6782,7 +6628,6 @@ body.sp-presentation-mode .sp-lic-calc-grid > [data-lic-slot="summary-rail"] {
   border-top: 1px solid var(--sp-border);
 }
 
-.sp-lic-fw-single-summary,
 .sp-lic-fw-totals-bar {
   display: flex;
   align-items: center;
@@ -6791,13 +6636,6 @@ body.sp-presentation-mode .sp-lic-calc-grid > [data-lic-slot="summary-rail"] {
   gap: 10px;
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
-}
-
-.sp-lic-fw-site-pill,
-.sp-lic-fw-model-box {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
 }
 
 .sp-lic-fw-chips {
@@ -6827,6 +6665,417 @@ body.sp-presentation-mode .sp-lic-calc-grid > [data-lic-slot="summary-rail"] {
 
 .sp-lic-muted {
   color: var(--sp-ink-muted);
+}
+
+/* Collapsible Firewall Bandwidth Sizing Validator (All 19 XGS Models) */
+.sp-lic-bw-slot {
+  padding-top: 8px;
+  border-top: 1px dashed var(--sp-border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sp-lic-bw-toggle-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.sp-lic-bw-toggle-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #BFDBFE;
+  background: #EFF6FF;
+  color: #005BC8;
+  font-family: var(--sp-font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.sp-lic-bw-toggle-btn:hover,
+.sp-lic-bw-toggle-btn.is-open {
+  background: #005BC8;
+  border-color: #005BC8;
+  color: #FFFFFF;
+}
+
+.sp-lic-bw-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.sp-lic-bw-chevron {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.sp-lic-bw-spec-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #F8FAFC;
+  border: 1px solid var(--sp-border);
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--sp-ink-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.sp-lic-bw-panel {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);
+  border: 1px solid #CBD5E1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sp-lic-bw-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.sp-lic-bw-tls-toggle {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--sp-border-strong);
+  background: #FFFFFF;
+  color: var(--sp-ink-muted);
+  font-family: var(--sp-font);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sp-lic-bw-tls-toggle.is-active {
+  background: #ECFDF5;
+  border-color: #6EE7B7;
+  color: #047857;
+}
+
+.sp-lic-bw-inputs-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+
+.sp-lic-bw-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sp-lic-bw-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sp-ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.sp-lic-bw-inline-ctl {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sp-lic-num-input.is-bw {
+  width: 82px;
+  padding: 5px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.sp-lic-bw-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.sp-lic-bw-preset {
+  appearance: none;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--sp-border-strong);
+  background: #FFFFFF;
+  color: var(--sp-ink-body);
+  font-family: var(--sp-font);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sp-lic-bw-preset:hover {
+  border-color: #93C5FD;
+  color: #005BC8;
+  background: #EFF6FF;
+}
+
+.sp-lic-bw-preset.is-active {
+  background: #005BC8;
+  border-color: #005BC8;
+  color: #FFFFFF;
+}
+
+.sp-lic-bw-result {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sp-border);
+}
+
+.sp-lic-bw-formula {
+  font-size: 12.2px;
+  color: var(--sp-ink-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.sp-lic-bw-formula-k {
+  font-weight: 700;
+  color: var(--sp-ink-muted);
+}
+
+.sp-lic-bw-verdict {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--sp-border);
+}
+
+.sp-lic-bw-verdict.is-ok {
+  background: #ECFDF5;
+  border-color: #6EE7B7;
+  color: #065F46;
+}
+
+.sp-lic-bw-verdict.is-warn {
+  background: #FFFBEB;
+  border-color: #FCD34D;
+  color: #92400E;
+}
+
+.sp-lic-bw-verdict.is-over {
+  background: #FEF2F2;
+  border-color: #FCA5A5;
+  color: #991B1B;
+}
+
+.sp-lic-bw-verdict-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sp-lic-bw-verdict-badge {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.sp-lic-bw-arch {
+  font-size: 11.3px;
+  opacity: 0.88;
+}
+
+.sp-lic-bw-verdict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sp-lic-bw-apply-btn,
+.sp-lic-bw-copy-btn {
+  appearance: none;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-family: var(--sp-font);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sp-lic-bw-apply-btn {
+  background: #005BC8;
+  border: 1px solid #005BC8;
+  color: #FFFFFF;
+}
+
+.sp-lic-bw-apply-btn:hover {
+  background: #0046A0;
+}
+
+.sp-lic-bw-copy-btn {
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.2);
+  color: #0A1633;
+}
+
+.sp-lic-bw-copy-btn:hover {
+  border-color: #005BC8;
+  color: #005BC8;
+  background: #EFF6FF;
+}
+
+.sp-lic-bw-bars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+
+.sp-lic-bw-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sp-lic-bw-bar-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.8px;
+  font-weight: 650;
+  color: var(--sp-ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.sp-lic-bw-bar-head small {
+  font-size: 10.8px;
+  font-weight: 500;
+  color: var(--sp-ink-muted);
+}
+
+.sp-lic-bw-bar-head strong.is-ok { color: #047857; }
+.sp-lic-bw-bar-head strong.is-warn { color: #B45309; }
+.sp-lic-bw-bar-head strong.is-over { color: #DC2626; }
+
+.sp-lic-bw-track {
+  height: 8px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  overflow: hidden;
+}
+
+.sp-lic-bw-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.22s ease;
+}
+
+.sp-lic-bw-fill.is-ok { background: linear-gradient(90deg, #10B981 0%, #059669 100%); }
+.sp-lic-bw-fill.is-warn { background: linear-gradient(90deg, #F59E0B 0%, #D97706 100%); }
+.sp-lic-bw-fill.is-over { background: linear-gradient(90deg, #EF4444 0%, #DC2626 100%); }
+
+.sp-lic-bw-tls-off {
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #F1F5F9;
+  font-size: 11.5px;
+  color: var(--sp-ink-muted);
+}
+
+.sp-lic-bw-compare-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.sp-lic-bw-compare-lbl {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--sp-ink-muted);
+}
+
+.sp-lic-bw-compare-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sp-lic-bw-model-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--sp-border-strong);
+  background: #FFFFFF;
+  color: var(--sp-ink-primary);
+  font-family: var(--sp-font);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sp-lic-bw-model-chip span {
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.sp-lic-bw-model-chip.is-ok span { color: #047857; }
+.sp-lic-bw-model-chip.is-warn span { color: #B45309; }
+.sp-lic-bw-model-chip.is-over span { color: #DC2626; }
+
+.sp-lic-bw-model-chip:hover {
+  border-color: #005BC8;
+  background: #EFF6FF;
+}
+
+.sp-lic-bw-model-chip.is-current {
+  border-color: #005BC8;
+  background: #EFF6FF;
+  box-shadow: 0 0 0 1px #005BC8 inset;
+}
+
+.sp-lic-bw-guardnote {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  font-size: 11.5px;
+  color: #78350F;
+  line-height: 1.45;
+}
+
+@media (max-width: 780px) {
+  .sp-lic-bw-inputs-row,
+  .sp-lic-bw-bars {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* 5. Product Groups & Cards
@@ -7056,18 +7305,6 @@ body.sp-presentation-mode .sp-lic-calc-grid > [data-lic-slot="summary-rail"] {
   background: #ECFDF5;
   border: 1px solid #A7F3D0;
   color: #065F46;
-}
-
-.sp-lic-badge--support {
-  background: #FEF3C7;
-  border: 1px solid #FCD34D;
-  color: #92400E;
-}
-
-.sp-lic-badge--warn {
-  background: #FEF3C7;
-  border: 1px solid #FCD34D;
-  color: #92400E;
 }
 
 .sp-lic-card-metric-box {
@@ -8337,6 +8574,7 @@ body.sp-presentation-mode .sp-lic-calc-grid > [data-lic-slot="summary-rail"] {
   .sp-lic-group-tabs,
   .sp-lic-bom-actions,
   .sp-lic-fw-addons-bar,
+  .sp-lic-bw-slot,
   .sp-lic-model-reset-btn,
   [data-lic-copy-section],
   .sp-lic-prereq-fix-btn,
@@ -10918,26 +11156,6 @@ body.sp-presentation-mode .sp-net3d-hb-sim {
   font-size: 10.5px;
   color: #64748B;
   line-height: 1.3;
-}
-
-/* Generic Callout Tone Variants */
-
-.sp-net3d-callout--green {
-  background: #ECFDF5;
-  border: 1px solid #A7F3D0;
-  color: #065F46;
-}
-
-.sp-net3d-callout--red {
-  background: #FEF2F2;
-  border: 1px solid #FECACA;
-  color: #991B1B;
-}
-
-.sp-net3d-callout--purple {
-  background: #F5F3FF;
-  border: 1px solid #DDD6FE;
-  color: #5B21B6;
 }
 
 /* Generic Simulator Tone Classes (.is-sim-*) alongside .is-hb-* */
@@ -13872,7 +14090,7 @@ body.sp-presentation-mode .sp-lg-spotlight-modal {
   <div id="sp-drawer-root"></div>
   <div id="sp-toast-root" aria-live="polite" aria-atomic="true"></div>
 
-  <script id="sp-seed-override">window.SP_IS_STANDALONE = true; window.SP_APP_VERSION = "v2.7.7"; window.SP_APP_META = {"version": "v2.7.7", "env": "offline", "commit": "", "dirty": false};</script>
+  <script id="sp-seed-override">window.SP_IS_STANDALONE = true; window.SP_APP_VERSION = "v2.7.8"; window.SP_APP_META = {"version": "v2.7.8", "env": "offline", "commit": "", "dirty": false};</script>
 
   <script data-src="src/data/taxonomy.js">
 /* === src/data/taxonomy.js === */
@@ -13888,7 +14106,7 @@ window.SP.CATEGORIES = [
     id: "endpoint",
     name: "Endpoint & thiết bị",
     shortName: "Endpoint",
-    color: "#00F0FF",
+    color: "#005BC8",
     description:
       "Bảo vệ máy trạm, máy chủ và thiết bị di động trước ransomware, mã độc fileless và khai thác lỗ hổng dựa trên Deep Learning AI và phân tích hành vi."
   },
@@ -13896,7 +14114,7 @@ window.SP.CATEGORIES = [
     id: "network",
     name: "Hạ tầng mạng (Network)",
     shortName: "Network",
-    color: "#38BDF8",
+    color: "#0284C7",
     description:
       "Phòng thủ biên mạng, phân đoạn nội bộ, kết nối chi nhánh (Firewall, Switch, Wireless) và phân tích lưu lượng mạng sâu (NDR) nhằm ngăn chặn kẻ tấn công lây lan ngang trong mạng nội bộ (lateral movement)."
   },
@@ -13904,7 +14122,7 @@ window.SP.CATEGORIES = [
     id: "secops",
     name: "Vận hành SOC (SecOps)",
     shortName: "SecOps",
-    color: "#60A5FA",
+    color: "#2563EB",
     description:
       "Phát hiện, điều tra, săn tìm mối đe dọa và phản ứng sự cố hợp nhất (EDR, XDR, MDR 24/7, Next-Gen SIEM) kết hợp giữa Agentic AI và chuyên gia SOC."
   },
@@ -13912,7 +14130,7 @@ window.SP.CATEGORIES = [
     id: "identity",
     name: "Bảo mật danh tính (Identity)",
     shortName: "Identity",
-    color: "#A78BFA",
+    color: "#6D28D9",
     description:
       "Giám sát và ngăn chặn tấn công đánh cắp danh tính, leo thang đặc quyền trên Microsoft Entra ID và Active Directory nội bộ."
   },
@@ -13920,7 +14138,7 @@ window.SP.CATEGORIES = [
     id: "workspace",
     name: "Workspace & Email",
     shortName: "Workspace",
-    color: "#34D399",
+    color: "#059669",
     description:
       "Bảo vệ nhân sự làm việc từ xa/hybrid, trình duyệt doanh nghiệp (Protected Browser), ZTNA và hệ thống email trước phishing, BEC và rủi ro rò rỉ dữ liệu."
   },
@@ -13928,7 +14146,7 @@ window.SP.CATEGORIES = [
     id: "governance",
     name: "Quản trị rủi ro, chiến lược & AI",
     shortName: "Governance & AI",
-    color: "#FBBF24",
+    color: "#D97706",
     description:
       "Đánh giá rủi ro bề mặt tấn công, kiểm soát việc sử dụng GenAI / Shadow AI theo chính sách và cung cấp góc nhìn quản trị cho CISO / vCISO và Ban lãnh đạo."
   }
@@ -14116,7 +14334,6 @@ window.SP.PRODUCTS_RIGHT = [
     id: "sophos-endpoint",
     wheelOrder: 0,
     showOnWheel: true,
-    featuredRingHighlight: false,
     brandPrefix: "SOPHOS",
     name: "ENDPOINT",
     fullName: "Sophos Endpoint",
@@ -14229,7 +14446,6 @@ window.SP.PRODUCTS_RIGHT = [
     id: "sophos-firewall",
     wheelOrder: 1,
     showOnWheel: true,
-    featuredRingHighlight: false,
     brandPrefix: "SOPHOS",
     name: "FIREWALL",
     fullName: "Sophos Firewall",
@@ -14342,7 +14558,6 @@ window.SP.PRODUCTS_RIGHT = [
     id: "sophos-mdr",
     wheelOrder: 2,
     showOnWheel: true,
-    featuredRingHighlight: false,
     brandPrefix: "SOPHOS",
     name: "MDR",
     fullName: "Sophos MDR",
@@ -14454,7 +14669,6 @@ window.SP.PRODUCTS_RIGHT = [
     id: "sophos-email",
     wheelOrder: 3,
     showOnWheel: true,
-    featuredRingHighlight: false,
     brandPrefix: "SOPHOS",
     name: "EMAIL",
     fullName: "Sophos Email",
@@ -14563,7 +14777,6 @@ window.SP.PRODUCTS_RIGHT = [
     id: "sophos-managed-risk",
     wheelOrder: 4,
     showOnWheel: true,
-    featuredRingHighlight: false,
     brandPrefix: "SOPHOS",
     name: "MANAGED RISK",
     fullName: "Sophos Managed Risk",
@@ -14661,7 +14874,6 @@ window.SP.PRODUCTS_RIGHT = [
     id: "sophos-edr",
     wheelOrder: 5,
     showOnWheel: true,
-    featuredRingHighlight: false,
     brandPrefix: "SOPHOS",
     name: "EDR",
     fullName: "Sophos EDR",
@@ -14765,7 +14977,6 @@ window.SP.PRODUCTS_RIGHT = [
     id: "sophos-ndr",
     wheelOrder: 6,
     showOnWheel: true,
-    featuredRingHighlight: false,
     brandPrefix: "SOPHOS",
     name: "NDR",
     fullName: "Sophos NDR",
@@ -14867,7 +15078,6 @@ window.SP.PRODUCTS_RIGHT = [
     id: "sophos-xdr",
     wheelOrder: 7,
     showOnWheel: true,
-    featuredRingHighlight: false,
     brandPrefix: "SOPHOS",
     name: "XDR",
     fullName: "Sophos XDR",
@@ -14980,7 +15190,6 @@ window.SP.PRODUCTS_LEFT = [
     id: "sophos-ai-defense",
     wheelOrder: 8,
     showOnWheel: true,
-    featuredRingHighlight: false,
     brandPrefix: "SOPHOS",
     name: "AI DEFENSE",
     fullName: "Sophos AI Defense",
@@ -15078,7 +15287,6 @@ window.SP.PRODUCTS_LEFT = [
     id: "sophos-switch",
     wheelOrder: 9,
     showOnWheel: true,
-    featuredRingHighlight: false,
     brandPrefix: "SOPHOS",
     name: "SWITCH",
     fullName: "Sophos Switch",
@@ -15176,7 +15384,6 @@ window.SP.PRODUCTS_LEFT = [
     id: "sophos-mobile",
     wheelOrder: 10,
     showOnWheel: true,
-    featuredRingHighlight: false,
     brandPrefix: "SOPHOS",
     name: "MOBILE",
     fullName: "Sophos Mobile",
@@ -15275,7 +15482,6 @@ window.SP.PRODUCTS_LEFT = [
     id: "sophos-wireless",
     wheelOrder: 11,
     showOnWheel: true,
-    featuredRingHighlight: false,
     brandPrefix: "SOPHOS",
     name: "WIRELESS",
     fullName: "Sophos Wireless",
@@ -15373,7 +15579,6 @@ window.SP.PRODUCTS_LEFT = [
     id: "sophos-workspace-protection",
     wheelOrder: 12,
     showOnWheel: true,
-    featuredRingHighlight: false,
     brandPrefix: "SOPHOS",
     name: "WORKSPACE PROTECTION",
     fullName: "Sophos Workspace Protection",
@@ -15477,7 +15682,6 @@ window.SP.PRODUCTS_LEFT = [
     id: "sophos-itdr",
     wheelOrder: 13,
     showOnWheel: true,
-    featuredRingHighlight: false,
     brandPrefix: "SOPHOS",
     name: "ITDR",
     fullName: "Sophos ITDR",
@@ -15585,7 +15789,6 @@ window.SP.PRODUCTS_LEFT = [
     id: "sophos-next-gen-siem",
     wheelOrder: 14,
     showOnWheel: true,
-    featuredRingHighlight: false,
     brandPrefix: "SOPHOS",
     name: "NEXT-GEN SIEM",
     fullName: "Sophos Next-Gen SIEM",
@@ -15692,7 +15895,6 @@ window.SP.PRODUCTS_LEFT = [
     id: "sophos-ciso-advantage",
     wheelOrder: 15,
     showOnWheel: true,
-    featuredRingHighlight: false,
     brandPrefix: "SOPHOS",
     name: "CISO ADVANTAGE",
     fullName: "Sophos CISO Advantage",
@@ -24468,6 +24670,7 @@ window.SP = window.SP || {};
       maxFullStack: 0,
       xstreamPlusWorkspaceUsers: 5,
       xstreamPlusReportingBlocks: 5,
+      perf: { fwMbps: 9900, threatMbps: 2000, tlsMbps: 600, vpnMbps: 6000, arch: 'Virtual FastPath · 4× 2.5GE · Fanless' },
       segment: 'Văn phòng nhỏ / Micro Branch (≤ 10–15 Users)',
       hwDescription: 'XGS 88 HW Appliance with 4 x 2.5GE copper ports, 16 GB eMMC, fanless + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -24480,6 +24683,7 @@ window.SP = window.SP || {};
       maxFullStack: 8,
       xstreamPlusWorkspaceUsers: 5,
       xstreamPlusReportingBlocks: 5,
+      perf: { fwMbps: 12500, threatMbps: 2500, tlsMbps: 800, vpnMbps: 8250, arch: 'Virtual FastPath · 6× 2.5GE + 1 SFP · Fanless' },
       segment: 'SMB / Chi nhánh nhỏ (≤ 15–20 Users)',
       hwDescription: 'XGS 108 HW Appliance with 6 x 2.5GE + 1 SFP ports, 64 GB UFS 2.1, fanless + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -24492,6 +24696,7 @@ window.SP = window.SP || {};
       maxFullStack: 15,
       xstreamPlusWorkspaceUsers: 5,
       xstreamPlusReportingBlocks: 10,
+      perf: { fwMbps: 15500, threatMbps: 3250, tlsMbps: 1100, vpnMbps: 13000, arch: 'Virtual FastPath · 9× 2.5GE + 1 SFP' },
       segment: 'SMB / Chi nhánh vừa (≤ 25–30 Users)',
       hwDescription: 'XGS 118 HW Appliance with 9 x 2.5GE + 1 SFP ports, 1 expansion bay (5G), 64 GB UFS 2.1 + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -24504,6 +24709,7 @@ window.SP = window.SP || {};
       maxFullStack: 25,
       xstreamPlusWorkspaceUsers: 10,
       xstreamPlusReportingBlocks: 10,
+      perf: { fwMbps: 19100, threatMbps: 4000, tlsMbps: 1450, vpnMbps: 15050, arch: 'Virtual FastPath · 9× 2.5GE + 1 SFP' },
       segment: 'Doanh nghiệp nhỏ (≤ 30–40 Users)',
       hwDescription: 'XGS 128 HW Appliance with 9 x 2.5GE + 1 SFP ports, 1 expansion bay (5G), 64 GB UFS 2.1 + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -24516,6 +24722,7 @@ window.SP = window.SP || {};
       maxFullStack: 40,
       xstreamPlusWorkspaceUsers: 10,
       xstreamPlusReportingBlocks: 10,
+      perf: { fwMbps: 19100, threatMbps: 5400, tlsMbps: 1900, vpnMbps: 6600, arch: 'NPU phần cứng · 2× 10GE SFP+ · 2× 2.5GE PoE' },
       segment: 'Văn phòng 31–80 Users',
       hwDescription: 'XGS 138 HW Appliance with 4 GE + 2 x 2.5GE PoE (30W) + 2 SFP+ (10GE) ports, 1 expansion bay (5G), 64 GB M.2 + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -24528,6 +24735,7 @@ window.SP = window.SP || {};
       maxFullStack: 100,
       xstreamPlusWorkspaceUsers: 25,
       xstreamPlusReportingBlocks: 10,
+      perf: { fwMbps: 30000, threatMbps: 5600, tlsMbps: 2000, vpnMbps: 17000, arch: 'NPU phần cứng · 1U · 8 GE + 2 SFP + 1 Flexi' },
       segment: 'Mid-Market 61–150 Users',
       hwDescription: 'XGS 2100 HW Appliance (1U) with 8 GE + 2 SFP ports, 1 Flexi Port bay, 120 GB SATA-III SSD + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -24540,6 +24748,7 @@ window.SP = window.SP || {};
       maxFullStack: 170,
       xstreamPlusWorkspaceUsers: 25,
       xstreamPlusReportingBlocks: 10,
+      perf: { fwMbps: 39000, threatMbps: 5900, tlsMbps: 2100, vpnMbps: 20500, arch: 'NPU phần cứng · 1U · 8 GE + 2 SFP + 1 Flexi' },
       segment: 'Mid-Market 121–250 Users',
       hwDescription: 'XGS 2300 HW Appliance (1U) with 8 GE + 2 SFP ports, 1 Flexi Port bay, 120 GB SATA-III SSD + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -24552,6 +24761,7 @@ window.SP = window.SP || {};
       maxFullStack: 250,
       xstreamPlusWorkspaceUsers: 25,
       xstreamPlusReportingBlocks: 10,
+      perf: { fwMbps: 47000, threatMbps: 8300, tlsMbps: 3200, vpnMbps: 25000, arch: 'NPU phần cứng · 1U · 2× 10GE SFP+ + 1 Flexi' },
       segment: 'Enterprise vừa 201–350 Users',
       hwDescription: 'XGS 3100 HW Appliance (1U) with 8 GE + 2 SFP + 2 SFP+ (10GE) ports, 1 Flexi Port bay, 240 GB SATA-III SSD + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -24564,6 +24774,7 @@ window.SP = window.SP || {};
       maxFullStack: 350,
       xstreamPlusWorkspaceUsers: 100,
       xstreamPlusReportingBlocks: 20,
+      perf: { fwMbps: 58000, threatMbps: 12000, tlsMbps: 3700, vpnMbps: 31100, arch: 'NPU phần cứng · 1U · 2× 10GE SFP+ + 1 Flexi' },
       segment: 'Enterprise 301–500 Users',
       hwDescription: 'XGS 3300 HW Appliance (1U) with 8 GE + 2 SFP + 2 SFP+ (10GE) ports, 1 Flexi Port bay, 240 GB SATA-III SSD + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -24576,6 +24787,7 @@ window.SP = window.SP || {};
       maxFullStack: 500,
       xstreamPlusWorkspaceUsers: 100,
       xstreamPlusReportingBlocks: 20,
+      perf: { fwMbps: 59800, threatMbps: 23300, tlsMbps: 8000, vpnMbps: 48500, arch: '1U Short NVMe · 8× 2.5GE + 2× 10GE SFP+' },
       segment: 'Distributed Edge 1U Short (59.8 Gbps FW / 23.3 Gbps Threat)',
       hwDescription: 'XGS 2380 HW Appliance (1U Short) with 8 x 2.5GE + 2 SFP + 2 SFP+ (10GE) ports, 1 Flexi Port bay, 128 GB NVMe SSD (field-replaceable) + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -24588,6 +24800,7 @@ window.SP = window.SP || {};
       maxFullStack: 700,
       xstreamPlusWorkspaceUsers: 100,
       xstreamPlusReportingBlocks: 20,
+      perf: { fwMbps: 75000, threatMbps: 28000, tlsMbps: 9000, vpnMbps: 62500, arch: 'NPU phần cứng · 1U · 4× 10GE SFP+ + 2 Flexi' },
       segment: 'Enterprise 401–1.000 Users',
       hwDescription: 'XGS 4300 HW Appliance (1U) with 4 GE + 4 x 2.5GE + 4 SFP+ (10GE) ports, 2 Flexi Port bays, 240 GB SATA-III SSD + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -24600,6 +24813,7 @@ window.SP = window.SP || {};
       maxFullStack: 1000,
       xstreamPlusWorkspaceUsers: 100,
       xstreamPlusReportingBlocks: 20,
+      perf: { fwMbps: 80000, threatMbps: 32000, tlsMbps: 9500, vpnMbps: 74000, arch: '1U Short NVMe · 2× 10GE + 2× 25GE SFP28' },
       segment: 'Distributed Edge 1U Short 25GE (80 Gbps FW / 32 Gbps Threat)',
       hwDescription: 'XGS 3380 HW Appliance (1U Short) with 8 x 2.5GE + 2 SFP+ (10GE) + 2 SFP28 (25GE) ports, 1 Flexi Port bay, 256 GB NVMe SSD (field-replaceable) + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -24612,6 +24826,7 @@ window.SP = window.SP || {};
       maxFullStack: 1400,
       xstreamPlusWorkspaceUsers: 100,
       xstreamPlusReportingBlocks: 20,
+      perf: { fwMbps: 80000, threatMbps: 34750, tlsMbps: 10600, vpnMbps: 75550, arch: 'NPU phần cứng · 1U RAID-1 · 4× 10GE SFP+' },
       segment: 'Enterprise lớn 801–1.900 Users',
       hwDescription: 'XGS 4500 HW Appliance (1U) with 4 GE + 4 x 2.5GE + 4 SFP+ (10GE) ports, 2 Flexi Port bays, 2 x 240 GB SATA-III SSD (SW RAID-1) + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -24624,6 +24839,7 @@ window.SP = window.SP || {};
       maxFullStack: 1900,
       xstreamPlusWorkspaceUsers: 300,
       xstreamPlusReportingBlocks: 50,
+      perf: { fwMbps: 105000, threatMbps: 45000, tlsMbps: 12000, vpnMbps: 97000, arch: 'NPU phần cứng · 1U NVMe · 4× 25GE SFP28' },
       segment: 'Distributed Edge 1U 25GE (105 Gbps FW / 45 Gbps Threat)',
       hwDescription: 'XGS 4580 HW Appliance (1U) with 8 x 2.5GE + 4 SFP28 (25GE) ports, 2 Flexi Port bays, 2 x 256 GB NVMe SSD (SW RAID-1, field-replaceable) + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -24636,6 +24852,7 @@ window.SP = window.SP || {};
       maxFullStack: 2500,
       xstreamPlusWorkspaceUsers: 300,
       xstreamPlusReportingBlocks: 50,
+      perf: { fwMbps: 112500, threatMbps: 58000, tlsMbps: 16000, vpnMbps: 105000, arch: 'NPU phần cứng · 1U Dual-PSU · 4× 25GE SFP28' },
       segment: 'Distributed Edge 1U Dual-PSU 25GE (112.5 Gbps FW / 58 Gbps Threat)',
       hwDescription: 'XGS 5580 HW Appliance (1U) with 8 x 2.5GE + 4 SFP28 (25GE) ports, 2 Flexi Port bays, 2 x 512 GB NVMe SSD (SW RAID-1, field-replaceable), dual hot-swap PSU + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -24648,6 +24865,7 @@ window.SP = window.SP || {};
       maxFullStack: 2500,
       xstreamPlusWorkspaceUsers: 300,
       xstreamPlusReportingBlocks: 50,
+      perf: { fwMbps: 110000, threatMbps: 52000, tlsMbps: 13500, vpnMbps: 100000, arch: 'NPU phần cứng · 2U Dual-PSU · 8× 10GE SFP+' },
       segment: 'Core / Data Center 1.601–3.200 Users',
       hwDescription: 'XGS 5500 HW Appliance (2U) with 8 GE + 8 SFP+ (10GE) ports, 2+1 Flexi Port bays, 2 x 480 GB SATA-III SSD (HW RAID), dual hot-swap PSU + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -24660,6 +24878,7 @@ window.SP = window.SP || {};
       maxFullStack: 6000,
       xstreamPlusWorkspaceUsers: 300,
       xstreamPlusReportingBlocks: 50,
+      perf: { fwMbps: 120000, threatMbps: 60000, tlsMbps: 18100, vpnMbps: 110000, arch: 'NPU phần cứng · 2U Dual-PSU · 12× 10GE SFP+' },
       segment: 'Core / Data Center 3.001–7.000 Users',
       hwDescription: 'XGS 6500 HW Appliance (2U) with 8 GE + 12 SFP+ (10GE) ports, 2+2 Flexi Port bays, 2 x 480 GB SATA-III SSD (HW RAID), dual hot-swap PSU + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -24672,6 +24891,7 @@ window.SP = window.SP || {};
       maxFullStack: 9000,
       xstreamPlusWorkspaceUsers: 500,
       xstreamPlusReportingBlocks: 100,
+      perf: { fwMbps: 160000, threatMbps: 70000, tlsMbps: 19500, vpnMbps: 117000, arch: 'NPU phần cứng · 2U · 2× 40GE QSFP28' },
       segment: 'Campus / High-Capacity 6.501–12.000 Users',
       hwDescription: 'XGS 7500 HW Appliance (2U) with 8 GE + 12 SFP+ (10GE) + 2 QSFP28 (40GE) ports, 2+2 Flexi Port bays, 2 x 960 GB NVMe SSD (HW RAID), dual hot-swap PSU + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -24684,6 +24904,7 @@ window.SP = window.SP || {};
       maxFullStack: 9999999,
       xstreamPlusWorkspaceUsers: 500,
       xstreamPlusReportingBlocks: 100,
+      perf: { fwMbps: 190000, threatMbps: 92500, tlsMbps: 24000, vpnMbps: 141000, arch: 'NPU phần cứng · 2U · 2× 100GE QSFP28' },
       segment: 'Carrier / Hyperscale > 10.000 Users',
       hwDescription: 'XGS 8500 HW Appliance (2U) with 8 GE + 12 SFP+ (10GE) + 2 QSFP28 (100GE) ports, 2+2 Flexi Port bays, 2 x 960 GB NVMe SSD (HW RAID), dual hot-swap PSU + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     }
@@ -26148,7 +26369,7 @@ window.SP = window.SP || {};
       '<circle cx="12" cy="19" r="1.1" fill="currentColor" stroke="none"/>'
   };
 
-  function escapeAttr(str) {
+  function escapeHtml(str) {
     return String(str == null ? '' : str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -26156,6 +26377,12 @@ window.SP = window.SP || {};
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
   }
+
+  window.SP.escapeHtml = escapeHtml;
+
+  window.SP.isRealBrowser = function () {
+    return typeof window !== 'undefined' && typeof window.getComputedStyle === 'function';
+  };
 
   window.SP.renderIcon = function (iconKey, size) {
     var sz = typeof size === 'number' && isFinite(size) && size > 0 ? size : 26;
@@ -26165,13 +26392,57 @@ window.SP = window.SP || {};
       ? iconsMap[safeKey]
       : iconsMap.shield;
     return (
-      '<svg class="sp-icon sp-icon--' + escapeAttr(safeKey) + '" ' +
+      '<svg class="sp-icon sp-icon--' + escapeHtml(safeKey) + '" ' +
       'width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" ' +
       'fill="none" stroke="currentColor" stroke-width="1.6" ' +
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       markup +
       '</svg>'
     );
+  };
+
+  window.SP.renderIconSafe = function (iconKey, size) {
+    if (typeof window.SP.renderIcon === 'function') {
+      return window.SP.renderIcon(iconKey || 'shield', size || 22);
+    }
+    return '';
+  };
+
+  window.SP.getCategoryColor = function (catOrId, categoriesMapOrList) {
+    if (catOrId && typeof catOrId === 'object' && catOrId.color) {
+      return catOrId.color;
+    }
+    var id = typeof catOrId === 'string' ? catOrId : (catOrId && catOrId.id);
+    if (!id) return '#005BC8';
+    var src = categoriesMapOrList || window.SP.CATEGORIES || [];
+    if (Array.isArray(src)) {
+      for (var i = 0; i < src.length; i++) {
+        if (src[i] && src[i].id === id && src[i].color) return src[i].color;
+      }
+    } else if (src[id] && src[id].color) {
+      return src[id].color;
+    }
+    var cats = window.SP.CATEGORIES || [];
+    for (var j = 0; j < cats.length; j++) {
+      if (cats[j] && cats[j].id === id && cats[j].color) return cats[j].color;
+    }
+    return '#005BC8';
+  };
+
+  window.SP.resolveFallbackState = function (snapshot) {
+    if (snapshot && Array.isArray(snapshot.products)) {
+      return snapshot;
+    }
+    var right = Array.isArray(window.SP.PRODUCTS_RIGHT) ? window.SP.PRODUCTS_RIGHT : [];
+    var left = Array.isArray(window.SP.PRODUCTS_LEFT) ? window.SP.PRODUCTS_LEFT : [];
+    return {
+      products: right.concat(left),
+      categories: window.SP.CATEGORIES || [],
+      useCases: window.SP.USE_CASES || [],
+      coreLayers: window.SP.CORE_LAYERS || [],
+      segments: window.SP.SEGMENTS || [],
+      fusionData: window.SP.FUSION_DATA || null
+    };
   };
 
   // Full Sophos Shield + Geometric SOPHOS Wordmark SVG
@@ -26231,21 +26502,10 @@ window.SP = window.SP || {};
   var R3 = 210;
   var R4 = 282;
 
-  var LIGHT_CAT_COLORS = {
-    endpoint: '#005BC8',
-    network: '#0284C7',
-    secops: '#2563EB',
-    identity: '#6D28D9',
-    workspace: '#059669',
-    governance: '#D97706'
-  };
-
   var _wheelResizeObserver = null;
 
   function getCategoryLightColor(catOrId) {
-    var id = typeof catOrId === 'string' ? catOrId : (catOrId && catOrId.id);
-    if (id && LIGHT_CAT_COLORS[id]) return LIGHT_CAT_COLORS[id];
-    return '#005BC8';
+    return window.SP && typeof window.SP.getCategoryColor === 'function' ? window.SP.getCategoryColor(catOrId) : '#005BC8';
   }
 
   function getLicensingPillMeta(product) {
@@ -26271,61 +26531,8 @@ window.SP = window.SP || {};
     return { label: 'Độc lập', variant: 'is-standalone', title: raw };
   }
 
-  var DEFAULT_CORE_LAYERS = [
-    {
-      id: 'unified-context-lake',
-      ringIndex: 1,
-      enLabel: 'UNIFIED CONTEXT LAKE',
-      viTitle: 'Unified Context Lake — Kho dữ liệu ngữ cảnh hợp nhất',
-      shortSummary: 'Nền tảng dữ liệu trung tâm của Sophos Fusion, thu thập và chuẩn hóa telemetry từ các sản phẩm Sophos cùng hơn 500 nguồn tích hợp bên thứ ba.',
-      keyMetrics: ['500+ nguồn tích hợp đa hãng', 'Lưu trữ log dài hạn'],
-      relatedProductIds: ['sophos-xdr', 'sophos-next-gen-siem', 'sophos-mdr', 'sophos-ndr']
-    },
-    {
-      id: 'synchronized-security',
-      ringIndex: 2,
-      enLabel: 'SYNCHRONIZED SECURITY™',
-      viTitle: 'Synchronized Security™ — Bảo mật đồng bộ tự động',
-      shortSummary: 'Cơ chế Security Heartbeat™ giúp các điểm kiểm soát Sophos chia sẻ trạng thái an toàn và tự động cô lập thiết bị vi phạm chính sách trong vài giây.',
-      keyMetrics: ['Cô lập tự động theo chính sách', 'Liên thông đa điểm kiểm soát'],
-      relatedProductIds: ['sophos-endpoint', 'sophos-firewall', 'sophos-switch', 'sophos-wireless', 'sophos-itdr']
-    },
-    {
-      id: 'agentic-autonomy',
-      ringIndex: 3,
-      enLabel: 'AGENTIC AUTONOMY + HUMAN JUDGMENT',
-      viTitle: 'Agentic Autonomy + Human Judgment — Agentic AI & Chuyên gia SOC',
-      shortSummary: 'Kết hợp Agentic AI tự động xử lý ~52% vụ việc trong ~89 giây cùng đội ngũ chuyên gia SOC và CISO bảo vệ hơn 625.000 tổ chức toàn cầu.',
-      keyMetrics: ['625.000+ tổ chức', '~89 giây AI xử lý (TB)'],
-      relatedProductIds: ['sophos-mdr', 'sophos-xdr', 'sophos-ciso-advantage', 'sophos-edr', 'sophos-ai-defense']
-    },
-    {
-      id: 'control-points',
-      ringIndex: 4,
-      enLabel: 'CONTROL POINTS',
-      viTitle: 'Control Points — Hệ thống điểm kiểm soát đa lớp',
-      shortSummary: 'Vòng bảo vệ ngoài cùng gồm 16 giải pháp chuyên sâu bao phủ từ Endpoint, Network, Workspace, Identity đến quản trị rủi ro và bảo vệ AI.',
-      keyMetrics: ['16 giải pháp', 'Quản trị trên Sophos Fusion'],
-      relatedProductIds: ['sophos-endpoint', 'sophos-firewall', 'sophos-workspace-protection', 'sophos-ai-defense', 'sophos-itdr', 'sophos-managed-risk']
-    }
-  ];
-
   function escapeHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  function normalizeVi(str) {
-    return String(str || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/đ/g, 'd')
-      .replace(/Đ/g, 'D')
-      .toLowerCase();
+    return window.SP && typeof window.SP.escapeHtml === 'function' ? window.SP.escapeHtml(str) : String(str == null ? '' : str);
   }
 
   function buildMapById(listOrMap) {
@@ -26374,30 +26581,8 @@ window.SP = window.SP || {};
     return [words.slice(0, bestIdx).join(' '), words.slice(bestIdx).join(' ')];
   }
 
-  function productMatchesFilters(p, activeCat, activeUc, normQuery) {
-    if (activeCat && p.category !== activeCat) return false;
-    if (activeUc) {
-      var ucs = Array.isArray(p.useCases) ? p.useCases : [];
-      if (ucs.indexOf(activeUc) === -1) return false;
-    }
-    if (normQuery) {
-      var ucText = Array.isArray(p.productUseCases)
-        ? p.productUseCases.map(function (u) { return (u && (u.title || '') + ' ' + (u.scenario || '')) || ''; }).join(' ')
-        : '';
-      var haystack = normalizeVi(
-        [
-          p.fullName,
-          p.name,
-          p.shortSummary,
-          p.productType,
-          p.positioning && p.positioning.headline,
-          p.poweredBy,
-          ucText
-        ].join(' ')
-      );
-      if (haystack.indexOf(normQuery) === -1) return false;
-    }
-    return true;
+  function productMatchesFilters(p, activeCat) {
+    return !activeCat || (p && p.category === activeCat);
   }
 
   function renderSvgIconMarkup(iconKey, size, cx, cy) {
@@ -27370,10 +27555,10 @@ window.SP = window.SP || {};
       var products = toArray(state.products);
       var categories = toArray(state.categories);
       var useCases = toArray(state.useCases);
-      var coreLayersRaw = toArray(state.coreLayers);
+      var coreLayersRaw = toArray(state.coreLayers).length
+        ? toArray(state.coreLayers)
+        : toArray(window.SP && window.SP.CORE_LAYERS);
       var activeCat = state.activeCategory || null;
-      var activeUc = state.activeUseCase || null;
-      var normQuery = normalizeVi(state.searchQuery || '').trim();
       var selectedId = state.selectedId || null;
       var selectedLayerId = state.selectedLayerId || null;
       var wheelViewMode = state.wheelViewMode === 'presentation' ? 'presentation' : 'detail';
@@ -27386,10 +27571,6 @@ window.SP = window.SP || {};
       var layerByRing = {};
       var layerById = {};
       var i;
-      for (i = 0; i < DEFAULT_CORE_LAYERS.length; i++) {
-        layerByRing[DEFAULT_CORE_LAYERS[i].ringIndex] = DEFAULT_CORE_LAYERS[i];
-        layerById[DEFAULT_CORE_LAYERS[i].id] = DEFAULT_CORE_LAYERS[i];
-      }
       for (i = 0; i < coreLayersRaw.length; i++) {
         if (coreLayersRaw[i]) {
           if (coreLayersRaw[i].ringIndex) layerByRing[coreLayersRaw[i].ringIndex] = coreLayersRaw[i];
@@ -27422,7 +27603,7 @@ window.SP = window.SP || {};
       var N = wheelProducts.length;
       var rNode = N <= 16 ? 24 : Math.max(16, Math.round(24 * (16 / N)));
       var iconSize = N <= 16 ? 22 : Math.max(15, Math.round(22 * (16 / N)));
-      var hasActiveFilter = !!(activeCat || activeUc || normQuery);
+      var hasActiveFilter = !!activeCat;
 
       var nodePositions = {};
       var nodesMarkup = '';
@@ -27436,7 +27617,7 @@ window.SP = window.SP || {};
         var nx = CX + R4 * cos;
         var ny = CY + R4 * sin;
 
-        var matches = productMatchesFilters(p, activeCat, activeUc, normQuery);
+        var matches = productMatchesFilters(p, activeCat);
         var isSelected = pinnedProduct && pinnedProduct.id === p.id;
         var classes = ['sp-node-group'];
         if (hasActiveFilter && !matches) classes.push('is-dimmed');
@@ -27571,14 +27752,6 @@ window.SP = window.SP || {};
             '</button>'
           );
         }).join('');
-
-      if (activeUc) {
-        var ucObj = ucById[activeUc];
-        catChipsHtml +=
-          '<button type="button" class="sp-wheel-chip sp-wheel-chip--reset" data-clear-uc="1">' +
-          'Bài toán: ' + escapeHtml(ucObj ? (ucObj.shortName || ucObj.name) : activeUc) + ' ×' +
-          '</button>';
-      }
 
       var rText2 = 108;
       var rText3 = 173;
@@ -27979,7 +28152,7 @@ window.SP = window.SP || {};
               el.classList.add('is-dimmed');
             } else if (hasActiveFilter) {
               var fp = productById[pid];
-              if (!fp || !productMatchesFilters(fp, activeCat, activeUc, normQuery)) {
+              if (!fp || !productMatchesFilters(fp, activeCat)) {
                 el.classList.add('is-dimmed');
               }
             }
@@ -28015,7 +28188,7 @@ window.SP = window.SP || {};
           for (idx = 0; idx < nodeEls.length; idx++) {
             var fpid = nodeEls[idx].getAttribute('data-product-id');
             var fprod = productById[fpid];
-            if (!fprod || !productMatchesFilters(fprod, activeCat, activeUc, normQuery)) {
+            if (!fprod || !productMatchesFilters(fprod, activeCat)) {
               nodeEls[idx].classList.add('is-dimmed');
             }
           }
@@ -28521,15 +28694,6 @@ window.SP = window.SP || {};
         })(catBtns[i]);
       }
 
-      var clearUcBtn = workspaceEl.querySelector('[data-clear-uc]');
-      if (clearUcBtn) {
-        clearUcBtn.addEventListener('click', function () {
-          if (typeof callbacks.onFilterUseCase === 'function') {
-            callbacks.onFilterUseCase(null);
-          }
-        });
-      }
-
       // Bind wheel view mode segmented switch
       var viewBtns = workspaceEl.querySelectorAll('.sp-wheel-view-btn');
       for (i = 0; i < viewBtns.length; i++) {
@@ -28660,15 +28824,6 @@ window.SP = window.SP || {};
 (function (SP) {
   'use strict';
 
-  var LIGHT_CAT_COLORS = {
-    endpoint: '#005BC8',
-    network: '#0284C7',
-    secops: '#2563EB',
-    identity: '#6D28D9',
-    workspace: '#059669',
-    governance: '#D97706'
-  };
-
   var _rootEl = null;
   var _isOpen = false;
   var _mode = null; // 'product' | 'layer' | 'fusion'
@@ -28687,19 +28842,11 @@ window.SP = window.SP || {};
   }
 
   function esc(val) {
-    return String(val == null ? '' : val)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return SP && typeof SP.escapeHtml === 'function' ? SP.escapeHtml(val) : String(val == null ? '' : val);
   }
 
   function renderIconSafe(key, size) {
-    if (SP && typeof SP.renderIcon === 'function') {
-      return SP.renderIcon(key || 'shield', size || 24);
-    }
-    return '<svg width="' + (size || 24) + '" height="' + (size || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/></svg>';
+    return SP && typeof SP.renderIconSafe === 'function' ? SP.renderIconSafe(key, size || 24) : '';
   }
 
   function findById(list, id) {
@@ -28762,9 +28909,7 @@ window.SP = window.SP || {};
   }
 
   function getCategoryLightColor(catOrId) {
-    var id = typeof catOrId === 'string' ? catOrId : (catOrId && catOrId.id);
-    if (id && LIGHT_CAT_COLORS[id]) return LIGHT_CAT_COLORS[id];
-    return '#005BC8';
+    return SP && typeof SP.getCategoryColor === 'function' ? SP.getCategoryColor(catOrId) : '#005BC8';
   }
 
   function classifyLicensingModel(lic) {
@@ -29595,19 +29740,11 @@ window.SP = window.SP || {};
   var _activeInstance = null;
 
   function escapeHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return window.SP && typeof window.SP.escapeHtml === 'function' ? window.SP.escapeHtml(str) : String(str == null ? '' : str);
   }
 
   function renderIconSafe(iconKey, size) {
-    if (window.SP && typeof window.SP.renderIcon === 'function') {
-      return window.SP.renderIcon(iconKey || 'shield', size || 22);
-    }
-    return '';
+    return window.SP && typeof window.SP.renderIconSafe === 'function' ? window.SP.renderIconSafe(iconKey, size || 22) : '';
   }
 
   function getFusionData(fusionDataOrState) {
@@ -31428,12 +31565,7 @@ window.SP = window.SP || {};
   }
 
   function esc(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return SP && typeof SP.escapeHtml === 'function' ? SP.escapeHtml(str) : String(str == null ? '' : str);
   }
 
   function iso(u, v, z, ox, oy) {
@@ -34636,12 +34768,7 @@ window.SP = window.SP || {};
   }
 
   function esc(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return SP && typeof SP.escapeHtml === 'function' ? SP.escapeHtml(str) : String(str == null ? '' : str);
   }
 
   function deepClone(val) {
@@ -35771,12 +35898,7 @@ window.SP = window.SP || {};
   };
 
   function escapeHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return SP && typeof SP.escapeHtml === 'function' ? SP.escapeHtml(str) : String(str == null ? '' : str);
   }
 
   function formatLeadLabelHtml(item) {
@@ -36693,12 +36815,7 @@ window.SP = window.SP || {};
     if (SP.DiagramInspector && typeof SP.DiagramInspector.escapeHtml === 'function') {
       return SP.DiagramInspector.escapeHtml(str);
     }
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return SP && typeof SP.escapeHtml === 'function' ? SP.escapeHtml(str) : String(str == null ? '' : str);
   }
 
   function setClass(el, cls, active) {
@@ -39738,7 +39855,19 @@ window.SP = window.SP || {};
     callbacks: {},
     state: null,
     lastCalc: null,
-    lastBom: null
+    lastBom: null,
+    bwCheck: {
+      open: false,
+      siteId: 'ho',
+      mode: 'per-user',
+      mbpsPerUser: 5,
+      concurrencyPct: 60,
+      headroomPct: 30,
+      wanMbps: 500,
+      interVlanMbps: 0,
+      tlsInspect: true,
+      tlsTouched: false
+    }
   };
 
   function getData() {
@@ -39750,12 +39879,7 @@ window.SP = window.SP || {};
   }
 
   function escapeHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return SP && typeof SP.escapeHtml === 'function' ? SP.escapeHtml(str) : String(str == null ? '' : str);
   }
 
   function clampInt(val, min, max, fallback) {
@@ -39787,7 +39911,7 @@ window.SP = window.SP || {};
   }
 
   function isRealBrowser() {
-    return typeof window !== 'undefined' && typeof window.getComputedStyle === 'function';
+    return SP && typeof SP.isRealBrowser === 'function' ? SP.isRealBrowser() : false;
   }
 
   function safeStorageGet(key) {
@@ -41918,6 +42042,380 @@ window.SP = window.SP || {};
     );
   }
 
+  function clampNum(val, min, max, fallback) {
+    if (val === null || val === undefined || typeof val === 'boolean') return fallback;
+    var num = typeof val === 'number' ? val : Number(String(val).trim());
+    if (!isFinite(num)) return fallback;
+    if (num < min) return min;
+    if (num > max) return max;
+    return Math.round(num * 10) / 10;
+  }
+
+  function formatThroughput(mbps) {
+    var v = Number(mbps) || 0;
+    if (v >= 1000) {
+      var g = v / 1000;
+      var dec = (v % 1000 === 0) ? 0 : (v % 100 === 0 ? 1 : 2);
+      return g.toFixed(dec) + ' Gbps';
+    }
+    return formatNumber(Math.round(v)) + ' Mbps';
+  }
+
+  function resolveBwActiveSite(calc, bw) {
+    var sites = (calc && calc.firewall && Array.isArray(calc.firewall.sites)) ? calc.firewall.sites : [];
+    var targetId = bw && bw.siteId ? bw.siteId : 'ho';
+    for (var i = 0; i < sites.length; i++) {
+      if (sites[i] && sites[i].id === targetId) return sites[i];
+    }
+    return (calc && calc.firewall && calc.firewall.ho) ? calc.firewall.ho : (sites[0] || null);
+  }
+
+  function evaluateFirewallBandwidth(calc, bwOverride) {
+    var data = getData();
+    var tiers = Array.isArray(data.XGS_TIERS) ? data.XGS_TIERS : [];
+    var tiersByModel = data.XGS_TIERS_BY_MODEL || {};
+    var bw = bwOverride || runtime.bwCheck;
+    var site = resolveBwActiveSite(calc, bw);
+    if (!site) return null;
+
+    var tierObj = tiersByModel[site.model] || tiers[0] || null;
+    var perf = (tierObj && tierObj.perf) || { fwMbps: 15500, threatMbps: 3250, tlsMbps: 1100, vpnMbps: 13000, arch: '' };
+    var mode = bw.mode === 'wan' ? 'wan' : 'per-user';
+    var mbpsPerUser = clampNum(bw.mbpsPerUser, 0.5, 500, 5);
+    var concurrencyPct = clampInt(bw.concurrencyPct, 10, 100, 60);
+    var headroomPct = clampInt(bw.headroomPct, 0, 100, 30);
+    var wanMbps = clampInt(bw.wanMbps, 10, 200000, 500);
+    var interVlanMbps = clampInt(bw.interVlanMbps, 0, 200000, 0);
+    var tlsActive = bw.tlsTouched ? Boolean(bw.tlsInspect) : Boolean(calc && calc.firewall && calc.firewall.pkg !== 'standard');
+
+    var peakMbps = 0;
+    var formulaText = '';
+    if (mode === 'per-user') {
+      var factor = 1 + headroomPct / 100;
+      peakMbps = Math.max(1, Math.round(site.users * mbpsPerUser * (concurrencyPct / 100) * factor));
+      formulaText = formatNumber(site.users) + ' Users × ' + mbpsPerUser + ' Mbps × ' + concurrencyPct + '%' +
+        (headroomPct > 0 ? (' × ' + factor.toFixed(1) + ' dự phòng') : '') + ' = ' + formatThroughput(peakMbps);
+    } else {
+      peakMbps = Math.max(1, Math.round(wanMbps + interVlanMbps));
+      formulaText = formatThroughput(wanMbps) + ' WAN' +
+        (interVlanMbps > 0 ? (' + ' + formatThroughput(interVlanMbps) + ' Inter-VLAN') : '') +
+        ' = ' + formatThroughput(peakMbps);
+    }
+
+    var tlsDemandMbps = tlsActive ? Math.round(peakMbps * 0.8) : 0;
+    var derateFactor = 0.65;
+    var safeThreatMbps = Math.max(1, Math.round(perf.threatMbps * derateFactor));
+    var safeTlsMbps = Math.max(1, Math.round(perf.tlsMbps * derateFactor));
+    var threatPct = Math.round((peakMbps / safeThreatMbps) * 100);
+    var tlsPct = tlsActive ? Math.round((tlsDemandMbps / safeTlsMbps) * 100) : 0;
+    var maxLoadPct = Math.max(threatPct, tlsPct);
+
+    var status = 'ok';
+    var statusLabel = 'Đáp ứng tốt (dư tải)';
+    if (maxLoadPct > 100) {
+      status = 'over';
+      statusLabel = 'Vượt ngưỡng an toàn thực tế';
+    } else if (maxLoadPct > 70) {
+      status = 'warn';
+      statusLabel = 'Gần ngưỡng tải — cân nhắc nâng 1 bậc';
+    }
+
+    // Find smallest model in XGS_TIERS meeting real-world safe capacity (prefer <= 80% load; avoid fanless XGS 88/108 for larger offices)
+    var suggestedTier = null;
+    var fallbackTier = null;
+    var tIdx;
+    for (tIdx = 0; tIdx < tiers.length; tIdx++) {
+      var cand = tiers[tIdx];
+      if (!cand || !cand.perf) continue;
+      if (cand.model === 'XGS 88' && site.users > 20) continue;
+      if (cand.model === 'XGS 108' && site.users > 35) continue;
+      var cSafeThreat = Math.max(1, Math.round(cand.perf.threatMbps * derateFactor));
+      var cSafeTls = Math.max(1, Math.round(cand.perf.tlsMbps * derateFactor));
+      var cMaxPct = Math.max(
+        Math.round((peakMbps / cSafeThreat) * 100),
+        tlsActive ? Math.round((tlsDemandMbps / cSafeTls) * 100) : 0
+      );
+      if (!fallbackTier && cMaxPct <= 100) fallbackTier = cand;
+      if (!suggestedTier && cMaxPct <= 80) {
+        suggestedTier = cand;
+        break;
+      }
+    }
+    if (!suggestedTier) suggestedTier = fallbackTier || tiers[tiers.length - 1] || tierObj;
+
+    // Build 4-model nearby comparison strip centered around user-recommended & current model
+    var recObj = tiersByModel[site.recommendedModel] || tierObj;
+    var anchorIdx = recObj && typeof recObj.index === 'number' ? recObj.index : 0;
+    var startIdx = Math.max(0, anchorIdx - 2);
+    var endIdx = Math.min(tiers.length - 1, startIdx + 3);
+    if (endIdx - startIdx < 3) startIdx = Math.max(0, endIdx - 3);
+    var compareTiers = [];
+    var seenModels = {};
+    for (tIdx = startIdx; tIdx <= endIdx; tIdx++) {
+      if (tiers[tIdx] && !seenModels[tiers[tIdx].model]) {
+        compareTiers.push(tiers[tIdx]);
+        seenModels[tiers[tIdx].model] = true;
+      }
+    }
+    if (tierObj && !seenModels[tierObj.model]) {
+      compareTiers.unshift(tierObj);
+      seenModels[tierObj.model] = true;
+    }
+    if (suggestedTier && !seenModels[suggestedTier.model]) {
+      compareTiers.push(suggestedTier);
+      seenModels[suggestedTier.model] = true;
+    }
+
+    var compareItems = compareTiers.map(function (ct) {
+      var cp = ct.perf || perf;
+      var sTh = Math.max(1, Math.round(cp.threatMbps * derateFactor));
+      var sTl = Math.max(1, Math.round(cp.tlsMbps * derateFactor));
+      var load = Math.max(
+        Math.round((peakMbps / sTh) * 100),
+        tlsActive ? Math.round((tlsDemandMbps / sTl) * 100) : 0
+      );
+      return {
+        model: ct.model,
+        loadPct: load,
+        status: load > 100 ? 'over' : (load > 70 ? 'warn' : 'ok'),
+        isCurrent: ct.model === site.model,
+        isUserRec: ct.model === site.recommendedModel,
+        isBwSuggested: suggestedTier && ct.model === suggestedTier.model
+      };
+    });
+
+    var proofText =
+      '[Kiểm chứng Sizing Sophos Firewall — ' + site.name + ']\n' +
+      '• Quy mô & băng thông tính toán: ' + formulaText +
+      (tlsActive ? (' (lưu lượng HTTPS/TLS ~80%: ' + formatThroughput(tlsDemandMbps) + ')') : ' (chưa bật giải mã TLS sâu)') + '.\n' +
+      '• Thiết bị đang chọn: Sophos ' + site.model + (perf.arch ? (' (' + perf.arch + ')') : '') + ' — không giới hạn số lượng User.\n' +
+      '• Đối chiếu thông số (tự khấu hao 35% từ Datasheet về ngưỡng an toàn thực tế 65%):\n' +
+      '  - Threat Protection: ' + formatThroughput(peakMbps) + ' / ' + formatThroughput(safeThreatMbps) + ' an toàn (Datasheet ' + formatThroughput(perf.threatMbps) + ') -> ~' + threatPct + '% tải.\n' +
+      (tlsActive
+        ? ('  - Xstream SSL/TLS Inspection: ' + formatThroughput(tlsDemandMbps) + ' / ' + formatThroughput(safeTlsMbps) + ' an toàn (Datasheet ' + formatThroughput(perf.tlsMbps) + ') -> ~' + tlsPct + '% tải.\n')
+        : '') +
+      '• Kết luận: ' + site.model + ' — ' + statusLabel +
+      (site.isUndersized && status === 'ok'
+        ? ' (đáp ứng tốt về băng thông cho ' + formatNumber(site.users) + ' Users; cần xác nhận thêm nhu cầu cổng 10GE/PoE, WAF/Email và kế hoạch mở rộng 3 năm).'
+        : '.');
+
+    return {
+      site: site,
+      tierObj: tierObj,
+      perf: perf,
+      mode: mode,
+      mbpsPerUser: mbpsPerUser,
+      concurrencyPct: concurrencyPct,
+      headroomPct: headroomPct,
+      wanMbps: wanMbps,
+      interVlanMbps: interVlanMbps,
+      tlsActive: tlsActive,
+      peakMbps: peakMbps,
+      tlsDemandMbps: tlsDemandMbps,
+      formulaText: formulaText,
+      safeThreatMbps: safeThreatMbps,
+      safeTlsMbps: safeTlsMbps,
+      threatPct: threatPct,
+      tlsPct: tlsPct,
+      maxLoadPct: maxLoadPct,
+      status: status,
+      statusLabel: statusLabel,
+      suggestedModel: suggestedTier ? suggestedTier.model : site.model,
+      compareItems: compareItems,
+      proofText: proofText
+    };
+  }
+
+  function buildFwBwResultHtml(calc) {
+    var ev = evaluateFirewallBandwidth(calc, runtime.bwCheck);
+    if (!ev) return '';
+    var barThWidth = Math.min(100, Math.max(2, ev.threatPct));
+    var barThCls = ev.threatPct > 100 ? 'is-over' : (ev.threatPct > 70 ? 'is-warn' : 'is-ok');
+    var barTlsWidth = Math.min(100, Math.max(2, ev.tlsPct));
+    var barTlsCls = ev.tlsPct > 100 ? 'is-over' : (ev.tlsPct > 70 ? 'is-warn' : 'is-ok');
+
+    var compareHtml = ev.compareItems.map(function (ci) {
+      var cls = 'sp-lic-bw-model-chip is-' + ci.status + (ci.isCurrent ? ' is-current' : '');
+      return (
+        '<button type="button" class="' + cls + '" data-lic-bw-apply-model="' + escapeHtml(ci.model) + '" ' +
+        'title="Nhấn để chọn ' + escapeHtml(ci.model) + ' vào BOM cho ' + escapeHtml(ev.site.name) + '">' +
+          '<strong>' + escapeHtml(ci.model) + (ci.isUserRec ? ' ★' : '') + '</strong>' +
+          '<span>' + ci.loadPct + '% tải</span>' +
+        '</button>'
+      );
+    }).join('');
+
+    var statusIcon = ev.status === 'ok' ? '&#10003;' : (ev.status === 'warn' ? '&#9888;' : '&#10005;');
+    var downgradeNoteHtml = (ev.site.isUndersized && ev.status === 'ok')
+      ? '<div class="sp-lic-bw-guardnote"><strong>Lưu ý khi hạ thấp hơn chuẩn User (' + escapeHtml(ev.site.recommendedModel) + '):</strong> Băng thông của ' + escapeHtml(ev.site.model) + ' đạt ngưỡng an toàn — hãy rà thêm 3 điểm: cổng 10GE/PoE, nhu cầu bật WAF/Email trên Firewall và mức tăng nhân sự 2–3 năm tới.</div>'
+      : '';
+
+    var applySuggestedBtn = (ev.suggestedModel && ev.suggestedModel !== ev.site.model)
+      ? '<button type="button" class="sp-lic-bw-apply-btn" data-lic-bw-apply-model="' + escapeHtml(ev.suggestedModel) + '">Áp dụng ' + escapeHtml(ev.suggestedModel) + ' vào BOM</button>'
+      : '';
+
+    return (
+      '<div class="sp-lic-bw-formula">' +
+        '<span class="sp-lic-bw-formula-k">Nhu cầu tính toán:</span> ' +
+        '<strong>' + escapeHtml(ev.formulaText) + '</strong>' +
+        (ev.tlsActive ? (' <span class="sp-lic-muted">(HTTPS/TLS ~80%: ' + escapeHtml(formatThroughput(ev.tlsDemandMbps)) + ')</span>') : '') +
+      '</div>' +
+      '<div class="sp-lic-bw-verdict is-' + ev.status + '">' +
+        '<div class="sp-lic-bw-verdict-main">' +
+          '<span class="sp-lic-bw-verdict-badge">' + statusIcon + ' ' + escapeHtml(ev.site.model) + ': ' + escapeHtml(ev.statusLabel) + '</span>' +
+          '<span class="sp-lic-bw-arch">' + escapeHtml(ev.perf.arch || '') + '</span>' +
+        '</div>' +
+        '<div class="sp-lic-bw-verdict-actions">' +
+          applySuggestedBtn +
+          '<button type="button" class="sp-lic-bw-copy-btn" data-lic-bw-copy="1">Sao chép dẫn chứng</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="sp-lic-bw-bars">' +
+        '<div class="sp-lic-bw-bar-row">' +
+          '<div class="sp-lic-bw-bar-head">' +
+            '<span>Threat Protection <small>(Datasheet ' + escapeHtml(formatThroughput(ev.perf.threatMbps)) + ' · An toàn 65%: ' + escapeHtml(formatThroughput(ev.safeThreatMbps)) + ')</small></span>' +
+            '<strong class="is-' + barThCls.slice(3) + '">' + ev.threatPct + '%</strong>' +
+          '</div>' +
+          '<div class="sp-lic-bw-track"><div class="sp-lic-bw-fill ' + barThCls + '" style="width:' + barThWidth + '%"></div></div>' +
+        '</div>' +
+        (ev.tlsActive
+          ? (
+              '<div class="sp-lic-bw-bar-row">' +
+                '<div class="sp-lic-bw-bar-head">' +
+                  '<span>Xstream SSL/TLS Inspection <small>(Datasheet ' + escapeHtml(formatThroughput(ev.perf.tlsMbps)) + ' · An toàn 65%: ' + escapeHtml(formatThroughput(ev.safeTlsMbps)) + ')</small></span>' +
+                  '<strong class="is-' + barTlsCls.slice(3) + '">' + ev.tlsPct + '%</strong>' +
+                '</div>' +
+                '<div class="sp-lic-bw-track"><div class="sp-lic-bw-fill ' + barTlsCls + '" style="width:' + barTlsWidth + '%"></div></div>' +
+              '</div>'
+            )
+          : (
+              '<div class="sp-lic-bw-tls-off">Chưa bật kiểm tra sâu HTTPS/TLS 1.3 (Datasheet TLS tối đa: ' + escapeHtml(formatThroughput(ev.perf.tlsMbps)) + ').</div>'
+            )) +
+      '</div>' +
+      '<div class="sp-lic-bw-compare-row">' +
+        '<span class="sp-lic-bw-compare-lbl">Thử so &amp; chọn nhanh model:</span>' +
+        '<div class="sp-lic-bw-compare-chips">' + compareHtml + '</div>' +
+      '</div>' +
+      downgradeNoteHtml
+    );
+  }
+
+  function buildFwBandwidthCheckHtml(calc) {
+    var bw = runtime.bwCheck;
+    var ev = evaluateFirewallBandwidth(calc, bw);
+    if (!ev) return '';
+    var sites = (calc && calc.firewall && Array.isArray(calc.firewall.sites)) ? calc.firewall.sites : [];
+
+    var quickSpecPill =
+      '<span class="sp-lic-bw-spec-pill">' +
+        escapeHtml(ev.site.model) + ' · Threat ' + escapeHtml(formatThroughput(ev.perf.threatMbps)) +
+        ' · TLS ' + escapeHtml(formatThroughput(ev.perf.tlsMbps)) +
+      '</span>';
+
+    var toggleBarHtml =
+      '<div class="sp-lic-bw-toggle-bar">' +
+        '<button type="button" class="sp-lic-bw-toggle-btn' + (bw.open ? ' is-open' : '') + '" data-lic-bw-toggle="1" aria-expanded="' + (bw.open ? 'true' : 'false') + '">' +
+          '<span class="sp-lic-bw-toggle-icon">' + renderLicIcon('chart', 14) + '</span>' +
+          '<span>Kiểm chứng Sizing theo Băng thông (WAN / Mbps)</span>' +
+          '<span class="sp-lic-bw-chevron" aria-hidden="true">' + (bw.open ? '&#9652;' : '&#9662;') + '</span>' +
+        '</button>' +
+        quickSpecPill +
+      '</div>';
+
+    if (!bw.open) {
+      return toggleBarHtml;
+    }
+
+    var siteSelectHtml = '';
+    if (sites.length > 1) {
+      var sOpts = '';
+      for (var si = 0; si < sites.length; si++) {
+        var st = sites[si];
+        sOpts += '<option value="' + escapeHtml(st.id) + '"' + (st.id === ev.site.id ? ' selected' : '') + '>' +
+          escapeHtml(st.name) + ' (' + formatNumber(st.users) + 'U · ' + escapeHtml(st.model) + ')</option>';
+      }
+      siteSelectHtml =
+        '<div class="sp-lic-bw-field">' +
+          '<span class="sp-lic-bw-lbl">Điểm kiểm chứng</span>' +
+          '<select class="sp-lic-model-select is-sm" data-lic-bw-site="1" aria-label="Chọn site kiểm chứng băng thông">' + sOpts + '</select>' +
+        '</div>';
+    }
+
+    var modeInputsHtml = '';
+    if (ev.mode === 'per-user') {
+      var perUserPresets = [
+        { v: 2, lbl: 'Nhẹ (2M)' },
+        { v: 5, lbl: 'Chuẩn (5M)' },
+        { v: 10, lbl: 'Nặng (10M)' }
+      ];
+      var concPresets = [40, 60, 100];
+      modeInputsHtml =
+        '<div class="sp-lic-bw-inputs-row">' +
+          '<div class="sp-lic-bw-field">' +
+            '<span class="sp-lic-bw-lbl">Băng thông / User (Mbps)</span>' +
+            '<div class="sp-lic-bw-inline-ctl">' +
+              '<input type="number" class="sp-lic-num-input is-bw" data-lic-bw-input="mbpsPerUser" min="0.5" max="500" step="0.5" value="' + escapeHtml(ev.mbpsPerUser) + '" aria-label="Mbps mỗi User" />' +
+              '<div class="sp-lic-bw-presets">' +
+                perUserPresets.map(function (p) {
+                  return '<button type="button" class="sp-lic-bw-preset' + (ev.mbpsPerUser === p.v ? ' is-active' : '') + '" data-lic-bw-preset-user="' + p.v + '">' + p.lbl + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="sp-lic-bw-field">' +
+            '<span class="sp-lic-bw-lbl">Hệ số đồng thời</span>' +
+            '<div class="sp-lic-bw-presets">' +
+              concPresets.map(function (c) {
+                return '<button type="button" class="sp-lic-bw-preset' + (ev.concurrencyPct === c ? ' is-active' : '') + '" data-lic-bw-conc="' + c + '">' + c + '%</button>';
+              }).join('') +
+              '<button type="button" class="sp-lic-bw-preset' + (ev.headroomPct > 0 ? ' is-active' : '') + '" data-lic-bw-headroom="1" title="Bật/tắt hệ số dự phòng tăng trưởng 3 năm (+30%)">Dự phòng +30%</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    } else {
+      var wanPresets = [300, 500, 1000, 2000, 5000, 10000];
+      modeInputsHtml =
+        '<div class="sp-lic-bw-inputs-row">' +
+          '<div class="sp-lic-bw-field">' +
+            '<span class="sp-lic-bw-lbl">Tổng băng thông WAN ISP (Mbps)</span>' +
+            '<div class="sp-lic-bw-inline-ctl">' +
+              '<input type="number" class="sp-lic-num-input is-bw" data-lic-bw-input="wanMbps" min="10" max="200000" step="50" value="' + escapeHtml(ev.wanMbps) + '" aria-label="Tổng WAN Mbps" />' +
+              '<div class="sp-lic-bw-presets">' +
+                wanPresets.map(function (w) {
+                  var wLbl = w >= 1000 ? (w / 1000) + 'G' : w + 'M';
+                  return '<button type="button" class="sp-lic-bw-preset' + (ev.wanMbps === w ? ' is-active' : '') + '" data-lic-bw-preset-wan="' + w + '">' + wLbl + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="sp-lic-bw-field">' +
+            '<span class="sp-lic-bw-lbl">+ Lưu lượng Inter-VLAN qua FW (Mbps)</span>' +
+            '<input type="number" class="sp-lic-num-input is-bw" data-lic-bw-input="interVlanMbps" min="0" max="200000" step="50" value="' + escapeHtml(ev.interVlanMbps) + '" aria-label="Inter-VLAN Mbps" />' +
+          '</div>' +
+        '</div>';
+    }
+
+    return (
+      toggleBarHtml +
+      '<div class="sp-lic-bw-panel">' +
+        '<div class="sp-lic-bw-toolbar">' +
+          '<div class="sp-lic-seg-group is-sm" role="group" aria-label="Cách tính băng thông">' +
+            '<button type="button" class="sp-lic-seg-btn' + (ev.mode === 'per-user' ? ' is-active' : '') + '" data-lic-bw-mode="per-user">Theo User × Mbps</button>' +
+            '<button type="button" class="sp-lic-seg-btn' + (ev.mode === 'wan' ? ' is-active' : '') + '" data-lic-bw-mode="wan">Theo tổng WAN (ISP)</button>' +
+          '</div>' +
+          siteSelectHtml +
+          '<button type="button" class="sp-lic-bw-tls-toggle' + (ev.tlsActive ? ' is-active' : '') + '" data-lic-bw-tls="1" aria-pressed="' + (ev.tlsActive ? 'true' : 'false') + '">' +
+            (ev.tlsActive ? '&#10003; ' : '') + 'Giải mã HTTPS / TLS 1.3 (~80%)' +
+          '</button>' +
+        '</div>' +
+        modeInputsHtml +
+        '<div class="sp-lic-bw-result" data-lic-slot="fw-bw-result">' +
+          buildFwBwResultHtml(calc) +
+        '</div>' +
+      '</div>'
+    );
+  }
+
   function buildFirewallCardHtml(state, calc) {
     var data = getData();
     var pkgs = Array.isArray(data.FIREWALL_PACKAGES) ? data.FIREWALL_PACKAGES : [];
@@ -42025,6 +42523,9 @@ window.SP = window.SP || {};
         addonsBarHtml +
         '<div class="sp-lic-fw-sizing-slot" data-lic-slot="fw-sizing">' +
           buildFwSizingSummaryHtml(calc) +
+        '</div>' +
+        '<div class="sp-lic-bw-slot" data-lic-slot="fw-bandwidth">' +
+          buildFwBandwidthCheckHtml(calc) +
         '</div>' +
       '</section>'
     );
@@ -43028,6 +43529,102 @@ window.SP = window.SP || {};
     }
   }
 
+  function applyBwModelToActiveSite(modelName) {
+    if (!modelName || !runtime.lastCalc) return;
+    var ev = evaluateFirewallBandwidth(runtime.lastCalc, runtime.bwCheck);
+    if (!ev || !ev.site) return;
+    var nextVal = modelName === ev.site.recommendedModel ? '' : modelName;
+    if (ev.site.isHo) {
+      runtime.state.hoModelOverride = nextVal;
+    } else if (Array.isArray(runtime.state.branches)) {
+      for (var bi = 0; bi < runtime.state.branches.length; bi++) {
+        if (runtime.state.branches[bi] && runtime.state.branches[bi].id === ev.site.id) {
+          runtime.state.branches[bi].modelOverride = nextVal;
+          break;
+        }
+      }
+    }
+    if (runtime.state.selectedIds.indexOf('sophos-firewall') === -1) {
+      runtime.state.selectedIds.push('sophos-firewall');
+    }
+    commitUpdate({ structural: true });
+    showToastSafe('Đã chọn ' + modelName + ' cho ' + ev.site.name + ' trong BOM.', 'success');
+  }
+
+  function bindFwBwResultEvents(scope) {
+    bindControlList(scope, '[data-lic-bw-apply-model]', 'click', function (el) {
+      applyBwModelToActiveSite(el.getAttribute('data-lic-bw-apply-model'));
+    });
+    bindControlList(scope, '[data-lic-bw-copy]', 'click', function () {
+      var ev = evaluateFirewallBandwidth(runtime.lastCalc, runtime.bwCheck);
+      if (ev && ev.proofText) {
+        copyStringSafe(
+          ev.proofText,
+          'Đã sao chép dẫn chứng băng thông ' + ev.site.model + '.',
+          'Trình duyệt chặn tự sao chép — vui lòng sao chép thủ công.'
+        );
+      }
+    });
+  }
+
+  function refreshFwBwSlot() {
+    commitUpdate({ structural: true });
+  }
+
+  function bindFwBandwidthEvents(scope) {
+    var rootEl = runtime.containerEl || scope;
+    bindControlList(scope, '[data-lic-bw-toggle]', 'click', function () {
+      runtime.bwCheck.open = !runtime.bwCheck.open;
+      refreshFwBwSlot();
+    });
+    bindControlList(scope, '[data-lic-bw-mode]', 'click', function (el) {
+      runtime.bwCheck.mode = el.getAttribute('data-lic-bw-mode') === 'wan' ? 'wan' : 'per-user';
+      refreshFwBwSlot();
+    });
+    bindControlList(scope, '[data-lic-bw-site]', 'change', function (el) {
+      runtime.bwCheck.siteId = String(el.value || 'ho');
+      refreshFwBwSlot();
+    });
+    bindControlList(scope, '[data-lic-bw-tls]', 'click', function () {
+      var curActive = runtime.bwCheck.tlsTouched
+        ? Boolean(runtime.bwCheck.tlsInspect)
+        : Boolean(runtime.lastCalc && runtime.lastCalc.firewall && runtime.lastCalc.firewall.pkg !== 'standard');
+      runtime.bwCheck.tlsTouched = true;
+      runtime.bwCheck.tlsInspect = !curActive;
+      refreshFwBwSlot();
+    });
+    bindControlList(scope, '[data-lic-bw-preset-user]', 'click', function (el) {
+      runtime.bwCheck.mbpsPerUser = clampNum(el.getAttribute('data-lic-bw-preset-user'), 0.5, 500, 5);
+      refreshFwBwSlot();
+    });
+    bindControlList(scope, '[data-lic-bw-conc]', 'click', function (el) {
+      runtime.bwCheck.concurrencyPct = clampInt(el.getAttribute('data-lic-bw-conc'), 10, 100, 60);
+      refreshFwBwSlot();
+    });
+    bindControlList(scope, '[data-lic-bw-headroom]', 'click', function () {
+      runtime.bwCheck.headroomPct = runtime.bwCheck.headroomPct > 0 ? 0 : 30;
+      refreshFwBwSlot();
+    });
+    bindControlList(scope, '[data-lic-bw-preset-wan]', 'click', function (el) {
+      runtime.bwCheck.wanMbps = clampInt(el.getAttribute('data-lic-bw-preset-wan'), 10, 200000, 500);
+      refreshFwBwSlot();
+    });
+    bindControlList(scope, '[data-lic-bw-input]', 'input', function (el) {
+      var k = el.getAttribute('data-lic-bw-input');
+      if (k === 'mbpsPerUser') {
+        runtime.bwCheck.mbpsPerUser = clampNum(el.value, 0.5, 500, 5);
+      } else if (k === 'wanMbps') {
+        runtime.bwCheck.wanMbps = clampInt(el.value, 10, 200000, 500);
+      } else if (k === 'interVlanMbps') {
+        runtime.bwCheck.interVlanMbps = clampInt(el.value, 0, 200000, 0);
+      }
+      if (runtime.lastCalc) {
+        updateSlot(rootEl, 'fw-bw-result', buildFwBwResultHtml(runtime.lastCalc), bindFwBwResultEvents);
+      }
+    });
+    bindFwBwResultEvents(scope);
+  }
+
   function bindHoModelControls(scope) {
     bindControlList(scope, '[data-lic-ho-model]', 'change', function (el) {
       runtime.state.hoModelOverride = String(el.value || '');
@@ -43111,6 +43708,7 @@ window.SP = window.SP || {};
     updateSlot(root, 'dock-counts', buildDockCountsHtml(calc));
     updateSlot(root, 'alerts', buildPrereqAlertsHtml(calc), bindAlertEvents);
     updateSlot(root, 'fw-sizing', buildFwSizingSummaryHtml(calc));
+    updateSlot(root, 'fw-bandwidth', buildFwBandwidthCheckHtml(calc), bindFwBandwidthEvents);
     updateSlot(root, 'summary-rail', buildSummaryRailHtml(calc, bom), bindSummaryRailEvents);
 
     if (activeInputKey === 'ho-users' || activeInputKey === 'branch-users' || activeInputKey === 'branch-count') {
@@ -43592,6 +44190,7 @@ window.SP = window.SP || {};
     bindSummaryRailEvents(root);
     bindBomSlotEvents(root);
     bindBranchRowEvents(root);
+    bindFwBandwidthEvents(root);
     bindAlertEvents(root);
     bindGroupEvents(root);
   }
@@ -43641,6 +44240,7 @@ window.SP = window.SP || {};
   SP.Licensing = {
     getDefaultState: getDefaultState,
     calculate: calculate,
+    evaluateBandwidth: evaluateFirewallBandwidth,
     buildBom: buildBom,
     formatBomSectionText: formatBomSectionText,
     formatBomText: formatBomText,
@@ -43705,12 +44305,7 @@ window.SP = window.SP || {};
   }
 
   function escapeHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return SP && typeof SP.escapeHtml === 'function' ? SP.escapeHtml(str) : String(str == null ? '' : str);
   }
 
   function computeTierStats(features, tierId) {
@@ -43731,19 +44326,7 @@ window.SP = window.SP || {};
   }
 
   function resolveFallbackState() {
-    if (runtime.snapshot && Array.isArray(runtime.snapshot.products)) {
-      return runtime.snapshot;
-    }
-    var right = Array.isArray(SP.PRODUCTS_RIGHT) ? SP.PRODUCTS_RIGHT : [];
-    var left = Array.isArray(SP.PRODUCTS_LEFT) ? SP.PRODUCTS_LEFT : [];
-    return {
-      products: right.concat(left),
-      categories: SP.CATEGORIES || [],
-      useCases: SP.USE_CASES || [],
-      coreLayers: SP.CORE_LAYERS || [],
-      segments: SP.SEGMENTS || [],
-      fusionData: SP.FUSION_DATA || null
-    };
+    return SP && typeof SP.resolveFallbackState === 'function' ? SP.resolveFallbackState(runtime.snapshot) : {};
   }
 
   function openProduct(productId) {
@@ -43813,7 +44396,7 @@ window.SP = window.SP || {};
   }
 
   function isRealBrowser() {
-    return typeof window !== 'undefined' && typeof window.getComputedStyle === 'function';
+    return SP && typeof SP.isRealBrowser === 'function' ? SP.isRealBrowser() : false;
   }
 
   function buildSocHeroStatsInnerHtml(calc) {
@@ -45061,7 +45644,6 @@ window.SP = window.SP || {};
       modeGroup: 'self',
       accent: '#059669',
       iconKey: 'endpoint',
-      inheritedFrom: 'Nền tảng khởi đầu',
       pitch: 'Ngăn chặn ransomware CryptoGuard & Deep Learning AI ngay trên máy trạm/máy chủ, giảm thiểu rủi ro Web, App & USB.',
       layers: [
         {
@@ -45088,7 +45670,6 @@ window.SP = window.SP || {};
       modeGroup: 'self',
       accent: '#0284C7',
       iconKey: 'edr',
-      inheritedFrom: 'Endpoint',
       pitch: 'Bổ sung điều tra nguyên nhân gốc rễ (RCA), xử lý từ xa (Live Response) và Sophos AI Core truy vấn bằng ngôn ngữ tự nhiên.',
       layers: [
         {
@@ -45115,7 +45696,6 @@ window.SP = window.SP || {};
       modeGroup: 'self',
       accent: '#005BC8',
       iconKey: 'xdr',
-      inheritedFrom: 'EDR',
       pitch: 'Hợp nhất cảnh báo Firewall, Cloud, Identity, Email và 500+ nguồn IT vào Context Lake 90 ngày cùng trợ lý Sophos AI Assistant.',
       layers: [
         {
@@ -45142,7 +45722,6 @@ window.SP = window.SP || {};
       modeGroup: 'mdr',
       accent: '#4338CA',
       iconKey: 'mdr',
-      inheritedFrom: 'XDR',
       pitch: 'Đội ngũ chuyên gia Agentic SOC giám sát và ứng phó 24/7/365 thay doanh nghiệp — bao gồm sẵn Endpoint + XDR hoặc tích hợp trực tiếp với Endpoint hãng khác.',
       layers: [
         {
@@ -45169,7 +45748,6 @@ window.SP = window.SP || {};
       modeGroup: 'mdr',
       accent: '#6D28D9',
       iconKey: 'shield',
-      inheritedFrom: 'MDR',
       pitch: 'Bổ sung dịch vụ ứng phó sự cố toàn diện không giới hạn giờ, chuyên gia IR chuyên trách và cam kết Sophos Breach Protection Warranty lên đến 1 Triệu USD.',
       layers: [
         {
@@ -45188,169 +45766,99 @@ window.SP = window.SP || {};
     }
   ];
 
-  var SECOPS_STAIRCASE_ROWS = [
-    {
-      id: 'so-row-1',
-      barColor: '#059669',
-      name: 'Next-gen endpoint protection (AI-powered NGAV)',
-      desc: 'Chống ransomware CryptoGuard tự động khôi phục tệp, chống khai thác lỗ hổng, phòng thủ thích ứng & AI Deep Learning',
-      checks: [1, 1, 1, 1, 1],
-      topic: {
-        badge: 'Lớp 1 · Nền tảng Phòng ngừa',
-        title: 'Next-Gen Endpoint Protection (Có từ Sophos Endpoint)',
-        points: [
-          'Tất cả 5 cấp độ đều sử dụng chung lõi chống ransomware CryptoGuard bảo vệ dữ liệu tức thì ngay trên máy trạm và máy chủ.',
-          'Phân tích mã độc bằng mô hình Deep Learning AI hoạt động độc lập ngay cả khi thiết bị mất kết nối Internet.'
-        ],
-        rule: 'Gói Sophos Endpoint đã bao gồm đầy đủ các lớp ngăn chặn cốt lõi mà chưa cần nâng cấp lên EDR hay XDR.'
-      }
+  var SECOPS_TOPICS = {
+    'so-row-1': {
+      badge: 'Lớp 1 · Nền tảng Phòng ngừa',
+      title: 'Next-Gen Endpoint Protection (Có từ Sophos Endpoint)',
+      points: [
+        'Tất cả 5 cấp độ đều sử dụng chung lõi chống ransomware CryptoGuard bảo vệ dữ liệu tức thì ngay trên máy trạm và máy chủ.',
+        'Phân tích mã độc bằng mô hình Deep Learning AI hoạt động độc lập ngay cả khi thiết bị mất kết nối Internet.'
+      ],
+      rule: 'Gói Sophos Endpoint đã bao gồm đầy đủ các lớp ngăn chặn cốt lõi mà chưa cần nâng cấp lên EDR hay XDR.'
     },
-    {
-      id: 'so-row-2',
-      barColor: '#059669',
-      name: 'Endpoint threat exposure reduction',
-      desc: 'Lọc Web độc hại, kiểm soát Web/Ứng dụng, kiểm soát ngoại vi USB, chống thất thoát dữ liệu (DLP) & Security Heartbeat™',
-      checks: [1, 1, 1, 1, 1],
-      topic: {
-        badge: 'Lớp 2 · Thu hẹp Bề mặt Tấn công',
-        title: 'Kiểm soát Web, Ứng dụng, Thiết bị ngoại vi & Heartbeat™',
-        points: [
-          'Thu hẹp bề mặt tấn công nhờ khóa cổng USB trái phép, kiểm soát ứng dụng và áp dụng chính sách truy cập web ngay trên agent.',
-          'Kết nối trực tiếp Security Heartbeat™ với Sophos Firewall XGS để tự động cô lập thiết bị bị xâm nhập.'
-        ],
-        rule: 'Lớp 1 + Lớp 2 cấu thành bộ Sophos Endpoint hoàn chỉnh cho doanh nghiệp vừa và nhỏ.'
-      }
+    'so-row-2': {
+      badge: 'Lớp 2 · Thu hẹp Bề mặt Tấn công',
+      title: 'Kiểm soát Web, Ứng dụng, Thiết bị ngoại vi & Heartbeat™',
+      points: [
+        'Thu hẹp bề mặt tấn công nhờ khóa cổng USB trái phép, kiểm soát ứng dụng và áp dụng chính sách truy cập web ngay trên agent.',
+        'Kết nối trực tiếp Security Heartbeat™ với Sophos Firewall XGS để tự động cô lập thiết bị bị xâm nhập.'
+      ],
+      rule: 'Lớp 1 + Lớp 2 cấu thành bộ Sophos Endpoint hoàn chỉnh cho doanh nghiệp vừa và nhỏ.'
     },
-    {
-      id: 'so-row-3',
-      barColor: '#059669',
-      name: 'Endpoint detection and response (EDR)',
-      desc: 'Phát hiện, điều tra nguyên nhân gốc (RCA), truy vấn Live Discover & xử lý sự cố từ xa trên cả máy trạm và máy chủ',
-      checks: [0, 1, 1, 1, 1],
-      topic: {
-        badge: 'Lớp 3 · Bắt đầu từ EDR',
-        title: 'Sophos EDR: Truy vết Chuỗi tấn công & Phản ứng Từ xa',
-        points: [
-          'Tái hiện trực quan chuỗi sự kiện tấn công (Threat Case) để xác định chính xác tệp nguồn, tiến trình và lịch sử thay đổi hệ thống.',
-          'Cho phép kỹ sư IT mở phiên dòng lệnh từ xa (Live Response) xử lý máy chủ/máy trạm ở mọi chi nhánh ngay trên trình duyệt.'
-        ],
-        rule: 'Nguyên tắc cấp phép bao hàm: gói Sophos EDR đã tích hợp sẵn toàn bộ Lớp 1 đến Lớp 4 trong một mã SKU duy nhất.'
-      }
+    'so-row-3': {
+      badge: 'Lớp 3 · Bắt đầu từ EDR',
+      title: 'Sophos EDR: Truy vết Chuỗi tấn công & Phản ứng Từ xa',
+      points: [
+        'Tái hiện trực quan chuỗi sự kiện tấn công (Threat Case) để xác định chính xác tệp nguồn, tiến trình và lịch sử thay đổi hệ thống.',
+        'Cho phép kỹ sư IT mở phiên dòng lệnh từ xa (Live Response) xử lý máy chủ/máy trạm ở mọi chi nhánh ngay trên trình duyệt.'
+      ],
+      rule: 'Nguyên tắc cấp phép bao hàm: gói Sophos EDR đã tích hợp sẵn toàn bộ Lớp 1 đến Lớp 4 trong một mã SKU duy nhất.'
     },
-    {
-      id: 'so-row-4',
-      barColor: '#059669',
-      name: 'Sophos AI Core',
-      desc: 'Tra cứu dữ liệu săn tìm bằng ngôn ngữ tự nhiên, tự động tóm tắt hồ sơ sự cố (AI Case Summary) & phân tích dòng lệnh',
-      checks: [0, 1, 1, 1, 1],
-      topic: {
-        badge: 'Lớp 4 · AI cho Đội IT/SOC',
-        title: 'Sophos AI Core (Tích hợp sẵn từ Sophos EDR)',
-        points: [
-          'Chuyển câu hỏi bằng ngôn ngữ tự nhiên thành truy vấn săn tìm mối đe dọa trên toàn bộ hệ thống máy trạm và máy chủ.',
-          'Tự động tóm tắt hồ sơ sự cố phức tạp và giải thích ý nghĩa các dòng lệnh PowerShell/Script khả nghi cho đội ngũ IT.'
-        ],
-        rule: 'Hỗ trợ quản trị viên IT thực hiện điều tra sự cố hiệu quả mà không cần thành thạo cú pháp SQL chuyên sâu.'
-      }
+    'so-row-4': {
+      badge: 'Lớp 4 · AI cho Đội IT/SOC',
+      title: 'Sophos AI Core (Tích hợp sẵn từ Sophos EDR)',
+      points: [
+        'Chuyển câu hỏi bằng ngôn ngữ tự nhiên thành truy vấn săn tìm mối đe dọa trên toàn bộ hệ thống máy trạm và máy chủ.',
+        'Tự động tóm tắt hồ sơ sự cố phức tạp và giải thích ý nghĩa các dòng lệnh PowerShell/Script khả nghi cho đội ngũ IT.'
+      ],
+      rule: 'Hỗ trợ quản trị viên IT thực hiện điều tra sự cố hiệu quả mà không cần thành thạo cú pháp SQL chuyên sâu.'
     },
-    {
-      id: 'so-row-5',
-      barColor: '#059669',
-      name: 'Sophos AI Assistant',
-      desc: 'Trợ lý AI phân tích bảo mật (Security Analyst) & săn tìm mối đe dọa giúp rút ngắn thời gian điều tra và xử lý sự cố',
-      checks: [0, 0, 1, 1, 1],
-      topic: {
-        badge: 'Lớp 5 · Bắt đầu từ XDR',
-        title: 'Sophos AI Assistant trong Sophos XDR & MDR',
-        points: [
-          'Tự động phân tích mối tương quan bất thường giữa các sự kiện xảy ra đồng thời trên nhiều lớp hạ tầng.',
-          'Đề xuất từng bước ứng phó và câu truy vấn săn tìm nâng cao giúp rút ngắn thời gian điều tra từ nhiều giờ xuống còn vài phút.'
-        ],
-        rule: 'Có sẵn từ cấp Sophos XDR trở lên khi dữ liệu đa nguồn được hợp nhất trên Unified Context Lake.'
-      }
+    'so-row-5': {
+      badge: 'Lớp 5 · Bắt đầu từ XDR',
+      title: 'Sophos AI Assistant trong Sophos XDR & MDR',
+      points: [
+        'Tự động phân tích mối tương quan bất thường giữa các sự kiện xảy ra đồng thời trên nhiều lớp hạ tầng.',
+        'Đề xuất từng bước ứng phó và câu truy vấn săn tìm nâng cao giúp rút ngắn thời gian điều tra từ nhiều giờ xuống còn vài phút.'
+      ],
+      rule: 'Có sẵn từ cấp Sophos XDR trở lên khi dữ liệu đa nguồn được hợp nhất trên Unified Context Lake.'
     },
-    {
-      id: 'so-row-6',
-      barColor: '#059669',
-      name: 'Detection & response toàn diện đa môi trường IT (XDR)',
-      desc: 'Hợp nhất 500+ nguồn tích hợp: Endpoint, Network, Firewall, Cloud, Identity (Entra ID/AD), Email & Backup (90 ngày Context Lake)',
-      checks: [0, 0, 1, 1, 1],
-      topic: {
-        badge: 'Lớp 6 · Hợp nhất Đa lớp XDR',
-        title: 'Giám sát Toàn hạ tầng qua Unified Context Lake (500+ nguồn)',
-        points: [
-          'Hợp nhất dữ liệu từ Firewall, Email, Identity, Cloud, Backup và Endpoint vào chung một hồ sơ điều tra duy nhất, loại bỏ tình trạng giám sát rời rạc.',
-          'Tận dụng sẵn các thiết bị và giải pháp bảo mật hãng thứ ba mà doanh nghiệp đã đầu tư — không tính phí connector riêng.'
-        ],
-        rule: 'Phù hợp cho tổ chức đã có đội ngũ SOC/SecOps nội bộ tự vận hành giám sát và điều tra.'
-      }
+    'so-row-6': {
+      badge: 'Lớp 6 · Hợp nhất Đa lớp XDR',
+      title: 'Giám sát Toàn hạ tầng qua Unified Context Lake (500+ nguồn)',
+      points: [
+        'Hợp nhất dữ liệu từ Firewall, Email, Identity, Cloud, Backup và Endpoint vào chung một hồ sơ điều tra duy nhất, loại bỏ tình trạng giám sát rời rạc.',
+        'Tận dụng sẵn các thiết bị và giải pháp bảo mật hãng thứ ba mà doanh nghiệp đã đầu tư — không tính phí connector riêng.'
+      ],
+      rule: 'Phù hợp cho tổ chức đã có đội ngũ SOC/SecOps nội bộ tự vận hành giám sát và điều tra.'
     },
-    {
-      id: 'so-row-7',
-      barColor: '#6D28D9',
-      name: '24/7 fully-managed threat detection and response (MDR)',
-      desc: 'Giám sát, săn tìm chủ động và phản ứng ngăn chặn 24/7/365 vận hành bởi đội ngũ Agentic SOC toàn cầu của Sophos',
-      checks: [0, 0, 0, 1, 1],
-      topic: {
-        badge: 'Lớp 7 · Dịch vụ Agentic SOC 24/7',
-        title: 'Sophos MDR: Đội ngũ Chuyên gia SOC Giám sát & Ứng phó 24/7',
-        points: [
-          'Chuyển đổi từ mô hình tự đầu tư và vận hành công cụ sang dịch vụ SOC toàn cầu giám sát, ứng phó liên tục 24/7, kể cả ban đêm, cuối tuần và ngày lễ.',
-          'Đã bao gồm đầy đủ bản quyền Sophos Endpoint và XDR (hoặc tích hợp trực tiếp với giải pháp Endpoint hãng thứ ba hiện hữu).',
-          'Tùy chọn quyền phối hợp theo 3 chế độ: Authorize (chủ động cô lập tức thì), Collaborate (phối hợp duyệt) hoặc Notify (chỉ cảnh báo).'
-        ],
-        rule: 'Xem mô hình đối chiếu tỷ trọng chi phí (TCO) giữa Sophos MDR và tự xây dựng SOC nội bộ tại mục "Bài toán Đầu tư MDR vs SOC".'
-      }
+    'so-row-7': {
+      badge: 'Lớp 7 · Dịch vụ Agentic SOC 24/7',
+      title: 'Sophos MDR: Đội ngũ Chuyên gia SOC Giám sát & Ứng phó 24/7',
+      points: [
+        'Chuyển đổi từ mô hình tự đầu tư và vận hành công cụ sang dịch vụ SOC toàn cầu giám sát, ứng phó liên tục 24/7, kể cả ban đêm, cuối tuần và ngày lễ.',
+        'Đã bao gồm đầy đủ bản quyền Sophos Endpoint và XDR (hoặc tích hợp trực tiếp với giải pháp Endpoint hãng thứ ba hiện hữu).',
+        'Tùy chọn quyền phối hợp theo 3 chế độ: Authorize (chủ động cô lập tức thì), Collaborate (phối hợp duyệt) hoặc Notify (chỉ cảnh báo).'
+      ],
+      rule: 'Xem mô hình đối chiếu tỷ trọng chi phí (TCO) giữa Sophos MDR và tự xây dựng SOC nội bộ tại mục "Bài toán Đầu tư MDR vs SOC".'
     },
-    {
-      id: 'so-row-8',
-      barColor: '#6D28D9',
-      name: 'Guided threat insights từ Sophos X-Ops',
-      desc: 'Báo cáo điều hành toàn diện, phân tích mối đe dọa chuyên sâu và khuyến nghị củng cố cấu hình định kỳ từ Sophos X-Ops',
-      checks: [0, 0, 0, 1, 1],
-      topic: {
-        badge: 'Lớp 8 · Tình báo X-Ops',
-        title: 'Báo cáo Điều hành & Khuyến nghị Chủ động từ Sophos X-Ops',
-        points: [
-          'Cung cấp báo cáo tổng hợp tình trạng an ninh mạng định kỳ hàng tháng cho Ban Lãnh đạo và bộ phận IT, kèm phân tích xu hướng tấn công theo ngành.',
-          'Đưa ra hướng dẫn khắc phục điểm yếu trọng yếu trước khi kẻ tấn công kịp khai thác.'
-        ],
-        rule: 'Báo cáo định kỳ giúp Ban Lãnh đạo theo dõi minh bạch hiệu quả vận hành và mức độ cải thiện an ninh mạng theo từng giai đoạn.'
-      }
+    'so-row-8': {
+      badge: 'Lớp 8 · Tình báo X-Ops',
+      title: 'Báo cáo Điều hành & Khuyến nghị Chủ động từ Sophos X-Ops',
+      points: [
+        'Cung cấp báo cáo tổng hợp tình trạng an ninh mạng định kỳ hàng tháng cho Ban Lãnh đạo và bộ phận IT, kèm phân tích xu hướng tấn công theo ngành.',
+        'Đưa ra hướng dẫn khắc phục điểm yếu trọng yếu trước khi kẻ tấn công kịp khai thác.'
+      ],
+      rule: 'Báo cáo định kỳ giúp Ban Lãnh đạo theo dõi minh bạch hiệu quả vận hành và mức độ cải thiện an ninh mạng theo từng giai đoạn.'
     },
-    {
-      id: 'so-row-9',
-      barColor: '#6D28D9',
-      name: 'Critical Incident Response (Ứng phó Sự cố Trọn gói)',
-      desc: 'Điều tra nguyên nhân gốc toàn hệ thống không giới hạn giờ & Chuyên gia IR chuyên trách (yêu cầu cài Sophos Endpoint agent)',
-      checks: [0, 0, 0, 0, 1],
-      topic: {
-        badge: 'Lớp 9 · Chỉ có từ MDR Plus ★',
-        title: 'Ứng phó Sự cố Nghiêm trọng Không giới hạn Giờ & Chuyên gia IR',
-        points: [
-          'Giảm thiểu rủi ro phát sinh chi phí đột biến khi phải thuê khẩn cấp dịch vụ ứng phó sự cố (IR) bên ngoài trong các cuộc tấn công quy mô lớn.',
-          'Bao gồm điều phối trực tiếp bởi chuyên gia IR chuyên trách và hỗ trợ khôi phục toàn diện.'
-        ],
-        rule: 'Điều kiện áp dụng: gói MDR Plus yêu cầu triển khai đầy đủ Sophos Endpoint agent trên toàn bộ thiết bị trong phạm vi bảo vệ.'
-      }
+    'so-row-9': {
+      badge: 'Lớp 9 · Chỉ có từ MDR Plus ★',
+      title: 'Ứng phó Sự cố Nghiêm trọng Không giới hạn Giờ & Chuyên gia IR',
+      points: [
+        'Giảm thiểu rủi ro phát sinh chi phí đột biến khi phải thuê khẩn cấp dịch vụ ứng phó sự cố (IR) bên ngoài trong các cuộc tấn công quy mô lớn.',
+        'Bao gồm điều phối trực tiếp bởi chuyên gia IR chuyên trách và hỗ trợ khôi phục toàn diện.'
+      ],
+      rule: 'Điều kiện áp dụng: gói MDR Plus yêu cầu triển khai đầy đủ Sophos Endpoint agent trên toàn bộ thiết bị trong phạm vi bảo vệ.'
     },
-    {
-      id: 'so-row-10',
-      barColor: '#6D28D9',
-      name: 'Sophos breach protection warranty',
-      desc: 'Cam kết chi trả chi phí khắc phục & ứng phó sự cố xâm nhập lên đến 1 Triệu USD cho khách hàng đủ điều kiện',
-      checks: [0, 0, 0, 0, 1],
-      topic: {
-        badge: 'Lớp 10 · Cam kết Bảo hành',
-        title: 'Breach Protection Warranty lên đến 1 Triệu USD (Sophos MDR Plus)',
-        points: [
-          'Cam kết chi trả chi phí khắc phục sự cố xâm nhập lên đến 1 Triệu USD (theo điều khoản áp dụng), thể hiện trách nhiệm đồng hành của Sophos với hiệu quả bảo vệ.',
-          'Khác biệt rõ rệt so với các dịch vụ chỉ giám sát và gửi cảnh báo đơn thuần: Sophos MDR Plus chịu trách nhiệm xử lý triệt để và đi kèm cam kết bảo hành.'
-        ],
-        rule: 'Khuyên dùng MDR Plus cho khối Tài chính – Ngân hàng, Sản xuất 24/7, Y tế và doanh nghiệp có yêu cầu tuân thủ cao.'
-      }
+    'so-row-10': {
+      badge: 'Lớp 10 · Cam kết Bảo hành',
+      title: 'Breach Protection Warranty lên đến 1 Triệu USD (Sophos MDR Plus)',
+      points: [
+        'Cam kết chi trả chi phí khắc phục sự cố xâm nhập lên đến 1 Triệu USD (theo điều khoản áp dụng), thể hiện trách nhiệm đồng hành của Sophos với hiệu quả bảo vệ.',
+        'Khác biệt rõ rệt so với các dịch vụ chỉ giám sát và gửi cảnh báo đơn thuần: Sophos MDR Plus chịu trách nhiệm xử lý triệt để và đi kèm cam kết bảo hành.'
+      ],
+      rule: 'Khuyên dùng MDR Plus cho khối Tài chính – Ngân hàng, Sản xuất 24/7, Y tế và doanh nghiệp có yêu cầu tuân thủ cao.'
     }
-  ];
+  };
 
   var runtime = {
     mounted: false,
@@ -45367,23 +45875,15 @@ window.SP = window.SP || {};
   };
 
   function escapeHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return SP && typeof SP.escapeHtml === 'function' ? SP.escapeHtml(str) : String(str == null ? '' : str);
   }
 
   function isRealBrowser() {
-    return typeof window !== 'undefined' && typeof window.getComputedStyle === 'function';
+    return SP && typeof SP.isRealBrowser === 'function' ? SP.isRealBrowser() : false;
   }
 
   function renderIconSafe(iconKey, size) {
-    if (SP && typeof SP.renderIcon === 'function') {
-      return SP.renderIcon(iconKey || 'shield', size || 22);
-    }
-    return '<svg width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/></svg>';
+    return SP && typeof SP.renderIconSafe === 'function' ? SP.renderIconSafe(iconKey, size || 22) : '';
   }
 
   function renderCheckSvg() {
@@ -45397,19 +45897,7 @@ window.SP = window.SP || {};
   }
 
   function resolveFallbackState() {
-    if (runtime.snapshot && Array.isArray(runtime.snapshot.products)) {
-      return runtime.snapshot;
-    }
-    var right = Array.isArray(SP.PRODUCTS_RIGHT) ? SP.PRODUCTS_RIGHT : [];
-    var left = Array.isArray(SP.PRODUCTS_LEFT) ? SP.PRODUCTS_LEFT : [];
-    return {
-      products: right.concat(left),
-      categories: SP.CATEGORIES || [],
-      useCases: SP.USE_CASES || [],
-      coreLayers: SP.CORE_LAYERS || [],
-      segments: SP.SEGMENTS || [],
-      fusionData: SP.FUSION_DATA || null
-    };
+    return SP && typeof SP.resolveFallbackState === 'function' ? SP.resolveFallbackState(runtime.snapshot) : {};
   }
 
   function openProduct(productId) {
@@ -45440,9 +45928,7 @@ window.SP = window.SP || {};
         if (FW_HA_CARDS[i].id === focusTopicId) return FW_HA_CARDS[i].topic;
       }
     } else if (pillarId === 'secops') {
-      for (i = 0; i < SECOPS_STAIRCASE_ROWS.length; i++) {
-        if (SECOPS_STAIRCASE_ROWS[i].id === focusTopicId) return SECOPS_STAIRCASE_ROWS[i].topic;
-      }
+      return SECOPS_TOPICS[focusTopicId] || null;
     }
     return null;
   }
@@ -46126,7 +46612,7 @@ window.SP = window.SP || {};
   var STORAGE_WHEEL_VIEW_KEY = 'sp_portfolio_wheel_view_v1';
   var STORAGE_FUSION_VIEW_KEY = 'sp_portfolio_fusion_view_v1';
   var STORAGE_LG_VIEW_KEY = 'sp_portfolio_lg_view_v1';
-  var DEFAULT_APP_VERSION = 'v2.7.7';
+  var DEFAULT_APP_VERSION = 'v2.7.8';
   var _vtEpoch = 0;
   var _tabEnterTimer = null;
 
@@ -46191,12 +46677,7 @@ window.SP = window.SP || {};
   }
 
   function escapeHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return window.SP && typeof window.SP.escapeHtml === 'function' ? window.SP.escapeHtml(str) : String(str == null ? '' : str);
   }
 
   function detectScriptQueryVersion() {
@@ -46311,14 +46792,10 @@ window.SP = window.SP || {};
     fusionViewMode: 'detail',
     licensingViewMode: 'detail',
     activeCategory: null,
-    activeUseCase: null,
-    activeSegment: null,
-    searchQuery: '',
     selectedId: null,
     selectedLayerId: null,
     fusionSelectedId: null,
     fusionFilterModel: null,
-    compareIds: [],
     isPresentation: false
   };
 
@@ -46450,14 +46927,10 @@ window.SP = window.SP || {};
       fusionViewMode: appState.fusionViewMode,
       licensingViewMode: appState.licensingViewMode,
       activeCategory: appState.activeCategory,
-      activeUseCase: appState.activeUseCase,
-      activeSegment: appState.activeSegment,
-      searchQuery: appState.searchQuery,
       selectedId: appState.selectedId,
       selectedLayerId: appState.selectedLayerId,
       fusionSelectedId: appState.fusionSelectedId,
-      fusionFilterModel: appState.fusionFilterModel,
-      compareIds: appState.compareIds
+      fusionFilterModel: appState.fusionFilterModel
     };
   }
 
@@ -47103,10 +47576,6 @@ window.SP = window.SP || {};
           onOpenFullDetail: openFullDetailFromWheel,
           onFilterCategory: function (catIdOrNull) {
             appState.activeCategory = catIdOrNull || null;
-            renderActiveView();
-          },
-          onFilterUseCase: function (ucIdOrNull) {
-            appState.activeUseCase = ucIdOrNull || null;
             renderActiveView();
           },
           onOpenLicensing: function (pillar, tierIdx) {

@@ -458,12 +458,6 @@ html.is-view-transitioning .sp-view-container > * {
   padding: 10px 16px 12px;
 }
 
-.sp-view-container.is-padded-view {
-  max-width: 1760px;
-  margin: 0 auto;
-  padding: 22px 24px 48px;
-}
-
 .sp-view-container.is-licensing-view {
   max-width: 1760px;
   margin: 0 auto;
@@ -484,10 +478,6 @@ body.sp-presentation-mode .sp-view-container.is-wheel-view,
 body.sp-presentation-mode .sp-view-container.is-network3d-view {
   max-width: 100%;
   padding: 8px 12px 8px;
-}
-
-body.sp-presentation-mode .sp-view-container.is-padded-view {
-  padding-top: 28px;
 }
 
 body.sp-presentation-mode .sp-view-container.is-licensing-view {
@@ -833,8 +823,7 @@ body.sp-presentation-mode .sp-btn-pres-exit {
   }
 
   .sp-view-container.is-wheel-view,
-  .sp-view-container.is-network3d-view,
-  .sp-view-container.is-padded-view {
+  .sp-view-container.is-network3d-view {
     padding: 12px 12px 36px;
   }
 

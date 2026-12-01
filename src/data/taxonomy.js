@@ -10,7 +10,7 @@ window.SP.CATEGORIES = [
     id: "endpoint",
     name: "Endpoint & thiết bị",
     shortName: "Endpoint",
-    color: "#00F0FF",
+    color: "#005BC8",
     description:
       "Bảo vệ máy trạm, máy chủ và thiết bị di động trước ransomware, mã độc fileless và khai thác lỗ hổng dựa trên Deep Learning AI và phân tích hành vi."
   },
@@ -18,7 +18,7 @@ window.SP.CATEGORIES = [
     id: "network",
     name: "Hạ tầng mạng (Network)",
     shortName: "Network",
-    color: "#38BDF8",
+    color: "#0284C7",
     description:
       "Phòng thủ biên mạng, phân đoạn nội bộ, kết nối chi nhánh (Firewall, Switch, Wireless) và phân tích lưu lượng mạng sâu (NDR) nhằm ngăn chặn kẻ tấn công lây lan ngang trong mạng nội bộ (lateral movement)."
   },
@@ -26,7 +26,7 @@ window.SP.CATEGORIES = [
     id: "secops",
     name: "Vận hành SOC (SecOps)",
     shortName: "SecOps",
-    color: "#60A5FA",
+    color: "#2563EB",
     description:
       "Phát hiện, điều tra, săn tìm mối đe dọa và phản ứng sự cố hợp nhất (EDR, XDR, MDR 24/7, Next-Gen SIEM) kết hợp giữa Agentic AI và chuyên gia SOC."
   },
@@ -34,7 +34,7 @@ window.SP.CATEGORIES = [
     id: "identity",
     name: "Bảo mật danh tính (Identity)",
     shortName: "Identity",
-    color: "#A78BFA",
+    color: "#6D28D9",
     description:
       "Giám sát và ngăn chặn tấn công đánh cắp danh tính, leo thang đặc quyền trên Microsoft Entra ID và Active Directory nội bộ."
   },
@@ -42,7 +42,7 @@ window.SP.CATEGORIES = [
     id: "workspace",
     name: "Workspace & Email",
     shortName: "Workspace",
-    color: "#34D399",
+    color: "#059669",
     description:
       "Bảo vệ nhân sự làm việc từ xa/hybrid, trình duyệt doanh nghiệp (Protected Browser), ZTNA và hệ thống email trước phishing, BEC và rủi ro rò rỉ dữ liệu."
   },
@@ -50,7 +50,7 @@ window.SP.CATEGORIES = [
     id: "governance",
     name: "Quản trị rủi ro, chiến lược & AI",
     shortName: "Governance & AI",
-    color: "#FBBF24",
+    color: "#D97706",
     description:
       "Đánh giá rủi ro bề mặt tấn công, kiểm soát việc sử dụng GenAI / Shadow AI theo chính sách và cung cấp góc nhìn quản trị cho CISO / vCISO và Ban lãnh đạo."
   }

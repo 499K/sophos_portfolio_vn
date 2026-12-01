@@ -103,12 +103,7 @@ window.SP = window.SP || {};
   }
 
   function esc(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return SP && typeof SP.escapeHtml === 'function' ? SP.escapeHtml(str) : String(str == null ? '' : str);
   }
 
   function iso(u, v, z, ox, oy) {

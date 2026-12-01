@@ -6,7 +6,7 @@ window.SP = window.SP || {};
   var STORAGE_WHEEL_VIEW_KEY = 'sp_portfolio_wheel_view_v1';
   var STORAGE_FUSION_VIEW_KEY = 'sp_portfolio_fusion_view_v1';
   var STORAGE_LG_VIEW_KEY = 'sp_portfolio_lg_view_v1';
-  var DEFAULT_APP_VERSION = 'v2.7.7';
+  var DEFAULT_APP_VERSION = 'v2.7.8';
   var _vtEpoch = 0;
   var _tabEnterTimer = null;
 
@@ -71,12 +71,7 @@ window.SP = window.SP || {};
   }
 
   function escapeHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return window.SP && typeof window.SP.escapeHtml === 'function' ? window.SP.escapeHtml(str) : String(str == null ? '' : str);
   }
 
   function detectScriptQueryVersion() {
@@ -191,14 +186,10 @@ window.SP = window.SP || {};
     fusionViewMode: 'detail',
     licensingViewMode: 'detail',
     activeCategory: null,
-    activeUseCase: null,
-    activeSegment: null,
-    searchQuery: '',
     selectedId: null,
     selectedLayerId: null,
     fusionSelectedId: null,
     fusionFilterModel: null,
-    compareIds: [],
     isPresentation: false
   };
 
@@ -330,14 +321,10 @@ window.SP = window.SP || {};
       fusionViewMode: appState.fusionViewMode,
       licensingViewMode: appState.licensingViewMode,
       activeCategory: appState.activeCategory,
-      activeUseCase: appState.activeUseCase,
-      activeSegment: appState.activeSegment,
-      searchQuery: appState.searchQuery,
       selectedId: appState.selectedId,
       selectedLayerId: appState.selectedLayerId,
       fusionSelectedId: appState.fusionSelectedId,
-      fusionFilterModel: appState.fusionFilterModel,
-      compareIds: appState.compareIds
+      fusionFilterModel: appState.fusionFilterModel
     };
   }
 
@@ -983,10 +970,6 @@ window.SP = window.SP || {};
           onOpenFullDetail: openFullDetailFromWheel,
           onFilterCategory: function (catIdOrNull) {
             appState.activeCategory = catIdOrNull || null;
-            renderActiveView();
-          },
-          onFilterUseCase: function (ucIdOrNull) {
-            appState.activeUseCase = ucIdOrNull || null;
             renderActiveView();
           },
           onOpenLicensing: function (pillar, tierIdx) {

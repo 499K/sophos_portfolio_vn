@@ -5,6 +5,28 @@ Bản đơn tệp chạy Offline: [`dist/Sophos-Portfolio-VN-Offline.html`](dist
 
 ---
 
+## [2.7.8] - 2026-12-01
+
+*(Tag `v2.7.8`, tiếp sau `v2.7.7`)*
+
+### Tính năng mới (Added)
+- **Bộ Kiểm chứng Sizing Firewall theo Băng thông (WAN / Mbps) cho đủ 19 dòng XGS trên Tab `6. Tư vấn & BOM` (`src/data/licensing.js`, `src/components/licensing.js`, `src/styles/licensing.css`)**:
+  - Bổ sung & đối chiếu đồng bộ 100% thông số Datasheet chính hãng Sophos XGS Series mới nhất (`Firewall`, `Threat Protection`, `Xstream SSL/TLS Inspection`, `IPsec VPN`, kiến trúc phần cứng/cổng) cho toàn bộ **19 dòng XGS** (`XGS 88` đến `XGS 8500`, gồm cả `XGS 2380/3380/4580/5580`).
+  - Bổ sung khối thu gọn **`Kiểm chứng Sizing theo Băng thông (WAN / Mbps)`** ngay trong bước `2A · Sophos Firewall XGS` (mặc định thu gọn để giữ giao diện thoáng): hỗ trợ 2 chế độ tính **`Theo User × Mbps`** *(mức Nhẹ/Chuẩn/Nặng, hệ số đồng thời 40/60/100%, dự phòng +30%)* và **`Theo tổng WAN (ISP) + Inter-VLAN`**, tự khấu hao 35% Datasheet về ngưỡng an toàn thực tế 65%, hiển thị thanh `%` tải Threat Protection & TLS 1.3, chip so & chọn nhanh các dòng XGS lân cận, lưu ý kiểm tra cổng/WAF khi hạ thấp hơn chuẩn User và nút **`Sao chép dẫn chứng`** dán nhanh cho khách hàng.
+
+### Thay đổi & Cải tiến (Changed)
+- **Tái cấu trúc & chuẩn hóa mã nguồn nội bộ (không làm thay đổi tính năng 6 phân hệ `v2.7.7`)**:
+  - Đổi tên `src/styles/catalog.css` → [`src/styles/drawer.css`](src/styles/drawer.css) để phản ánh đúng vai trò phục vụ `SP.Drawer` & badge dùng chung (cập nhật [`index.html`](index.html), [`sw.js`](sw.js), [`scripts/validate.py`](scripts/validate.py)).
+  - Chuẩn hóa 6 mã màu phân nhóm Light Mode trực tiếp trong [`src/data/taxonomy.js`](src/data/taxonomy.js) (`CATEGORIES[*].color`) và gom các hàm dùng chung (`SP.escapeHtml`, `SP.isRealBrowser`, `SP.renderIconSafe`, `SP.getCategoryColor`, `SP.resolveFallbackState`) về [`src/components/icons.js`](src/components/icons.js) để tái sử dụng xuyên suốt các component.
+  - Gọn hóa dữ liệu thuyết trình Security Operations trên Tab 3 (`SECOPS_STAIRCASE_ROWS` → `SECOPS_TOPICS`) trong [`src/components/license-guide.js`](src/components/license-guide.js).
+
+### Loại bỏ (Removed)
+- Xóa toàn bộ thư mục thử nghiệm `prototypes/fusion-3d/` khỏi working tree.
+- Loại bỏ state & luồng lọc cũ không còn UI sử dụng (`activeUseCase`, `activeSegment`, `searchQuery`, `compareIds`, `normalizeVi()`, `onFilterUseCase`) khỏi [`src/app.js`](src/app.js) và [`src/components/wheel.js`](src/components/wheel.js), xóa bản sao trùng `DEFAULT_CORE_LAYERS` và hai bảng `LIGHT_CAT_COLORS` dư thừa trong [`wheel.js`](src/components/wheel.js) / [`drawer.js`](src/components/drawer.js), xóa trường `featuredRingHighlight` dư trên 16 sản phẩm ở [`products-left.js`](src/data/products-left.js) & [`products-right.js`](src/data/products-right.js).
+- Loại bỏ 18 khối CSS mồ côi trên [`base.css`](src/styles/base.css), [`drawer.css`](src/styles/drawer.css), [`wheel.css`](src/styles/wheel.css), [`licensing.css`](src/styles/licensing.css) và [`network3d.css`](src/styles/network3d.css).
+
+---
+
 ## [2.7.7] - 2026-12-01
 
 *(Tag `v2.7.7`, tiếp sau `v2.7.6`)*

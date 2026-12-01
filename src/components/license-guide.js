@@ -431,7 +431,6 @@ window.SP = window.SP || {};
       modeGroup: 'self',
       accent: '#059669',
       iconKey: 'endpoint',
-      inheritedFrom: 'Nền tảng khởi đầu',
       pitch: 'Ngăn chặn ransomware CryptoGuard & Deep Learning AI ngay trên máy trạm/máy chủ, giảm thiểu rủi ro Web, App & USB.',
       layers: [
         {
@@ -458,7 +457,6 @@ window.SP = window.SP || {};
       modeGroup: 'self',
       accent: '#0284C7',
       iconKey: 'edr',
-      inheritedFrom: 'Endpoint',
       pitch: 'Bổ sung điều tra nguyên nhân gốc rễ (RCA), xử lý từ xa (Live Response) và Sophos AI Core truy vấn bằng ngôn ngữ tự nhiên.',
       layers: [
         {
@@ -485,7 +483,6 @@ window.SP = window.SP || {};
       modeGroup: 'self',
       accent: '#005BC8',
       iconKey: 'xdr',
-      inheritedFrom: 'EDR',
       pitch: 'Hợp nhất cảnh báo Firewall, Cloud, Identity, Email và 500+ nguồn IT vào Context Lake 90 ngày cùng trợ lý Sophos AI Assistant.',
       layers: [
         {
@@ -512,7 +509,6 @@ window.SP = window.SP || {};
       modeGroup: 'mdr',
       accent: '#4338CA',
       iconKey: 'mdr',
-      inheritedFrom: 'XDR',
       pitch: 'Đội ngũ chuyên gia Agentic SOC giám sát và ứng phó 24/7/365 thay doanh nghiệp — bao gồm sẵn Endpoint + XDR hoặc tích hợp trực tiếp với Endpoint hãng khác.',
       layers: [
         {
@@ -539,7 +535,6 @@ window.SP = window.SP || {};
       modeGroup: 'mdr',
       accent: '#6D28D9',
       iconKey: 'shield',
-      inheritedFrom: 'MDR',
       pitch: 'Bổ sung dịch vụ ứng phó sự cố toàn diện không giới hạn giờ, chuyên gia IR chuyên trách và cam kết Sophos Breach Protection Warranty lên đến 1 Triệu USD.',
       layers: [
         {
@@ -558,169 +553,99 @@ window.SP = window.SP || {};
     }
   ];
 
-  var SECOPS_STAIRCASE_ROWS = [
-    {
-      id: 'so-row-1',
-      barColor: '#059669',
-      name: 'Next-gen endpoint protection (AI-powered NGAV)',
-      desc: 'Chống ransomware CryptoGuard tự động khôi phục tệp, chống khai thác lỗ hổng, phòng thủ thích ứng & AI Deep Learning',
-      checks: [1, 1, 1, 1, 1],
-      topic: {
-        badge: 'Lớp 1 · Nền tảng Phòng ngừa',
-        title: 'Next-Gen Endpoint Protection (Có từ Sophos Endpoint)',
-        points: [
-          'Tất cả 5 cấp độ đều sử dụng chung lõi chống ransomware CryptoGuard bảo vệ dữ liệu tức thì ngay trên máy trạm và máy chủ.',
-          'Phân tích mã độc bằng mô hình Deep Learning AI hoạt động độc lập ngay cả khi thiết bị mất kết nối Internet.'
-        ],
-        rule: 'Gói Sophos Endpoint đã bao gồm đầy đủ các lớp ngăn chặn cốt lõi mà chưa cần nâng cấp lên EDR hay XDR.'
-      }
+  var SECOPS_TOPICS = {
+    'so-row-1': {
+      badge: 'Lớp 1 · Nền tảng Phòng ngừa',
+      title: 'Next-Gen Endpoint Protection (Có từ Sophos Endpoint)',
+      points: [
+        'Tất cả 5 cấp độ đều sử dụng chung lõi chống ransomware CryptoGuard bảo vệ dữ liệu tức thì ngay trên máy trạm và máy chủ.',
+        'Phân tích mã độc bằng mô hình Deep Learning AI hoạt động độc lập ngay cả khi thiết bị mất kết nối Internet.'
+      ],
+      rule: 'Gói Sophos Endpoint đã bao gồm đầy đủ các lớp ngăn chặn cốt lõi mà chưa cần nâng cấp lên EDR hay XDR.'
     },
-    {
-      id: 'so-row-2',
-      barColor: '#059669',
-      name: 'Endpoint threat exposure reduction',
-      desc: 'Lọc Web độc hại, kiểm soát Web/Ứng dụng, kiểm soát ngoại vi USB, chống thất thoát dữ liệu (DLP) & Security Heartbeat™',
-      checks: [1, 1, 1, 1, 1],
-      topic: {
-        badge: 'Lớp 2 · Thu hẹp Bề mặt Tấn công',
-        title: 'Kiểm soát Web, Ứng dụng, Thiết bị ngoại vi & Heartbeat™',
-        points: [
-          'Thu hẹp bề mặt tấn công nhờ khóa cổng USB trái phép, kiểm soát ứng dụng và áp dụng chính sách truy cập web ngay trên agent.',
-          'Kết nối trực tiếp Security Heartbeat™ với Sophos Firewall XGS để tự động cô lập thiết bị bị xâm nhập.'
-        ],
-        rule: 'Lớp 1 + Lớp 2 cấu thành bộ Sophos Endpoint hoàn chỉnh cho doanh nghiệp vừa và nhỏ.'
-      }
+    'so-row-2': {
+      badge: 'Lớp 2 · Thu hẹp Bề mặt Tấn công',
+      title: 'Kiểm soát Web, Ứng dụng, Thiết bị ngoại vi & Heartbeat™',
+      points: [
+        'Thu hẹp bề mặt tấn công nhờ khóa cổng USB trái phép, kiểm soát ứng dụng và áp dụng chính sách truy cập web ngay trên agent.',
+        'Kết nối trực tiếp Security Heartbeat™ với Sophos Firewall XGS để tự động cô lập thiết bị bị xâm nhập.'
+      ],
+      rule: 'Lớp 1 + Lớp 2 cấu thành bộ Sophos Endpoint hoàn chỉnh cho doanh nghiệp vừa và nhỏ.'
     },
-    {
-      id: 'so-row-3',
-      barColor: '#059669',
-      name: 'Endpoint detection and response (EDR)',
-      desc: 'Phát hiện, điều tra nguyên nhân gốc (RCA), truy vấn Live Discover & xử lý sự cố từ xa trên cả máy trạm và máy chủ',
-      checks: [0, 1, 1, 1, 1],
-      topic: {
-        badge: 'Lớp 3 · Bắt đầu từ EDR',
-        title: 'Sophos EDR: Truy vết Chuỗi tấn công & Phản ứng Từ xa',
-        points: [
-          'Tái hiện trực quan chuỗi sự kiện tấn công (Threat Case) để xác định chính xác tệp nguồn, tiến trình và lịch sử thay đổi hệ thống.',
-          'Cho phép kỹ sư IT mở phiên dòng lệnh từ xa (Live Response) xử lý máy chủ/máy trạm ở mọi chi nhánh ngay trên trình duyệt.'
-        ],
-        rule: 'Nguyên tắc cấp phép bao hàm: gói Sophos EDR đã tích hợp sẵn toàn bộ Lớp 1 đến Lớp 4 trong một mã SKU duy nhất.'
-      }
+    'so-row-3': {
+      badge: 'Lớp 3 · Bắt đầu từ EDR',
+      title: 'Sophos EDR: Truy vết Chuỗi tấn công & Phản ứng Từ xa',
+      points: [
+        'Tái hiện trực quan chuỗi sự kiện tấn công (Threat Case) để xác định chính xác tệp nguồn, tiến trình và lịch sử thay đổi hệ thống.',
+        'Cho phép kỹ sư IT mở phiên dòng lệnh từ xa (Live Response) xử lý máy chủ/máy trạm ở mọi chi nhánh ngay trên trình duyệt.'
+      ],
+      rule: 'Nguyên tắc cấp phép bao hàm: gói Sophos EDR đã tích hợp sẵn toàn bộ Lớp 1 đến Lớp 4 trong một mã SKU duy nhất.'
     },
-    {
-      id: 'so-row-4',
-      barColor: '#059669',
-      name: 'Sophos AI Core',
-      desc: 'Tra cứu dữ liệu săn tìm bằng ngôn ngữ tự nhiên, tự động tóm tắt hồ sơ sự cố (AI Case Summary) & phân tích dòng lệnh',
-      checks: [0, 1, 1, 1, 1],
-      topic: {
-        badge: 'Lớp 4 · AI cho Đội IT/SOC',
-        title: 'Sophos AI Core (Tích hợp sẵn từ Sophos EDR)',
-        points: [
-          'Chuyển câu hỏi bằng ngôn ngữ tự nhiên thành truy vấn săn tìm mối đe dọa trên toàn bộ hệ thống máy trạm và máy chủ.',
-          'Tự động tóm tắt hồ sơ sự cố phức tạp và giải thích ý nghĩa các dòng lệnh PowerShell/Script khả nghi cho đội ngũ IT.'
-        ],
-        rule: 'Hỗ trợ quản trị viên IT thực hiện điều tra sự cố hiệu quả mà không cần thành thạo cú pháp SQL chuyên sâu.'
-      }
+    'so-row-4': {
+      badge: 'Lớp 4 · AI cho Đội IT/SOC',
+      title: 'Sophos AI Core (Tích hợp sẵn từ Sophos EDR)',
+      points: [
+        'Chuyển câu hỏi bằng ngôn ngữ tự nhiên thành truy vấn săn tìm mối đe dọa trên toàn bộ hệ thống máy trạm và máy chủ.',
+        'Tự động tóm tắt hồ sơ sự cố phức tạp và giải thích ý nghĩa các dòng lệnh PowerShell/Script khả nghi cho đội ngũ IT.'
+      ],
+      rule: 'Hỗ trợ quản trị viên IT thực hiện điều tra sự cố hiệu quả mà không cần thành thạo cú pháp SQL chuyên sâu.'
     },
-    {
-      id: 'so-row-5',
-      barColor: '#059669',
-      name: 'Sophos AI Assistant',
-      desc: 'Trợ lý AI phân tích bảo mật (Security Analyst) & săn tìm mối đe dọa giúp rút ngắn thời gian điều tra và xử lý sự cố',
-      checks: [0, 0, 1, 1, 1],
-      topic: {
-        badge: 'Lớp 5 · Bắt đầu từ XDR',
-        title: 'Sophos AI Assistant trong Sophos XDR & MDR',
-        points: [
-          'Tự động phân tích mối tương quan bất thường giữa các sự kiện xảy ra đồng thời trên nhiều lớp hạ tầng.',
-          'Đề xuất từng bước ứng phó và câu truy vấn săn tìm nâng cao giúp rút ngắn thời gian điều tra từ nhiều giờ xuống còn vài phút.'
-        ],
-        rule: 'Có sẵn từ cấp Sophos XDR trở lên khi dữ liệu đa nguồn được hợp nhất trên Unified Context Lake.'
-      }
+    'so-row-5': {
+      badge: 'Lớp 5 · Bắt đầu từ XDR',
+      title: 'Sophos AI Assistant trong Sophos XDR & MDR',
+      points: [
+        'Tự động phân tích mối tương quan bất thường giữa các sự kiện xảy ra đồng thời trên nhiều lớp hạ tầng.',
+        'Đề xuất từng bước ứng phó và câu truy vấn săn tìm nâng cao giúp rút ngắn thời gian điều tra từ nhiều giờ xuống còn vài phút.'
+      ],
+      rule: 'Có sẵn từ cấp Sophos XDR trở lên khi dữ liệu đa nguồn được hợp nhất trên Unified Context Lake.'
     },
-    {
-      id: 'so-row-6',
-      barColor: '#059669',
-      name: 'Detection & response toàn diện đa môi trường IT (XDR)',
-      desc: 'Hợp nhất 500+ nguồn tích hợp: Endpoint, Network, Firewall, Cloud, Identity (Entra ID/AD), Email & Backup (90 ngày Context Lake)',
-      checks: [0, 0, 1, 1, 1],
-      topic: {
-        badge: 'Lớp 6 · Hợp nhất Đa lớp XDR',
-        title: 'Giám sát Toàn hạ tầng qua Unified Context Lake (500+ nguồn)',
-        points: [
-          'Hợp nhất dữ liệu từ Firewall, Email, Identity, Cloud, Backup và Endpoint vào chung một hồ sơ điều tra duy nhất, loại bỏ tình trạng giám sát rời rạc.',
-          'Tận dụng sẵn các thiết bị và giải pháp bảo mật hãng thứ ba mà doanh nghiệp đã đầu tư — không tính phí connector riêng.'
-        ],
-        rule: 'Phù hợp cho tổ chức đã có đội ngũ SOC/SecOps nội bộ tự vận hành giám sát và điều tra.'
-      }
+    'so-row-6': {
+      badge: 'Lớp 6 · Hợp nhất Đa lớp XDR',
+      title: 'Giám sát Toàn hạ tầng qua Unified Context Lake (500+ nguồn)',
+      points: [
+        'Hợp nhất dữ liệu từ Firewall, Email, Identity, Cloud, Backup và Endpoint vào chung một hồ sơ điều tra duy nhất, loại bỏ tình trạng giám sát rời rạc.',
+        'Tận dụng sẵn các thiết bị và giải pháp bảo mật hãng thứ ba mà doanh nghiệp đã đầu tư — không tính phí connector riêng.'
+      ],
+      rule: 'Phù hợp cho tổ chức đã có đội ngũ SOC/SecOps nội bộ tự vận hành giám sát và điều tra.'
     },
-    {
-      id: 'so-row-7',
-      barColor: '#6D28D9',
-      name: '24/7 fully-managed threat detection and response (MDR)',
-      desc: 'Giám sát, săn tìm chủ động và phản ứng ngăn chặn 24/7/365 vận hành bởi đội ngũ Agentic SOC toàn cầu của Sophos',
-      checks: [0, 0, 0, 1, 1],
-      topic: {
-        badge: 'Lớp 7 · Dịch vụ Agentic SOC 24/7',
-        title: 'Sophos MDR: Đội ngũ Chuyên gia SOC Giám sát & Ứng phó 24/7',
-        points: [
-          'Chuyển đổi từ mô hình tự đầu tư và vận hành công cụ sang dịch vụ SOC toàn cầu giám sát, ứng phó liên tục 24/7, kể cả ban đêm, cuối tuần và ngày lễ.',
-          'Đã bao gồm đầy đủ bản quyền Sophos Endpoint và XDR (hoặc tích hợp trực tiếp với giải pháp Endpoint hãng thứ ba hiện hữu).',
-          'Tùy chọn quyền phối hợp theo 3 chế độ: Authorize (chủ động cô lập tức thì), Collaborate (phối hợp duyệt) hoặc Notify (chỉ cảnh báo).'
-        ],
-        rule: 'Xem mô hình đối chiếu tỷ trọng chi phí (TCO) giữa Sophos MDR và tự xây dựng SOC nội bộ tại mục "Bài toán Đầu tư MDR vs SOC".'
-      }
+    'so-row-7': {
+      badge: 'Lớp 7 · Dịch vụ Agentic SOC 24/7',
+      title: 'Sophos MDR: Đội ngũ Chuyên gia SOC Giám sát & Ứng phó 24/7',
+      points: [
+        'Chuyển đổi từ mô hình tự đầu tư và vận hành công cụ sang dịch vụ SOC toàn cầu giám sát, ứng phó liên tục 24/7, kể cả ban đêm, cuối tuần và ngày lễ.',
+        'Đã bao gồm đầy đủ bản quyền Sophos Endpoint và XDR (hoặc tích hợp trực tiếp với giải pháp Endpoint hãng thứ ba hiện hữu).',
+        'Tùy chọn quyền phối hợp theo 3 chế độ: Authorize (chủ động cô lập tức thì), Collaborate (phối hợp duyệt) hoặc Notify (chỉ cảnh báo).'
+      ],
+      rule: 'Xem mô hình đối chiếu tỷ trọng chi phí (TCO) giữa Sophos MDR và tự xây dựng SOC nội bộ tại mục "Bài toán Đầu tư MDR vs SOC".'
     },
-    {
-      id: 'so-row-8',
-      barColor: '#6D28D9',
-      name: 'Guided threat insights từ Sophos X-Ops',
-      desc: 'Báo cáo điều hành toàn diện, phân tích mối đe dọa chuyên sâu và khuyến nghị củng cố cấu hình định kỳ từ Sophos X-Ops',
-      checks: [0, 0, 0, 1, 1],
-      topic: {
-        badge: 'Lớp 8 · Tình báo X-Ops',
-        title: 'Báo cáo Điều hành & Khuyến nghị Chủ động từ Sophos X-Ops',
-        points: [
-          'Cung cấp báo cáo tổng hợp tình trạng an ninh mạng định kỳ hàng tháng cho Ban Lãnh đạo và bộ phận IT, kèm phân tích xu hướng tấn công theo ngành.',
-          'Đưa ra hướng dẫn khắc phục điểm yếu trọng yếu trước khi kẻ tấn công kịp khai thác.'
-        ],
-        rule: 'Báo cáo định kỳ giúp Ban Lãnh đạo theo dõi minh bạch hiệu quả vận hành và mức độ cải thiện an ninh mạng theo từng giai đoạn.'
-      }
+    'so-row-8': {
+      badge: 'Lớp 8 · Tình báo X-Ops',
+      title: 'Báo cáo Điều hành & Khuyến nghị Chủ động từ Sophos X-Ops',
+      points: [
+        'Cung cấp báo cáo tổng hợp tình trạng an ninh mạng định kỳ hàng tháng cho Ban Lãnh đạo và bộ phận IT, kèm phân tích xu hướng tấn công theo ngành.',
+        'Đưa ra hướng dẫn khắc phục điểm yếu trọng yếu trước khi kẻ tấn công kịp khai thác.'
+      ],
+      rule: 'Báo cáo định kỳ giúp Ban Lãnh đạo theo dõi minh bạch hiệu quả vận hành và mức độ cải thiện an ninh mạng theo từng giai đoạn.'
     },
-    {
-      id: 'so-row-9',
-      barColor: '#6D28D9',
-      name: 'Critical Incident Response (Ứng phó Sự cố Trọn gói)',
-      desc: 'Điều tra nguyên nhân gốc toàn hệ thống không giới hạn giờ & Chuyên gia IR chuyên trách (yêu cầu cài Sophos Endpoint agent)',
-      checks: [0, 0, 0, 0, 1],
-      topic: {
-        badge: 'Lớp 9 · Chỉ có từ MDR Plus ★',
-        title: 'Ứng phó Sự cố Nghiêm trọng Không giới hạn Giờ & Chuyên gia IR',
-        points: [
-          'Giảm thiểu rủi ro phát sinh chi phí đột biến khi phải thuê khẩn cấp dịch vụ ứng phó sự cố (IR) bên ngoài trong các cuộc tấn công quy mô lớn.',
-          'Bao gồm điều phối trực tiếp bởi chuyên gia IR chuyên trách và hỗ trợ khôi phục toàn diện.'
-        ],
-        rule: 'Điều kiện áp dụng: gói MDR Plus yêu cầu triển khai đầy đủ Sophos Endpoint agent trên toàn bộ thiết bị trong phạm vi bảo vệ.'
-      }
+    'so-row-9': {
+      badge: 'Lớp 9 · Chỉ có từ MDR Plus ★',
+      title: 'Ứng phó Sự cố Nghiêm trọng Không giới hạn Giờ & Chuyên gia IR',
+      points: [
+        'Giảm thiểu rủi ro phát sinh chi phí đột biến khi phải thuê khẩn cấp dịch vụ ứng phó sự cố (IR) bên ngoài trong các cuộc tấn công quy mô lớn.',
+        'Bao gồm điều phối trực tiếp bởi chuyên gia IR chuyên trách và hỗ trợ khôi phục toàn diện.'
+      ],
+      rule: 'Điều kiện áp dụng: gói MDR Plus yêu cầu triển khai đầy đủ Sophos Endpoint agent trên toàn bộ thiết bị trong phạm vi bảo vệ.'
     },
-    {
-      id: 'so-row-10',
-      barColor: '#6D28D9',
-      name: 'Sophos breach protection warranty',
-      desc: 'Cam kết chi trả chi phí khắc phục & ứng phó sự cố xâm nhập lên đến 1 Triệu USD cho khách hàng đủ điều kiện',
-      checks: [0, 0, 0, 0, 1],
-      topic: {
-        badge: 'Lớp 10 · Cam kết Bảo hành',
-        title: 'Breach Protection Warranty lên đến 1 Triệu USD (Sophos MDR Plus)',
-        points: [
-          'Cam kết chi trả chi phí khắc phục sự cố xâm nhập lên đến 1 Triệu USD (theo điều khoản áp dụng), thể hiện trách nhiệm đồng hành của Sophos với hiệu quả bảo vệ.',
-          'Khác biệt rõ rệt so với các dịch vụ chỉ giám sát và gửi cảnh báo đơn thuần: Sophos MDR Plus chịu trách nhiệm xử lý triệt để và đi kèm cam kết bảo hành.'
-        ],
-        rule: 'Khuyên dùng MDR Plus cho khối Tài chính – Ngân hàng, Sản xuất 24/7, Y tế và doanh nghiệp có yêu cầu tuân thủ cao.'
-      }
+    'so-row-10': {
+      badge: 'Lớp 10 · Cam kết Bảo hành',
+      title: 'Breach Protection Warranty lên đến 1 Triệu USD (Sophos MDR Plus)',
+      points: [
+        'Cam kết chi trả chi phí khắc phục sự cố xâm nhập lên đến 1 Triệu USD (theo điều khoản áp dụng), thể hiện trách nhiệm đồng hành của Sophos với hiệu quả bảo vệ.',
+        'Khác biệt rõ rệt so với các dịch vụ chỉ giám sát và gửi cảnh báo đơn thuần: Sophos MDR Plus chịu trách nhiệm xử lý triệt để và đi kèm cam kết bảo hành.'
+      ],
+      rule: 'Khuyên dùng MDR Plus cho khối Tài chính – Ngân hàng, Sản xuất 24/7, Y tế và doanh nghiệp có yêu cầu tuân thủ cao.'
     }
-  ];
+  };
 
   var runtime = {
     mounted: false,
@@ -737,23 +662,15 @@ window.SP = window.SP || {};
   };
 
   function escapeHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return SP && typeof SP.escapeHtml === 'function' ? SP.escapeHtml(str) : String(str == null ? '' : str);
   }
 
   function isRealBrowser() {
-    return typeof window !== 'undefined' && typeof window.getComputedStyle === 'function';
+    return SP && typeof SP.isRealBrowser === 'function' ? SP.isRealBrowser() : false;
   }
 
   function renderIconSafe(iconKey, size) {
-    if (SP && typeof SP.renderIcon === 'function') {
-      return SP.renderIcon(iconKey || 'shield', size || 22);
-    }
-    return '<svg width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/></svg>';
+    return SP && typeof SP.renderIconSafe === 'function' ? SP.renderIconSafe(iconKey, size || 22) : '';
   }
 
   function renderCheckSvg() {
@@ -767,19 +684,7 @@ window.SP = window.SP || {};
   }
 
   function resolveFallbackState() {
-    if (runtime.snapshot && Array.isArray(runtime.snapshot.products)) {
-      return runtime.snapshot;
-    }
-    var right = Array.isArray(SP.PRODUCTS_RIGHT) ? SP.PRODUCTS_RIGHT : [];
-    var left = Array.isArray(SP.PRODUCTS_LEFT) ? SP.PRODUCTS_LEFT : [];
-    return {
-      products: right.concat(left),
-      categories: SP.CATEGORIES || [],
-      useCases: SP.USE_CASES || [],
-      coreLayers: SP.CORE_LAYERS || [],
-      segments: SP.SEGMENTS || [],
-      fusionData: SP.FUSION_DATA || null
-    };
+    return SP && typeof SP.resolveFallbackState === 'function' ? SP.resolveFallbackState(runtime.snapshot) : {};
   }
 
   function openProduct(productId) {
@@ -810,9 +715,7 @@ window.SP = window.SP || {};
         if (FW_HA_CARDS[i].id === focusTopicId) return FW_HA_CARDS[i].topic;
       }
     } else if (pillarId === 'secops') {
-      for (i = 0; i < SECOPS_STAIRCASE_ROWS.length; i++) {
-        if (SECOPS_STAIRCASE_ROWS[i].id === focusTopicId) return SECOPS_STAIRCASE_ROWS[i].topic;
-      }
+      return SECOPS_TOPICS[focusTopicId] || null;
     }
     return null;
   }

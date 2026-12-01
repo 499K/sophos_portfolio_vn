@@ -32,7 +32,7 @@ EXPECTED_FILES = [
     "dist/Sophos-Portfolio-VN-Offline.html",
     "src/styles/base.css",
     "src/styles/wheel.css",
-    "src/styles/catalog.css",
+    "src/styles/drawer.css",
     "src/styles/fusion.css",
     "src/styles/licensing.css",
     "src/styles/network3d.css",
@@ -70,12 +70,13 @@ LEGACY_REMOVED_FILES = [
     "src/components/studio.js",
     "src/data/comparisons.js",
     "src/components/catalog.js",
+    "src/styles/catalog.css",
 ]
 
 EXPECTED_CSS_ORDER = [
     "src/styles/base.css",
     "src/styles/wheel.css",
-    "src/styles/catalog.css",
+    "src/styles/drawer.css",
     "src/styles/fusion.css",
     "src/styles/licensing.css",
     "src/styles/network3d.css",
@@ -390,7 +391,7 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
                     f"{r3_label} '{r3_match.group(0)}' found in {path.relative_to(ROOT_DIR)}"
                 )
 
-    ui_paths = [INDEX_PATH] + [ROOT_DIR / p for p in EXPECTED_CSS_ORDER] + [
+    ui_paths = [INDEX_PATH, ROOT_DIR / "src/data/taxonomy.js"] + [ROOT_DIR / p for p in EXPECTED_CSS_ORDER] + [
         ROOT_DIR / p
         for p in EXPECTED_JS_ORDER
         if not p.startswith("src/data/")
@@ -418,7 +419,7 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
 
     # Check presentation mode clearance & UX invariants in CSS
     base_css = (ROOT_DIR / "src/styles/base.css").read_text(encoding="utf-8")
-    catalog_css = (ROOT_DIR / "src/styles/catalog.css").read_text(encoding="utf-8")
+    drawer_css = (ROOT_DIR / "src/styles/drawer.css").read_text(encoding="utf-8")
     wheel_css = (ROOT_DIR / "src/styles/wheel.css").read_text(encoding="utf-8")
     fusion_css = (ROOT_DIR / "src/styles/fusion.css").read_text(encoding="utf-8")
     network3d_css = (ROOT_DIR / "src/styles/network3d.css").read_text(encoding="utf-8")
@@ -473,8 +474,8 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
         ".sp-included-links-wrap",
         ".sp-included-chip",
     ):
-        if cls_tok not in catalog_css:
-            failures.append(f"src/styles/catalog.css: missing {cls_tok} styling")
+        if cls_tok not in drawer_css:
+            failures.append(f"src/styles/drawer.css: missing {cls_tok} styling")
     for w_tok in (
         ".sp-inspector-lic-pill",
         ".is-included",
@@ -594,8 +595,8 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
         if tok not in fusion_css:
             failures.append(f"src/styles/fusion.css: missing modern CSS token '{tok}'")
     for tok in ("color-mix(in oklch", "animation-timeline: view()", "is-closing"):
-        if tok not in catalog_css:
-            failures.append(f"src/styles/catalog.css: missing modern CSS token '{tok}'")
+        if tok not in drawer_css:
+            failures.append(f"src/styles/drawer.css: missing modern CSS token '{tok}'")
     for tok in ("100dvh", "container-type: inline-size"):
         if tok not in network3d_css:
             failures.append(f"src/styles/network3d.css: missing modern CSS token '{tok}'")
@@ -606,6 +607,9 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
     for lic_tok in (
         ".sp-lic-industry-cards",
         ".sp-lic-industry-callout",
+        ".sp-lic-bw-slot",
+        ".sp-lic-bw-panel",
+        ".sp-lic-bw-verdict",
         ".sp-lic-prop-sheet",
         ".sp-lic-prop-tco-box",
         ".sp-lic-prop-appendix",
@@ -1149,7 +1153,8 @@ var seenProductUcTitles = {};
 
 sortedProducts.forEach(function (p) {
   assert(p.showOnWheel === true, p.id + ': showOnWheel must be true');
-  assert(p.featuredRingHighlight === false, p.id + ' must have featuredRingHighlight: false');
+  assert(!Object.prototype.hasOwnProperty.call(p, 'featuredRingHighlight'),
+    p.id + ': legacy featuredRingHighlight field must be removed');
   if (p.id === 'sophos-managed-risk') {
     assert(/tenable/i.test(p.poweredBy || ''), 'sophos-managed-risk must include Powered by tenable');
   }
@@ -1684,7 +1689,6 @@ var prod17 = JSON.parse(JSON.stringify(sortedProducts[0]));
 prod17.id = 'sophos-ztna-17';
 prod17.wheelOrder = 16;
 prod17.showOnWheel = true;
-prod17.featuredRingHighlight = false;
 prod17.name = 'ZTNA TEST';
 prod17.fullName = 'Sophos ZTNA Test';
 prod17.iconKey = 'ztna';
@@ -1867,6 +1871,16 @@ assert(drawerProdHtml.indexOf('edit-product') === -1 &&
 // App public API, Split-Screen Wiring & Header/Presentation bar smoke
 assert(window.SP.App && window.SP.App.getState().products.length === 16, 'App.getState().products length != 16');
 assert(!Object.prototype.hasOwnProperty.call(window.SP.App.getState(), 'audienceMode'), 'App state must not contain audienceMode');
+assert(!Object.prototype.hasOwnProperty.call(window.SP.App.getState(), 'activeUseCase') &&
+       !Object.prototype.hasOwnProperty.call(window.SP.App.getState(), 'activeSegment') &&
+       !Object.prototype.hasOwnProperty.call(window.SP.App.getState(), 'searchQuery') &&
+       !Object.prototype.hasOwnProperty.call(window.SP.App.getState(), 'compareIds'),
+  'App state must not contain retired Catalog/Comparisons filter fields');
+assert(typeof window.SP.escapeHtml === 'function' &&
+       typeof window.SP.getCategoryColor === 'function' &&
+       typeof window.SP.resolveFallbackState === 'function' &&
+       typeof window.SP.isRealBrowser === 'function',
+  'Shared SP helper functions must be exposed by icons.js');
 var headerHtml = (__domById['sp-header'] && __domById['sp-header'].innerHTML) || '';
 assert(headerHtml.indexOf('viewBox="0 0 336 36"') !== -1, 'Header .sp-brand-logo must render updated Sophos 336x36 logo');
 assert(headerHtml.indexOf('sp-toggle-fullscreen-btn') !== -1 && headerHtml.indexOf('sp-btn-icon') !== -1,
@@ -4716,7 +4730,43 @@ assert(((__domById['sp-header'] && __domById['sp-header'].innerHTML) || '').inde
   for (var xi = 0; xi < xgsList.length; xi++) {
     assert(!/w$/i.test(String(xgsList[xi].model || '')) && String(xgsList[xi].model || '').indexOf('/') === -1,
       'XGS_TIERS[' + xi + '] must not include wireless suffix w: ' + xgsList[xi].model);
+    var xp = xgsList[xi].perf;
+    assert(xp && xp.fwMbps > 0 && xp.threatMbps > 0 && xp.tlsMbps > 0 && xp.vpnMbps > 0 && xp.arch,
+      'XGS_TIERS[' + xi + '] (' + xgsList[xi].model + ') missing official perf throughput specs');
   }
+  // Regression guard for official updated Sophos XGS datasheet benchmarks (SFOS v21/v22)
+  var xgsPerfChecks = {
+    'XGS 138': { threatMbps: 5400, tlsMbps: 1900 },
+    'XGS 2100': { threatMbps: 5600, tlsMbps: 2000 },
+    'XGS 2300': { threatMbps: 5900, tlsMbps: 2100 },
+    'XGS 3100': { threatMbps: 8300, tlsMbps: 3200, vpnMbps: 25000 },
+    'XGS 3300': { threatMbps: 12000, tlsMbps: 3700 },
+    'XGS 4300': { threatMbps: 28000, tlsMbps: 9000 },
+    'XGS 4500': { threatMbps: 34750, tlsMbps: 10600 },
+    'XGS 5580': { threatMbps: 58000, tlsMbps: 16000, vpnMbps: 105000 },
+    'XGS 5500': { fwMbps: 110000, threatMbps: 52000, tlsMbps: 13500, vpnMbps: 100000 },
+    'XGS 6500': { threatMbps: 60000, tlsMbps: 18100, vpnMbps: 110000 },
+    'XGS 7500': { vpnMbps: 117000 },
+    'XGS 8500': { vpnMbps: 141000 }
+  };
+  Object.keys(xgsPerfChecks).forEach(function (xm) {
+    var rec = (licData.XGS_TIERS_BY_MODEL || {})[xm];
+    var exp = xgsPerfChecks[xm];
+    Object.keys(exp).forEach(function (k) {
+      assert(rec && rec.perf && rec.perf[k] === exp[k],
+        xm + ' perf.' + k + ' mismatch: expected ' + exp[k] + ', got ' + (rec && rec.perf && rec.perf[k]));
+    });
+  });
+  // Bandwidth Sizing Validator math checks across SMB (60U -> XGS 118) & Enterprise (10G WAN -> XGS 4580+)
+  assert(typeof licMod.evaluateBandwidth === 'function', 'SP.Licensing.evaluateBandwidth missing');
+  var bw60Calc = licMod.calculate(cloneState({ users: 60, hoUsers: 60, hoModelOverride: 'XGS 118', fwPackage: 'xstream' }));
+  var bw60Eval = licMod.evaluateBandwidth(bw60Calc, { mode: 'per-user', mbpsPerUser: 5, concurrencyPct: 60, headroomPct: 30, tlsInspect: true, tlsTouched: true });
+  assert(bw60Eval && bw60Eval.peakMbps === 234 && bw60Eval.tlsDemandMbps === 187 &&
+         bw60Eval.status === 'ok' && bw60Eval.tlsPct <= 35 && bw60Eval.suggestedModel === 'XGS 118',
+    'Bandwidth validator failed 60U -> XGS 118 check: got ' + JSON.stringify(bw60Eval && { peak: bw60Eval.peakMbps, tls: bw60Eval.tlsDemandMbps, st: bw60Eval.status, pct: bw60Eval.tlsPct, sug: bw60Eval.suggestedModel }));
+  var bw10gEval = licMod.evaluateBandwidth(bw60Calc, { mode: 'wan', wanMbps: 10000, interVlanMbps: 0, tlsInspect: true, tlsTouched: true });
+  assert(bw10gEval && bw10gEval.peakMbps === 10000 && bw10gEval.status === 'over' && bw10gEval.suggestedModel !== 'XGS 118',
+    'Bandwidth validator failed 10G WAN overload check on XGS 118');
   var licProdIds = (licData.PRODUCTS || []).map(function (p) { return p.id; });
   for (var ei = 0; ei < expectedIds.length; ei++) {
     assert(licProdIds.indexOf(expectedIds[ei]) !== -1,
@@ -5322,6 +5372,19 @@ assert(((__domById['sp-header'] && __domById['sp-header'].innerHTML) || '').inde
   m1ResetModelBtn.dispatchEvent({ type: 'click' });
   assert((m1Host.innerHTML || '').indexOf('1 x XGS 3100 Security Appliance') !== -1,
     'Clicking reset-ho-model must restore automatic sizing (XGS 3100)');
+
+  // Firewall Bandwidth Sizing Validator collapsible toggle & 1-click model apply
+  var bwToggleBtn = findByAttr(m1Host, 'data-lic-bw-toggle', '1')[0];
+  assert(!!bwToggleBtn && (m1Host.innerHTML || '').indexOf('sp-lic-bw-panel') === -1,
+    'Bandwidth validator must render toggle button and remain collapsed by default');
+  bwToggleBtn.dispatchEvent({ type: 'click' });
+  assert((m1Host.innerHTML || '').indexOf('sp-lic-bw-panel') !== -1 &&
+         (m1Host.innerHTML || '').indexOf('Xstream SSL/TLS Inspection') !== -1,
+    'Clicking [data-lic-bw-toggle] must expand Bandwidth Sizing Validator panel');
+  var bwApplyBtns = m1Host.querySelectorAll('[data-lic-bw-apply-model]');
+  assert(bwApplyBtns.length >= 2, 'Bandwidth validator must render quick model compare/apply buttons');
+  bwToggleBtn = findByAttr(m1Host, 'data-lic-bw-toggle', '1')[0];
+  if (bwToggleBtn) bwToggleBtn.dispatchEvent({ type: 'click' });
 
   // DOM Endpoint tier mutual exclusion: clicking MDR turns off Endpoint, clicking XDR switches down
   findByAttr(m1Host, 'data-lic-product', 'sophos-mdr')[0].dispatchEvent({ type: 'click' });

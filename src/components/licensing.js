@@ -28,7 +28,19 @@ window.SP = window.SP || {};
     callbacks: {},
     state: null,
     lastCalc: null,
-    lastBom: null
+    lastBom: null,
+    bwCheck: {
+      open: false,
+      siteId: 'ho',
+      mode: 'per-user',
+      mbpsPerUser: 5,
+      concurrencyPct: 60,
+      headroomPct: 30,
+      wanMbps: 500,
+      interVlanMbps: 0,
+      tlsInspect: true,
+      tlsTouched: false
+    }
   };
 
   function getData() {
@@ -40,12 +52,7 @@ window.SP = window.SP || {};
   }
 
   function escapeHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return SP && typeof SP.escapeHtml === 'function' ? SP.escapeHtml(str) : String(str == null ? '' : str);
   }
 
   function clampInt(val, min, max, fallback) {
@@ -77,7 +84,7 @@ window.SP = window.SP || {};
   }
 
   function isRealBrowser() {
-    return typeof window !== 'undefined' && typeof window.getComputedStyle === 'function';
+    return SP && typeof SP.isRealBrowser === 'function' ? SP.isRealBrowser() : false;
   }
 
   function safeStorageGet(key) {
@@ -2208,6 +2215,380 @@ window.SP = window.SP || {};
     );
   }
 
+  function clampNum(val, min, max, fallback) {
+    if (val === null || val === undefined || typeof val === 'boolean') return fallback;
+    var num = typeof val === 'number' ? val : Number(String(val).trim());
+    if (!isFinite(num)) return fallback;
+    if (num < min) return min;
+    if (num > max) return max;
+    return Math.round(num * 10) / 10;
+  }
+
+  function formatThroughput(mbps) {
+    var v = Number(mbps) || 0;
+    if (v >= 1000) {
+      var g = v / 1000;
+      var dec = (v % 1000 === 0) ? 0 : (v % 100 === 0 ? 1 : 2);
+      return g.toFixed(dec) + ' Gbps';
+    }
+    return formatNumber(Math.round(v)) + ' Mbps';
+  }
+
+  function resolveBwActiveSite(calc, bw) {
+    var sites = (calc && calc.firewall && Array.isArray(calc.firewall.sites)) ? calc.firewall.sites : [];
+    var targetId = bw && bw.siteId ? bw.siteId : 'ho';
+    for (var i = 0; i < sites.length; i++) {
+      if (sites[i] && sites[i].id === targetId) return sites[i];
+    }
+    return (calc && calc.firewall && calc.firewall.ho) ? calc.firewall.ho : (sites[0] || null);
+  }
+
+  function evaluateFirewallBandwidth(calc, bwOverride) {
+    var data = getData();
+    var tiers = Array.isArray(data.XGS_TIERS) ? data.XGS_TIERS : [];
+    var tiersByModel = data.XGS_TIERS_BY_MODEL || {};
+    var bw = bwOverride || runtime.bwCheck;
+    var site = resolveBwActiveSite(calc, bw);
+    if (!site) return null;
+
+    var tierObj = tiersByModel[site.model] || tiers[0] || null;
+    var perf = (tierObj && tierObj.perf) || { fwMbps: 15500, threatMbps: 3250, tlsMbps: 1100, vpnMbps: 13000, arch: '' };
+    var mode = bw.mode === 'wan' ? 'wan' : 'per-user';
+    var mbpsPerUser = clampNum(bw.mbpsPerUser, 0.5, 500, 5);
+    var concurrencyPct = clampInt(bw.concurrencyPct, 10, 100, 60);
+    var headroomPct = clampInt(bw.headroomPct, 0, 100, 30);
+    var wanMbps = clampInt(bw.wanMbps, 10, 200000, 500);
+    var interVlanMbps = clampInt(bw.interVlanMbps, 0, 200000, 0);
+    var tlsActive = bw.tlsTouched ? Boolean(bw.tlsInspect) : Boolean(calc && calc.firewall && calc.firewall.pkg !== 'standard');
+
+    var peakMbps = 0;
+    var formulaText = '';
+    if (mode === 'per-user') {
+      var factor = 1 + headroomPct / 100;
+      peakMbps = Math.max(1, Math.round(site.users * mbpsPerUser * (concurrencyPct / 100) * factor));
+      formulaText = formatNumber(site.users) + ' Users × ' + mbpsPerUser + ' Mbps × ' + concurrencyPct + '%' +
+        (headroomPct > 0 ? (' × ' + factor.toFixed(1) + ' dự phòng') : '') + ' = ' + formatThroughput(peakMbps);
+    } else {
+      peakMbps = Math.max(1, Math.round(wanMbps + interVlanMbps));
+      formulaText = formatThroughput(wanMbps) + ' WAN' +
+        (interVlanMbps > 0 ? (' + ' + formatThroughput(interVlanMbps) + ' Inter-VLAN') : '') +
+        ' = ' + formatThroughput(peakMbps);
+    }
+
+    var tlsDemandMbps = tlsActive ? Math.round(peakMbps * 0.8) : 0;
+    var derateFactor = 0.65;
+    var safeThreatMbps = Math.max(1, Math.round(perf.threatMbps * derateFactor));
+    var safeTlsMbps = Math.max(1, Math.round(perf.tlsMbps * derateFactor));
+    var threatPct = Math.round((peakMbps / safeThreatMbps) * 100);
+    var tlsPct = tlsActive ? Math.round((tlsDemandMbps / safeTlsMbps) * 100) : 0;
+    var maxLoadPct = Math.max(threatPct, tlsPct);
+
+    var status = 'ok';
+    var statusLabel = 'Đáp ứng tốt (dư tải)';
+    if (maxLoadPct > 100) {
+      status = 'over';
+      statusLabel = 'Vượt ngưỡng an toàn thực tế';
+    } else if (maxLoadPct > 70) {
+      status = 'warn';
+      statusLabel = 'Gần ngưỡng tải — cân nhắc nâng 1 bậc';
+    }
+
+    // Find smallest model in XGS_TIERS meeting real-world safe capacity (prefer <= 80% load; avoid fanless XGS 88/108 for larger offices)
+    var suggestedTier = null;
+    var fallbackTier = null;
+    var tIdx;
+    for (tIdx = 0; tIdx < tiers.length; tIdx++) {
+      var cand = tiers[tIdx];
+      if (!cand || !cand.perf) continue;
+      if (cand.model === 'XGS 88' && site.users > 20) continue;
+      if (cand.model === 'XGS 108' && site.users > 35) continue;
+      var cSafeThreat = Math.max(1, Math.round(cand.perf.threatMbps * derateFactor));
+      var cSafeTls = Math.max(1, Math.round(cand.perf.tlsMbps * derateFactor));
+      var cMaxPct = Math.max(
+        Math.round((peakMbps / cSafeThreat) * 100),
+        tlsActive ? Math.round((tlsDemandMbps / cSafeTls) * 100) : 0
+      );
+      if (!fallbackTier && cMaxPct <= 100) fallbackTier = cand;
+      if (!suggestedTier && cMaxPct <= 80) {
+        suggestedTier = cand;
+        break;
+      }
+    }
+    if (!suggestedTier) suggestedTier = fallbackTier || tiers[tiers.length - 1] || tierObj;
+
+    // Build 4-model nearby comparison strip centered around user-recommended & current model
+    var recObj = tiersByModel[site.recommendedModel] || tierObj;
+    var anchorIdx = recObj && typeof recObj.index === 'number' ? recObj.index : 0;
+    var startIdx = Math.max(0, anchorIdx - 2);
+    var endIdx = Math.min(tiers.length - 1, startIdx + 3);
+    if (endIdx - startIdx < 3) startIdx = Math.max(0, endIdx - 3);
+    var compareTiers = [];
+    var seenModels = {};
+    for (tIdx = startIdx; tIdx <= endIdx; tIdx++) {
+      if (tiers[tIdx] && !seenModels[tiers[tIdx].model]) {
+        compareTiers.push(tiers[tIdx]);
+        seenModels[tiers[tIdx].model] = true;
+      }
+    }
+    if (tierObj && !seenModels[tierObj.model]) {
+      compareTiers.unshift(tierObj);
+      seenModels[tierObj.model] = true;
+    }
+    if (suggestedTier && !seenModels[suggestedTier.model]) {
+      compareTiers.push(suggestedTier);
+      seenModels[suggestedTier.model] = true;
+    }
+
+    var compareItems = compareTiers.map(function (ct) {
+      var cp = ct.perf || perf;
+      var sTh = Math.max(1, Math.round(cp.threatMbps * derateFactor));
+      var sTl = Math.max(1, Math.round(cp.tlsMbps * derateFactor));
+      var load = Math.max(
+        Math.round((peakMbps / sTh) * 100),
+        tlsActive ? Math.round((tlsDemandMbps / sTl) * 100) : 0
+      );
+      return {
+        model: ct.model,
+        loadPct: load,
+        status: load > 100 ? 'over' : (load > 70 ? 'warn' : 'ok'),
+        isCurrent: ct.model === site.model,
+        isUserRec: ct.model === site.recommendedModel,
+        isBwSuggested: suggestedTier && ct.model === suggestedTier.model
+      };
+    });
+
+    var proofText =
+      '[Kiểm chứng Sizing Sophos Firewall — ' + site.name + ']\n' +
+      '• Quy mô & băng thông tính toán: ' + formulaText +
+      (tlsActive ? (' (lưu lượng HTTPS/TLS ~80%: ' + formatThroughput(tlsDemandMbps) + ')') : ' (chưa bật giải mã TLS sâu)') + '.\n' +
+      '• Thiết bị đang chọn: Sophos ' + site.model + (perf.arch ? (' (' + perf.arch + ')') : '') + ' — không giới hạn số lượng User.\n' +
+      '• Đối chiếu thông số (tự khấu hao 35% từ Datasheet về ngưỡng an toàn thực tế 65%):\n' +
+      '  - Threat Protection: ' + formatThroughput(peakMbps) + ' / ' + formatThroughput(safeThreatMbps) + ' an toàn (Datasheet ' + formatThroughput(perf.threatMbps) + ') -> ~' + threatPct + '% tải.\n' +
+      (tlsActive
+        ? ('  - Xstream SSL/TLS Inspection: ' + formatThroughput(tlsDemandMbps) + ' / ' + formatThroughput(safeTlsMbps) + ' an toàn (Datasheet ' + formatThroughput(perf.tlsMbps) + ') -> ~' + tlsPct + '% tải.\n')
+        : '') +
+      '• Kết luận: ' + site.model + ' — ' + statusLabel +
+      (site.isUndersized && status === 'ok'
+        ? ' (đáp ứng tốt về băng thông cho ' + formatNumber(site.users) + ' Users; cần xác nhận thêm nhu cầu cổng 10GE/PoE, WAF/Email và kế hoạch mở rộng 3 năm).'
+        : '.');
+
+    return {
+      site: site,
+      tierObj: tierObj,
+      perf: perf,
+      mode: mode,
+      mbpsPerUser: mbpsPerUser,
+      concurrencyPct: concurrencyPct,
+      headroomPct: headroomPct,
+      wanMbps: wanMbps,
+      interVlanMbps: interVlanMbps,
+      tlsActive: tlsActive,
+      peakMbps: peakMbps,
+      tlsDemandMbps: tlsDemandMbps,
+      formulaText: formulaText,
+      safeThreatMbps: safeThreatMbps,
+      safeTlsMbps: safeTlsMbps,
+      threatPct: threatPct,
+      tlsPct: tlsPct,
+      maxLoadPct: maxLoadPct,
+      status: status,
+      statusLabel: statusLabel,
+      suggestedModel: suggestedTier ? suggestedTier.model : site.model,
+      compareItems: compareItems,
+      proofText: proofText
+    };
+  }
+
+  function buildFwBwResultHtml(calc) {
+    var ev = evaluateFirewallBandwidth(calc, runtime.bwCheck);
+    if (!ev) return '';
+    var barThWidth = Math.min(100, Math.max(2, ev.threatPct));
+    var barThCls = ev.threatPct > 100 ? 'is-over' : (ev.threatPct > 70 ? 'is-warn' : 'is-ok');
+    var barTlsWidth = Math.min(100, Math.max(2, ev.tlsPct));
+    var barTlsCls = ev.tlsPct > 100 ? 'is-over' : (ev.tlsPct > 70 ? 'is-warn' : 'is-ok');
+
+    var compareHtml = ev.compareItems.map(function (ci) {
+      var cls = 'sp-lic-bw-model-chip is-' + ci.status + (ci.isCurrent ? ' is-current' : '');
+      return (
+        '<button type="button" class="' + cls + '" data-lic-bw-apply-model="' + escapeHtml(ci.model) + '" ' +
+        'title="Nhấn để chọn ' + escapeHtml(ci.model) + ' vào BOM cho ' + escapeHtml(ev.site.name) + '">' +
+          '<strong>' + escapeHtml(ci.model) + (ci.isUserRec ? ' ★' : '') + '</strong>' +
+          '<span>' + ci.loadPct + '% tải</span>' +
+        '</button>'
+      );
+    }).join('');
+
+    var statusIcon = ev.status === 'ok' ? '&#10003;' : (ev.status === 'warn' ? '&#9888;' : '&#10005;');
+    var downgradeNoteHtml = (ev.site.isUndersized && ev.status === 'ok')
+      ? '<div class="sp-lic-bw-guardnote"><strong>Lưu ý khi hạ thấp hơn chuẩn User (' + escapeHtml(ev.site.recommendedModel) + '):</strong> Băng thông của ' + escapeHtml(ev.site.model) + ' đạt ngưỡng an toàn — hãy rà thêm 3 điểm: cổng 10GE/PoE, nhu cầu bật WAF/Email trên Firewall và mức tăng nhân sự 2–3 năm tới.</div>'
+      : '';
+
+    var applySuggestedBtn = (ev.suggestedModel && ev.suggestedModel !== ev.site.model)
+      ? '<button type="button" class="sp-lic-bw-apply-btn" data-lic-bw-apply-model="' + escapeHtml(ev.suggestedModel) + '">Áp dụng ' + escapeHtml(ev.suggestedModel) + ' vào BOM</button>'
+      : '';
+
+    return (
+      '<div class="sp-lic-bw-formula">' +
+        '<span class="sp-lic-bw-formula-k">Nhu cầu tính toán:</span> ' +
+        '<strong>' + escapeHtml(ev.formulaText) + '</strong>' +
+        (ev.tlsActive ? (' <span class="sp-lic-muted">(HTTPS/TLS ~80%: ' + escapeHtml(formatThroughput(ev.tlsDemandMbps)) + ')</span>') : '') +
+      '</div>' +
+      '<div class="sp-lic-bw-verdict is-' + ev.status + '">' +
+        '<div class="sp-lic-bw-verdict-main">' +
+          '<span class="sp-lic-bw-verdict-badge">' + statusIcon + ' ' + escapeHtml(ev.site.model) + ': ' + escapeHtml(ev.statusLabel) + '</span>' +
+          '<span class="sp-lic-bw-arch">' + escapeHtml(ev.perf.arch || '') + '</span>' +
+        '</div>' +
+        '<div class="sp-lic-bw-verdict-actions">' +
+          applySuggestedBtn +
+          '<button type="button" class="sp-lic-bw-copy-btn" data-lic-bw-copy="1">Sao chép dẫn chứng</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="sp-lic-bw-bars">' +
+        '<div class="sp-lic-bw-bar-row">' +
+          '<div class="sp-lic-bw-bar-head">' +
+            '<span>Threat Protection <small>(Datasheet ' + escapeHtml(formatThroughput(ev.perf.threatMbps)) + ' · An toàn 65%: ' + escapeHtml(formatThroughput(ev.safeThreatMbps)) + ')</small></span>' +
+            '<strong class="is-' + barThCls.slice(3) + '">' + ev.threatPct + '%</strong>' +
+          '</div>' +
+          '<div class="sp-lic-bw-track"><div class="sp-lic-bw-fill ' + barThCls + '" style="width:' + barThWidth + '%"></div></div>' +
+        '</div>' +
+        (ev.tlsActive
+          ? (
+              '<div class="sp-lic-bw-bar-row">' +
+                '<div class="sp-lic-bw-bar-head">' +
+                  '<span>Xstream SSL/TLS Inspection <small>(Datasheet ' + escapeHtml(formatThroughput(ev.perf.tlsMbps)) + ' · An toàn 65%: ' + escapeHtml(formatThroughput(ev.safeTlsMbps)) + ')</small></span>' +
+                  '<strong class="is-' + barTlsCls.slice(3) + '">' + ev.tlsPct + '%</strong>' +
+                '</div>' +
+                '<div class="sp-lic-bw-track"><div class="sp-lic-bw-fill ' + barTlsCls + '" style="width:' + barTlsWidth + '%"></div></div>' +
+              '</div>'
+            )
+          : (
+              '<div class="sp-lic-bw-tls-off">Chưa bật kiểm tra sâu HTTPS/TLS 1.3 (Datasheet TLS tối đa: ' + escapeHtml(formatThroughput(ev.perf.tlsMbps)) + ').</div>'
+            )) +
+      '</div>' +
+      '<div class="sp-lic-bw-compare-row">' +
+        '<span class="sp-lic-bw-compare-lbl">Thử so &amp; chọn nhanh model:</span>' +
+        '<div class="sp-lic-bw-compare-chips">' + compareHtml + '</div>' +
+      '</div>' +
+      downgradeNoteHtml
+    );
+  }
+
+  function buildFwBandwidthCheckHtml(calc) {
+    var bw = runtime.bwCheck;
+    var ev = evaluateFirewallBandwidth(calc, bw);
+    if (!ev) return '';
+    var sites = (calc && calc.firewall && Array.isArray(calc.firewall.sites)) ? calc.firewall.sites : [];
+
+    var quickSpecPill =
+      '<span class="sp-lic-bw-spec-pill">' +
+        escapeHtml(ev.site.model) + ' · Threat ' + escapeHtml(formatThroughput(ev.perf.threatMbps)) +
+        ' · TLS ' + escapeHtml(formatThroughput(ev.perf.tlsMbps)) +
+      '</span>';
+
+    var toggleBarHtml =
+      '<div class="sp-lic-bw-toggle-bar">' +
+        '<button type="button" class="sp-lic-bw-toggle-btn' + (bw.open ? ' is-open' : '') + '" data-lic-bw-toggle="1" aria-expanded="' + (bw.open ? 'true' : 'false') + '">' +
+          '<span class="sp-lic-bw-toggle-icon">' + renderLicIcon('chart', 14) + '</span>' +
+          '<span>Kiểm chứng Sizing theo Băng thông (WAN / Mbps)</span>' +
+          '<span class="sp-lic-bw-chevron" aria-hidden="true">' + (bw.open ? '&#9652;' : '&#9662;') + '</span>' +
+        '</button>' +
+        quickSpecPill +
+      '</div>';
+
+    if (!bw.open) {
+      return toggleBarHtml;
+    }
+
+    var siteSelectHtml = '';
+    if (sites.length > 1) {
+      var sOpts = '';
+      for (var si = 0; si < sites.length; si++) {
+        var st = sites[si];
+        sOpts += '<option value="' + escapeHtml(st.id) + '"' + (st.id === ev.site.id ? ' selected' : '') + '>' +
+          escapeHtml(st.name) + ' (' + formatNumber(st.users) + 'U · ' + escapeHtml(st.model) + ')</option>';
+      }
+      siteSelectHtml =
+        '<div class="sp-lic-bw-field">' +
+          '<span class="sp-lic-bw-lbl">Điểm kiểm chứng</span>' +
+          '<select class="sp-lic-model-select is-sm" data-lic-bw-site="1" aria-label="Chọn site kiểm chứng băng thông">' + sOpts + '</select>' +
+        '</div>';
+    }
+
+    var modeInputsHtml = '';
+    if (ev.mode === 'per-user') {
+      var perUserPresets = [
+        { v: 2, lbl: 'Nhẹ (2M)' },
+        { v: 5, lbl: 'Chuẩn (5M)' },
+        { v: 10, lbl: 'Nặng (10M)' }
+      ];
+      var concPresets = [40, 60, 100];
+      modeInputsHtml =
+        '<div class="sp-lic-bw-inputs-row">' +
+          '<div class="sp-lic-bw-field">' +
+            '<span class="sp-lic-bw-lbl">Băng thông / User (Mbps)</span>' +
+            '<div class="sp-lic-bw-inline-ctl">' +
+              '<input type="number" class="sp-lic-num-input is-bw" data-lic-bw-input="mbpsPerUser" min="0.5" max="500" step="0.5" value="' + escapeHtml(ev.mbpsPerUser) + '" aria-label="Mbps mỗi User" />' +
+              '<div class="sp-lic-bw-presets">' +
+                perUserPresets.map(function (p) {
+                  return '<button type="button" class="sp-lic-bw-preset' + (ev.mbpsPerUser === p.v ? ' is-active' : '') + '" data-lic-bw-preset-user="' + p.v + '">' + p.lbl + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="sp-lic-bw-field">' +
+            '<span class="sp-lic-bw-lbl">Hệ số đồng thời</span>' +
+            '<div class="sp-lic-bw-presets">' +
+              concPresets.map(function (c) {
+                return '<button type="button" class="sp-lic-bw-preset' + (ev.concurrencyPct === c ? ' is-active' : '') + '" data-lic-bw-conc="' + c + '">' + c + '%</button>';
+              }).join('') +
+              '<button type="button" class="sp-lic-bw-preset' + (ev.headroomPct > 0 ? ' is-active' : '') + '" data-lic-bw-headroom="1" title="Bật/tắt hệ số dự phòng tăng trưởng 3 năm (+30%)">Dự phòng +30%</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    } else {
+      var wanPresets = [300, 500, 1000, 2000, 5000, 10000];
+      modeInputsHtml =
+        '<div class="sp-lic-bw-inputs-row">' +
+          '<div class="sp-lic-bw-field">' +
+            '<span class="sp-lic-bw-lbl">Tổng băng thông WAN ISP (Mbps)</span>' +
+            '<div class="sp-lic-bw-inline-ctl">' +
+              '<input type="number" class="sp-lic-num-input is-bw" data-lic-bw-input="wanMbps" min="10" max="200000" step="50" value="' + escapeHtml(ev.wanMbps) + '" aria-label="Tổng WAN Mbps" />' +
+              '<div class="sp-lic-bw-presets">' +
+                wanPresets.map(function (w) {
+                  var wLbl = w >= 1000 ? (w / 1000) + 'G' : w + 'M';
+                  return '<button type="button" class="sp-lic-bw-preset' + (ev.wanMbps === w ? ' is-active' : '') + '" data-lic-bw-preset-wan="' + w + '">' + wLbl + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="sp-lic-bw-field">' +
+            '<span class="sp-lic-bw-lbl">+ Lưu lượng Inter-VLAN qua FW (Mbps)</span>' +
+            '<input type="number" class="sp-lic-num-input is-bw" data-lic-bw-input="interVlanMbps" min="0" max="200000" step="50" value="' + escapeHtml(ev.interVlanMbps) + '" aria-label="Inter-VLAN Mbps" />' +
+          '</div>' +
+        '</div>';
+    }
+
+    return (
+      toggleBarHtml +
+      '<div class="sp-lic-bw-panel">' +
+        '<div class="sp-lic-bw-toolbar">' +
+          '<div class="sp-lic-seg-group is-sm" role="group" aria-label="Cách tính băng thông">' +
+            '<button type="button" class="sp-lic-seg-btn' + (ev.mode === 'per-user' ? ' is-active' : '') + '" data-lic-bw-mode="per-user">Theo User × Mbps</button>' +
+            '<button type="button" class="sp-lic-seg-btn' + (ev.mode === 'wan' ? ' is-active' : '') + '" data-lic-bw-mode="wan">Theo tổng WAN (ISP)</button>' +
+          '</div>' +
+          siteSelectHtml +
+          '<button type="button" class="sp-lic-bw-tls-toggle' + (ev.tlsActive ? ' is-active' : '') + '" data-lic-bw-tls="1" aria-pressed="' + (ev.tlsActive ? 'true' : 'false') + '">' +
+            (ev.tlsActive ? '&#10003; ' : '') + 'Giải mã HTTPS / TLS 1.3 (~80%)' +
+          '</button>' +
+        '</div>' +
+        modeInputsHtml +
+        '<div class="sp-lic-bw-result" data-lic-slot="fw-bw-result">' +
+          buildFwBwResultHtml(calc) +
+        '</div>' +
+      '</div>'
+    );
+  }
+
   function buildFirewallCardHtml(state, calc) {
     var data = getData();
     var pkgs = Array.isArray(data.FIREWALL_PACKAGES) ? data.FIREWALL_PACKAGES : [];
@@ -2315,6 +2696,9 @@ window.SP = window.SP || {};
         addonsBarHtml +
         '<div class="sp-lic-fw-sizing-slot" data-lic-slot="fw-sizing">' +
           buildFwSizingSummaryHtml(calc) +
+        '</div>' +
+        '<div class="sp-lic-bw-slot" data-lic-slot="fw-bandwidth">' +
+          buildFwBandwidthCheckHtml(calc) +
         '</div>' +
       '</section>'
     );
@@ -3318,6 +3702,102 @@ window.SP = window.SP || {};
     }
   }
 
+  function applyBwModelToActiveSite(modelName) {
+    if (!modelName || !runtime.lastCalc) return;
+    var ev = evaluateFirewallBandwidth(runtime.lastCalc, runtime.bwCheck);
+    if (!ev || !ev.site) return;
+    var nextVal = modelName === ev.site.recommendedModel ? '' : modelName;
+    if (ev.site.isHo) {
+      runtime.state.hoModelOverride = nextVal;
+    } else if (Array.isArray(runtime.state.branches)) {
+      for (var bi = 0; bi < runtime.state.branches.length; bi++) {
+        if (runtime.state.branches[bi] && runtime.state.branches[bi].id === ev.site.id) {
+          runtime.state.branches[bi].modelOverride = nextVal;
+          break;
+        }
+      }
+    }
+    if (runtime.state.selectedIds.indexOf('sophos-firewall') === -1) {
+      runtime.state.selectedIds.push('sophos-firewall');
+    }
+    commitUpdate({ structural: true });
+    showToastSafe('Đã chọn ' + modelName + ' cho ' + ev.site.name + ' trong BOM.', 'success');
+  }
+
+  function bindFwBwResultEvents(scope) {
+    bindControlList(scope, '[data-lic-bw-apply-model]', 'click', function (el) {
+      applyBwModelToActiveSite(el.getAttribute('data-lic-bw-apply-model'));
+    });
+    bindControlList(scope, '[data-lic-bw-copy]', 'click', function () {
+      var ev = evaluateFirewallBandwidth(runtime.lastCalc, runtime.bwCheck);
+      if (ev && ev.proofText) {
+        copyStringSafe(
+          ev.proofText,
+          'Đã sao chép dẫn chứng băng thông ' + ev.site.model + '.',
+          'Trình duyệt chặn tự sao chép — vui lòng sao chép thủ công.'
+        );
+      }
+    });
+  }
+
+  function refreshFwBwSlot() {
+    commitUpdate({ structural: true });
+  }
+
+  function bindFwBandwidthEvents(scope) {
+    var rootEl = runtime.containerEl || scope;
+    bindControlList(scope, '[data-lic-bw-toggle]', 'click', function () {
+      runtime.bwCheck.open = !runtime.bwCheck.open;
+      refreshFwBwSlot();
+    });
+    bindControlList(scope, '[data-lic-bw-mode]', 'click', function (el) {
+      runtime.bwCheck.mode = el.getAttribute('data-lic-bw-mode') === 'wan' ? 'wan' : 'per-user';
+      refreshFwBwSlot();
+    });
+    bindControlList(scope, '[data-lic-bw-site]', 'change', function (el) {
+      runtime.bwCheck.siteId = String(el.value || 'ho');
+      refreshFwBwSlot();
+    });
+    bindControlList(scope, '[data-lic-bw-tls]', 'click', function () {
+      var curActive = runtime.bwCheck.tlsTouched
+        ? Boolean(runtime.bwCheck.tlsInspect)
+        : Boolean(runtime.lastCalc && runtime.lastCalc.firewall && runtime.lastCalc.firewall.pkg !== 'standard');
+      runtime.bwCheck.tlsTouched = true;
+      runtime.bwCheck.tlsInspect = !curActive;
+      refreshFwBwSlot();
+    });
+    bindControlList(scope, '[data-lic-bw-preset-user]', 'click', function (el) {
+      runtime.bwCheck.mbpsPerUser = clampNum(el.getAttribute('data-lic-bw-preset-user'), 0.5, 500, 5);
+      refreshFwBwSlot();
+    });
+    bindControlList(scope, '[data-lic-bw-conc]', 'click', function (el) {
+      runtime.bwCheck.concurrencyPct = clampInt(el.getAttribute('data-lic-bw-conc'), 10, 100, 60);
+      refreshFwBwSlot();
+    });
+    bindControlList(scope, '[data-lic-bw-headroom]', 'click', function () {
+      runtime.bwCheck.headroomPct = runtime.bwCheck.headroomPct > 0 ? 0 : 30;
+      refreshFwBwSlot();
+    });
+    bindControlList(scope, '[data-lic-bw-preset-wan]', 'click', function (el) {
+      runtime.bwCheck.wanMbps = clampInt(el.getAttribute('data-lic-bw-preset-wan'), 10, 200000, 500);
+      refreshFwBwSlot();
+    });
+    bindControlList(scope, '[data-lic-bw-input]', 'input', function (el) {
+      var k = el.getAttribute('data-lic-bw-input');
+      if (k === 'mbpsPerUser') {
+        runtime.bwCheck.mbpsPerUser = clampNum(el.value, 0.5, 500, 5);
+      } else if (k === 'wanMbps') {
+        runtime.bwCheck.wanMbps = clampInt(el.value, 10, 200000, 500);
+      } else if (k === 'interVlanMbps') {
+        runtime.bwCheck.interVlanMbps = clampInt(el.value, 0, 200000, 0);
+      }
+      if (runtime.lastCalc) {
+        updateSlot(rootEl, 'fw-bw-result', buildFwBwResultHtml(runtime.lastCalc), bindFwBwResultEvents);
+      }
+    });
+    bindFwBwResultEvents(scope);
+  }
+
   function bindHoModelControls(scope) {
     bindControlList(scope, '[data-lic-ho-model]', 'change', function (el) {
       runtime.state.hoModelOverride = String(el.value || '');
@@ -3401,6 +3881,7 @@ window.SP = window.SP || {};
     updateSlot(root, 'dock-counts', buildDockCountsHtml(calc));
     updateSlot(root, 'alerts', buildPrereqAlertsHtml(calc), bindAlertEvents);
     updateSlot(root, 'fw-sizing', buildFwSizingSummaryHtml(calc));
+    updateSlot(root, 'fw-bandwidth', buildFwBandwidthCheckHtml(calc), bindFwBandwidthEvents);
     updateSlot(root, 'summary-rail', buildSummaryRailHtml(calc, bom), bindSummaryRailEvents);
 
     if (activeInputKey === 'ho-users' || activeInputKey === 'branch-users' || activeInputKey === 'branch-count') {
@@ -3882,6 +4363,7 @@ window.SP = window.SP || {};
     bindSummaryRailEvents(root);
     bindBomSlotEvents(root);
     bindBranchRowEvents(root);
+    bindFwBandwidthEvents(root);
     bindAlertEvents(root);
     bindGroupEvents(root);
   }
@@ -3931,6 +4413,7 @@ window.SP = window.SP || {};
   SP.Licensing = {
     getDefaultState: getDefaultState,
     calculate: calculate,
+    evaluateBandwidth: evaluateFirewallBandwidth,
     buildBom: buildBom,
     formatBomSectionText: formatBomSectionText,
     formatBomText: formatBomText,

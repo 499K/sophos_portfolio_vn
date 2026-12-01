@@ -50,12 +50,7 @@ window.SP = window.SP || {};
   }
 
   function escapeHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return SP && typeof SP.escapeHtml === 'function' ? SP.escapeHtml(str) : String(str == null ? '' : str);
   }
 
   function computeTierStats(features, tierId) {
@@ -76,19 +71,7 @@ window.SP = window.SP || {};
   }
 
   function resolveFallbackState() {
-    if (runtime.snapshot && Array.isArray(runtime.snapshot.products)) {
-      return runtime.snapshot;
-    }
-    var right = Array.isArray(SP.PRODUCTS_RIGHT) ? SP.PRODUCTS_RIGHT : [];
-    var left = Array.isArray(SP.PRODUCTS_LEFT) ? SP.PRODUCTS_LEFT : [];
-    return {
-      products: right.concat(left),
-      categories: SP.CATEGORIES || [],
-      useCases: SP.USE_CASES || [],
-      coreLayers: SP.CORE_LAYERS || [],
-      segments: SP.SEGMENTS || [],
-      fusionData: SP.FUSION_DATA || null
-    };
+    return SP && typeof SP.resolveFallbackState === 'function' ? SP.resolveFallbackState(runtime.snapshot) : {};
   }
 
   function openProduct(productId) {
@@ -158,7 +141,7 @@ window.SP = window.SP || {};
   }
 
   function isRealBrowser() {
-    return typeof window !== 'undefined' && typeof window.getComputedStyle === 'function';
+    return SP && typeof SP.isRealBrowser === 'function' ? SP.isRealBrowser() : false;
   }
 
   function buildSocHeroStatsInnerHtml(calc) {

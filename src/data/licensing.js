@@ -686,6 +686,7 @@ window.SP = window.SP || {};
       maxFullStack: 0,
       xstreamPlusWorkspaceUsers: 5,
       xstreamPlusReportingBlocks: 5,
+      perf: { fwMbps: 9900, threatMbps: 2000, tlsMbps: 600, vpnMbps: 6000, arch: 'Virtual FastPath · 4× 2.5GE · Fanless' },
       segment: 'Văn phòng nhỏ / Micro Branch (≤ 10–15 Users)',
       hwDescription: 'XGS 88 HW Appliance with 4 x 2.5GE copper ports, 16 GB eMMC, fanless + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -698,6 +699,7 @@ window.SP = window.SP || {};
       maxFullStack: 8,
       xstreamPlusWorkspaceUsers: 5,
       xstreamPlusReportingBlocks: 5,
+      perf: { fwMbps: 12500, threatMbps: 2500, tlsMbps: 800, vpnMbps: 8250, arch: 'Virtual FastPath · 6× 2.5GE + 1 SFP · Fanless' },
       segment: 'SMB / Chi nhánh nhỏ (≤ 15–20 Users)',
       hwDescription: 'XGS 108 HW Appliance with 6 x 2.5GE + 1 SFP ports, 64 GB UFS 2.1, fanless + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -710,6 +712,7 @@ window.SP = window.SP || {};
       maxFullStack: 15,
       xstreamPlusWorkspaceUsers: 5,
       xstreamPlusReportingBlocks: 10,
+      perf: { fwMbps: 15500, threatMbps: 3250, tlsMbps: 1100, vpnMbps: 13000, arch: 'Virtual FastPath · 9× 2.5GE + 1 SFP' },
       segment: 'SMB / Chi nhánh vừa (≤ 25–30 Users)',
       hwDescription: 'XGS 118 HW Appliance with 9 x 2.5GE + 1 SFP ports, 1 expansion bay (5G), 64 GB UFS 2.1 + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -722,6 +725,7 @@ window.SP = window.SP || {};
       maxFullStack: 25,
       xstreamPlusWorkspaceUsers: 10,
       xstreamPlusReportingBlocks: 10,
+      perf: { fwMbps: 19100, threatMbps: 4000, tlsMbps: 1450, vpnMbps: 15050, arch: 'Virtual FastPath · 9× 2.5GE + 1 SFP' },
       segment: 'Doanh nghiệp nhỏ (≤ 30–40 Users)',
       hwDescription: 'XGS 128 HW Appliance with 9 x 2.5GE + 1 SFP ports, 1 expansion bay (5G), 64 GB UFS 2.1 + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -734,6 +738,7 @@ window.SP = window.SP || {};
       maxFullStack: 40,
       xstreamPlusWorkspaceUsers: 10,
       xstreamPlusReportingBlocks: 10,
+      perf: { fwMbps: 19100, threatMbps: 5400, tlsMbps: 1900, vpnMbps: 6600, arch: 'NPU phần cứng · 2× 10GE SFP+ · 2× 2.5GE PoE' },
       segment: 'Văn phòng 31–80 Users',
       hwDescription: 'XGS 138 HW Appliance with 4 GE + 2 x 2.5GE PoE (30W) + 2 SFP+ (10GE) ports, 1 expansion bay (5G), 64 GB M.2 + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -746,6 +751,7 @@ window.SP = window.SP || {};
       maxFullStack: 100,
       xstreamPlusWorkspaceUsers: 25,
       xstreamPlusReportingBlocks: 10,
+      perf: { fwMbps: 30000, threatMbps: 5600, tlsMbps: 2000, vpnMbps: 17000, arch: 'NPU phần cứng · 1U · 8 GE + 2 SFP + 1 Flexi' },
       segment: 'Mid-Market 61–150 Users',
       hwDescription: 'XGS 2100 HW Appliance (1U) with 8 GE + 2 SFP ports, 1 Flexi Port bay, 120 GB SATA-III SSD + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -758,6 +764,7 @@ window.SP = window.SP || {};
       maxFullStack: 170,
       xstreamPlusWorkspaceUsers: 25,
       xstreamPlusReportingBlocks: 10,
+      perf: { fwMbps: 39000, threatMbps: 5900, tlsMbps: 2100, vpnMbps: 20500, arch: 'NPU phần cứng · 1U · 8 GE + 2 SFP + 1 Flexi' },
       segment: 'Mid-Market 121–250 Users',
       hwDescription: 'XGS 2300 HW Appliance (1U) with 8 GE + 2 SFP ports, 1 Flexi Port bay, 120 GB SATA-III SSD + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -770,6 +777,7 @@ window.SP = window.SP || {};
       maxFullStack: 250,
       xstreamPlusWorkspaceUsers: 25,
       xstreamPlusReportingBlocks: 10,
+      perf: { fwMbps: 47000, threatMbps: 8300, tlsMbps: 3200, vpnMbps: 25000, arch: 'NPU phần cứng · 1U · 2× 10GE SFP+ + 1 Flexi' },
       segment: 'Enterprise vừa 201–350 Users',
       hwDescription: 'XGS 3100 HW Appliance (1U) with 8 GE + 2 SFP + 2 SFP+ (10GE) ports, 1 Flexi Port bay, 240 GB SATA-III SSD + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -782,6 +790,7 @@ window.SP = window.SP || {};
       maxFullStack: 350,
       xstreamPlusWorkspaceUsers: 100,
       xstreamPlusReportingBlocks: 20,
+      perf: { fwMbps: 58000, threatMbps: 12000, tlsMbps: 3700, vpnMbps: 31100, arch: 'NPU phần cứng · 1U · 2× 10GE SFP+ + 1 Flexi' },
       segment: 'Enterprise 301–500 Users',
       hwDescription: 'XGS 3300 HW Appliance (1U) with 8 GE + 2 SFP + 2 SFP+ (10GE) ports, 1 Flexi Port bay, 240 GB SATA-III SSD + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -794,6 +803,7 @@ window.SP = window.SP || {};
       maxFullStack: 500,
       xstreamPlusWorkspaceUsers: 100,
       xstreamPlusReportingBlocks: 20,
+      perf: { fwMbps: 59800, threatMbps: 23300, tlsMbps: 8000, vpnMbps: 48500, arch: '1U Short NVMe · 8× 2.5GE + 2× 10GE SFP+' },
       segment: 'Distributed Edge 1U Short (59.8 Gbps FW / 23.3 Gbps Threat)',
       hwDescription: 'XGS 2380 HW Appliance (1U Short) with 8 x 2.5GE + 2 SFP + 2 SFP+ (10GE) ports, 1 Flexi Port bay, 128 GB NVMe SSD (field-replaceable) + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -806,6 +816,7 @@ window.SP = window.SP || {};
       maxFullStack: 700,
       xstreamPlusWorkspaceUsers: 100,
       xstreamPlusReportingBlocks: 20,
+      perf: { fwMbps: 75000, threatMbps: 28000, tlsMbps: 9000, vpnMbps: 62500, arch: 'NPU phần cứng · 1U · 4× 10GE SFP+ + 2 Flexi' },
       segment: 'Enterprise 401–1.000 Users',
       hwDescription: 'XGS 4300 HW Appliance (1U) with 4 GE + 4 x 2.5GE + 4 SFP+ (10GE) ports, 2 Flexi Port bays, 240 GB SATA-III SSD + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -818,6 +829,7 @@ window.SP = window.SP || {};
       maxFullStack: 1000,
       xstreamPlusWorkspaceUsers: 100,
       xstreamPlusReportingBlocks: 20,
+      perf: { fwMbps: 80000, threatMbps: 32000, tlsMbps: 9500, vpnMbps: 74000, arch: '1U Short NVMe · 2× 10GE + 2× 25GE SFP28' },
       segment: 'Distributed Edge 1U Short 25GE (80 Gbps FW / 32 Gbps Threat)',
       hwDescription: 'XGS 3380 HW Appliance (1U Short) with 8 x 2.5GE + 2 SFP+ (10GE) + 2 SFP28 (25GE) ports, 1 Flexi Port bay, 256 GB NVMe SSD (field-replaceable) + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -830,6 +842,7 @@ window.SP = window.SP || {};
       maxFullStack: 1400,
       xstreamPlusWorkspaceUsers: 100,
       xstreamPlusReportingBlocks: 20,
+      perf: { fwMbps: 80000, threatMbps: 34750, tlsMbps: 10600, vpnMbps: 75550, arch: 'NPU phần cứng · 1U RAID-1 · 4× 10GE SFP+' },
       segment: 'Enterprise lớn 801–1.900 Users',
       hwDescription: 'XGS 4500 HW Appliance (1U) with 4 GE + 4 x 2.5GE + 4 SFP+ (10GE) ports, 2 Flexi Port bays, 2 x 240 GB SATA-III SSD (SW RAID-1) + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -842,6 +855,7 @@ window.SP = window.SP || {};
       maxFullStack: 1900,
       xstreamPlusWorkspaceUsers: 300,
       xstreamPlusReportingBlocks: 50,
+      perf: { fwMbps: 105000, threatMbps: 45000, tlsMbps: 12000, vpnMbps: 97000, arch: 'NPU phần cứng · 1U NVMe · 4× 25GE SFP28' },
       segment: 'Distributed Edge 1U 25GE (105 Gbps FW / 45 Gbps Threat)',
       hwDescription: 'XGS 4580 HW Appliance (1U) with 8 x 2.5GE + 4 SFP28 (25GE) ports, 2 Flexi Port bays, 2 x 256 GB NVMe SSD (SW RAID-1, field-replaceable) + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -854,6 +868,7 @@ window.SP = window.SP || {};
       maxFullStack: 2500,
       xstreamPlusWorkspaceUsers: 300,
       xstreamPlusReportingBlocks: 50,
+      perf: { fwMbps: 112500, threatMbps: 58000, tlsMbps: 16000, vpnMbps: 105000, arch: 'NPU phần cứng · 1U Dual-PSU · 4× 25GE SFP28' },
       segment: 'Distributed Edge 1U Dual-PSU 25GE (112.5 Gbps FW / 58 Gbps Threat)',
       hwDescription: 'XGS 5580 HW Appliance (1U) with 8 x 2.5GE + 4 SFP28 (25GE) ports, 2 Flexi Port bays, 2 x 512 GB NVMe SSD (SW RAID-1, field-replaceable), dual hot-swap PSU + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -866,6 +881,7 @@ window.SP = window.SP || {};
       maxFullStack: 2500,
       xstreamPlusWorkspaceUsers: 300,
       xstreamPlusReportingBlocks: 50,
+      perf: { fwMbps: 110000, threatMbps: 52000, tlsMbps: 13500, vpnMbps: 100000, arch: 'NPU phần cứng · 2U Dual-PSU · 8× 10GE SFP+' },
       segment: 'Core / Data Center 1.601–3.200 Users',
       hwDescription: 'XGS 5500 HW Appliance (2U) with 8 GE + 8 SFP+ (10GE) ports, 2+1 Flexi Port bays, 2 x 480 GB SATA-III SSD (HW RAID), dual hot-swap PSU + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -878,6 +894,7 @@ window.SP = window.SP || {};
       maxFullStack: 6000,
       xstreamPlusWorkspaceUsers: 300,
       xstreamPlusReportingBlocks: 50,
+      perf: { fwMbps: 120000, threatMbps: 60000, tlsMbps: 18100, vpnMbps: 110000, arch: 'NPU phần cứng · 2U Dual-PSU · 12× 10GE SFP+' },
       segment: 'Core / Data Center 3.001–7.000 Users',
       hwDescription: 'XGS 6500 HW Appliance (2U) with 8 GE + 12 SFP+ (10GE) ports, 2+2 Flexi Port bays, 2 x 480 GB SATA-III SSD (HW RAID), dual hot-swap PSU + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -890,6 +907,7 @@ window.SP = window.SP || {};
       maxFullStack: 9000,
       xstreamPlusWorkspaceUsers: 500,
       xstreamPlusReportingBlocks: 100,
+      perf: { fwMbps: 160000, threatMbps: 70000, tlsMbps: 19500, vpnMbps: 117000, arch: 'NPU phần cứng · 2U · 2× 40GE QSFP28' },
       segment: 'Campus / High-Capacity 6.501–12.000 Users',
       hwDescription: 'XGS 7500 HW Appliance (2U) with 8 GE + 12 SFP+ (10GE) + 2 QSFP28 (40GE) ports, 2+2 Flexi Port bays, 2 x 960 GB NVMe SSD (HW RAID), dual hot-swap PSU + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     },
@@ -902,6 +920,7 @@ window.SP = window.SP || {};
       maxFullStack: 9999999,
       xstreamPlusWorkspaceUsers: 500,
       xstreamPlusReportingBlocks: 100,
+      perf: { fwMbps: 190000, threatMbps: 92500, tlsMbps: 24000, vpnMbps: 141000, arch: 'NPU phần cứng · 2U · 2× 100GE QSFP28' },
       segment: 'Carrier / Hyperscale > 10.000 Users',
       hwDescription: 'XGS 8500 HW Appliance (2U) with 8 GE + 12 SFP+ (10GE) + 2 QSFP28 (100GE) ports, 2+2 Flexi Port bays, 2 x 960 GB NVMe SSD (HW RAID), dual hot-swap PSU + Base License (incl. FW, VPN & Wireless) for unlimited users + EU/UK power cord'
     }
