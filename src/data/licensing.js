@@ -428,6 +428,39 @@ window.SP = window.SP || {};
     }
   ];
 
+  var XSTREAM_CORE_DESC_LINES = [
+    {
+      prefix: '+',
+      heading: 'Network Protection',
+      text: 'Xstream TLS/DPI engine, IPS, ATP, Security Heartbeat, SD-RED VPN, reporting'
+    },
+    {
+      prefix: '+',
+      heading: 'Web Protection',
+      text: 'Xstream TLS/DPI engine, Web Control, Application Control, reporting'
+    },
+    {
+      prefix: '+',
+      heading: 'Zero-Day Protection',
+      text: 'Machine Learning & Sandboxing file analysis, reporting'
+    },
+    {
+      prefix: '+',
+      heading: 'Central Orchestration',
+      text: 'SD-WAN VPN orchestration, Sophos Fusion Firewall Reporting (30-day), MDR/XDR-ready'
+    },
+    {
+      prefix: '+',
+      heading: 'DNS Protection',
+      text: 'Cloud-based DNS service for web protection and compliance'
+    },
+    {
+      prefix: '+',
+      heading: 'Bundle-only Features',
+      text: 'Active Threat Response (MDR/XDR & 3rd-party threat feeds), NDR Essentials'
+    }
+  ];
+
   var FIREWALL_PACKAGES = [
     {
       id: 'standard',
@@ -459,43 +492,13 @@ window.SP = window.SP || {};
       shortLabel: 'Xstream',
       includesEnhancedPlus: false,
       summary: 'Standard + Zero-Day Threat Protection, DNS Protection & Central Orchestration (HA Active-Passive cần thêm Enhanced Plus Upgrade)',
-      bomDescLines: [
-        {
-          prefix: '+',
-          heading: 'Network Protection',
-          text: 'Xstream TLS/DPI engine, IPS, ATP, Security Heartbeat, SD-RED VPN, reporting'
-        },
-        {
-          prefix: '+',
-          heading: 'Web Protection',
-          text: 'Xstream TLS/DPI engine, Web Control, Application Control, reporting'
-        },
-        {
-          prefix: '+',
-          heading: 'Zero-Day Protection',
-          text: 'Machine Learning & Sandboxing file analysis, reporting'
-        },
-        {
-          prefix: '+',
-          heading: 'Central Orchestration',
-          text: 'SD-WAN VPN orchestration, Sophos Fusion Firewall Reporting (30-day), MDR/XDR-ready'
-        },
-        {
-          prefix: '+',
-          heading: 'DNS Protection',
-          text: 'Cloud-based DNS service for web protection and compliance'
-        },
-        {
-          prefix: '+',
-          heading: 'Bundle-only Features',
-          text: 'Active Threat Response (MDR/XDR & 3rd-party threat feeds), NDR Essentials'
-        },
+      bomDescLines: XSTREAM_CORE_DESC_LINES.concat([
         {
           prefix: '+',
           heading: 'Enhanced Support',
           text: '24/7 support, feature updates, advanced replacement hardware warranty'
         }
-      ]
+      ])
     },
     {
       id: 'xstream-plus',
@@ -503,12 +506,7 @@ window.SP = window.SP || {};
       shortLabel: 'Xstream Plus',
       includesEnhancedPlus: true,
       summary: 'Xstream + Đã gồm sẵn Enhanced Plus Support (RMA cho thiết bị Passive HA), Firewall Reporting 1 năm và License Workspace Protection tặng kèm theo dòng XGS',
-      bomDescLines: [
-        {
-          prefix: '+',
-          heading: 'Full Xstream Protection',
-          text: 'Network, Web, Zero-Day, Central Orchestration, DNS Protection, Active Threat Response & NDR Essentials'
-        },
+      bomDescLines: XSTREAM_CORE_DESC_LINES.concat([
         {
           prefix: '+',
           heading: 'Sophos Fusion Firewall Reporting',
@@ -524,7 +522,7 @@ window.SP = window.SP || {};
           heading: 'Enhanced Plus Support',
           text: 'VIP 24/7 support, add-on hardware warranty, Advanced RMA including passive HA device'
         }
-      ]
+      ])
     }
   ];
 
@@ -1255,89 +1253,88 @@ window.SP = window.SP || {};
     }
   ];
 
+  var FUSION_ENDPOINT_MGMT_LINE = {
+    heading: 'Centralized management (Sophos Fusion)',
+    text: 'Unified cloud console for policy enforcement, real-time monitoring, reporting & Synchronized Security'
+  };
+
+  var FUSION_CLOUD_MGMT_LINE = {
+    heading: 'Centralized management (Sophos Fusion)',
+    text: 'Unified cloud console for configuration, monitoring, reporting & ecosystem integration'
+  };
+
+  var ENDPOINT_CORE_LINES = [
+    {
+      heading: 'Next-gen endpoint protection (NGAV)',
+      text: 'CryptoGuard anti-ransomware, exploit prevention, adaptive defenses, deep learning anti-malware'
+    },
+    {
+      heading: 'Endpoint threat exposure reduction',
+      text: 'Web protection, web/app/peripheral control, DLP'
+    }
+  ];
+
+  var EDR_CORE_LINES = ENDPOINT_CORE_LINES.concat([
+    {
+      heading: 'Endpoint detection and response (EDR)',
+      text: 'Detect, investigate, and respond to attacks targeting endpoints and servers; Live Response, Device Exposure & MITRE ATT&CK'
+    },
+    {
+      heading: 'Sophos AI Core',
+      text: 'Natural language search, AI case summaries, and command-line analysis'
+    }
+  ]);
+
+  var XDR_CORE_LINES = EDR_CORE_LINES.concat([
+    {
+      heading: 'Sophos AI Assistant',
+      text: 'Guided AI threat hunting, interactive investigation & response workflows'
+    },
+    {
+      heading: 'Cross-environment XDR',
+      text: 'Correlated detection across endpoint, server, firewall, cloud, identity, email & 3rd-party tools; forensic export & 90-day Data Lake'
+    }
+  ]);
+
+  var MDR_CORE_LINES = XDR_CORE_LINES.concat([
+    {
+      heading: '24/7 Managed Detection & Response (MDR)',
+      text: '24/7 expert threat monitoring, threat hunting, containment, Health Check, reporting & direct call-in support (guided remediation)'
+    },
+    {
+      heading: 'Sophos X-Ops threat insights',
+      text: 'Curated threat intelligence, best practices & real-world cyberthreat analysis'
+    }
+  ]);
+
+  var MDR_PLUS_CORE_LINES = MDR_CORE_LINES.concat([
+    {
+      heading: 'Full-scale Incident Response & Warranty',
+      text: 'Unlimited full-scale incident response, root cause analysis (RCA), dedicated IR Lead & Breach Protection Warranty'
+    }
+  ]);
+
+  var EMAIL_BASE_LINE = {
+    heading: 'Cloud Email Protection',
+    text: 'Anti-phishing, impersonation defense, sandboxing, URL Time-of-Click & DLP'
+  };
+
+  var MOBILE_MTD_LINE = {
+    heading: 'Mobile Threat Defense (MTD)',
+    text: 'Anti-malware, phishing & network protection for iOS and Android'
+  };
+
+  var MOBILE_MDM_LINE = {
+    heading: 'Mobile Device Management (MDM/UEM)',
+    text: 'Policy, app & device lifecycle management for iOS, Android, macOS, Windows'
+  };
+
   var PRODUCT_BOM_DESCS = {
-    'sophos-endpoint': [
-      {
-        heading: 'Next-gen endpoint protection (NGAV)',
-        text: 'CryptoGuard anti-ransomware, exploit prevention, adaptive defenses, deep learning anti-malware'
-      },
-      {
-        heading: 'Endpoint threat exposure reduction',
-        text: 'Web protection, web/app/peripheral control, DLP'
-      }
-    ],
-    'sophos-edr': [
-      {
-        heading: 'Next-gen endpoint protection (NGAV)',
-        text: 'CryptoGuard anti-ransomware, exploit prevention, adaptive defenses, deep learning anti-malware'
-      },
-      {
-        heading: 'Endpoint threat exposure reduction',
-        text: 'Web protection, web/app/peripheral control, DLP'
-      },
-      {
-        heading: 'Endpoint detection and response (EDR)',
-        text: 'Detect, investigate, and respond to attacks targeting endpoints and servers'
-      },
-      {
-        heading: 'Sophos AI Core',
-        text: 'Natural language search, AI case summaries, and command-line analysis'
-      }
-    ],
-    'sophos-xdr': [
-      {
-        heading: 'NGAV & Threat Exposure Reduction',
-        text: 'CryptoGuard anti-ransomware, exploit prevention, deep learning, web/app/peripheral control, DLP'
-      },
-      {
-        heading: 'EDR & Sophos AI (Core + Assistant)',
-        text: 'Natural language search, AI case summaries, command-line analysis & guided threat hunting'
-      },
-      {
-        heading: 'Cross-environment XDR',
-        text: 'Correlated detection across endpoint, server, firewall, cloud, identity, email & 3rd-party tools; 90-day Data Lake'
-      }
-    ],
-    'sophos-mdr': [
-      {
-        heading: 'NGAV & Threat Exposure Reduction',
-        text: 'CryptoGuard anti-ransomware, exploit prevention, deep learning, web/app/peripheral control, DLP'
-      },
-      {
-        heading: 'EDR, XDR & Sophos AI (Core + Assistant)',
-        text: 'Natural language search, AI case summaries, command-line analysis & cross-IT integrations'
-      },
-      {
-        heading: '24/7 fully-managed MDR',
-        text: 'Expert-led monitoring, threat detection, investigation, threat hunting & incident response'
-      },
-      {
-        heading: 'Sophos X-Ops threat insights',
-        text: 'Curated threat intelligence, best practices & real-world cyberthreat analysis'
-      }
-    ],
-    'sophos-mdr-plus': [
-      {
-        heading: 'NGAV & Threat Exposure Reduction',
-        text: 'CryptoGuard anti-ransomware, exploit prevention, deep learning, web/app/peripheral control, DLP'
-      },
-      {
-        heading: 'EDR, XDR & Sophos AI (Core + Assistant)',
-        text: 'Natural language search, AI case summaries, command-line analysis & cross-IT integrations'
-      },
-      {
-        heading: '24/7 fully-managed MDR',
-        text: 'Expert-led monitoring, threat detection, investigation, threat hunting & incident response'
-      },
-      {
-        heading: 'Sophos X-Ops threat insights',
-        text: 'Curated threat intelligence, best practices & real-world cyberthreat analysis'
-      },
-      {
-        heading: 'Full-scale Incident Response & Warranty',
-        text: 'Unlimited IR hours, dedicated IR Lead & Breach Protection Warranty'
-      }
-    ],
+    'sophos-endpoint': ENDPOINT_CORE_LINES.concat([FUSION_ENDPOINT_MGMT_LINE]),
+    'sophos-edr': EDR_CORE_LINES.concat([FUSION_ENDPOINT_MGMT_LINE]),
+    'sophos-xdr': XDR_CORE_LINES.concat([FUSION_ENDPOINT_MGMT_LINE]),
+    'sophos-mdr': MDR_CORE_LINES.concat([FUSION_ENDPOINT_MGMT_LINE]),
+    'sophos-mdr-plus': MDR_PLUS_CORE_LINES.concat([FUSION_ENDPOINT_MGMT_LINE]),
     'server-addon': {
       heading: 'Server protection',
       text: 'Server lockdown & Windows/Linux workload protection'
@@ -1346,25 +1343,29 @@ window.SP = window.SP || {};
       {
         heading: 'External Attack Surface Management (EASM)',
         text: 'Continuous attack surface discovery & vulnerability prioritization powered by Tenable'
-      }
+      },
+      FUSION_CLOUD_MGMT_LINE
     ],
     'sophos-next-gen-siem': [
       {
         heading: 'Next-Gen SIEM',
         text: '500+ third-party integrations, AI-assisted search & correlation; User/Server licensing with no per-GB ingestion fees'
-      }
+      },
+      FUSION_CLOUD_MGMT_LINE
     ],
     'sophos-ai-defense': [
       {
         heading: 'AI Governance & Shadow AI',
         text: 'Discover Shadow AI apps, browser extensions & AI agents; monitor and govern GenAI usage'
-      }
+      },
+      FUSION_CLOUD_MGMT_LINE
     ],
     'sophos-ndr': [
       {
         heading: 'Network Detection & Response (NDR)',
         text: '5 AI detection engines for encrypted threats & east-west traffic via SPAN/TAP sensor (VM/Appliance)'
-      }
+      },
+      FUSION_CLOUD_MGMT_LINE
     ],
     'sophos-ndr-5500-copper': [
       {
@@ -1394,49 +1395,47 @@ window.SP = window.SP || {};
       {
         heading: 'Secure Hybrid Workspace',
         text: 'Protected Browser, Zero Trust Network Access (ZTNA), Cloud DNS Protection & Email Monitoring System (EMS)'
-      }
+      },
+      FUSION_CLOUD_MGMT_LINE
     ],
     'sophos-email': [
-      {
-        heading: 'Cloud Email Protection',
-        text: 'Anti-phishing, impersonation defense, sandboxing, URL Time-of-Click & DLP'
-      }
+      EMAIL_BASE_LINE,
+      FUSION_CLOUD_MGMT_LINE
     ],
     'sophos-email-plus': [
+      EMAIL_BASE_LINE,
       {
-        heading: 'Cloud Email Protection Plus',
-        text: 'Anti-phishing, sandboxing, DLP + DMARC Manager, 90-day quarantine/history, Message Replay & Outbound DKIM'
-      }
+        heading: 'Email Plus advanced capabilities',
+        text: 'DMARC Manager, 90-day quarantine/history, Message Replay & Outbound DKIM'
+      },
+      FUSION_CLOUD_MGMT_LINE
     ],
     'sophos-itdr': [
       {
         heading: 'Identity Threat Detection & Response',
         text: '160+ posture checks every 2 hours for Microsoft Entra ID / Active Directory, AI risk scoring & credential monitoring'
-      }
+      },
+      FUSION_CLOUD_MGMT_LINE
     ],
     'sophos-mobile-mtd': [
-      {
-        heading: 'Mobile Threat Defense (MTD)',
-        text: 'Anti-malware, phishing & network protection for iOS and Android'
-      }
+      MOBILE_MTD_LINE,
+      FUSION_CLOUD_MGMT_LINE
     ],
     'sophos-mobile-mdm': [
-      {
-        heading: 'Mobile Device Management (MDM/UEM)',
-        text: 'Policy, app & device lifecycle management for iOS, Android, macOS, Windows'
-      }
+      MOBILE_MDM_LINE,
+      FUSION_CLOUD_MGMT_LINE
     ],
     'sophos-mobile-full': [
-      {
-        heading: 'Unified MDM/UEM + MTD',
-        text: 'Full mobile device management and threat defense for iOS, Android, macOS, Windows'
-      }
+      MOBILE_MDM_LINE,
+      MOBILE_MTD_LINE,
+      FUSION_CLOUD_MGMT_LINE
     ],
     'sophos-ciso-advantage': [
       {
         heading: 'Executive vCISO Advisory',
         text: 'Strategic security roadmap, governance reviews & board-ready risk reporting'
-      }
+      },
+      FUSION_CLOUD_MGMT_LINE
     ],
     'sophos-switch-hw': [
       {

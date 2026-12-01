@@ -6,7 +6,7 @@ window.SP = window.SP || {};
   var STORAGE_WHEEL_VIEW_KEY = 'sp_portfolio_wheel_view_v1';
   var STORAGE_FUSION_VIEW_KEY = 'sp_portfolio_fusion_view_v1';
   var STORAGE_LG_VIEW_KEY = 'sp_portfolio_lg_view_v1';
-  var DEFAULT_APP_VERSION = 'v2.7.8';
+  var DEFAULT_APP_VERSION = 'v2.7.9';
   var _vtEpoch = 0;
   var _tabEnterTimer = null;
 

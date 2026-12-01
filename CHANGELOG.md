@@ -5,6 +5,18 @@ Bản đơn tệp chạy Offline: [`dist/Sophos-Portfolio-VN-Offline.html`](dist
 
 ---
 
+## [2.7.9] - 2026-12-01
+
+*(Tag `v2.7.9`, tiếp sau `v2.7.8`)*
+
+### Thay đổi & Cải tiến (Changed)
+- **Chuẩn hóa mô tả chi tiết BOM theo nguyên tắc kế thừa đầy đủ (không gộp rút gọn) & bổ sung quản trị tập trung Sophos Fusion trên Tab `6. Tư vấn & BOM` (`src/data/licensing.js`, `scripts/validate.py`)**:
+  - **Firewall XGS — `Xstream Protection Plus`**: Bỏ dòng gộp `Full Xstream Protection`, tách đủ **9 dòng** (6 mô-đun cốt lõi kế thừa từ `Xstream Protection` + `Sophos Fusion Firewall Reporting` theo số block 100 GB + `Sophos Workspace Protection` theo số User tặng kèm từng model `XGS 88`–`8500` + `Enhanced Plus Support`).
+  - **Chuỗi `Endpoint → EDR → XDR → MDR → MDR Plus`**: Loại bỏ toàn bộ các dòng gộp (`NGAV & Threat Exposure Reduction`, `EDR & Sophos AI`, `EDR, XDR & Sophos AI`), tách cộng dồn rõ từng lớp (`NGAV`, `Endpoint threat exposure reduction`, `EDR`, `Sophos AI Core`, `Sophos AI Assistant` chỉ từ XDR trở lên, `Cross-environment XDR`, `24/7 MDR` hướng dẫn khắc phục vs `MDR Plus` ứng phó sự cố toàn diện) — tự đồng bộ trên Bảng BOM, Copy Text, CSV 9 cột và Phụ lục Đề xuất A4.
+  - **Chuỗi `Email → Email Plus`, `Mobile MTD/MDM → Full` & Quản trị tập trung Sophos Fusion**: Tách kế thừa nguyên vẹn cho `Email Plus` (3 dòng) & `Mobile Full` (3 dòng), đồng thời bổ sung dòng `Centralized management (Sophos Fusion)` cho cả 5 bậc Endpoint/SecOps và các sản phẩm Cloud/SaaS còn lại.
+
+---
+
 ## [2.7.8] - 2026-12-01
 
 *(Tag `v2.7.8`, tiếp sau `v2.7.7`)*

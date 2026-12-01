@@ -5244,38 +5244,141 @@ assert(((__domById['sp-header'] && __domById['sp-header'].innerHTML) || '').inde
     users: 400, fwPackage: 'xstream-plus', hoModelOverride: 'XGS 2380', selectedIds: ['sophos-firewall']
   }));
   var bom2380 = licMod.buildBom(calc2380);
+  var xp2380Row = bom2380.sectionsById.firewall.rows[1];
+  var expectedXp2380Desc = [
+    '+ Network Protection: Xstream TLS/DPI engine, IPS, ATP, Security Heartbeat, SD-RED VPN, reporting',
+    '+ Web Protection: Xstream TLS/DPI engine, Web Control, Application Control, reporting',
+    '+ Zero-Day Protection: Machine Learning & Sandboxing file analysis, reporting',
+    '+ Central Orchestration: SD-WAN VPN orchestration, Sophos Fusion Firewall Reporting (30-day), MDR/XDR-ready',
+    '+ DNS Protection: Cloud-based DNS service for web protection and compliance',
+    '+ Bundle-only Features: Active Threat Response (MDR/XDR & 3rd-party threat feeds), NDR Essentials',
+    '+ Sophos Fusion Firewall Reporting: Extended up to 1-year retention (20 × 100 GB blocks)',
+    '+ Sophos Workspace Protection: 100 included user licenses (XGS 2380)',
+    '+ Enhanced Plus Support: VIP 24/7 support, add-on hardware warranty, Advanced RMA including passive HA device'
+  ].join('\n');
   assert(calc2380.firewall.ho.model === 'XGS 2380' &&
          calc2380.firewall.ho.recommendedModel === 'XGS 3300' &&
          calc2380.firewall.ho.isUndersized === false &&
-         bom2380.sectionsById.firewall.rows[1].description.indexOf('100 included user licenses (XGS 2380)') !== -1,
-    'Manual XGS 2380 + Xstream Plus must size without undersized warning and emit 100 WS user allowance');
+         xp2380Row.descriptionLines.length === 9 &&
+         xp2380Row.description === expectedXp2380Desc &&
+         xp2380Row.description.indexOf('Full Xstream Protection') === -1,
+    'Manual XGS 2380 + Xstream Plus must emit exact 9-line full description without Full Xstream Protection shorthand');
+  var text2380 = licMod.formatBomText(bom2380, calc2380);
+  var csv2380 = licMod.formatBomCsv(bom2380, calc2380);
+  assert(text2380.indexOf('+ Network Protection:') !== -1 &&
+         text2380.indexOf('+ Bundle-only Features:') !== -1 &&
+         text2380.indexOf('20 × 100 GB blocks') !== -1 &&
+         text2380.indexOf('100 included user licenses (XGS 2380)') !== -1 &&
+         csv2380.indexOf('• Network Protection:') !== -1 &&
+         csv2380.indexOf('• Bundle-only Features:') !== -1 &&
+         csv2380.indexOf('• Enhanced Plus Support:') !== -1,
+    'XGS 2380 Xstream Plus text/CSV exports must emit all 9 expanded module lines');
+  var bom88Xp = licMod.buildBom(licMod.calculate(cloneState({
+    users: 8, fwPackage: 'xstream-plus', hoModelOverride: 'XGS 88', selectedIds: ['sophos-firewall']
+  })));
+  assert(bom88Xp.sectionsById.firewall.rows[1].descriptionLines.length === 9 &&
+         bom88Xp.sectionsById.firewall.rows[1].description.indexOf('5 × 100 GB blocks') !== -1 &&
+         bom88Xp.sectionsById.firewall.rows[1].description.indexOf('5 included user licenses (XGS 88)') !== -1,
+    'XGS 88 + Xstream Plus must emit 9 lines with 5 × 100 GB blocks and 5 WS users');
   var bom5580 = licMod.buildBom(licMod.calculate(cloneState({
     users: 2500, fwPackage: 'xstream-plus', hoModelOverride: 'XGS 5580', selectedIds: ['sophos-firewall']
   })));
-  assert(bom5580.sectionsById.firewall.rows[1].description.indexOf('300 included user licenses (XGS 5580)') !== -1 &&
+  assert(bom5580.sectionsById.firewall.rows[1].descriptionLines.length === 9 &&
+         bom5580.sectionsById.firewall.rows[1].description.indexOf('50 × 100 GB blocks') !== -1 &&
+         bom5580.sectionsById.firewall.rows[1].description.indexOf('300 included user licenses (XGS 5580)') !== -1 &&
          bom5580.sectionsById.firewall.rows[0].description.indexOf('dual hot-swap PSU') !== -1,
-    'Manual XGS 5580 + Xstream Plus must emit 300 WS user allowance and dual hot-swap PSU hwDescription');
-  ['sophos-endpoint', 'sophos-edr', 'sophos-xdr', 'sophos-mdr'].forEach(function (epId) {
+    'Manual XGS 5580 + Xstream Plus must emit 9 lines with 50 × 100 GB blocks, 300 WS user allowance and dual hot-swap PSU hwDescription');
+
+  var epTierCases = [
+    { id: 'sophos-endpoint', mdrTier: 'mdr', userLines: 3, srvLines: 4, mustHave: ['Next-gen endpoint protection (NGAV)', 'Endpoint threat exposure reduction', 'Centralized management (Sophos Fusion)'], mustNotHave: ['Sophos AI Core', 'Sophos AI Assistant'] },
+    { id: 'sophos-edr', mdrTier: 'mdr', userLines: 5, srvLines: 6, mustHave: ['Next-gen endpoint protection (NGAV)', 'Endpoint threat exposure reduction', 'Endpoint detection and response (EDR)', 'Sophos AI Core', 'Centralized management (Sophos Fusion)'], mustNotHave: ['Sophos AI Assistant'] },
+    { id: 'sophos-xdr', mdrTier: 'mdr', userLines: 7, srvLines: 8, mustHave: ['Next-gen endpoint protection (NGAV)', 'Endpoint threat exposure reduction', 'Endpoint detection and response (EDR)', 'Sophos AI Core', 'Sophos AI Assistant', 'Cross-environment XDR', 'Centralized management (Sophos Fusion)'], mustNotHave: ['NGAV & Threat Exposure Reduction', 'EDR & Sophos AI'] },
+    { id: 'sophos-mdr', mdrTier: 'mdr', userLines: 9, srvLines: 10, mustHave: ['Next-gen endpoint protection (NGAV)', 'Endpoint threat exposure reduction', 'Endpoint detection and response (EDR)', 'Sophos AI Core', 'Sophos AI Assistant', 'Cross-environment XDR', '24/7 Managed Detection & Response (MDR)', 'Sophos X-Ops threat insights', 'Centralized management (Sophos Fusion)'], mustNotHave: ['NGAV & Threat Exposure Reduction', 'EDR, XDR & Sophos AI', 'Full-scale Incident Response'] },
+    { id: 'sophos-mdr', mdrTier: 'mdr-plus', userLines: 10, srvLines: 11, mustHave: ['Next-gen endpoint protection (NGAV)', 'Endpoint threat exposure reduction', 'Endpoint detection and response (EDR)', 'Sophos AI Core', 'Sophos AI Assistant', 'Cross-environment XDR', '24/7 Managed Detection & Response (MDR)', 'Sophos X-Ops threat insights', 'Full-scale Incident Response & Warranty', 'Centralized management (Sophos Fusion)'], mustNotHave: ['NGAV & Threat Exposure Reduction', 'EDR, XDR & Sophos AI', '$', 'USD'] }
+  ];
+  epTierCases.forEach(function (tc) {
     var epCalc = licMod.calculate(cloneState({
       users: 100,
       servers: 10,
       term: '3y',
-      selectedIds: [epId],
-      subOptions: { mdrTier: epId === 'sophos-mdr' ? 'mdr-plus' : 'mdr', emailTier: 'email', mobileTier: 'full', siemRetention: '13m' }
+      selectedIds: [tc.id],
+      subOptions: { mdrTier: tc.mdrTier, emailTier: 'email', mobileTier: 'full', siemRetention: '13m' }
     }));
     var epBom = licMod.buildBom(epCalc);
     var epRows = epBom.sectionsById.endpoint.rows;
-    assert(epRows.length === 2, epId + ' with 100U/10S must produce exactly User + Server rows');
+    assert(epRows.length === 2, tc.id + ' (' + tc.mdrTier + ') with 100U/10S must produce exactly User + Server rows');
     for (var er = 0; er < epRows.length; er++) {
-      assert(epRows[er].description.indexOf('NGAV') !== -1 &&
-             epRows[er].description.indexOf('Cấp phép riêng') === -1,
-        'Split BOM row ' + epRows[er].skuName + ' must emit full English description');
+      var expectedCount = epRows[er].unit === 'Server' ? tc.srvLines : tc.userLines;
+      assert(epRows[er].descriptionLines.length === expectedCount,
+        tc.id + ' (' + tc.mdrTier + ', ' + epRows[er].unit + ') expected ' + expectedCount + ' BOM lines, got ' + epRows[er].descriptionLines.length);
+      assert(epRows[er].description.indexOf('Cấp phép riêng') === -1 &&
+             epRows[er].description.indexOf('Synchronized Security') !== -1,
+        'Split BOM row ' + epRows[er].skuName + ' must emit full English description with Synchronized Security');
+      tc.mustHave.forEach(function (needle) {
+        assert(epRows[er].description.indexOf(needle) !== -1,
+          epRows[er].skuName + ' missing expected inherited BOM line: ' + needle);
+      });
+      tc.mustNotHave.forEach(function (ban) {
+        assert(epRows[er].description.indexOf(ban) === -1,
+          epRows[er].skuName + ' must not contain merged/forbidden token: ' + ban);
+      });
       if (epRows[er].unit === 'Server') {
         assert(epRows[er].description.indexOf('Server protection: Server lockdown & Windows/Linux workload protection') !== -1,
           'Server BOM row ' + epRows[er].skuName + ' must include Server protection add-on line');
       }
     }
   });
+
+  // Verify Email Plus, Mobile Full & all Cloud/SecOps BOM rows keep full inheritance + Sophos Fusion management line
+  var cloudAllCalc = licMod.calculate(cloneState({
+    users: 100,
+    servers: 10,
+    term: '1y',
+    selectedIds: [
+      'sophos-mdr',
+      'sophos-managed-risk',
+      'sophos-next-gen-siem',
+      'sophos-ai-defense',
+      'sophos-ndr',
+      'sophos-workspace-protection',
+      'sophos-email',
+      'sophos-itdr',
+      'sophos-mobile',
+      'sophos-ciso-advantage'
+    ],
+    subOptions: { mdrTier: 'mdr', emailTier: 'email-plus', mobileTier: 'full', siemRetention: '3y', ndrSensor: 'vm' }
+  }));
+  var cloudAllBom = licMod.buildBom(cloudAllCalc);
+  var cloudRowsByProd = {};
+  (cloudAllBom.sections || []).forEach(function (sec) {
+    (sec.rows || []).forEach(function (r) {
+      cloudRowsByProd[r.productId] = r;
+    });
+  });
+  [
+    'sophos-managed-risk',
+    'sophos-next-gen-siem',
+    'sophos-ai-defense',
+    'sophos-ndr',
+    'sophos-workspace-protection',
+    'sophos-email',
+    'sophos-itdr',
+    'sophos-mobile',
+    'sophos-ciso-advantage'
+  ].forEach(function (cid) {
+    assert(cloudRowsByProd[cid] &&
+           cloudRowsByProd[cid].description.indexOf('Centralized management (Sophos Fusion)') !== -1,
+      'Cloud/SaaS BOM row ' + cid + ' must include Centralized management (Sophos Fusion)');
+  });
+  assert(cloudRowsByProd['sophos-email'].descriptionLines.length === 3 &&
+         cloudRowsByProd['sophos-email'].description.indexOf('impersonation defense') !== -1 &&
+         cloudRowsByProd['sophos-email'].description.indexOf('URL Time-of-Click') !== -1 &&
+         cloudRowsByProd['sophos-email'].description.indexOf('Email Plus advanced capabilities') !== -1,
+    'Sophos Email Plus must inherit full Cloud Email Protection line + Email Plus advanced capabilities + Sophos Fusion');
+  assert(cloudRowsByProd['sophos-mobile'].descriptionLines.length === 3 &&
+         cloudRowsByProd['sophos-mobile'].description.indexOf('Mobile Device Management (MDM/UEM)') !== -1 &&
+         cloudRowsByProd['sophos-mobile'].description.indexOf('Mobile Threat Defense (MTD)') !== -1,
+    'Sophos Mobile Full must inherit both MDM/UEM and MTD lines + Sophos Fusion');
   var addonFwBom = licMod.buildBom(licMod.calculate(cloneState({
     users: 100,
     servers: 10,

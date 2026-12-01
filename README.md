@@ -2,7 +2,7 @@
 
 > Ứng dụng web tương tác giới thiệu **Hệ sinh thái Bảo mật Sophos Fusion (2026)** cho đội ngũ **Sales / Pre-Sales / Partner Sophos tại Việt Nam** — hỗ trợ trình chiếu online hoặc chạy hoàn toàn offline trong một tệp HTML duy nhất.
 
-**Truy cập ngay:** [https://499k.github.io/sophos_portfolio_vn/](https://499k.github.io/sophos_portfolio_vn/) · **Phiên bản:** `v2.7.8` · **Lịch sử thay đổi:** [CHANGELOG.md](CHANGELOG.md)
+**Truy cập ngay:** [https://499k.github.io/sophos_portfolio_vn/](https://499k.github.io/sophos_portfolio_vn/) · **Phiên bản:** `v2.7.9` · **Lịch sử thay đổi:** [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
