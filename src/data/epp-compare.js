@@ -251,7 +251,7 @@ window.SP = window.SP || {};
       row(70, 'optional-addons', 'Sophos Incident Response (IR) Services Retainer', 'Gói ứng phó sự cố dự phòng trả trước (IR Retainer)', 'all-opt', '—'),
       row(71, 'optional-addons', 'Additional cloud storage retention', 'Mở rộng thời gian lưu trữ dữ liệu trên Cloud', 'edr-opt', '—'),
       row(72, 'optional-addons', 'Sophos Identity Threat Detection and Response (ITDR)', 'Phát hiện và ứng phó mối đe dọa danh tính (ITDR)', 'xdr-opt', '—'),
-      row(73, 'optional-addons', 'Sophos Network Detection and Response (NDR)', 'Phát hiện và ứng phó mối đe dọa trên mạng (NDR)', 'xdr-opt', '—'),
+      row(73, 'optional-addons', 'Sophos Network Detection and Response (NDR)', 'Phát hiện và ứng phó mối đe dọa trên mạng (NDR — triển khai độc lập hoặc tích hợp XDR/MDR)', 'all-opt', '—'),
       row(74, 'optional-addons', 'Sophos Managed Risk powered by Tenable', 'Dịch vụ quản lý lỗ hổng & bề mặt tấn công (nền tảng Tenable)', 'mdr-opt', '—')
     ],
     socComparison: {
@@ -561,7 +561,7 @@ window.SP = window.SP || {};
       fwRow(2, 'fw-base', 'Multi-Zone, VLAN & Dynamic Routing (BGP / OSPF / RIP)', 'Phân vùng bảo mật Zone/VLAN & định tuyến động BGP/OSPF', ['yes', 'yes', 'yes', 'yes']),
       fwRow(3, 'fw-base', 'Site-to-Site & Remote Access VPN (IPsec / SSL)', 'Kết nối VPN liên chi nhánh & truy cập từ xa không giới hạn User', ['yes', 'yes', 'yes', 'yes']),
       fwRow(4, 'fw-base', 'SD-RED Remote Ethernet Device Management', 'Quản lý thiết bị kết nối chi nhánh từ xa Sophos SD-RED', ['yes', 'yes', 'yes', 'yes']),
-      fwRow(5, 'fw-base', 'Integrated Wireless Controller (AP6 Series)', 'Bộ điều khiển tập trung điểm phát Wi-Fi Sophos AP6', ['yes', 'yes', 'yes', 'yes']),
+      fwRow(5, 'fw-base', 'Integrated Wireless Controller (APX / XGS W)', 'Bộ điều khiển Wi-Fi tích hợp (APX / XGS W; dòng AP6 quản trị trên Sophos Central)', ['yes', 'yes', 'yes', 'yes']),
       fwRow(6, 'fw-base', 'High Availability Clustering (Active-Passive / Active-Active)', 'Triển khai cụm dự phòng HA Active-Passive hoặc Active-Active', ['yes', 'yes', 'yes', 'yes']),
 
       fwRow(7, 'fw-net', 'Xstream TLS 1.3 Inspection & Deep Packet Engine', 'Giải mã & kiểm tra lưu lượng mã hóa HTTPS / TLS 1.3 tốc độ cao', ['no', 'yes', 'yes', 'yes']),

@@ -3,7 +3,6 @@ window.SP = window.SP || {};
 (function () {
   'use strict';
 
-  var SVG_NS = 'http://www.w3.org/2000/svg';
   var VIEW_W = 1240;
   var VIEW_H = 800;
   var VB_X = 120;
@@ -18,6 +17,23 @@ window.SP = window.SP || {};
   var R4 = 282;
 
   var _wheelResizeObserver = null;
+  var _activeFocusSceneSetter = null;
+
+  var EXPAND_ICON_SVG =
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>' +
+    '</svg>';
+
+  var COLLAPSE_ICON_SVG =
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/>' +
+    '</svg>';
+
+  function hasFocusStage(product) {
+    return Boolean(product && product.consultPitch && product.consultPitch.focusStage && typeof product.consultPitch.focusStage === 'object');
+  }
 
   function getCategoryLightColor(catOrId) {
     return window.SP && typeof window.SP.getCategoryColor === 'function' ? window.SP.getCategoryColor(catOrId) : '#005BC8';
@@ -350,7 +366,7 @@ window.SP = window.SP || {};
       '<div class="sp-inspector-metrics">' +
       '<div class="sp-inspector-metric-card"><span class="sp-inspector-metric-val">625.000+</span><span class="sp-inspector-metric-lbl">Tổ chức sử dụng</span></div>' +
       '<div class="sp-inspector-metric-card"><span class="sp-inspector-metric-val">500+</span><span class="sp-inspector-metric-lbl">Tích hợp hệ sinh thái</span></div>' +
-      '<div class="sp-inspector-metric-card"><span class="sp-inspector-metric-val">~89 giây</span><span class="sp-inspector-metric-lbl">Thời gian AI xử lý (TB)</span></div>' +
+      '<div class="sp-inspector-metric-card"><span class="sp-inspector-metric-val">~89 giây</span><span class="sp-inspector-metric-lbl">AI xử lý (~52% vụ MDR)</span></div>' +
       '<div class="sp-inspector-metric-card"><span class="sp-inspector-metric-val">' + escapeHtml(totalWheelCount) + ' giải pháp</span><span class="sp-inspector-metric-lbl">Điểm kiểm soát</span></div>' +
       '</div>' +
       '<h4 class="sp-inspector-subhead">4 lớp lõi Sophos Fusion</h4>' +
@@ -380,6 +396,11 @@ window.SP = window.SP || {};
       ? '<button type="button" class="sp-inspector-btn" data-inspector-action="unpin">× Bỏ ghim</button>'
       : '<button type="button" class="sp-inspector-btn is-primary" data-inspector-action="pin-preview">Ghim chi tiết</button>' +
         '<button type="button" class="sp-inspector-btn" data-inspector-action="back-overview">← Tổng quan</button>';
+    var focusBtnHtml = hasFocusStage(product)
+      ? '<button type="button" class="sp-inspector-btn sp-inspector-btn--focus" data-inspector-action="open-focus" data-product-id="' + escapeHtml(product.id) + '" title="Mở trình chiếu toàn màn hình (Phím F)">' +
+          EXPAND_ICON_SVG + '<span>Trình chiếu toàn màn hình</span>' +
+        '</button>'
+      : '';
     var quickLinksHtml = buildQuickActionsHtml(product, 'inspector');
 
     return (
@@ -402,7 +423,7 @@ window.SP = window.SP || {};
       '</div>' +
       '</div>' +
       '</div>' +
-      '<div class="sp-inspector-actions">' + actionsHtml + quickLinksHtml + '</div>' +
+      '<div class="sp-inspector-actions">' + actionsHtml + focusBtnHtml + quickLinksHtml + '</div>' +
       '</div>' +
       '<div class="sp-inspector-body">' + sectionsHtml + '</div>'
     );
@@ -734,7 +755,11 @@ window.SP = window.SP || {};
           buildVisualTileGridHtml(pitch.standoutTiles, tileLimit, tileIconSize) +
         '</div>';
       if (isPresentationView) {
-        hintText = 'Nhấn để mở thẻ tư vấn &amp; xem nhanh Tab 3 · 4 · 6';
+        hintText = hasFocusStage(product)
+          ? 'Nhấn xem thẻ tóm tắt • Nhấn ⤢ (phím F) để trình chiếu toàn màn hình'
+          : 'Nhấn để mở thẻ tư vấn &amp; xem nhanh Tab 3 · 4 · 6';
+      } else if (hasFocusStage(product)) {
+        hintText = 'Nhấn để ghim chi tiết bên phải • Hỗ trợ trình chiếu toàn màn hình';
       }
     } else if (pitch.hasLayeredPitch) {
       var standoutSlice = pitch.standoutFeatures.slice(0, isPresentationView ? 4 : 3);
@@ -763,7 +788,7 @@ window.SP = window.SP || {};
           '</ul>' +
         '</div>';
       if (isPresentationView) {
-        hintText = 'Nhấn để xem chi tiết đầy đủ &amp; so sánh gói XGS';
+        hintText = 'Nhấn để xem chi tiết đầy đủ &amp; mô hình cấp phép';
       }
     } else {
       var consultRowsHtml = '<div class="sp-hover-popover-consult">';
@@ -986,7 +1011,14 @@ window.SP = window.SP || {};
       (product.productType ? '<p class="sp-spotlight-type">' + escapeHtml(product.productType) + '</p>' : '') +
       '</div>' +
       '</div>' +
+      '<div class="sp-spotlight-head-actions">' +
+      (hasFocusStage(product)
+        ? '<button type="button" class="sp-spotlight-expand-btn" data-spotlight-action="expand-focus" title="Mở trình chiếu toàn màn hình (Phím F)">' +
+            EXPAND_ICON_SVG + '<span>Toàn màn hình</span>' +
+          '</button>'
+        : '') +
       '<button type="button" class="sp-spotlight-close" data-spotlight-action="close" aria-label="Đóng thẻ thuyết trình">✕</button>' +
+      '</div>' +
       '</div>' +
       '<div class="sp-spotlight-body">' +
       spotlightBodyHtml +
@@ -997,7 +1029,7 @@ window.SP = window.SP || {};
       '<button type="button" class="sp-spotlight-btn" data-spotlight-action="prev">← Trước</button>' +
       '<button type="button" class="sp-spotlight-btn" data-spotlight-action="next">Tiếp →</button>' +
       '</div>' +
-      '<button type="button" class="sp-spotlight-btn is-primary" data-spotlight-action="full-detail">Xem chi tiết đầy đủ</button>' +
+      '<button type="button" class="sp-spotlight-btn is-primary" data-spotlight-action="full-detail">Xem chi tiết sản phẩm</button>' +
       '</div>' +
       '</div>' +
       '</div>'
@@ -1057,6 +1089,434 @@ window.SP = window.SP || {};
     );
   }
 
+  function buildFocusStageHtml(product, wheelProducts, catById, productById) {
+    if (!hasFocusStage(product)) return '';
+    var fs = product.consultPitch.focusStage;
+    var cat = catById[product.category];
+    var catColor = getCategoryLightColor(cat || product.category);
+    var catName = (cat && (cat.shortName || cat.name)) || product.category || 'Giải pháp';
+    var licMeta = getLicensingPillMeta(product);
+    var coreIconMarkup = window.SP.renderIcon ? window.SP.renderIcon(product.iconKey, 32) : '';
+    var pitch = getConsultPitch(product);
+    var includedProds = resolveIncludedProducts(product, productById);
+    var badgeMeta = getEffectivePopoverBadge(product, includedProds, licMeta, pitch);
+    var prodIdx = -1;
+    for (var wi = 0; wi < (wheelProducts || []).length; wi++) {
+      if (wheelProducts[wi] && wheelProducts[wi].id === product.id) {
+        prodIdx = wi;
+        break;
+      }
+    }
+    var totalWheel = (wheelProducts && wheelProducts.length) || 16;
+    var posLabel = (prodIdx >= 0 ? (prodIdx < 9 ? '0' + (prodIdx + 1) : String(prodIdx + 1)) : '01') + ' / ' + totalWheel;
+
+    var kpis = Array.isArray(fs.kpis) ? fs.kpis.slice(0, 4) : [];
+    var kpisHtml = kpis.length
+      ? '<div class="sp-orbit-core-kpis sp-orbit-kpi-strip">' +
+          kpis.map(function (k) {
+            return (
+              '<div class="sp-focus-kpi-card">' +
+                '<strong class="sp-focus-kpi-val">' + escapeHtml(k.value) + '</strong>' +
+                '<span class="sp-focus-kpi-lbl">' + escapeHtml(k.label) + '</span>' +
+              '</div>'
+            );
+          }).join('') +
+        '</div>'
+      : '';
+
+    var tiles = Array.isArray(pitch.standoutTiles) ? pitch.standoutTiles.slice(0, 6) : [];
+    var isSixPillars = tiles.length > 4;
+    var tileDetails = Array.isArray(fs.tileDetails) ? fs.tileDetails : [];
+    var tileScenarios = Array.isArray(fs.tileScenarios) ? fs.tileScenarios : [];
+
+    var ORBIT_PATHS = isSixPillars
+      ? [
+          { idx: 0, side: 'left', pos: 'top', d: 'M 600 200 C 505 200, 488 91, 408 91' },
+          { idx: 2, side: 'left', pos: 'mid', d: 'M 600 200 C 510 200, 450 200, 378 200' },
+          { idx: 4, side: 'left', pos: 'bot', d: 'M 600 200 C 505 200, 488 309, 408 309' },
+          { idx: 1, side: 'right', pos: 'top', d: 'M 600 200 C 695 200, 712 91, 792 91' },
+          { idx: 3, side: 'right', pos: 'mid', d: 'M 600 200 C 690 200, 750 200, 822 200' },
+          { idx: 5, side: 'right', pos: 'bot', d: 'M 600 200 C 695 200, 712 309, 792 309' }
+        ]
+      : [
+          { idx: 0, side: 'left', pos: 'top', d: 'M 600 200 C 505 200, 488 127, 408 127' },
+          { idx: 2, side: 'left', pos: 'bot', d: 'M 600 200 C 505 200, 488 273, 408 273' },
+          { idx: 1, side: 'right', pos: 'top', d: 'M 600 200 C 695 200, 712 127, 792 127' },
+          { idx: 3, side: 'right', pos: 'bot', d: 'M 600 200 C 695 200, 712 273, 792 273' }
+        ];
+
+    var orbitPathsSvg = ORBIT_PATHS.map(function (p) {
+      if (!tiles[p.idx]) return '';
+      return (
+        '<path class="sp-orbit-link" data-orbit-link="' + p.idx + '" d="' + p.d + '"/>' +
+        '<path class="sp-orbit-pulse" data-orbit-link="' + p.idx + '" d="' + p.d + '"/>'
+      );
+    }).join('');
+
+    var outerRy = isSixPillars ? '158' : '128';
+    var innerRy = isSixPillars ? '132' : '104';
+    var orbitSvgHtml =
+      '<svg class="sp-orbit-svg" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">' +
+        '<ellipse class="sp-orbit-guide-ellipse" cx="600" cy="200" rx="355" ry="' + outerRy + '"/>' +
+        '<ellipse class="sp-orbit-guide-ellipse is-inner" cx="600" cy="200" rx="198" ry="' + innerRy + '"/>' +
+        orbitPathsSvg +
+      '</svg>';
+
+    function buildOrbitSatelliteCardHtml(idx, side, pos) {
+      var t = tiles[idx];
+      if (!t) return '';
+      var ico = window.SP.renderIcon ? window.SP.renderIcon(t.icon || 'shield', 22) : '';
+      return (
+        '<button type="button" class="sp-focus-bento-card" data-orbit-idx="' + idx + '" ' +
+        'data-orbit-side="' + side + '" data-orbit-pos="' + pos + '" aria-pressed="false">' +
+          '<span class="sp-focus-bento-icon">' + ico + '</span>' +
+          '<span class="sp-focus-bento-copy">' +
+            '<span class="sp-focus-bento-title-row">' +
+              '<strong class="sp-focus-bento-title">' + escapeHtml(t.title) + '</strong>' +
+              '<span class="sp-orbit-sat-num">0' + (idx + 1) + '</span>' +
+            '</span>' +
+            (t.sub ? '<span class="sp-focus-bento-desc">' + escapeHtml(t.sub) + '</span>' : '') +
+          '</span>' +
+        '</button>'
+      );
+    }
+
+    var leftSatellitesHtml =
+      '<div class="sp-orbit-col is-left">' +
+        buildOrbitSatelliteCardHtml(0, 'left', 'top') +
+        (isSixPillars
+          ? buildOrbitSatelliteCardHtml(2, 'left', 'mid') + buildOrbitSatelliteCardHtml(4, 'left', 'bot')
+          : buildOrbitSatelliteCardHtml(2, 'left', 'bot')) +
+      '</div>';
+
+    var rightSatellitesHtml =
+      '<div class="sp-orbit-col is-right">' +
+        buildOrbitSatelliteCardHtml(1, 'right', 'top') +
+        (isSixPillars
+          ? buildOrbitSatelliteCardHtml(3, 'right', 'mid') + buildOrbitSatelliteCardHtml(5, 'right', 'bot')
+          : buildOrbitSatelliteCardHtml(3, 'right', 'bot')) +
+      '</div>';
+
+    var coreBadgeText = fs.coreBadge || (badgeMeta && badgeMeta.label) || catName;
+    var coreTitleText = product.fullName || product.name || '';
+    var coreTitleCls = coreTitleText.length > 20 ? ' is-long-title' : '';
+    var centerCoreHtml =
+      '<div class="sp-orbit-core-col">' +
+        '<div class="sp-orbit-core-wrap">' +
+          '<div class="sp-orbit-core-halo" aria-hidden="true"></div>' +
+          '<div class="sp-orbit-core-orbit" aria-hidden="true"></div>' +
+          '<div class="sp-orbit-core">' +
+            '<div class="sp-orbit-core-badge">' + escapeHtml(coreBadgeText) + '</div>' +
+            '<div class="sp-orbit-core-icon">' + coreIconMarkup + '</div>' +
+            '<h2 class="sp-orbit-core-title' + coreTitleCls + '" id="sp-focus-stage-title">' + escapeHtml(coreTitleText) + '</h2>' +
+            '<p class="sp-orbit-core-sub">' + escapeHtml(fs.tagline || pitch.problemSolved || '') + '</p>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    var ribbonDefaultHtml =
+      '<div class="sp-orbit-ribbon-pane is-active" data-orbit-ribbon="default">' +
+        '<div class="sp-orbit-ribbon-core">' +
+          buildVisualCoreSectionHtml(pitch) +
+        '</div>' +
+        '<div class="sp-orbit-ribbon-fit">' +
+          (pitch.bestFor
+            ? '<div class="sp-focus-fit-strip">' +
+                '<span class="sp-focus-fit-k">Phù hợp nhất với:</span>' +
+                '<span class="sp-focus-fit-v">' + escapeHtml(pitch.bestFor) + '</span>' +
+              '</div>'
+            : '') +
+          '<span class="sp-orbit-hint-pill">Chọn một trụ cột năng lực bên trên để xem chi tiết</span>' +
+        '</div>' +
+      '</div>';
+
+    var ribbonDetailPanesHtml = tiles.map(function (t, idx) {
+      var ico = window.SP.renderIcon ? window.SP.renderIcon(t.icon || 'shield', 22) : '';
+      var detailText = tileDetails[idx] || t.sub || '';
+      var scenarioText = tileScenarios[idx] || '';
+      return (
+        '<div class="sp-orbit-ribbon-pane is-detail" data-orbit-ribbon="' + idx + '" hidden="hidden">' +
+          '<div class="sp-orbit-ribbon-detail-main">' +
+            '<span class="sp-focus-bento-icon is-ribbon">' + ico + '</span>' +
+            '<div class="sp-orbit-ribbon-detail-copy">' +
+              '<div class="sp-orbit-ribbon-kicker">Trụ cột năng lực: <strong>' + escapeHtml(t.title) + '</strong></div>' +
+              (detailText ? '<p class="sp-orbit-ribbon-detail-text">' + escapeHtml(detailText) + '</p>' : '') +
+            '</div>' +
+          '</div>' +
+          (scenarioText
+            ? '<div class="sp-orbit-ribbon-scenario">' +
+                '<span class="sp-orbit-scenario-label">Kịch bản thực tế</span>' +
+                '<p>' + escapeHtml(scenarioText) + '</p>' +
+              '</div>'
+            : '') +
+          '<button type="button" class="sp-orbit-reset-btn" data-orbit-reset="1">← Xem tổng quan ' + tiles.length + ' trụ cột</button>' +
+        '</div>'
+      );
+    }).join('');
+
+    var overviewLead = pitch.problemSolved || product.shortSummary || fs.tagline || '';
+    var overviewHeroHtml =
+      '<div class="sp-scene-head is-compact is-overview-hero">' +
+        '<div class="sp-overview-hero-copy">' +
+          '<div class="sp-overview-hero-eyebrow">' +
+            '<span class="sp-overview-hero-dot" aria-hidden="true"></span>' +
+            '<span>' + escapeHtml(catName) + '</span>' +
+            '<span class="sp-overview-hero-sep" aria-hidden="true">·</span>' +
+            '<strong>' + escapeHtml(coreTitleText) + '</strong>' +
+          '</div>' +
+          (overviewLead ? '<p class="sp-scene-sub sp-overview-hero-lead">' + escapeHtml(overviewLead) + '</p>' : '') +
+        '</div>' +
+        '<div class="sp-overview-hero-meta">' +
+          '<span class="sp-scene-pill">' + escapeHtml(tiles.length) + ' Trụ cột Năng lực</span>' +
+          '<span class="sp-overview-pos-pill">' + escapeHtml(posLabel) + '</span>' +
+        '</div>' +
+      '</div>';
+
+    var paneOverviewHtml =
+      '<div class="sp-focus-pane is-scene-overview is-active" data-focus-pane="overview" role="tabpanel">' +
+        overviewHeroHtml +
+        '<div class="sp-orbit-stage sp-focus-stage-grid" data-orbit-stage="1" data-orbit-count="' + tiles.length + '" data-orbit-active="">' +
+          orbitSvgHtml +
+          leftSatellitesHtml +
+          centerCoreHtml +
+          rightSatellitesHtml +
+        '</div>' +
+        kpisHtml +
+        '<div class="sp-orbit-ribbon" aria-live="polite">' +
+          ribbonDefaultHtml +
+          ribbonDetailPanesHtml +
+        '</div>' +
+      '</div>';
+
+    // Scene 2: Generalized Horizontal Integration / Workflow Flow + Use Cases
+    var syncSteps = Array.isArray(fs.syncSteps) ? fs.syncSteps : [];
+    var syncStepClasses = ['is-detect', 'is-block', 'is-isolate'];
+    var syncIcons = Array.isArray(fs.syncIcons) && fs.syncIcons.length ? fs.syncIcons : ['heartbeat', 'firewall', 'shield'];
+    var syncHorizontalHtml = syncSteps.map(function (st, idx) {
+      var cls = syncStepClasses[idx] || 'is-block';
+      var stIcon = window.SP.renderIcon ? window.SP.renderIcon(syncIcons[idx] || 'shield', 22) : '';
+      var connectorHtml = idx < syncSteps.length - 1
+        ? '<div class="sp-sync-h-connector" aria-hidden="true">' +
+            '<svg viewBox="0 0 48 28" width="46" height="26" fill="none">' +
+              '<path class="sp-sync-h-track" d="M 2 14 H 42"/>' +
+              '<path class="sp-sync-h-flow" d="M 2 14 H 42"/>' +
+              '<path class="sp-sync-h-head" d="M 35 7 L 43 14 L 35 21" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</svg>' +
+          '</div>'
+        : '';
+      return (
+        '<div class="sp-focus-sync-step ' + cls + '">' +
+          '<div class="sp-sync-station-top">' +
+            '<div class="sp-focus-sync-badge">' + escapeHtml(st.step || ('0' + (idx + 1))) + ' · ' + escapeHtml(st.role || '') + '</div>' +
+            '<span class="sp-sync-station-icon">' + stIcon + '</span>' +
+          '</div>' +
+          '<strong class="sp-focus-sync-actor">' + escapeHtml(st.actor || '') + '</strong>' +
+          '<p class="sp-focus-sync-detail">' + escapeHtml(st.detail || '') + '</p>' +
+        '</div>' + connectorHtml
+      );
+    }).join('');
+
+    var useCases = Array.isArray(product.productUseCases) ? product.productUseCases.slice(0, 4) : [];
+    var ucCardsHtml = useCases.map(function (uc, idx) {
+      return (
+        '<div class="sp-focus-uc-card">' +
+          '<div class="sp-focus-uc-head">' +
+            '<span class="sp-focus-uc-num">0' + (idx + 1) + '</span>' +
+            '<strong class="sp-focus-uc-title">' + escapeHtml(uc.title || '') + '</strong>' +
+          '</div>' +
+          (uc.scenario ? '<p class="sp-focus-uc-desc">' + escapeHtml(uc.scenario) + '</p>' : '') +
+        '</div>'
+      );
+    }).join('');
+
+    var syncTitle = fs.syncTitle || 'Cơ chế phối hợp trong hệ sinh thái Sophos Fusion';
+    var syncSub = fs.syncSub || product.syncStory || 'Kết nối dữ liệu và điều phối phản ứng đồng bộ trên nền tảng Sophos Fusion.';
+    var syncPill = fs.syncPill || 'Phối hợp hệ sinh thái';
+    var useCasesLabel = fs.useCasesLabel || (useCases.length + ' Kịch bản triển khai tiêu biểu trên ' + (product.fullName || product.name));
+    var ucRowCls = useCases.length <= 3 ? ' is-cols-' + Math.max(1, useCases.length) : '';
+
+    var paneSyncHtml =
+      '<div class="sp-focus-pane is-scene-sync" data-focus-pane="sync" role="tabpanel" hidden="hidden">' +
+        '<div class="sp-scene-head">' +
+          '<div>' +
+            '<h3 class="sp-scene-title">' + escapeHtml(syncTitle) + '</h3>' +
+            '<p class="sp-scene-sub">' + escapeHtml(syncSub) + '</p>' +
+          '</div>' +
+          '<span class="sp-scene-pill">' + escapeHtml(syncPill) + '</span>' +
+        '</div>' +
+        '<div class="sp-sync-stage-horizontal">' + syncHorizontalHtml + '</div>' +
+        (fs.syncNote
+          ? '<div class="sp-focus-sync-note">' +
+              '<strong>Ghi chú tích hợp &amp; triển khai:</strong> ' + escapeHtml(fs.syncNote) +
+            '</div>'
+          : '') +
+        (ucCardsHtml
+          ? '<div class="sp-focus-block">' +
+              '<div class="sp-focus-block-label">' + escapeHtml(useCasesLabel) + '</div>' +
+              '<div class="sp-sync-uc-row' + ucRowCls + '">' + ucCardsHtml + '</div>' +
+            '</div>'
+          : '') +
+      '</div>';
+
+    // Scene 3: 3-Band Executive Architecture, Licensing Comparison & Bottom Rules
+    var hwBands = Array.isArray(fs.hardwareBands) ? fs.hardwareBands : [];
+    var hwGridCls = hwBands.length === 3 ? ' is-cols-3' : (hwBands.length === 2 ? ' is-cols-2' : '');
+    var hwBandsHtml = hwBands.map(function (band, idx) {
+      var pct = Number(band.barPct) || Math.min(100, (idx + 1) * 25);
+      var metricsHtml = (band.throughput || band.tls)
+        ? '<div class="sp-focus-hw-metrics">' +
+            (band.throughput ? '<span class="sp-focus-hw-tp">' + escapeHtml(band.throughput) + '</span>' : '') +
+            (band.tls ? '<span class="sp-focus-hw-tls">' + escapeHtml(band.tls) + '</span>' : '') +
+          '</div>'
+        : '';
+      return (
+        '<div class="sp-focus-hw-card' + (band.isCurrent ? ' is-current' : '') + '">' +
+          '<div class="sp-focus-hw-top">' +
+            '<span class="sp-focus-hw-seg">' + escapeHtml(band.segment || '') + '</span>' +
+            (band.isCurrent ? '<span class="sp-focus-hw-cur-pill">Đang xem</span>' : '') +
+          '</div>' +
+          '<strong class="sp-focus-hw-models">' + escapeHtml(band.models || '') + '</strong>' +
+          '<span class="sp-focus-hw-scale">' + escapeHtml(band.scale || '') + '</span>' +
+          metricsHtml +
+          '<div class="sp-hw-bar-track" aria-hidden="true">' +
+            '<div class="sp-hw-bar-fill" style="width:' + pct + '%"></div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    var licTiers = Array.isArray(fs.licenseTiers) ? fs.licenseTiers : [];
+    var licGridCls = licTiers.length === 2 ? ' is-cols-2' : '';
+    var licTiersHtml = licTiers.map(function (lt, idx) {
+      var cls = '';
+      if (lt.variant === 'popular') cls = ' is-popular';
+      else if (lt.variant === 'premium') cls = ' is-premium';
+      var highlights = Array.isArray(lt.highlights) ? lt.highlights : [];
+      var featuresHtml = highlights.length
+        ? '<ul class="sp-focus-lic-features">' +
+            highlights.map(function (item) {
+              return (
+                '<li>' +
+                  '<span class="sp-lic-check" aria-hidden="true">✓</span>' +
+                  '<span>' + escapeHtml(item) + '</span>' +
+                '</li>'
+              );
+            }).join('') +
+          '</ul>'
+        : '';
+      var fitHtml = lt.fitFor
+        ? '<div class="sp-focus-lic-fit"><strong>Phù hợp:</strong> <span>' + escapeHtml(lt.fitFor) + '</span></div>'
+        : '';
+      return (
+        '<div class="sp-focus-lic-card' + cls + '">' +
+          '<div class="sp-focus-lic-head">' +
+            '<strong>' + escapeHtml(lt.name || '') + '</strong>' +
+            (lt.tag ? '<span class="sp-focus-lic-tag">' + escapeHtml(lt.tag) + '</span>' : '') +
+          '</div>' +
+          '<p class="sp-focus-lic-summary">' + escapeHtml(lt.desc || '') + '</p>' +
+          featuresHtml +
+          fitHtml +
+        '</div>'
+      );
+    }).join('');
+
+    var bottomStripCardsHtml = '';
+    if (fs.addons && fs.addons.title) {
+      var addonTone = fs.addons.tone || 'addon';
+      bottomStripCardsHtml +=
+        '<div class="sp-lic-bottom-card is-' + escapeHtml(addonTone) + '">' +
+          '<div class="sp-lic-bottom-head">' +
+            '<span class="sp-lic-bottom-badge">' + escapeHtml(fs.addons.badge || 'Tùy chọn mở rộng') + '</span>' +
+            '<strong>' + escapeHtml(fs.addons.title) + '</strong>' +
+          '</div>' +
+          (fs.addons.detail ? '<p>' + escapeHtml(fs.addons.detail) + '</p>' : '') +
+        '</div>';
+    }
+    if (fs.haRule && fs.haRule.title) {
+      var haTone = fs.haRule.tone || 'ha';
+      bottomStripCardsHtml +=
+        '<div class="sp-lic-bottom-card is-' + escapeHtml(haTone) + '">' +
+          '<div class="sp-lic-bottom-head">' +
+            '<span class="sp-lic-bottom-badge">' + escapeHtml(fs.haRule.badge || 'Quy tắc Cấp phép') + '</span>' +
+            '<strong>' + escapeHtml(fs.haRule.title) + '</strong>' +
+          '</div>' +
+          (fs.haRule.detail ? '<p>' + escapeHtml(fs.haRule.detail) + '</p>' : '') +
+        '</div>';
+    }
+
+    var archTitle = fs.archTitle || ('Kiến trúc & Quy mô triển khai ' + (product.fullName || product.name));
+    var archSub = fs.archSub || product.shortSummary || '';
+    var licMatrixLabel = fs.licMatrixLabel || ('Mô hình Cấp phép ' + (product.fullName || product.name));
+
+    var paneLicHtml =
+      '<div class="sp-focus-pane is-scene-licensing" data-focus-pane="licensing" role="tabpanel" hidden="hidden">' +
+        (hwBandsHtml
+          ? '<div class="sp-focus-block">' +
+              '<div class="sp-scene-head is-compact">' +
+                '<div>' +
+                  '<h3 class="sp-scene-title">' + escapeHtml(archTitle) + '</h3>' +
+                  '<p class="sp-scene-sub">' + escapeHtml(archSub) + '</p>' +
+                '</div>' +
+                (fs.deployNote ? '<span class="sp-focus-deploy-pill">' + escapeHtml(fs.deployNote) + '</span>' : '') +
+              '</div>' +
+              '<div class="sp-hw-ruler-grid' + hwGridCls + '">' + hwBandsHtml + '</div>' +
+            '</div>'
+          : '') +
+        (licTiersHtml
+          ? '<div class="sp-focus-block is-grow">' +
+              '<div class="sp-focus-block-label">' + escapeHtml(licMatrixLabel) + '</div>' +
+              '<div class="sp-focus-lic-grid' + licGridCls + '">' + licTiersHtml + '</div>' +
+            '</div>'
+          : '') +
+        (bottomStripCardsHtml
+          ? '<div class="sp-lic-bottom-strip">' + bottomStripCardsHtml + '</div>'
+          : '') +
+      '</div>';
+
+    var quickLinksHtml = buildQuickActionsHtml(product, 'spotlight');
+    var tabsCfg = fs.tabs || {};
+    var tab1Text = tabsCfg.overview || '1. Tổng quan & Năng lực';
+    var tab2Text = tabsCfg.sync || '2. Kiến trúc Phối hợp';
+    var tab3Text = tabsCfg.licensing || '3. Triển khai & Bản quyền';
+
+    return (
+      '<div class="sp-focus-stage-backdrop" data-focus-stage="1" data-focus-tab="overview" role="dialog" aria-modal="true" aria-labelledby="sp-focus-stage-title" style="--spot-cat-color:' + escapeHtml(catColor) + '">' +
+        '<div class="sp-focus-stage-shell">' +
+          '<header class="sp-focus-stage-topbar">' +
+            '<button type="button" class="sp-focus-stage-back" data-focus-action="close-all">← Quay lại Sophos Fusion</button>' +
+            '<div class="sp-focus-pane-tabs" role="tablist" aria-label="Chuyển nội dung trình chiếu">' +
+              '<button type="button" class="sp-focus-pane-tab is-active" data-focus-pane-tab="overview" role="tab" aria-selected="true">' + escapeHtml(tab1Text) + '</button>' +
+              '<button type="button" class="sp-focus-pane-tab" data-focus-pane-tab="sync" role="tab" aria-selected="false">' + escapeHtml(tab2Text) + '</button>' +
+              '<button type="button" class="sp-focus-pane-tab" data-focus-pane-tab="licensing" role="tab" aria-selected="false">' + escapeHtml(tab3Text) + '</button>' +
+            '</div>' +
+            '<div class="sp-focus-stage-top-actions">' +
+              '<button type="button" class="sp-focus-stage-collapse" data-focus-action="collapse" title="Thu gọn về thẻ tóm tắt (Phím F)">' +
+                COLLAPSE_ICON_SVG + '<span>Thu gọn</span><kbd>F</kbd>' +
+              '</button>' +
+              '<button type="button" class="sp-focus-stage-close" data-focus-action="close-all" aria-label="Đóng trình chiếu toàn màn hình">✕</button>' +
+            '</div>' +
+          '</header>' +
+          '<div class="sp-focus-stage-scroll">' +
+            paneOverviewHtml +
+            paneSyncHtml +
+            paneLicHtml +
+          '</div>' +
+          '<footer class="sp-focus-stage-footer">' +
+            '<div class="sp-focus-footer-links">' + quickLinksHtml + '</div>' +
+            '<div class="sp-focus-footer-right">' +
+              '<div class="sp-focus-step-nav" role="group" aria-label="Chuyển nhanh giải pháp">' +
+                '<button type="button" class="sp-focus-step-btn" data-focus-action="prev-prod" title="Giải pháp trước (←)" aria-label="Giải pháp trước">‹</button>' +
+                '<button type="button" class="sp-focus-step-btn" data-focus-action="next-prod" title="Giải pháp tiếp theo (→)" aria-label="Giải pháp tiếp theo">›</button>' +
+              '</div>' +
+              '<span class="sp-focus-stage-kbd-hint">Phím <kbd>1</kbd>–<kbd>3</kbd> đổi cảnh · <kbd>←</kbd><kbd>→</kbd> đổi giải pháp · <kbd>F</kbd> thu gọn · <kbd>Esc</kbd> đóng</span>' +
+              '<button type="button" class="sp-spotlight-btn is-primary" data-focus-action="full-detail">Xem chi tiết sản phẩm</button>' +
+            '</div>' +
+          '</footer>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
   window.SP.Wheel = {
     render: function (containerEl, state, callbacks) {
       if (!containerEl) return;
@@ -1064,6 +1524,7 @@ window.SP = window.SP || {};
         _wheelResizeObserver.disconnect();
         _wheelResizeObserver = null;
       }
+      _activeFocusSceneSetter = null;
       state = state || {};
       callbacks = callbacks || {};
 
@@ -1078,6 +1539,8 @@ window.SP = window.SP || {};
       var selectedLayerId = state.selectedLayerId || null;
       var wheelViewMode = state.wheelViewMode === 'presentation' ? 'presentation' : 'detail';
       var isPresentationView = wheelViewMode === 'presentation';
+      var wheelFocusStageId = state.wheelFocusStageId || null;
+      var wheelAutoFocus = Boolean(state.wheelAutoFocus);
 
       var catById = buildMapById(categories);
       var ucById = buildMapById(useCases);
@@ -1097,6 +1560,9 @@ window.SP = window.SP || {};
       var pinnedLayer = selectedLayerId
         ? (layerById[selectedLayerId] || null)
         : (selectedId && layerById[selectedId] ? layerById[selectedId] : null);
+      var focusStageProduct = (wheelFocusStageId && productById[wheelFocusStageId] && hasFocusStage(productById[wheelFocusStageId]))
+        ? productById[wheelFocusStageId]
+        : null;
 
       var wheelProducts = products
         .filter(function (p) {
@@ -1461,10 +1927,19 @@ window.SP = window.SP || {};
           ? buildCoreRingStatusHtml(pinnedLayer)
           : (isPresentationView ? idlePresentationHint : idleDetailHint);
 
+      var autoFocusToggleHtml = isPresentationView
+        ? '<button type="button" class="sp-wheel-autofocus-btn' + (wheelAutoFocus ? ' is-active' : '') + '" data-wheel-autofocus-toggle="1" aria-pressed="' + (wheelAutoFocus ? 'true' : 'false') + '" title="Khi bật, chọn bất kỳ giải pháp nào trong vòng Sophos Fusion sẽ mở thẳng giao diện trình chiếu toàn màn hình">' +
+            EXPAND_ICON_SVG + '<span>Mở toàn màn hình khi chọn</span>' +
+          '</button>'
+        : '';
+
       var viewSwitchHtml =
+        '<div class="sp-wheel-topbar-controls">' +
+        autoFocusToggleHtml +
         '<div class="sp-wheel-view-switch" role="group" aria-label="Chế độ hiển thị sơ đồ">' +
         '<button type="button" class="sp-wheel-view-btn' + (!isPresentationView ? ' is-active' : '') + '" data-wheel-view="detail" aria-pressed="' + (!isPresentationView ? 'true' : 'false') + '">Chi tiết</button>' +
         '<button type="button" class="sp-wheel-view-btn' + (isPresentationView ? ' is-active' : '') + '" data-wheel-view="presentation" aria-pressed="' + (isPresentationView ? 'true' : 'false') + '">Thuyết trình</button>' +
+        '</div>' +
         '</div>';
 
       var rightPaneHtml = '';
@@ -1481,7 +1956,12 @@ window.SP = window.SP || {};
           '</aside>';
       }
 
-      var hasSpotlight = isPresentationView && !!(pinnedProduct || pinnedLayer);
+      var hasFocusOverlay = Boolean(focusStageProduct);
+      var focusStageHtml = hasFocusOverlay
+        ? buildFocusStageHtml(focusStageProduct, wheelProducts, catById, productById)
+        : '';
+
+      var hasSpotlight = isPresentationView && !hasFocusOverlay && !!(pinnedProduct || pinnedLayer);
       var spotlightHtml = '';
       if (hasSpotlight) {
         spotlightHtml = pinnedProduct
@@ -1516,7 +1996,7 @@ window.SP = window.SP || {};
           '<div class="sp-stage-kpi-bar" aria-label="Chỉ số nền tảng Sophos Fusion 2026">' +
           '<div class="sp-stage-kpi-item"><strong>625.000+</strong><span>Tổ chức</span></div>' +
           '<div class="sp-stage-kpi-item"><strong>500+</strong><span>Tích hợp</span></div>' +
-          '<div class="sp-stage-kpi-item"><strong>~89 giây</strong><span>AI xử lý (TB)</span></div>' +
+          '<div class="sp-stage-kpi-item"><strong>~89 giây</strong><span>AI (~52% vụ MDR)</span></div>' +
           '<div class="sp-stage-kpi-item"><strong>' + escapeHtml(N) + '</strong><span>Giải pháp</span></div>' +
           '</div>';
       }
@@ -1524,6 +2004,7 @@ window.SP = window.SP || {};
       var workspaceClasses = ['sp-wheel-workspace'];
       if (isPresentationView) workspaceClasses.push('is-presentation-view');
       if (hasSpotlight) workspaceClasses.push('has-spotlight');
+      if (hasFocusOverlay) workspaceClasses.push('has-focus-stage');
 
       containerEl.innerHTML =
         '<div class="' + workspaceClasses.join(' ') + '">' +
@@ -1545,6 +2026,7 @@ window.SP = window.SP || {};
         '</section>' +
         rightPaneHtml +
         spotlightHtml +
+        focusStageHtml +
         '</div>';
 
       // Bind interactive event handlers
@@ -1744,6 +2226,17 @@ window.SP = window.SP || {};
           });
         }
 
+        var openFocusBtn = inspectorEl.querySelector('[data-inspector-action="open-focus"]');
+        if (openFocusBtn) {
+          openFocusBtn.addEventListener('click', function () {
+            var targetId = openFocusBtn.getAttribute('data-product-id') || (pinnedProduct && pinnedProduct.id) || (currentInspectorPreview && currentInspectorPreview.type === 'product' && currentInspectorPreview.item && currentInspectorPreview.item.id);
+            var targetProd = targetId ? productById[targetId] : null;
+            if (targetProd && typeof callbacks.onOpenFocusStage === 'function') {
+              callbacks.onOpenFocusStage(targetProd);
+            }
+          });
+        }
+
         var jumpBtns = inspectorEl.querySelectorAll('[data-drawer-action="jump-product"]');
         for (var j = 0; j < jumpBtns.length; j++) {
           jumpBtns[j].addEventListener('click', function () {
@@ -1776,7 +2269,9 @@ window.SP = window.SP || {};
           })(overviewCoreBtns[oc]);
         }
 
-        bindQuickTabButtons(inspectorEl);
+        if (!focusStageProduct) {
+          bindQuickTabButtons(inspectorEl);
+        }
       }
 
       function bindQuickTabButtons(scopeEl) {
@@ -2209,7 +2704,16 @@ window.SP = window.SP || {};
         })(catBtns[i]);
       }
 
-      // Bind wheel view mode segmented switch
+      // Bind wheel view mode segmented switch & Auto-Focus option
+      var autoFocusBtn = workspaceEl.querySelector('[data-wheel-autofocus-toggle]');
+      if (autoFocusBtn) {
+        autoFocusBtn.addEventListener('click', function () {
+          if (typeof callbacks.onToggleAutoFocus === 'function') {
+            callbacks.onToggleAutoFocus(!wheelAutoFocus);
+          }
+        });
+      }
+
       var viewBtns = workspaceEl.querySelectorAll('.sp-wheel-view-btn');
       for (i = 0; i < viewBtns.length; i++) {
         (function (btn) {
@@ -2228,6 +2732,15 @@ window.SP = window.SP || {};
         backdropEl.addEventListener('click', function (e) {
           if (e.target === backdropEl && typeof callbacks.onClearSelection === 'function') {
             callbacks.onClearSelection();
+          }
+        });
+      }
+
+      var expandFocusBtn = workspaceEl.querySelector('[data-spotlight-action="expand-focus"]');
+      if (expandFocusBtn) {
+        expandFocusBtn.addEventListener('click', function () {
+          if (pinnedProduct && typeof callbacks.onOpenFocusStage === 'function') {
+            callbacks.onOpenFocusStage(pinnedProduct);
           }
         });
       }
@@ -2301,8 +2814,163 @@ window.SP = window.SP || {};
         })(spotJumpBtns[i]);
       }
 
-      if (isPresentationView) {
+      var focusStageEl = workspaceEl.querySelector('[data-focus-stage]');
+      if (isPresentationView || focusStageEl) {
         bindQuickTabButtons(workspaceEl);
+      }
+
+      // Bind Fullscreen Focus Presentation Stage controls
+      if (focusStageEl) {
+        var focusCloseBtns = workspaceEl.querySelectorAll('[data-focus-action="close-all"]');
+        for (i = 0; i < focusCloseBtns.length; i++) {
+          focusCloseBtns[i].addEventListener('click', function () {
+            if (typeof callbacks.onCloseFocusStage === 'function') {
+              callbacks.onCloseFocusStage(true);
+            }
+          });
+        }
+
+        var focusCollapseBtn = workspaceEl.querySelector('[data-focus-action="collapse"]');
+        if (focusCollapseBtn) {
+          focusCollapseBtn.addEventListener('click', function () {
+            if (typeof callbacks.onCloseFocusStage === 'function') {
+              callbacks.onCloseFocusStage(false);
+            }
+          });
+        }
+
+        var focusFullDetailBtn = workspaceEl.querySelector('[data-focus-action="full-detail"]');
+        if (focusFullDetailBtn) {
+          focusFullDetailBtn.addEventListener('click', function () {
+            if (focusStageProduct && typeof callbacks.onOpenFullDetail === 'function') {
+              callbacks.onOpenFullDetail(focusStageProduct, 'product');
+            }
+          });
+        }
+
+        var focusPrevBtn = workspaceEl.querySelector('[data-focus-action="prev-prod"]');
+        if (focusPrevBtn) {
+          focusPrevBtn.addEventListener('click', function () {
+            if (typeof callbacks.onStepProduct === 'function') {
+              callbacks.onStepProduct(-1);
+            }
+          });
+        }
+
+        var focusNextBtn = workspaceEl.querySelector('[data-focus-action="next-prod"]');
+        if (focusNextBtn) {
+          focusNextBtn.addEventListener('click', function () {
+            if (typeof callbacks.onStepProduct === 'function') {
+              callbacks.onStepProduct(1);
+            }
+          });
+        }
+
+        var focusTabBtns = workspaceEl.querySelectorAll('[data-focus-pane-tab]');
+        var focusPanes = workspaceEl.querySelectorAll('[data-focus-pane]');
+        var applyFocusScene = function (nextTab) {
+          if (nextTab !== 'overview' && nextTab !== 'sync' && nextTab !== 'licensing') return false;
+          focusStageEl.setAttribute('data-focus-tab', nextTab);
+          var tIdx;
+          for (tIdx = 0; tIdx < focusTabBtns.length; tIdx++) {
+            var isMatch = focusTabBtns[tIdx].getAttribute('data-focus-pane-tab') === nextTab;
+            if (isMatch) {
+              focusTabBtns[tIdx].classList.add('is-active');
+            } else {
+              focusTabBtns[tIdx].classList.remove('is-active');
+            }
+            focusTabBtns[tIdx].setAttribute('aria-selected', isMatch ? 'true' : 'false');
+          }
+          for (tIdx = 0; tIdx < focusPanes.length; tIdx++) {
+            var paneMatch = focusPanes[tIdx].getAttribute('data-focus-pane') === nextTab;
+            if (paneMatch) {
+              focusPanes[tIdx].classList.add('is-active');
+              if (typeof focusPanes[tIdx].removeAttribute === 'function') {
+                focusPanes[tIdx].removeAttribute('hidden');
+              }
+            } else {
+              focusPanes[tIdx].classList.remove('is-active');
+              focusPanes[tIdx].setAttribute('hidden', 'hidden');
+            }
+          }
+          return true;
+        };
+        _activeFocusSceneSetter = applyFocusScene;
+        for (i = 0; i < focusTabBtns.length; i++) {
+          (function (btn) {
+            btn.addEventListener('click', function () {
+              var nextTab = btn.getAttribute('data-focus-pane-tab');
+              if (nextTab) applyFocusScene(nextTab);
+            });
+          })(focusTabBtns[i]);
+        }
+
+        // Bind interactive Oval Orbit satellite cards & dynamic presenter ribbon
+        var orbitStageEl = workspaceEl.querySelector('[data-orbit-stage]');
+        var orbitCards = workspaceEl.querySelectorAll('[data-orbit-idx]');
+        var orbitLinks = workspaceEl.querySelectorAll('[data-orbit-link]');
+        var orbitRibbons = workspaceEl.querySelectorAll('[data-orbit-ribbon]');
+        var orbitResetBtns = workspaceEl.querySelectorAll('[data-orbit-reset]');
+
+        var setActiveOrbit = function (idxStr) {
+          if (!orbitStageEl) return;
+          var curActive = orbitStageEl.getAttribute('data-orbit-active') || '';
+          var nextVal = idxStr && curActive !== String(idxStr) ? String(idxStr) : '';
+          orbitStageEl.setAttribute('data-orbit-active', nextVal);
+          if (nextVal) {
+            orbitStageEl.classList.add('has-orbit-focus');
+          } else {
+            orbitStageEl.classList.remove('has-orbit-focus');
+          }
+
+          var oi;
+          for (oi = 0; oi < orbitCards.length; oi++) {
+            var cardMatch = Boolean(nextVal) && orbitCards[oi].getAttribute('data-orbit-idx') === nextVal;
+            if (cardMatch) {
+              orbitCards[oi].classList.add('is-orbit-active');
+            } else {
+              orbitCards[oi].classList.remove('is-orbit-active');
+            }
+            orbitCards[oi].setAttribute('aria-pressed', cardMatch ? 'true' : 'false');
+          }
+
+          for (oi = 0; oi < orbitLinks.length; oi++) {
+            var linkMatch = Boolean(nextVal) && orbitLinks[oi].getAttribute('data-orbit-link') === nextVal;
+            if (linkMatch) {
+              orbitLinks[oi].classList.add('is-orbit-active');
+            } else {
+              orbitLinks[oi].classList.remove('is-orbit-active');
+            }
+          }
+
+          var targetRibbon = nextVal || 'default';
+          for (oi = 0; oi < orbitRibbons.length; oi++) {
+            var ribMatch = orbitRibbons[oi].getAttribute('data-orbit-ribbon') === targetRibbon;
+            if (ribMatch) {
+              orbitRibbons[oi].classList.add('is-active');
+              if (typeof orbitRibbons[oi].removeAttribute === 'function') {
+                orbitRibbons[oi].removeAttribute('hidden');
+              }
+            } else {
+              orbitRibbons[oi].classList.remove('is-active');
+              orbitRibbons[oi].setAttribute('hidden', 'hidden');
+            }
+          }
+        };
+
+        for (i = 0; i < orbitCards.length; i++) {
+          (function (card) {
+            card.addEventListener('click', function () {
+              setActiveOrbit(card.getAttribute('data-orbit-idx'));
+            });
+          })(orbitCards[i]);
+        }
+
+        for (i = 0; i < orbitResetBtns.length; i++) {
+          orbitResetBtns[i].addEventListener('click', function () {
+            setActiveOrbit('');
+          });
+        }
       }
 
       // Bind mobile quick strip buttons
@@ -2327,6 +2995,12 @@ window.SP = window.SP || {};
           });
         })(mobBtns[i]);
       }
+    },
+    setFocusScene: function (sceneKey) {
+      if (typeof _activeFocusSceneSetter === 'function') {
+        return _activeFocusSceneSetter(sceneKey);
+      }
+      return false;
     }
   };
 })();

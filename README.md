@@ -2,7 +2,7 @@
 
 > Ứng dụng web tương tác giới thiệu **Hệ sinh thái Bảo mật Sophos Fusion (2026)** cho đội ngũ **Sales / Pre-Sales / Partner Sophos tại Việt Nam** — hỗ trợ trình chiếu online hoặc chạy hoàn toàn offline trong một tệp HTML duy nhất.
 
-**Truy cập ngay:** [https://499k.github.io/sophos_portfolio_vn/](https://499k.github.io/sophos_portfolio_vn/) · **Phiên bản:** `v2.7.9` · **Lịch sử thay đổi:** [CHANGELOG.md](CHANGELOG.md)
+**Truy cập ngay:** [https://499k.github.io/sophos_portfolio_vn/](https://499k.github.io/sophos_portfolio_vn/) · **Phiên bản:** `v2.8.0` · **Lịch sử thay đổi:** [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
@@ -19,7 +19,7 @@
 
 | Phím | Phân hệ | Mục đích | Điểm nổi bật |
 | :---: | :--- | :--- | :--- |
-| `1` | **Fusion** | Vòng tròn tổng quan **Sophos Fusion** (16 giải pháp & 4 lớp lõi) | Vòng tròn tương tác 2 chế độ **`Chi tiết`** \| **`Thuyết trình`** (`M`): tô **xanh lá** (`✓`) các gói kế thừa (*EDR→Endpoint*, *XDR→Endpoint+EDR*, *MDR→Endpoint+EDR+XDR*), chấm cam Add-on, **16/16 thẻ Visual Bento** phóng to cân đối khi trình chiếu & nối thẳng sang Tab `3`/`4`/`6`. |
+| `1` | **Fusion** | Vòng tròn tổng quan **Sophos Fusion** (16 giải pháp & 4 lớp lõi) | Vòng tròn tương tác 2 chế độ **`Chi tiết`** \| **`Thuyết trình`** (`M`): tô **xanh lá** (`✓`) các gói kế thừa (*EDR→Endpoint*, *XDR→Endpoint+EDR*, *MDR→Endpoint+EDR+XDR*), chấm cam Add-on, **16/16 thẻ Visual Bento**, **Trình chiếu Toàn màn hình (`F`) cho toàn bộ 16/16 giải pháp** & nối thẳng sang Tab `3`/`4`/`6`. |
 | `2` | **Hệ sinh thái** | Sơ đồ kiến trúc nền xanh dương **SOPHOS FUSION** (*Customers \| Partners \| Sophos*) | 4 tầng, 7 nhóm, 31 thành phần & nền tảng *AI-Native Defense System* (`46` nút tương tác); lọc 3 mô hình quản trị; đồng bộ tô **xanh lá** / **cam**, **31/31 thành phần + 2 thanh nền tảng Visual Bento**, Spotlight trình chiếu (`←`/`→`) & nối thẳng Tab `3`/`4`/`6`. |
 | `3` | **Licensing** | Trình bày trực quan **Firewall XGS & Security Operations** (`#tab=licensing`) | Giao diện sáng trắng hỗ trợ `Chi tiết` \| `Thuyết trình` (`M`): **(01) Firewall XGS** (bảng 4 gói × 8 mô-đun, 2 Add-on, thước Model `XGS 88`→`8500` & 3 thẻ HA); **(02) Security Operations** (sơ đồ vòng tròn đồng tâm 5 cấp *Endpoint → EDR → XDR → MDR → MDR Plus*). |
 | `4` | **So sánh** | Đối chiếu tính năng & bài toán **MDR vs. SOC** (`#tab=epp-compare`) | 3 chế độ: **`1. Endpoint & MDR (74 mục)`** (5 cấp độ), **`2. Firewall XGS (30 mục)`** (4 gói), **`3. MDR vs Tự xây SOC`** (đối chiếu 2 cột `%` theo `50`–`5.000` User). |
@@ -32,12 +32,13 @@
 
 | Phím tắt | Chức năng |
 | :--- | :--- |
-| `1`–`6` | Chuyển nhanh giữa 6 phân hệ (tự bỏ qua khi đang gõ trong ô nhập liệu) |
+| `1`–`6` | Chuyển nhanh giữa 6 phân hệ (khi đang mở **Trình chiếu Toàn màn hình**, `1`–`3` chuyển cảnh ngay trong slide) |
 | `M` | Chuyển chế độ **`Chi tiết`** ↔ **`Thuyết trình`** trên Tab `1`, `2` và `3` |
-| `←` / `→` | Chuyển bước trước / tiếp khi đang mở **Spotlight** trên Tab `1`, `2` và `3` |
+| `F` | Bật/thu gọn **Trình chiếu toàn màn hình** cho cả **16/16 giải pháp** trên Tab `1` Fusion |
+| `←` / `→` | Chuyển nhanh giải pháp trước / tiếp khi đang mở **Spotlight** (Tab `1`, `2`, `3`) hoặc **Trình chiếu Toàn màn hình** (Tab `1`) |
 | `Alt + 1..9` | Đổi nhanh mô hình trên Tab `5` (*Mô hình Triển khai*) |
 | **Toàn màn hình** | Tràn viền trình chiếu; thanh điều khiển thu gọn lên mép trên (`Toàn màn hình · Esc`) |
-| `Esc` | Đóng tuần tự `Drawer` → `Spotlight` → `Toàn màn hình` → Bỏ chọn hiện tại |
+| `Esc` | Đóng tuần tự `Drawer` → `Focus Stage` → `Spotlight` → `Toàn màn hình` → Bỏ chọn hiện tại |
 
 ---
 

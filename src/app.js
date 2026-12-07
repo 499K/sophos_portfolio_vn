@@ -4,9 +4,10 @@ window.SP = window.SP || {};
   'use strict';
 
   var STORAGE_WHEEL_VIEW_KEY = 'sp_portfolio_wheel_view_v1';
+  var STORAGE_WHEEL_AUTOFOCUS_KEY = 'sp_portfolio_wheel_autofocus_v1';
   var STORAGE_FUSION_VIEW_KEY = 'sp_portfolio_fusion_view_v1';
   var STORAGE_LG_VIEW_KEY = 'sp_portfolio_lg_view_v1';
-  var DEFAULT_APP_VERSION = 'v2.7.9';
+  var DEFAULT_APP_VERSION = 'v2.8.0';
   var _vtEpoch = 0;
   var _tabEnterTimer = null;
 
@@ -183,6 +184,8 @@ window.SP = window.SP || {};
     fusionData: null,
     activeTab: 'wheel',
     wheelViewMode: 'detail',
+    wheelFocusStageId: null,
+    wheelAutoFocus: false,
     fusionViewMode: 'detail',
     licensingViewMode: 'detail',
     activeCategory: null,
@@ -318,6 +321,8 @@ window.SP = window.SP || {};
       fusionData: appState.fusionData,
       activeTab: appState.activeTab,
       wheelViewMode: appState.wheelViewMode,
+      wheelFocusStageId: appState.wheelFocusStageId,
+      wheelAutoFocus: appState.wheelAutoFocus,
       fusionViewMode: appState.fusionViewMode,
       licensingViewMode: appState.licensingViewMode,
       activeCategory: appState.activeCategory,
@@ -349,6 +354,39 @@ window.SP = window.SP || {};
     };
   }
 
+  function productSupportsFocusStage(prod) {
+    return Boolean(prod && prod.consultPitch && prod.consultPitch.focusStage && typeof prod.consultPitch.focusStage === 'object');
+  }
+
+  function openWheelFocusStage(productOrId) {
+    var prod = resolveProduct(productOrId);
+    if (!prod || !productSupportsFocusStage(prod)) return false;
+    appState.selectedId = prod.id;
+    appState.selectedLayerId = null;
+    appState.wheelFocusStageId = prod.id;
+    if (window.SP.Drawer && typeof window.SP.Drawer.isOpen === 'function' && window.SP.Drawer.isOpen()) {
+      window.SP.Drawer.close(true);
+    }
+    renderActiveView();
+    return true;
+  }
+
+  function closeWheelFocusStage(clearAll) {
+    if (!appState.wheelFocusStageId && !clearAll) return;
+    appState.wheelFocusStageId = null;
+    if (clearAll) {
+      appState.selectedId = null;
+      appState.selectedLayerId = null;
+    }
+    renderActiveView();
+  }
+
+  function setWheelAutoFocus(enabled) {
+    appState.wheelAutoFocus = Boolean(enabled);
+    safeStorageSet(STORAGE_WHEEL_AUTOFOCUS_KEY, appState.wheelAutoFocus ? '1' : '0');
+    renderActiveView();
+  }
+
   function openProductDrawer(productOrId) {
     var prod = resolveProduct(productOrId);
     if (!prod) return;
@@ -356,6 +394,9 @@ window.SP = window.SP || {};
     if (appState.activeTab === 'wheel') {
       appState.selectedId = prod.id;
       appState.selectedLayerId = null;
+      if (appState.wheelFocusStageId && (!productSupportsFocusStage(prod) || appState.wheelFocusStageId !== prod.id)) {
+        appState.wheelFocusStageId = null;
+      }
       if (window.SP.Drawer && typeof window.SP.Drawer.isOpen === 'function' && window.SP.Drawer.isOpen()) {
         window.SP.Drawer.close();
       }
@@ -375,6 +416,7 @@ window.SP = window.SP || {};
     if (appState.activeTab === 'wheel') {
       appState.selectedLayerId = layer.id;
       appState.selectedId = null;
+      appState.wheelFocusStageId = null;
       if (window.SP.Drawer && typeof window.SP.Drawer.isOpen === 'function' && window.SP.Drawer.isOpen()) {
         window.SP.Drawer.close();
       }
@@ -390,6 +432,7 @@ window.SP = window.SP || {};
   function clearWheelSelection() {
     appState.selectedId = null;
     appState.selectedLayerId = null;
+    appState.wheelFocusStageId = null;
     renderActiveView();
   }
 
@@ -397,6 +440,7 @@ window.SP = window.SP || {};
     if (mode !== 'detail' && mode !== 'presentation') return;
     var changed = mode !== appState.wheelViewMode;
     appState.wheelViewMode = mode;
+    appState.wheelFocusStageId = null;
     safeStorageSet(STORAGE_WHEEL_VIEW_KEY, mode);
     if (mode === 'presentation') {
       appState.selectedId = null;
@@ -415,6 +459,7 @@ window.SP = window.SP || {};
   function openFullDetailFromWheel(itemOrId, kind) {
     appState.selectedId = null;
     appState.selectedLayerId = null;
+    appState.wheelFocusStageId = null;
     renderActiveView();
 
     var drawerCallbacks = {
@@ -652,6 +697,9 @@ window.SP = window.SP || {};
     }
     if (existingContainer && existingContainer.classList) {
       existingContainer.classList.remove('is-tab-entering');
+    }
+    if (prevTab === 'wheel' && tab !== 'wheel') {
+      appState.wheelFocusStageId = null;
     }
     if (prevTab === 'network3d' && tab !== 'network3d') {
       if (window.SP.Network3D && typeof window.SP.Network3D.unmount === 'function') {
@@ -954,6 +1002,13 @@ window.SP = window.SP || {};
             if (!prod) return;
             appState.selectedId = prod.id;
             appState.selectedLayerId = null;
+            if (appState.wheelViewMode === 'presentation' && appState.wheelAutoFocus && productSupportsFocusStage(prod)) {
+              appState.wheelFocusStageId = prod.id;
+            } else if (appState.wheelFocusStageId && !productSupportsFocusStage(prod)) {
+              appState.wheelFocusStageId = null;
+            } else if (appState.wheelFocusStageId && productSupportsFocusStage(prod)) {
+              appState.wheelFocusStageId = prod.id;
+            }
             renderActiveView();
           },
           onSelectCoreLayer: function (layerOrId) {
@@ -961,12 +1016,17 @@ window.SP = window.SP || {};
             if (!layer) return;
             appState.selectedLayerId = layer.id;
             appState.selectedId = null;
+            appState.wheelFocusStageId = null;
             renderActiveView();
           },
           onClearSelection: function () {
             clearWheelSelection();
           },
           onChangeWheelViewMode: setWheelViewMode,
+          onOpenFocusStage: openWheelFocusStage,
+          onCloseFocusStage: closeWheelFocusStage,
+          onToggleAutoFocus: setWheelAutoFocus,
+          onStepProduct: stepWheelPresentationSelection,
           onOpenFullDetail: openFullDetailFromWheel,
           onFilterCategory: function (catIdOrNull) {
             appState.activeCategory = catIdOrNull || null;
@@ -1148,8 +1208,12 @@ window.SP = window.SP || {};
       }
       if (prodIdx === -1) return false;
       var nextProdIdx = (prodIdx + delta + wheelProducts.length) % wheelProducts.length;
-      appState.selectedId = wheelProducts[nextProdIdx].id;
+      var nextProd = wheelProducts[nextProdIdx];
+      appState.selectedId = nextProd.id;
       appState.selectedLayerId = null;
+      if (appState.wheelFocusStageId) {
+        appState.wheelFocusStageId = productSupportsFocusStage(nextProd) ? nextProd.id : null;
+      }
       renderActiveView();
       return true;
     }
@@ -1207,6 +1271,11 @@ window.SP = window.SP || {};
           return;
         }
 
+        if (appState.activeTab === 'wheel' && appState.wheelFocusStageId) {
+          closeWheelFocusStage(false);
+          return;
+        }
+
         if (appState.activeTab === 'wheel' && appState.wheelViewMode === 'presentation' && (appState.selectedId || appState.selectedLayerId)) {
           clearWheelSelection();
           return;
@@ -1241,11 +1310,32 @@ window.SP = window.SP || {};
       if (isEditableTarget(ev.target)) return;
 
       if (appState.activeTab === 'wheel' && !drawerOpen) {
+        if (appState.wheelFocusStageId && (ev.key === '1' || ev.key === '2' || ev.key === '3')) {
+          var sceneMap = { '1': 'overview', '2': 'sync', '3': 'licensing' };
+          if (window.SP.Wheel && typeof window.SP.Wheel.setFocusScene === 'function') {
+            window.SP.Wheel.setFocusScene(sceneMap[ev.key]);
+          }
+          ev.preventDefault();
+          return;
+        }
+        if (ev.key === 'f' || ev.key === 'F') {
+          if (appState.wheelFocusStageId) {
+            closeWheelFocusStage(false);
+            return;
+          }
+          if (appState.selectedId) {
+            var curProd = resolveProduct(appState.selectedId);
+            if (curProd && productSupportsFocusStage(curProd)) {
+              openWheelFocusStage(curProd);
+              return;
+            }
+          }
+        }
         if (ev.key === 'm' || ev.key === 'M') {
           setWheelViewMode(appState.wheelViewMode === 'presentation' ? 'detail' : 'presentation');
           return;
         }
-        if ((ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') && appState.wheelViewMode === 'presentation' && (appState.selectedId || appState.selectedLayerId)) {
+        if ((ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') && (appState.wheelFocusStageId || (appState.wheelViewMode === 'presentation' && (appState.selectedId || appState.selectedLayerId)))) {
           if (stepWheelPresentationSelection(ev.key === 'ArrowRight' ? 1 : -1)) {
             ev.preventDefault();
           }
@@ -1327,6 +1417,8 @@ window.SP = window.SP || {};
     appState.products = mergeDefaultSeed();
     var savedWheelView = safeStorageGet(STORAGE_WHEEL_VIEW_KEY);
     appState.wheelViewMode = savedWheelView === 'presentation' ? 'presentation' : 'detail';
+    var savedWheelAutoFocus = safeStorageGet(STORAGE_WHEEL_AUTOFOCUS_KEY);
+    appState.wheelAutoFocus = savedWheelAutoFocus === '1';
     var savedFusionView = safeStorageGet(STORAGE_FUSION_VIEW_KEY);
     appState.fusionViewMode = savedFusionView === 'presentation' ? 'presentation' : 'detail';
     var savedLgView = safeStorageGet(STORAGE_LG_VIEW_KEY);
@@ -1373,6 +1465,9 @@ window.SP = window.SP || {};
     getBuildInfo: getBuildInfo,
     setActiveTab: setActiveTab,
     setWheelViewMode: setWheelViewMode,
+    setWheelAutoFocus: setWheelAutoFocus,
+    openFocusStage: openWheelFocusStage,
+    closeFocusStage: closeWheelFocusStage,
     setFusionViewMode: setFusionViewMode,
     setLicensingViewMode: setLicensingViewMode,
     openProduct: openProductDrawer,

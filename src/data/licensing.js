@@ -505,7 +505,7 @@ window.SP = window.SP || {};
       label: 'Xstream Protection Plus',
       shortLabel: 'Xstream Plus',
       includesEnhancedPlus: true,
-      summary: 'Xstream + Đã gồm sẵn Enhanced Plus Support (RMA cho thiết bị Passive HA), Firewall Reporting 1 năm và License Workspace Protection tặng kèm theo dòng XGS',
+      summary: 'Xstream + Đã gồm sẵn Enhanced Plus Support (RMA cho thiết bị Passive HA), Firewall Reporting 1 năm và License Workspace Protection bao gồm sẵn theo dòng XGS',
       bomDescLines: XSTREAM_CORE_DESC_LINES.concat([
         {
           prefix: '+',

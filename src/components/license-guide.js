@@ -18,7 +18,7 @@ window.SP = window.SP || {};
       subtitle: 'Cấu trúc 4 gói bảo vệ (Base → Standard → Xstream → Xstream Plus), bảng tham chiếu chọn Model XGS theo số lượng User và quy tắc cấp phép cụm HA.',
       formulaText: 'Thiết bị XGS (kèm sẵn Base License không giới hạn User) + Gói Protection (Standard / Xstream / Xstream Plus) · Chu kỳ 12 / 24 / 36 tháng',
       talkPoints: [
-        'Base License đi kèm sẵn phần cứng XGS (Firewall, Routing, VPN IPsec/SSL, SD-RED, Wi-Fi AP6 Controller & HA) và không giới hạn số lượng User kết nối.',
+        'Base License đi kèm sẵn phần cứng XGS (Firewall, Routing, VPN IPsec/SSL, SD-RED, Wireless Controller tích hợp APX/XGS W & HA) và không giới hạn số lượng User kết nối.',
         'Standard Protection gồm 2 mô-đun cốt lõi (Network Protection, Web Protection) kèm Enhanced Support 24/7; Xstream Protection bổ sung đầy đủ Zero-Day Sandbox, Cloud DNS, SD-WAN Orchestration và NDR Essentials.',
         'Bản quyền Sophos Firewall XGS không giới hạn User — quy mô người dùng chỉ dùng làm cơ sở chọn công suất phần cứng phù hợp; mô hình HA Active-Passive chỉ cần 1 gói Protection License cho cả cụm.'
       ],
@@ -64,7 +64,7 @@ window.SP = window.SP || {};
       id: 'fw-mod-base',
       barColor: '#059669',
       name: 'Base Firewall, Routing, VPN & Wireless',
-      desc: 'Stateful Firewall, tăng tốc Xstream FastPath, VLAN/BGP/OSPF, IPsec & SSL VPN không giới hạn User, SD-RED, Wi-Fi AP6 Controller & HA',
+      desc: 'Stateful Firewall, tăng tốc Xstream FastPath, VLAN/BGP/OSPF, IPsec & SSL VPN không giới hạn User, SD-RED, Wireless Controller tích hợp (APX/XGS W) & HA',
       cells: [
         { type: 'check' },
         { type: 'check' },
@@ -75,7 +75,7 @@ window.SP = window.SP || {};
         badge: 'Nền tảng Phần cứng XGS',
         title: 'Base License đi kèm sẵn mọi thiết bị XGS',
         points: [
-          'Mọi thiết bị phần cứng Firewall XGS đều tích hợp sẵn tường lửa trạng thái (Stateful Firewall), định tuyến động, quản lý Wi-Fi AP6 và cụm HA.',
+          'Mọi thiết bị phần cứng Firewall XGS đều tích hợp sẵn tường lửa trạng thái (Stateful Firewall), định tuyến động, quản lý Wi-Fi tích hợp (APX / XGS W; dòng AP6 quản trị qua Sophos Central) và cụm HA.',
           'Kết nối Site-to-Site VPN và Remote Access VPN (IPsec/SSL) không thu thêm phí bản quyền theo số lượng User.',
           'Đáp ứng đầy đủ nhu cầu kết nối mạng, định tuyến và VPN cơ bản ngay trên phần cứng, độc lập với gói Protection gia hạn định kỳ.'
         ],
@@ -209,9 +209,9 @@ window.SP = window.SP || {};
         points: [
           'Base và Standard lưu mặc định 7 ngày báo cáo trên Cloud; gói Xstream mở rộng lên 30 ngày Cloud Reporting.',
           'Riêng Xstream Protection Plus kéo dài thời gian lưu trữ báo cáo lên đến 1 năm trên Cloud phục vụ đối soát và kiểm toán.',
-          'Xstream Protection Plus bao gồm sẵn bản quyền Sophos Workspace Protection theo từng model XGS (từ 5 đến 1.000 User).'
+          'Xstream Protection Plus bao gồm sẵn bản quyền Sophos Workspace Protection theo từng model XGS (từ 5 đến 500 User).'
         ],
-        rule: 'Ghi chú (*): Số lượng User Workspace Protection đi kèm phụ thuộc từng model phần cứng XGS (từ 5U ở XGS 88 đến 1.000U ở XGS 8500).'
+        rule: 'Ghi chú (*): Số lượng User Workspace Protection đi kèm phụ thuộc từng model phần cứng XGS (từ 5U ở XGS 88 đến 500U ở XGS 7500/8500).'
       }
     },
     {
@@ -302,9 +302,9 @@ window.SP = window.SP || {};
       accent: '#1AE5A1',
       models: [
         { name: 'XGS 2100', users: '≤ 120–150U' },
-        { name: 'XGS 2300 / 2380', users: '≤ 200–250U' },
+        { name: 'XGS 2300', users: '≤ 200–250U' },
         { name: 'XGS 3100', users: '≤ 300–350U' },
-        { name: 'XGS 3300 / 3380', users: '≤ 400–500U' }
+        { name: 'XGS 3300', users: '≤ 400–500U' }
       ],
       topic: {
         badge: 'Tham chiếu Phần cứng Mid-Market',
@@ -312,9 +312,9 @@ window.SP = window.SP || {};
         points: [
           'Dải sản phẩm chủ lực tại Việt Nam cho trụ sở doanh nghiệp từ 100 đến 500 nhân sự cùng nhiều chi nhánh VPN kết nối về.',
           'Trang bị nguồn dự phòng (tùy dòng 2300/3300/2380/3380), khe mở rộng Flexi Port SFP+ 10G và bộ xử lý tăng tốc Xstream chuyên biệt.',
-          'Tham chiếu thực tế: quy mô 100–120 Users chọn XGS 2100; quy mô 250–300 Users chọn XGS 3100; 350–400 Users chọn XGS 3300 / 3380.'
+          'Tham chiếu thực tế: quy mô 100–120 Users chọn XGS 2100; quy mô 250–300 Users chọn XGS 3100; 350–400 Users chọn XGS 3300.'
         ],
-        rule: 'Các mã 2380 / 3380 là dòng 1U thế hệ mới tăng cường băng thông cáp quang & mật độ cổng kết nối tốc độ cao.'
+        rule: 'Các mã 2380 / 3380 là dòng 1U thế hệ mới tăng cường băng thông cáp quang 25G, phục vụ quy mô 600–1.400U.'
       }
     },
     {
@@ -323,6 +323,7 @@ window.SP = window.SP || {};
       formFactor: 'Rack 1U / 2U · Cổng 10G/25G',
       accent: '#60A5FA',
       models: [
+        { name: 'XGS 2380 / 3380', users: '≤ 600–1.400U' },
         { name: 'XGS 4300', users: '≤ 800–1.000U' },
         { name: 'XGS 4500 / 4580', users: '≤ 1.600–1.900U' },
         { name: 'XGS 5500 / 5580', users: '≤ 3.000–3.200U' }

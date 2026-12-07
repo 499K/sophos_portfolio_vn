@@ -511,6 +511,19 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
         ".sp-spotlight-lic.is-included",
         ".sp-spotlight-lic.is-prereq",
         ".sp-spotlight-quick-actions",
+        ".sp-spotlight-expand-btn",
+        ".sp-wheel-autofocus-btn",
+        ".sp-focus-stage-backdrop",
+        ".sp-focus-stage-shell",
+        ".sp-focus-stage-grid",
+        ".sp-orbit-stage",
+        ".sp-orbit-core",
+        ".sp-orbit-kpi-strip",
+        ".sp-orbit-ribbon",
+        ".sp-focus-lic-features",
+        ".sp-lic-bottom-strip",
+        ".sp-focus-hw-card.is-current",
+        ".sp-focus-step-btn",
         ".sp-node-included-badge",
         ".sp-node-addon-dot",
         ".sp-core-center-aura",
@@ -521,6 +534,19 @@ def check_html_and_ids(failures: list[str]) -> list[str]:
         failures.append("src/styles/wheel.css: missing frosted-glass backdrop-filter styling")
 
     wheel_js = (ROOT_DIR / "src/components/wheel.js").read_text(encoding="utf-8")
+    if "product.id === 'sophos-firewall'" in wheel_js or 'product.id === "sophos-firewall"' in wheel_js:
+        failures.append("src/components/wheel.js: must be 100% data-driven without sophos-firewall hardcoding")
+    lic_guide_js = (ROOT_DIR / "src/components/license-guide.js").read_text(encoding="utf-8")
+    epp_compare_js = (ROOT_DIR / "src/data/epp-compare.js").read_text(encoding="utf-8")
+    licensing_js = (ROOT_DIR / "src/data/licensing.js").read_text(encoding="utf-8")
+    if "1.000U ở XGS 8500" in lic_guide_js or "đến 1.000 User" in lic_guide_js or "5 đến 500 User" not in lic_guide_js:
+        failures.append("src/components/license-guide.js: Workspace Protection Xstream Plus max must stay synced at 500 Users")
+    if "Wi-Fi AP6 Controller" in lic_guide_js or "quản lý Wi-Fi AP6" in lic_guide_js:
+        failures.append("src/components/license-guide.js: Firewall Base License must not claim AP6 Wireless Controller")
+    if "Integrated Wireless Controller (AP6 Series)" in epp_compare_js or "Sophos Network Detection and Response (NDR)', 'Phát hiện và ứng phó mối đe dọa trên mạng (NDR)', 'xdr-opt'" in epp_compare_js:
+        failures.append("src/data/epp-compare.js: Firewall row 5 (AP6) or NDR standalone ('all-opt') out of sync")
+    if "tặng kèm" in licensing_js:
+        failures.append("src/data/licensing.js: must use 'bao gồm sẵn' instead of promotional 'tặng kèm'")
     for arc_tok in (".sp-sync-arcs", "sp-sync-arcs", "drawSyncArcs", ".sp-sync-arc-line", "sp-sync-arc-line", ".sp-sync-dot", "sp-sync-dot", "renderCornerLogoSvg", 'opacity="0.92"'):
         for tgt_label, tgt_txt in (
             ("src/components/wheel.js", wheel_js),
@@ -4202,6 +4228,211 @@ if (window.SP.EppCompare && typeof window.SP.EppCompare.setSubView === 'function
   window.SP.EppCompare.setSubView('matrix');
 }
 window.SP.App.setActiveTab('wheel');
+
+// Full 16/16 Executive Fullscreen Focus Presentation Stage verification: schema, radial 4/6 pillars, 3 scenes, ←/→ stepping, F/Esc & Auto-Focus
+var wheelAllFocusProds = (window.SP.App.getState().products || []).filter(function (p) {
+  return p && p.showOnWheel !== false;
+}).sort(function (a, b) {
+  return (Number(a.wheelOrder) || 0) - (Number(b.wheelOrder) || 0);
+});
+assert(wheelAllFocusProds.length === 16, 'Expected 16 wheel products before Focus Stage rollout validation');
+
+wheelAllFocusProds.forEach(function (wp) {
+  var pitchObj = wp.consultPitch || {};
+  var fsObj = pitchObj.focusStage;
+  var tileCount = (pitchObj.standoutTiles || []).length;
+  var validIcons = (window.SP && window.SP.ICONS) ? window.SP.ICONS : {};
+  assert(fsObj && typeof fsObj === 'object' &&
+         (tileCount === 4 || tileCount === 6) &&
+         (fsObj.kpis || []).length === 4 &&
+         (fsObj.tileDetails || []).length === tileCount &&
+         (fsObj.tileScenarios || []).length === tileCount &&
+         (fsObj.syncSteps || []).length === 3 &&
+         (!fsObj.syncIcons || fsObj.syncIcons.every(function (ik) { return Object.prototype.hasOwnProperty.call(validIcons, ik); })) &&
+         (fsObj.hardwareBands || []).length >= 3 &&
+         (fsObj.licenseTiers || []).length >= 2 &&
+         (fsObj.licenseTiers || []).every(function (lt) { return lt && (lt.highlights || []).length >= 4 && lt.fitFor; }) &&
+         fsObj.addons && fsObj.addons.title &&
+         fsObj.haRule && fsObj.haRule.title,
+    'focusStage schema invalid for ' + wp.id + ': expected 4 KPIs, ' + tileCount + ' details/scenarios, 3 syncSteps, >=3 arch/hw bands, >=2 full licenseTiers, addons & haRule');
+
+  window.SP.App.openProduct(wp.id);
+  var spotPreHtml = (__domById['sp-view-container'] && __domById['sp-view-container'].innerHTML) || '';
+  assert(spotPreHtml.indexOf('data-spotlight-action="expand-focus"') !== -1 &&
+         spotPreHtml.indexOf('data-wheel-autofocus-toggle="1"') !== -1 &&
+         spotPreHtml.indexOf('Mở toàn màn hình khi chọn') !== -1 &&
+         spotPreHtml.toLowerCase().indexOf('tự bung') === -1,
+    wp.id + ' Spotlight must render expand-focus button and polite auto-focus toggle');
+
+  var pExpWs = __domById['sp-view-container'].querySelector('.sp-wheel-workspace');
+  var pExpBtn = pExpWs && pExpWs.querySelector('[data-spotlight-action="expand-focus"]');
+  assert(!!pExpBtn, 'Missing [data-spotlight-action="expand-focus"] on ' + wp.id);
+  pExpBtn.dispatchEvent({ type: 'click' });
+  var pFocusHtml = (__domById['sp-view-container'] && __domById['sp-view-container'].innerHTML) || '';
+  assert(window.SP.App.getState().wheelFocusStageId === wp.id &&
+         pFocusHtml.indexOf('sp-focus-stage-backdrop') !== -1 &&
+         pFocusHtml.indexOf('sp-spotlight-modal') === -1 &&
+         pFocusHtml.indexOf('data-orbit-count="' + tileCount + '"') !== -1 &&
+         (pFocusHtml.match(/class="sp-focus-bento-card"/g) || []).length === tileCount &&
+         (pFocusHtml.match(/class="sp-focus-kpi-card"/g) || []).length === 4 &&
+         pFocusHtml.indexOf('data-focus-pane="overview"') !== -1 &&
+         pFocusHtml.indexOf('data-focus-pane="sync"') !== -1 &&
+         pFocusHtml.indexOf('data-focus-pane="licensing"') !== -1 &&
+         pFocusHtml.indexOf('sp-focus-lic-features') !== -1 &&
+         pFocusHtml.indexOf('sp-lic-bottom-strip') !== -1 &&
+         pFocusHtml.indexOf('data-focus-action="prev-prod"') !== -1 &&
+         pFocusHtml.indexOf('data-focus-action="next-prod"') !== -1 &&
+         pFocusHtml.indexOf('Quay lại Sophos Fusion') !== -1 &&
+         pFocusHtml.indexOf('Xem tổng quan ' + tileCount + ' trụ cột') !== -1 &&
+         pFocusHtml.indexOf('Chế độ tập trung') === -1 &&
+         pFocusHtml.toLowerCase().indexOf('tự bung') === -1 &&
+         pFocusHtml.indexOf('Về vòng tròn') === -1 &&
+         pFocusHtml.indexOf('Thước tiến hóa') === -1 &&
+         pFocusHtml.indexOf('vệ tinh') === -1,
+    'Focus Stage runtime verification failed for ' + wp.id);
+  var fsRawText = JSON.stringify(fsObj);
+  var provenanceBans = [
+    'tặng kèm', 'Tặng kèm', 'Miễn phí 100%', 'nâng cấp 1 chạm', 'SLA/SLT',
+    'Graph API', 'Tận dụng Agent MDR', 'Tự xóa Container', 'Prompt DLP',
+    '0 VPN', 'không suy giảm thông lượng', 'Wireless Controller AP6', 'Wi-Fi AP6 Controller'
+  ];
+  provenanceBans.forEach(function (banTok) {
+    assert(pFocusHtml.indexOf(banTok) === -1 && fsRawText.indexOf(banTok) === -1,
+      wp.id + ' focusStage/HTML must not contain ungrounded or misleading token: ' + banTok);
+  });
+  if (wp.id === 'sophos-workspace-protection') {
+    assert(JSON.stringify(fsObj.kpis || []).indexOf('500 User') === -1 &&
+           JSON.stringify(fsObj.kpis || []).indexOf('Firewall') === -1,
+      'Workspace Protection Scene 1 KPIs must focus on Workspace standalone/ecosystem rather than Firewall XGS promo');
+  }
+  assertNoForbidden(pFocusHtml, 'Focus Stage ' + wp.id);
+});
+
+// Verify ArrowRight / ArrowLeft and footer stepper buttons cycle cleanly between wheel Focus Stages
+window.SP.App.openProduct('sophos-endpoint');
+__domById['sp-view-container'].querySelector('.sp-wheel-workspace').querySelector('[data-spotlight-action="expand-focus"]').dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().wheelFocusStageId === 'sophos-endpoint', 'Endpoint Focus Stage failed to open');
+(__listeners['keydown'] || []).forEach(function (fn) { fn({ key: 'ArrowRight', preventDefault: function () {} }); });
+assert(window.SP.App.getState().wheelFocusStageId === 'sophos-firewall',
+  'Pressing ArrowRight in Endpoint Focus Stage must step directly to Firewall Focus Stage');
+var nextStepBtn = __domById['sp-view-container'].querySelector('.sp-wheel-workspace').querySelector('[data-focus-action="next-prod"]');
+var prevStepBtn = __domById['sp-view-container'].querySelector('.sp-wheel-workspace').querySelector('[data-focus-action="prev-prod"]');
+assert(!!nextStepBtn && !!prevStepBtn, 'Missing prev/next product stepper buttons inside Focus Stage footer');
+prevStepBtn.dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().wheelFocusStageId === 'sophos-endpoint',
+  'Clicking [data-focus-action="prev-prod"] must return to sophos-endpoint');
+
+window.SP.App.openProduct('sophos-firewall');
+var spotFwBeforeFocus = (__domById['sp-view-container'] && __domById['sp-view-container'].innerHTML) || '';
+var fwExpWs = __domById['sp-view-container'].querySelector('.sp-wheel-workspace');
+var fwExpBtn = fwExpWs && fwExpWs.querySelector('[data-spotlight-action="expand-focus"]');
+assert(!!fwExpBtn, 'Missing [data-spotlight-action="expand-focus"] on Firewall Spotlight');
+fwExpBtn.dispatchEvent({ type: 'click' });
+var focusHtml = (__domById['sp-view-container'] && __domById['sp-view-container'].innerHTML) || '';
+assert(focusHtml.indexOf('Tới 190 Gbps') !== -1 &&
+       focusHtml.indexOf('2 Thiết bị Phần cứng') !== -1,
+  'Sophos Firewall Focus Stage must retain full XGS throughput & HA copy');
+
+// Interactive satellite focus + reset inside Scene 1 Radial Orbit Stage
+var focusWs = __domById['sp-view-container'].querySelector('.sp-wheel-workspace');
+var orbitStageNode = focusWs && focusWs.querySelector('[data-orbit-stage]');
+var orbitSat4Btn = focusWs && focusWs.querySelectorAll('[data-orbit-idx]').filter(function (b) {
+  return b.getAttribute('data-orbit-idx') === '4';
+})[0];
+var orbitResetBtn = focusWs && focusWs.querySelectorAll('[data-orbit-reset]')[0];
+assert(!!orbitStageNode && !!orbitSat4Btn && !!orbitResetBtn,
+  'Missing Radial Orbit container, satellite idx=4, or reset button');
+orbitSat4Btn.dispatchEvent({ type: 'click' });
+assert(orbitStageNode.getAttribute('data-orbit-active') === '4' &&
+       orbitStageNode.classList.contains('has-orbit-focus'),
+  'Clicking satellite idx=4 must set data-orbit-active="4" and add .has-orbit-focus');
+orbitResetBtn.dispatchEvent({ type: 'click' });
+assert(orbitStageNode.getAttribute('data-orbit-active') === '' &&
+       !orbitStageNode.classList.contains('has-orbit-focus'),
+  'Clicking [data-orbit-reset="1"] must clear data-orbit-active and remove .has-orbit-focus');
+
+// Scene switch inside Focus Stage via click and keyboard 1 / 2 / 3 (without triggering global tab change)
+var focusStageNode = focusWs && focusWs.querySelector('[data-focus-stage]');
+var syncTabBtn = focusWs && focusWs.querySelectorAll('[data-focus-pane-tab]').filter(function (b) {
+  return b.getAttribute('data-focus-pane-tab') === 'sync';
+})[0];
+assert(!!focusStageNode && !!syncTabBtn, 'Missing Focus Stage container or sync scene tab button');
+syncTabBtn.dispatchEvent({ type: 'click' });
+assert(focusStageNode.getAttribute('data-focus-tab') === 'sync',
+  'Clicking Sync scene tab must update data-focus-tab to sync');
+(__listeners['keydown'] || []).forEach(function (fn) { fn({ key: '3', target: { tagName: 'BODY' }, preventDefault: function () {} }); });
+assert(window.SP.App.getState().activeTab === 'wheel' &&
+       window.SP.App.getState().wheelFocusStageId === 'sophos-firewall' &&
+       focusStageNode.getAttribute('data-focus-tab') === 'licensing',
+  'Pressing key 3 inside Focus Stage must switch to Scene 3 without leaving Tab 1');
+(__listeners['keydown'] || []).forEach(function (fn) { fn({ key: '1', target: { tagName: 'BODY' }, preventDefault: function () {} }); });
+assert(window.SP.App.getState().activeTab === 'wheel' &&
+       focusStageNode.getAttribute('data-focus-tab') === 'overview',
+  'Pressing key 1 inside Focus Stage must switch back to Scene 1 overview');
+(__listeners['keydown'] || []).forEach(function (fn) { fn({ key: '2', target: { tagName: 'BODY' }, preventDefault: function () {} }); });
+assert(window.SP.App.getState().activeTab === 'wheel' &&
+       focusStageNode.getAttribute('data-focus-tab') === 'sync',
+  'Pressing key 2 inside Focus Stage must switch to Scene 2 sync without changing main tabs');
+
+// close-all clears both Focus Stage and product selection
+var closeAllFocusBtn = focusWs && focusWs.querySelectorAll('[data-focus-action="close-all"]')[0];
+assert(!!closeAllFocusBtn, 'Missing [data-focus-action="close-all"] button');
+closeAllFocusBtn.dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().wheelFocusStageId === null &&
+       window.SP.App.getState().selectedId === null,
+  'Clicking [data-focus-action="close-all"] must clear both wheelFocusStageId and selectedId');
+window.SP.App.openFocusStage('sophos-firewall');
+
+// Escape closes Focus Stage first and preserves Spotlight
+(__listeners['keydown'] || []).forEach(function (fn) { fn({ key: 'Escape', preventDefault: function () {} }); });
+assert(window.SP.App.getState().wheelFocusStageId === null &&
+       window.SP.App.getState().selectedId === 'sophos-firewall' &&
+       (__domById['sp-view-container'].innerHTML || '').indexOf('sp-spotlight-modal') !== -1,
+  'Pressing Escape in Focus Stage must collapse back to Spotlight without clearing Firewall selection');
+
+// Pressing F re-opens Focus Stage, and ArrowRight steps even when launched from detail mode
+(__listeners['keydown'] || []).forEach(function (fn) { fn({ key: 'f', target: { tagName: 'BODY' }, preventDefault: function () {} }); });
+assert(window.SP.App.getState().wheelFocusStageId === 'sophos-firewall',
+  'Pressing F while Firewall Spotlight is open must open Focus Stage');
+window.SP.App.setWheelViewMode('detail');
+window.SP.App.openFocusStage('sophos-endpoint');
+(__listeners['keydown'] || []).forEach(function (fn) { fn({ key: 'ArrowRight', target: { tagName: 'BODY' }, preventDefault: function () {} }); });
+assert(window.SP.App.getState().wheelFocusStageId === 'sophos-firewall',
+  'Pressing ArrowRight in Focus Stage launched from detail mode must step to Firewall');
+window.SP.App.setWheelViewMode('presentation');
+window.SP.App.openFocusStage('sophos-firewall');
+var focusCmpWs = __domById['sp-view-container'].querySelector('.sp-wheel-workspace');
+var focusCmpBtn = focusCmpWs && focusCmpWs.querySelectorAll('[data-quick-tab]').filter(function (b) {
+  return b.getAttribute('data-quick-tab') === 'compare';
+})[0];
+assert(!!focusCmpBtn, 'Focus Stage footer missing Compare quick button');
+focusCmpBtn.dispatchEvent({ type: 'click' });
+assert(window.SP.App.getState().activeTab === 'epp-compare' &&
+       window.SP.App.getState().wheelFocusStageId === null,
+  'Quick link from Focus Stage must switch tab and clear wheelFocusStageId');
+if (window.SP.EppCompare && typeof window.SP.EppCompare.setSubView === 'function') {
+  window.SP.EppCompare.setSubView('matrix');
+}
+window.SP.App.setActiveTab('wheel');
+window.SP.App.clearSelection();
+
+// Auto-Focus toggle in presentation mode & collapsed Spotlight respects ←/→ stay-collapsed
+window.SP.App.setWheelAutoFocus(true);
+var autoFocusWs = __domById['sp-view-container'].querySelector('.sp-wheel-workspace');
+var autoFwNode = autoFocusWs && autoFocusWs.querySelectorAll('.sp-node-group').filter(function (n) {
+  return n.getAttribute('data-product-id') === 'sophos-firewall';
+})[0];
+assert(!!autoFwNode, 'Missing Firewall node for auto-focus check');
+autoFwNode.dispatchEvent({ type: 'click', stopPropagation: function () {} });
+assert(window.SP.App.getState().wheelFocusStageId === 'sophos-firewall',
+  'With wheelAutoFocus enabled in presentation mode, clicking Firewall must open Focus Stage directly');
+window.SP.App.closeFocusStage(false);
+(__listeners['keydown'] || []).forEach(function (fn) { fn({ key: 'ArrowRight', target: { tagName: 'BODY' }, preventDefault: function () {} }); });
+assert(window.SP.App.getState().wheelFocusStageId === null &&
+       window.SP.App.getState().selectedId === 'sophos-mdr',
+  'After collapsing Focus Stage to Spotlight, pressing ArrowRight must keep Spotlight instead of forcing fullscreen');
+window.SP.App.setWheelAutoFocus(false);
+window.SP.App.clearSelection();
 
 window.SP.App.openProduct('sophos-managed-risk');
 var spotRiskHtml = (__domById['sp-view-container'] && __domById['sp-view-container'].innerHTML) || '';

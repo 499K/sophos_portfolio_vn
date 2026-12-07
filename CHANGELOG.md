@@ -5,6 +5,30 @@ Bản đơn tệp chạy Offline: [`dist/Sophos-Portfolio-VN-Offline.html`](dist
 
 ---
 
+## [2.8.0] - 2026-12-07
+
+*(Tag `v2.8.0`, tiếp sau `v2.7.9`)*
+
+### Tính năng mới (Added)
+- **Chế độ Trình chiếu Toàn màn hình (Executive Presentation Stage) phủ kín 16/16 giải pháp trên Tab `1. Fusion` (`src/data/products-left.js`, `src/data/products-right.js`, `src/app.js`, `src/components/wheel.js`, `src/styles/wheel.css`, `scripts/validate.py`)**:
+  - Tổng quát hóa kiến trúc dựng **3 Cảnh toàn màn hình** theo dữ liệu `consultPitch.focusStage` (không cần cuộn ở `1440×900` / `1920×1080`) cho **toàn bộ 16 giải pháp Sophos Fusion** (`Sophos Firewall`, `Endpoint`, `EDR`, `XDR`, `MDR`, `Email`, `Managed Risk`, `NDR`, `AI Defense`, `Switch`, `Mobile`, `Wireless`, `Workspace Protection`, `ITDR`, `Next-Gen SIEM`, `CISO Advantage`):
+    - **Cảnh 1 (`1. Tổng quan & Năng lực`)**: Quả cầu lõi xanh Sophos căn đúng tâm 50% hỗ trợ linh hoạt **4 trụ cột (`2+2`)** cho 15 giải pháp và **6 trụ cột (`3+3`)** cho `Sophos Firewall` nối bằng đường cong Bezier SVG động, **thanh 4 KPI ngang** bên dưới và dải thuyết minh + kịch bản thực tế tương tác ở đáy.
+    - **Cảnh 2 (`Kiến trúc Phối hợp / Vận hành`)**: Tiêu đề, nhãn trạng thái và biểu tượng 3 trạm tùy biến theo từng giải pháp kèm lưới **3 hoặc 4 kịch bản triển khai thực tế** tự chia đều chiều ngang.
+    - **Cảnh 3 (`Triển khai & Bản quyền`)**: Ma trận 3 tầng thích ứng từng nhóm giải pháp — tự tô sáng bậc đang xem trên **Lộ trình 5 cấp Single-Agent** (*Endpoint → EDR → XDR → MDR → MDR Plus*), hỗ trợ bảng **2 hoặc 3 cột gói Bản quyền** (`4` đầu mục + khung `Phù hợp:`), cùng thanh đáy **Tùy chọn mở rộng / Điều kiện tiên quyết & Quy tắc cấp phép** (`0` phí Alias/DL cho Email, `0` phí GB/ngày cho SIEM, bao gồm sẵn `5–500 User` Workspace trong gói XGS Xstream Protection Plus, `2 Phần cứng · 1 License` kèm quy tắc Passive RMA cho Firewall HA).
+  - Đa điểm kích hoạt & điều hướng liên tiếp: nút **`⤢ Toàn màn hình`**, **`⤢ Trình chiếu toàn màn hình`**, công tắc **`⤢ Mở toàn màn hình khi chọn`**, phím tắt **`F`** / **`Esc`**, phím **`1`–`3`** chuyển cảnh trực tiếp trong trình chiếu, cùng bộ nút **`‹` / `›`** & phím **`←` / `→`** lướt nhanh giữa 16 giải pháp ngay trong giao diện toàn màn hình.
+  - Chuẩn hóa toàn bộ câu chữ chuẩn Pre-Sales Sophos, đồng bộ CTA **`Xem chi tiết sản phẩm`**, tách 100% cấu hình `Sophos Firewall` ra dữ liệu chuẩn hóa, tinh gọn text lõi cầu / Cảnh 3 cho toàn bộ 16/16 giải pháp và bổ sung vòng lặp QA kiểm thử đủ **16/16 giải pháp** trong `scripts/validate.py`.
+
+### Thay đổi & Cải tiến (Changed)
+- **Nâng cấp bố cục Trình chiếu Toàn màn hình chuẩn Executive Slide (`max-width: 1860px`) thích ứng từ `1440×900` đến `1920×1080`+ (`src/components/wheel.js`, `src/styles/wheel.css`)**:
+  - Mở rộng khung `.sp-focus-stage-shell` từ `1380px` lên **`1860px`** và thu gọn viền ngoài bằng `clamp(...)`, loại bỏ khoảng trống hai bên trên màn hình lớn.
+  - Bổ sung **Executive Hero Header (`.is-overview-hero`)** trên Cảnh 1 kèm nhãn vị trí **`01 / 16`**, đồng thời thay thế `margin: auto` trôi lơ lửng bằng bố cục co giãn `flex: 1 0 auto` + tỷ lệ `clamp(...)` cho quả cầu lõi (`224px–276px`), thẻ trụ cột, dải KPI, trạm phối hợp Cảnh 2 và thẻ bản quyền Cảnh 3 — lấp đầy cân đối cả 3 cảnh mà vẫn giữ `0px` tràn dọc ở `1440×900`.
+- **Kiểm toán nguồn dữ liệu & chuẩn hóa sự thật kỹ thuật trên 16/16 giải pháp + 3 tệp tham chiếu (`src/data/products-left.js`, `src/data/products-right.js`, `src/components/wheel.js`, `src/components/license-guide.js`, `src/data/epp-compare.js`, `src/data/licensing.js`, `scripts/validate.py`)**:
+  - **Khử 100% cụm từ tự biên & ngôn từ khuyến mãi**: Loại bỏ `"tặng kèm"`, `"Miễn phí 100%"`, `"nâng cấp 1 chạm"`, `"SLA/SLT"`, `"Graph API"` (trên Google Workspace), `"mã hóa SPX"` (trên Email Cloud), `"Tận dụng Agent MDR"` (sửa đúng sang `Tenable Virtual Scanner`), `"Tự xóa Container"`, `"Prompt DLP"`, `"0 VPN"`, và `"không suy giảm thông lượng"`. Gỡ KPI XGS khỏi Cảnh 1 của `Sophos Workspace Protection`, thay bằng **`Triển khai Độc lập`**.
+  - **Hiển thị trung tính cho sản phẩm Single-SKU / Thành phần ghép cặp**: Gỡ nhãn `"Khuyên dùng ★"` và viền `popular`/`premium` giả lập trên các giải pháp chỉ có 1 SKU thương mại hoặc mô hình Phần cứng + Support (`AI Defense`, `ITDR`, `CISO Advantage`, `Managed Risk`, `Switch`, `Wireless`, `NDR`, `Next-Gen SIEM`); đồng thời chỉnh `wheel.js` không tự gán nổi bật mặc định và bổ sung ngữ cảnh đúng (`~52% vụ MDR` cho `~89 giây`, `Virtual FastPath 88–128` vs `NPU 138+`, `1 User : tối đa 5 thiết bị cá nhân`, quy tắc RMA cụm HA & điều kiện MDR Plus).
+  - **Đồng bộ 4 lỗi mâu thuẫn dữ liệu gốc**: Chốt đúng mốc **`5 đến 500 User`** Workspace Protection đi kèm Xstream Plus (`500U` ở `XGS 7500/8500`) trên `license-guide.js`, bỏ mô tả quản trị `AP6` qua Firewall Controller (AP6 quản trị qua Sophos Central / local UI; giữ controller tích hợp cho APX / XGS W) trên `license-guide.js` & `epp-compare.js`, tách đúng phân khúc `XGS 2380/3380`, chuyển `Sophos NDR` trên `epp-compare.js` sang `'all-opt'` (Standalone), và khóa cứng bằng guard kiểm thử trong `scripts/validate.py`.
+
+---
+
 ## [2.7.9] - 2026-12-01
 
 *(Tag `v2.7.9`, tiếp sau `v2.7.8`)*
